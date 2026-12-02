@@ -88,7 +88,7 @@ F12, W1, W2, C2, C3, C5, C6, C8, C9, C11, C12.
 | F3 | WhatsApp number and email are links (demo plain text) | tap targets; useful on phones |
 | F5 | "GLP-1 care" and "Check your report" not rendered | `glp1` / `reportCheck` flags OFF |
 | F5–F7 | footer links 44px tall (demo ~24px rows) → footer is longer on phones | 44px tap rule |
-| F7 | "Cookie settings" goes to /cookies.html#settings (demo opens a cookie dialog) | no cookies beyond needed ones yet, so no dialog; question for Jithin |
+| F7 | "Cookie settings" not rendered (demo opens a cookie dialog) | no cookies beyond the needed ones yet — hidden behind `flags.cookieSettings` (Jithin, 2 Dec 2026) |
 | F9 | CIN / GSTIN / registered office line not shown | all empty — never "to add" |
 | F10 | pharmacy licence part not shown | empty |
 | F11 | "Design demo with sample content…" line removed | not for the real site |

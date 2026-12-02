@@ -1,6 +1,6 @@
 # SugarCARE website v1 — Phase 1 report (foundation)
 
-Branch `phase-1-foundation` from main `4142cf8` (tag phase-0-done). **Not pushed, not merged** — waiting for Jithin.
+Branch `phase-1-foundation` from main `4142cf8` (tag phase-0-done). **Pushed to origin on Jithin's OK (2 Dec 2026); not merged to main.**
 Date: 2 Dec 2026.
 
 ## Skills
@@ -37,7 +37,9 @@ Playwright used directly).
 | de96a3a | docs: CLAUDE.md and README for phase 1 |
 | 3793de9 | docs: demo inventory result (same / different and why) |
 | 36dccfd | fix: review findings — menu history, schemas, brand checks, data check |
-| (this commit) | docs: phase 1 report |
+| 5aeabb1 | docs: phase 1 report |
+| 515af9d | feat: hide cookie settings link behind a switch (Jithin's answer 4) |
+| (this commit) | docs: phase 1 report — Jithin's answers |
 
 Screenshots: `docs/shots/phase-1/` in commit **3ff025e**.
 
@@ -79,6 +81,7 @@ Screenshots: `docs/shots/phase-1/` in commit **3ff025e**.
 | **Break 3:** Google Fonts link | third-party test fails | ✅ `https://fonts.googleapis.com/css2?…` listed, both widths — restored |
 | **Break 4:** "to add" in footer | placeholder test fails | ✅ `Received: "to add"`, both widths — restored |
 | `npm test` | pass | ✅ exit 0 in 39 s (73 unit + 58 Playwright + link/noindex check + 26 gallery) |
+| Cookie settings switch OFF (after Jithin's answer) | link absent from every built page | ✅ red first on both widths (link present), green after the change; `npm test` exit 0 (73 + 58 + 26) |
 | Fresh clone of the branch (tip 36dccfd) → `npm ci && npm test` | pass | ✅ npm ci 4.1 s, npm test exit 0; `/tmp/scw-check` deleted |
 
 `/security-review` **not run**: no backend, no secrets, no user data, no forms in this phase.
@@ -95,7 +98,7 @@ none); Book goes to WhatsApp; flags OFF hide report check / language / GLP-1; em
 - [2] Menu › following a link — left an extra history step: Back had to be pressed twice (B12) → **fixed** + test
 - [2] Header/footer › links to pages not built yet (B6) → listed in `tests/pending-links.txt`; pages come in Phase 2; Phase 5 needs the list empty
 - [2] Book a visit › message has no town — the coordinator must ask which clinic (second role: coordinator) → question for Jithin (demo sent people to the clinic list first)
-- [2] Footer › "Cookie settings" leads to the cookie policy page (no settings exist yet) → question for Jithin
+- [2] Footer › "Cookie settings" led to the cookie policy page (no settings exist yet) → **fixed after Jithin's answer**: hidden behind `flags.cookieSettings = false` (test first: link absent from every page)
 - [1] Footer (phone) › long because every link is 44px → accepted (tap rule)
 - B6 empty states ✅: no hours → "Closed today"; no photo → initials; no consent → no card; online clinic → no directions; empty legal facts → nothing shown
 - B12 ✅: menu closes with Back and stays on the page; one Back after a menu link
@@ -165,16 +168,31 @@ dist-gallery; no secrets, patient data or real clinic/doctor data.
 ## What is NOT done
 - No real pages (home, clinics, doctors — Phase 2), no real clinic/doctor/price/news data (collections empty).
 - No Malayalam, GLP-1 or report-check pages (flags OFF).
-- No favicon, no og:image, no cookie banner/settings, no analytics.
-- No push, no merge, no Vercel, no deploy. `/security-review` not run (nothing to review yet).
+- No favicon, no og:image (the brand team supplies them), no cookie banner/settings (switch OFF), no analytics.
+- No merge to main, no Vercel, no deploy. `/security-review` not run (nothing to review yet).
 
-## Questions for Jithin
-1. Home `<title>`: "home: just the brand line" — I used the demo's title "SugarCARE Clinics — diabetes, BP and weight care in Kerala". Or should it be the footer line "Doctor-led diabetes and metabolic care in your own town."?
-2. Footer columns: the demo has Care / Company / Legal (Programmes is a link inside Care); the prompt named "Care / Programmes / Company / Legal". Keep the demo's three?
-3. "Book a visit" now opens WhatsApp with "Hi, I want to book a visit at SugarCARE." (no town), so the coordinator has to ask which clinic. Once the clinics page exists (Phase 2), should Book go there first, as the demo did?
-4. "Cookie settings": the site sets no optional cookies yet, so there is nothing to set. Keep the link (to the cookie policy) or hide it until analytics/ads cookies exist?
-5. Live `/our-team.html` (doctors & dietitians): the new nav links /doctors.html and /dietitians.html. Keep /our-team.html as a page, or 301 it to /doctors.html?
-6. Page addresses for new pages (list in Assumptions §2) and doctor pages at /doctors/<slug>.html — OK?
-7. Favicon and social share image: need a square mark (favicon) and a 1200×630 PNG/JPG (og:image) — can design supply them?
-8. The supplied logo uses #512480 / #F36F21, the tokens #4A2FA0 / #E86A1A (the brand skill flags this as unresolved). Keep the logo as-is (as now)?
-9. Push `phase-1-foundation` to origin and/or merge to main? (Not done — waiting for your OK.)
+## Answers from Jithin (2 Dec 2026)
+| # | Question | Answer | Done |
+|---|---|---|---|
+| 1 | Home `<title>` | Keep the demo's "SugarCARE Clinics — diabetes, BP and weight care in Kerala" | no change |
+| 2 | Footer columns | Keep 3 columns (Care / Company / Legal) like the demo | no change |
+| 3 | Book a visit without a town | Later it goes to the clinics page first and the WhatsApp message names the town — **Phase 2**, not now | left as is; see Phase 2 notes |
+| 4 | Cookie settings link | Hide it for now, behind a switch | `flags.cookieSettings = false`, test first — 515af9d |
+| 5 | Live /our-team.html | Parked until the whole site is built | open |
+| 6 | New page addresses + /doctors/<slug>.html | Parked until the whole site is built | open |
+| 7 | Favicon + share image | The brand team will supply them; never draw or crop from the logo | none for now; open |
+| 8 | Logo colours (#512480 / #F36F21 vs tokens) | Keep the logo exactly as it is | no change |
+| 9 | Push / merge | Push the branch only; do not merge | pushed `phase-1-foundation`; main untouched |
+
+## Open items
+- /our-team.html: keep as a page or 301 to /doctors.html — decide after the whole site is built.
+- New page addresses (Assumptions §2) and doctor pages at /doctors/<slug>.html — decide after the whole site is built.
+- Favicon (square mark) and share image (1200×630 PNG/JPG) — from the brand team.
+- Cookie settings link — switch on (`flags.cookieSettings`) when the site sets optional cookies.
+
+## Phase 2 notes
+- **Book a visit → clinics page first**: header/menu "Book a visit" (and CtaStrip default) should go to the clinics page,
+  where each clinic card's WhatsApp message already names the town ("Hi, I want to book a visit at SugarCARE <town>.").
+  Today it opens WhatsApp with "Hi, I want to book a visit at SugarCARE." (`src/components/Header.astro`, `src/data/site.ts` `waText.bookVisit`).
+  Update the header tests (`tests/layout.spec.ts` "Book a visit says it opens WhatsApp") when this changes.
+- Build the 24 pages in `tests/pending-links.txt` (remove each line as its page lands).
