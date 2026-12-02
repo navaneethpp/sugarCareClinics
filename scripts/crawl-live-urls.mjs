@@ -35,6 +35,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_CSV = path.join(ROOT, 'docs/url-map.csv');
 const OUT_VARIANTS = path.join(ROOT, 'docs/url-variants.csv');
 const OUT_SUMMARY = path.join(ROOT, 'docs/url-map-summary.md');
+// On a STOP the committed outputs above are NOT touched; the reason goes here instead (git-ignored).
+const OUT_STOPPED = path.join(ROOT, 'docs/url-map-STOPPED.md');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(...a);
@@ -42,6 +44,7 @@ const log = (...a) => console.log(...a);
 // ---------------------------------------------------------------- network
 let lastRequestAt = 0;
 let requestCount = 0;
+let budgetHit = false;
 
 /** One polite GET (never follows redirects). Retries once on network error, timeout, 429 or 5xx. */
 async function politeGet(url, { readBody }) {
@@ -49,8 +52,12 @@ async function politeGet(url, { readBody }) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     const wait = lastRequestAt + DELAY_MS - Date.now();
     if (wait > 0) await sleep(wait);
+    if (requestCount >= MAX_REQUESTS) {
+      budgetHit = true;
+      return { status: 0, contentType: '', location: '', body: '', error: 'request budget used up' };
+    }
     lastRequestAt = Date.now();
-    if (++requestCount > MAX_REQUESTS) throw new Error(`request budget of ${MAX_REQUESTS} exceeded`);
+    requestCount++;
     try {
       const res = await fetch(url, {
         method: 'GET',
@@ -91,7 +98,16 @@ async function fetchChain(startUrl, readBody = (ct) => ct === 'text/html') {
   for (let i = 0; i <= MAX_HOPS; i++) {
     seen.add(url);
     const r = await politeGet(url, { readBody });
-    const abs = r.location ? new URL(r.location, url).href : '';
+    let abs = '';
+    if (r.location) {
+      try {
+        abs = new URL(r.location, url).href;
+      } catch {
+        hops.push({ url, status: r.status, location: r.location, error: 'malformed Location header' });
+        final = { url, ...r, status: 0, error: 'malformed Location header' };
+        break;
+      }
+    }
     hops.push({ url, status: r.status, location: abs, error: r.error });
     final = { url, ...r };
     if (r.status >= 300 && r.status < 400 && abs) {
@@ -157,7 +173,11 @@ async function main() {
     }
   }
   log(`sitemap URLs: ${sitemapPaths.size}`);
-  if (sitemapPaths.size === 0) stops.push('No sitemap found (or it lists no URLs).');
+  if (sitemapPaths.size === 0) {
+    stops.push(`No sitemap found (or it lists no URLs): ${sitemapLog.join('; ')}`);
+    await writeStopSummary(stops, startedAt);
+    process.exit(2);
+  }
 
   // 4. crawl
   const pages = new Map();
@@ -308,7 +328,14 @@ async function main() {
     if (r.path === '/' && ogImage) r.notes.push(`og:image ${ogImage}`);
   }
 
-  // 8. write outputs
+  // 8. write outputs — only when nothing went wrong, so a bad run never replaces a good committed list
+  const live200 = [...pages.values()].filter((r) => !r.removed && r.status === 200).length;
+  if (live200 < 10) stops.push(`Only ${live200} live pages answered 200 (fewer than 10).`);
+  if (budgetHit) stops.push(`Request budget of ${MAX_REQUESTS} used up — the list would be incomplete.`);
+  if (stops.length) {
+    await writeStopSummary(stops, startedAt);
+    process.exit(2);
+  }
   await mkdir(path.dirname(OUT_CSV), { recursive: true });
   const header = ['path', 'status', 'redirects_to', 'final_status', 'content_type', 'title', 'canonical',
     'meta_robots', 'in_sitemap', 'sitemap_lastmod', 'first_found_on', 'proposed_action', 'notes'];
@@ -322,9 +349,6 @@ async function main() {
   const vHeader = ['path', 'variant', 'url', 'status', 'location', 'final_url', 'final_status'];
   await writeFile(OUT_VARIANTS, [csvRow(vHeader), ...variants.map((v) => csvRow(vHeader.map((k) => v[k])))].join('\n') + '\n');
 
-  const live200 = [...pages.values()].filter((r) => !r.removed && r.status === 200).length;
-  if (live200 < 10) stops.push(`Only ${live200} live pages answered 200 (fewer than 10).`);
-
   await writeFile(OUT_SUMMARY, summaryMd({
     PRIMARY, robots, robotsSitemaps, sitemapLog, sitemapPaths, sitemapOffSite, pages, variants, qRows,
     ogImage, capReached, stops, startedAt,
@@ -332,10 +356,6 @@ async function main() {
 
   log(`\nWrote ${path.relative(ROOT, OUT_CSV)} (${pages.size} rows), ${path.relative(ROOT, OUT_VARIANTS)} (${variants.length} rows), ${path.relative(ROOT, OUT_SUMMARY)}`);
   log(`Requests: ${requestCount}; time: ${Math.round((Date.now() - startedAt) / 1000)} s`);
-  if (stops.length) {
-    log(`\nSTOP: ${stops.join(' ')}`);
-    process.exit(2);
-  }
 }
 
 function byPath(a, b) {
@@ -426,9 +446,9 @@ function shape(v, primary) {
 }
 
 async function writeStopSummary(stops, startedAt) {
-  await mkdir(path.dirname(OUT_SUMMARY), { recursive: true });
-  await writeFile(OUT_SUMMARY, `# Live URL inventory — STOPPED\n\n${stops.join('\n')}\n\nRequests: ${requestCount}; ${Math.round((Date.now() - startedAt) / 1000)} s.\n`);
-  log(`STOP: ${stops.join(' ')}`);
+  await mkdir(path.dirname(OUT_STOPPED), { recursive: true });
+  await writeFile(OUT_STOPPED, `# Live URL inventory — STOPPED (${new Date().toISOString()})\n\n${stops.map((x) => `- ${x}`).join('\n')}\n\nRequests: ${requestCount}; ${Math.round((Date.now() - startedAt) / 1000)} s.\nThe committed docs/url-map.csv, url-variants.csv and url-map-summary.md were NOT changed.\n`);
+  log(`\nSTOP: ${stops.join(' ')}\nCommitted outputs left unchanged; details in ${path.relative(ROOT, OUT_STOPPED)}`);
 }
 
 main().catch((err) => {

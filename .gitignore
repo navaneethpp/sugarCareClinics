@@ -22,3 +22,6 @@ docs/lighthouse/*.json
 .vscode/
 .idea/
 *.log
+
+# crawler STOP notes (never committed)
+docs/url-map-STOPPED.md
