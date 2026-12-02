@@ -145,6 +145,53 @@ test.describe('menu (phone)', () => {
     await expect(page.locator('#menu-panel')).toBeHidden();
   });
 
+  test('after a menu link that does not leave the page (WhatsApp app), the menu still closes cleanly', async ({ page }) => {
+    // wa.me answered with 204 inside the test: the page stays, as when Android hands the link to the WhatsApp app.
+    // Nothing is sent to wa.me.
+    await page.route('https://wa.me/**', (r) => r.fulfill({ status: 204, body: '' }));
+    await open(page, '/');
+    await page.locator('button.menu-btn').tap();
+    await page.locator('#menu-panel a.menu-book').tap();
+    await page.waitForTimeout(800);
+    await expect(page).toHaveURL(/\/$/);
+    const len = await page.evaluate(() => history.length);
+    for (let i = 0; i < 2; i++) {
+      await page.locator('button.menu-btn').tap();
+      await expect(page.locator('#menu-panel')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#menu-panel')).toBeHidden();
+    }
+    await expect.poll(() => page.evaluate(() => history.state?.scMenu ?? null)).toBeNull();
+    // the menu re-uses one forward history entry; opening and closing never stacks more
+    expect(await page.evaluate(() => history.length)).toBe(len);
+  });
+
+  test('reopening the menu right after closing it keeps it open (no late Back closes it)', async ({ page }) => {
+    await open(page, '/');
+    const btn = page.locator('button.menu-btn');
+    for (let i = 0; i < 3; i++) {
+      await btn.tap();
+      await page.keyboard.press('Escape');
+      await btn.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(400);
+      await expect(page.locator('#menu-panel')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#menu-panel')).toBeHidden();
+    }
+    await page.locator('button.menu-btn').tap();
+    await page.goBack();
+    await expect(page.locator('#menu-panel')).toBeHidden();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test('a tap on empty space inside the menu does not close it', async ({ page }) => {
+    await open(page, '/');
+    await page.locator('button.menu-btn').tap();
+    await page.touchscreen.tap(200, 780);
+    await expect(page.locator('#menu-panel')).toBeVisible();
+  });
+
   test('Book a visit says it opens WhatsApp (icon + accessible name)', async ({ page }) => {
     await open(page, '/');
     await page.locator('button.menu-btn').tap();

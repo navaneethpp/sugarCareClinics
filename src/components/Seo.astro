@@ -7,7 +7,7 @@ import { assertNoEmptyOrRatings } from '../lib/jsonld';
 export interface SeoProps {
   /** page name, e.g. "Clinics" → "Clinics | SugarCARE Clinics". Leave out on the home page. */
   title?: string;
-  /** required, 50–160 characters is best */
+  /** required; aim for 50–160 characters */
   description: string;
   /** set on pages that must never be indexed (404, gallery) */
   noindex?: boolean;
@@ -24,7 +24,7 @@ if (!description || !description.trim()) {
   throw new Error(`[seo] ${page}: description is required (pass description="…" to the layout)`);
 }
 const isHome = page === '/' || page === '/index.html' || page === '/index';
-if (!isHome && !notFound && !title) throw new Error(`[seo] ${page}: title is required on every page except home`);
+if (!isHome && !title) throw new Error(`[seo] ${page}: title is required on every page except home`);
 
 const fullTitle = isHome ? site.homeTitle : `${title} | ${site.brand}`;
 // canonical = https://sugarcareclinics.com/<name>.html (home = /)

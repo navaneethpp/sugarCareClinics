@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
+import path from 'node:path';
 import { tooSmall, seriousAxe } from './helpers/checks';
+import { gradientFiles, orangeMisuse } from './helpers/brand';
 
 // Component gallery — built only with INCLUDE_GALLERY=1 (into dist-gallery/), never in the normal build.
 // Run: INCLUDE_GALLERY=1 npx playwright test tests/gallery.spec.ts
@@ -108,10 +110,17 @@ test('breadcrumbs: nav landmark, last item is the current page', async ({ page }
 });
 
 test('every link/button ≥44×44, text ≥14px; axe 0 serious/critical', async ({ page }) => {
+  await page.evaluate(() => document.querySelectorAll('details').forEach((d) => (d.open = true)));
   expect(await tooSmall(page)).toEqual([]);
   expect(await seriousAxe(page)).toEqual([]);
 });
 
 test('no sideways scroll', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('gallery build CSS (all components): no gradients, orange only in rule and wordmark', () => {
+  const dir = path.join(process.cwd(), 'dist-gallery');
+  expect(gradientFiles(dir)).toEqual([]);
+  expect(orangeMisuse(dir)).toEqual([]);
 });

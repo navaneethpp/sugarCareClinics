@@ -34,7 +34,7 @@ no code from the old website and nothing from DM Pro.
 | Command | Does |
 |---|---|
 | `npm run dev` | dev server on port 4321 |
-| `npm run build` | data check (`scripts/validate-data.ts`) then static build into `dist/` |
+| `npm run build` | static build into `dist/`; the data check runs inside every `astro build` / `astro dev` (integration in `astro.config.mjs`) |
 | `npm run preview` | serve `dist/` on port 4322 |
 | `npm test` | unit tests + build + Playwright (both sizes) + link check + noindex check + gallery tests |
 | `npm run test:gallery` | gallery build (`INCLUDE_GALLERY=1` → `dist-gallery/`, `/components.html`) + its Playwright checks |

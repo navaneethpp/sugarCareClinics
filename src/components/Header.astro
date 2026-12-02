@@ -76,29 +76,42 @@ const isCurrent = (href: string) => current === href || current === href.replace
   const closeBtn = panel?.querySelector<HTMLButtonElement>('.menu-close');
   if (btn && panel && closeBtn) {
     const root = document.documentElement;
+    // set only while a menu link is being followed: the close must not also step back
     let leaving = false;
+    // set while OUR history.back() is on its way (it finishes asynchronously)
+    let ownBack = false;
+
+    // a reload on the menu's history entry: forget it, so Back is not stepped twice later
+    if (history.state?.scMenu) history.replaceState(null, '');
+    // back from another page (bfcache): start clean
+    window.addEventListener('pageshow', () => { leaving = false; });
 
     const open = () => {
       if (panel.open) return;
       panel.showModal();
       btn.setAttribute('aria-expanded', 'true');
       root.style.overflow = 'hidden';
-      history.pushState({ scMenu: true }, '');
+      if (!history.state?.scMenu) history.pushState({ scMenu: true }, '');
       closeBtn.focus();
     };
 
     panel.addEventListener('close', () => {
+      const skipBack = leaving;
+      leaving = false; // reset on every close, whatever the path
       btn.setAttribute('aria-expanded', 'false');
       root.style.overflow = '';
-      btn.focus();
-      // drop the history entry we added, unless the visitor is following a link
-      if (!leaving && history.state?.scMenu) history.back();
+      if (btn.checkVisibility()) btn.focus();
+      // drop the history entry we added, unless a link is being followed
+      if (!skipBack && history.state?.scMenu) {
+        ownBack = true;
+        history.back();
+      }
     });
 
     btn.addEventListener('click', open);
     closeBtn.addEventListener('click', () => panel.close());
+    // (no "tap outside" close: the panel fills the screen, so a tap on empty space must not close it)
     panel.addEventListener('click', (e) => {
-      if (e.target === panel) return panel.close(); // tap on the backdrop
       const a = (e.target as Element).closest('a');
       if (!a) return;
       // Following a link: first drop the history entry the menu added, then go — so one Back
@@ -109,13 +122,24 @@ const isCurrent = (href: string) => current === href || current === href.replace
       leaving = true;
       panel.close();
       let gone = false;
-      const go = () => { if (!gone) { gone = true; location.assign(a.href); } };
+      const go = () => {
+        if (gone) return;
+        gone = true;
+        leaving = false; // e.g. wa.me handed to the WhatsApp app and this page stays
+        location.assign(a.href);
+      };
       window.addEventListener('popstate', go, { once: true });
       history.back();
       setTimeout(go, 500); // in case popstate never fires
     });
     window.addEventListener('popstate', () => {
-      if (panel.open) panel.close();
+      if (ownBack) {
+        // the step back we asked for on close; if the menu was reopened meanwhile, give it its entry again
+        ownBack = false;
+        if (panel.open && !history.state?.scMenu) history.pushState({ scMenu: true }, '');
+        return;
+      }
+      if (panel.open) panel.close(); // the visitor pressed Back
     });
     // the panel is for phones; close it if the window grows to desktop width
     matchMedia('(min-width: 1040px)').addEventListener('change', (e) => {
@@ -161,7 +185,7 @@ const isCurrent = (href: string) => current === href || current === href.replace
     font: 700 14px/1 var(--font-ml);
     border-radius: var(--r-pill); min-height: 44px; min-width: 44px; padding: 0 10px; cursor: pointer;
   }
-  .lang button[aria-pressed='true'] { background: var(--sc-purple); color: #fff; }
+  .lang button[aria-pressed='true'] { background: var(--sc-purple); color: var(--on-fill); }
 
   .hcall {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -188,8 +212,8 @@ const isCurrent = (href: string) => current === href || current === href.replace
   @media (max-width: 600px) {
     .hd { gap: 8px; }
     .btn-book { display: none; }
-    .hcall { background: var(--sc-purple); color: #fff; border-radius: var(--r-pill); padding: 0 16px; }
-    .hcall :global(.ico) { color: #fff; }
+    .hcall { background: var(--sc-purple); color: var(--on-fill); border-radius: var(--r-pill); padding: 0 16px; }
+    .hcall :global(.ico) { color: var(--on-fill); }
     .hcall-num { display: none; }
     .hcall-word { display: inline; }
   }

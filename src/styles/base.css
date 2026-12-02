@@ -7,6 +7,7 @@
   --wa-green: #25d366; /* WhatsApp brand green (demo) — WhatsApp buttons only */
   --wa-ink: #073b1e;   /* text on WhatsApp green (demo) */
   --lav: var(--tint-brand); /* demo's lavender section band, from the brand tint */
+  --on-fill: var(--toast-fg); /* white text on a --sc-purple fill (token value #FFFFFF) */
   --wrap: 1200px;
   --header-h: 64px;
 }
@@ -65,7 +66,7 @@ a:hover { text-decoration-thickness: 2px; }
   padding: 0 18px;
   border-radius: var(--r-pill);
   background: var(--sc-purple);
-  color: #fff;
+  color: var(--on-fill);
   font-weight: 700;
   text-decoration: none;
 }

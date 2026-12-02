@@ -56,6 +56,18 @@ const CASES: [string, (d: string) => void, RegExp][] = [
   ['consent not a boolean', (d) => patchJson(d, 'doctors/sample-name.json', (o) => (o.consent = 'yes')), /consent/],
   ['unknown field (typo)', (d) => patchJson(d, 'doctors/sample-name.json', (o) => (o.qualification = 'MBBS')), /qualification/],
   ['news link not https', (d) => patchJson(d, 'news/sample-news.json', (o) => (o.url = 'http://news.example.test/a')), /url/],
+  ['photo from another host (protocol-relative)', (d) => patchJson(d, 'doctors/sample-name.json', (o) => (o.photo = '//cdn.other.test/x.jpg')), /photo/],
+  ['photo path with ..', (d) => patchJson(d, 'doctors/sample-name.json', (o) => (o.photo = '/../x.jpg')), /photo/],
+  ['impossible date (31 Feb)', (d) => patchJson(d, 'doctors/sample-name.json', (o) => (o.checkedOn = '2026-02-31')), /checkedOn/],
+  ['impossible news date (month 13)', (d) => patchJson(d, 'news/sample-news.json', (o) => (o.date = '2026-13')), /date/],
+  ['slug does not match the file name', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.slug = 'other-town')), /file name/],
+  ['clinic slug that is a site page', (d) => {
+    patchJson(d, 'clinics/sample-town.json', (o) => (o.slug = 'about'));
+    cpSync(path.join(d, 'clinics/sample-town.json'), path.join(d, 'clinics/about.json'));
+    rmSync(path.join(d, 'clinics/sample-town.json'));
+  }, /reserved/],
+  ['same doctor twice in a clinic', (d) => patchJson(d, 'clinics/sample-town.json', (o) => o.doctors.push('sample-name')), /doctors/],
+  ['overlapping hours on one day', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.hours.mon = [{ open: '09:00', close: '13:00' }, { open: '12:00', close: '15:00' }])), /hours/],
 ];
 
 for (const [name, edit, expected] of CASES) {

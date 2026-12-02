@@ -3,6 +3,7 @@
 import { z } from 'astro/zod';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
+import { headerNav, footerColumns } from '../data/nav.ts';
 
 // ---- building blocks ----
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug: lower-case words joined by "-"');
@@ -10,10 +11,15 @@ const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug: lower-case wo
 export const phone = z.string().regex(/^[1-9]\d{9}$/, 'phone: 10 digits, digits only (no +91, spaces or leading 0)');
 /** whole rupees */
 export const price = z.number().int('price: whole rupees (integer)').nonnegative('price: 0 or more');
+/** true only for a real calendar date (Date.parse would roll 31 Feb over to 3 Mar) */
+const realDate = (y: number, m: number, d = 1) => {
+  const t = new Date(Date.UTC(y, m - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+};
 const isoDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'date: YYYY-MM-DD')
-  .refine((s) => !Number.isNaN(Date.parse(`${s}T00:00:00Z`)), 'date: not a real date');
+  .refine((s) => realDate(...(s.split('-').map(Number) as [number, number, number])), 'date: not a real date');
 const text = z.string().trim().min(1, 'required');
 const httpsUrl = z.url().refine((u) => u.startsWith('https://'), 'url: must start with https://');
 /** where the fact came from, and when someone last checked it */
@@ -26,7 +32,13 @@ const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'hours: time as HH:MM
 const slot = z.object({ open: time, close: time }).strict().refine((s) => s.open < s.close, 'hours: close must be after open');
 export const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 export type Day = (typeof DAYS)[number];
-const week = z.object(Object.fromEntries(DAYS.map((d) => [d, z.array(slot)])) as Record<Day, z.ZodArray<typeof slot>>).strict();
+/** slots in time order and not overlapping */
+const daySlots = z.array(slot).refine(
+  (list) => list.every((s, i) => i === 0 || list[i - 1].close <= s.open),
+  'hours: slots must be in time order and must not overlap',
+);
+const week = z.object(Object.fromEntries(DAYS.map((d) => [d, daySlots])) as Record<Day, typeof daySlots>).strict();
+const uniqueSlugs = z.array(slug).refine((a) => new Set(a).size === a.length, 'listed twice');
 
 // ---- collections ----
 export const clinicSchema = z
@@ -42,8 +54,8 @@ export const clinicSchema = z
     /** clinic's own number if it has one; otherwise the booking line is used */
     phone: phone.optional(),
     hours: week,
-    doctors: z.array(slug).default([]),
-    dietitians: z.array(slug).default([]),
+    doctors: uniqueSlugs.default([]),
+    dietitians: uniqueSlugs.default([]),
     ...provenance,
   })
   .strict()
@@ -59,7 +71,8 @@ const personFields = {
   qualifications: z.string().trim().default(''),
   registrationNo: z.string().trim().default(''),
   /** site path of a consented photo, e.g. /img/doctors/x.jpg */
-  photo: z.string().regex(/^\/[\w/.-]+\.(jpe?g|png|webp|avif)$/i, 'photo: site path to a .jpg/.png/.webp/.avif').optional(),
+  // our own site path only: no "//other-host", no ".."
+  photo: z.string().regex(/^\/(?!\/)(?!.*\.\.)[\w/.-]+\.(jpe?g|png|webp|avif)$/i, 'photo: site path to a .jpg/.png/.webp/.avif on this site').optional(),
   languages: z.array(text).default([]),
   /** page and card are shown ONLY when true (written consent on file) */
   consent: z.boolean().default(false),
@@ -84,7 +97,10 @@ export const newsSchema = z
     slug,
     outlet: text,
     /** YYYY-MM or YYYY-MM-DD */
-    date: z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/, 'date: YYYY-MM or YYYY-MM-DD'),
+    date: z
+      .string()
+      .regex(/^\d{4}-\d{2}(-\d{2})?$/, 'date: YYYY-MM or YYYY-MM-DD')
+      .refine((s) => realDate(...(s.split('-').map(Number) as [number, number, number?])), 'date: not a real date'),
     kind: text,
     /** our own one-line summary */
     summary: text,
@@ -132,7 +148,13 @@ export function loadDir(root: string): RawData {
   return out;
 }
 
-/** Field rules + unique slugs + references that must exist. */
+/** Page names a clinic slug may not take (a clinic page lives at /<slug>.html, next to these). */
+export const RESERVED_SLUGS = new Set([
+  'index', '404', 'components', 'robots', 'sitemap', 'sitemap-index', 'sitemap-0', 'doctors', 'dietitians', 'news',
+  ...[...headerNav, ...footerColumns.flatMap((c) => c.links)].map((l) => l.href.replace(/^\//, '').replace(/\.html.*$/, '')),
+]);
+
+/** Field rules + slug = file name + unique slugs + reserved names + references that must exist. */
 export function validateData(raw: RawData) {
   const errors: string[] = [];
   const data = { clinics: [] as Clinic[], doctors: [] as Doctor[], dietitians: [] as Dietitian[], programmes: [] as Programme[], news: [] as News[] };
@@ -153,6 +175,8 @@ export function validateData(raw: RawData) {
         continue;
       }
       const entry = r.data as { slug: string };
+      if (path.basename(file) !== `${entry.slug}.json`) errors.push(`${file}: file name must be the slug ("${entry.slug}.json")`);
+      if (name === 'clinics' && RESERVED_SLUGS.has(entry.slug)) errors.push(`${file}: slug "${entry.slug}" is reserved (a site page already uses /${entry.slug}.html)`);
       if (seen.has(entry.slug)) errors.push(`${file}: duplicate slug "${entry.slug}" (also in ${seen.get(entry.slug)})`);
       else seen.set(entry.slug, file);
       (data[name] as unknown[]).push(entry);

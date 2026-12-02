@@ -44,13 +44,16 @@ function isEmpty(v: unknown): boolean {
   return false;
 }
 
-const FORBIDDEN = /rating|review/i;
-/** Throws if a block has an empty value or any rating/review field. Used by Seo before output. */
+// ratings and reviews are never published (keys or types); lastReviewed / reviewedBy are fine
+const FORBIDDEN_KEYS = /^(aggregateRating|review|reviews|reviewRating|rating|ratingValue|bestRating|worstRating|ratingCount|reviewCount)$/i;
+const FORBIDDEN_TYPES = /^(AggregateRating|Rating|Review|EmployerAggregateRating|CriticReview|UserReview)$/;
+/** Throws if a block has an empty value or any rating/review field or type. Used by Seo before output. */
 export function assertNoEmptyOrRatings(block: unknown, where = '$'): void {
   if (Array.isArray(block)) return block.forEach((b, i) => assertNoEmptyOrRatings(b, `${where}[${i}]`));
   if (block && typeof block === 'object') {
     for (const [k, v] of Object.entries(block)) {
-      if (FORBIDDEN.test(k)) throw new Error(`JSON-LD must not contain ratings or reviews: ${where}.${k}`);
+      if (FORBIDDEN_KEYS.test(k)) throw new Error(`JSON-LD must not contain ratings or reviews: ${where}.${k}`);
+      if (k === '@type' && typeof v === 'string' && FORBIDDEN_TYPES.test(v)) throw new Error(`JSON-LD must not contain ratings or reviews: ${where} is a ${v}`);
       if (isEmpty(v)) throw new Error(`JSON-LD has an empty value at ${where}.${k}`);
       assertNoEmptyOrRatings(v, `${where}.${k}`);
     }

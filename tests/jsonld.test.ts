@@ -67,3 +67,9 @@ test('physician, faqPage, article, breadcrumbList have @context and @type', () =
   assert.equal(b.itemListElement[1].item, 'https://sugarcareclinics.com/clinics.html');
   for (const x of [p, f, a, b]) assert.equal(x['@context'], 'https://schema.org');
 });
+
+test('rating/review guard looks at @type too, and allows medical review fields', () => {
+  assert.throws(() => assertNoEmptyOrRatings({ '@type': 'MedicalClinic', subjectOf: { '@type': 'AggregateRating', ratingValue: 5 } }), /rating|review/i);
+  assert.throws(() => assertNoEmptyOrRatings({ '@type': 'WebPage', about: { '@type': 'Review', name: 'x' } }), /rating|review/i);
+  assert.doesNotThrow(() => assertNoEmptyOrRatings({ '@type': 'MedicalWebPage', lastReviewed: '2026-12-01', reviewedBy: { '@type': 'Person', name: 'Dr. Sample Name' } }));
+});

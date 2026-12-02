@@ -14,9 +14,10 @@ export function tooSmall(page: Page): Promise<string[]> {
         (el as HTMLElement).checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) !== false;
     };
     const label = (el: Element) => ((el as HTMLElement).innerText || el.getAttribute('aria-label') || '').trim().slice(0, 40);
-    const taps = [...document.querySelectorAll('a[href], button, summary, [role="button"], input, select, textarea')]
+    // every line box counts: a link that wraps onto two 27px lines is two small targets, not one 54px one
+    const taps = [...document.querySelectorAll('a[href], button, summary, [role="button"], input, select, textarea, label, [tabindex]:not([tabindex="-1"])')]
       .filter(visible)
-      .map((el) => ({ el, r: el.getBoundingClientRect() }))
+      .flatMap((el) => [...el.getClientRects()].filter((r) => r.width > 1 && r.height > 1).map((r) => ({ el, r })))
       .filter(({ r }) => r.width < 44 || r.height < 44)
       .map(({ el, r }) => `tap ${Math.round(r.width)}×${Math.round(r.height)}: <${el.tagName.toLowerCase()} class="${el.getAttribute('class') ?? ''}"> ${label(el)}`);
     const allowed = (el: Element | null): boolean => {

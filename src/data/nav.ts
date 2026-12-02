@@ -1,7 +1,7 @@
 // Header and footer links — labels copied from the demo (v16).
 // Paths follow the live site's name.html addresses. Pages that do not exist yet are
 // listed in tests/pending-links.txt (the link check fails on any other broken link).
-import { flags, type Flag } from './flags';
+import { flags, type Flag } from './flags.ts';
 
 export interface NavLink {
   label: string;

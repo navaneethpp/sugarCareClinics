@@ -68,7 +68,8 @@ test('JSON-LD on every page parses, has @context/@type, no empty values, no rati
           if (Array.isArray(v)) { expect(v.length, `${file} ${at} empty array`).toBeGreaterThan(0); v.forEach((x, i) => walk(x, `${at}[${i}]`)); return; }
           if (v && typeof v === 'object') {
             for (const [k, x] of Object.entries(v)) {
-              expect(k, `${file} ${at}.${k}`).not.toMatch(/rating|review/i);
+              expect(k, `${file} ${at}.${k}`).not.toMatch(/^(aggregateRating|review|reviews|reviewRating|rating|ratingValue|ratingCount|reviewCount)$/i);
+              if (k === '@type') expect(x, `${file} ${at} @type`).not.toMatch(/^(AggregateRating|Rating|Review|CriticReview|UserReview)$/);
               walk(x, `${at}.${k}`);
             }
             return;
