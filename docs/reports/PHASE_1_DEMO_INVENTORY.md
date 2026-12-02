@@ -66,3 +66,36 @@ Each item: what the demo does → what Phase 1 builds. Status is filled in at th
 | C10 | DRAFT label `.draft` amber pill; `.warnbox` amber box with info icon | Notice (amber) |
 | C11 | CTA rows `.cta` (button group) and `.callline` (phone icon + number + small note) | CtaStrip |
 | C12 | WhatsApp texts: "Hi, I want to book a visit at SugarCARE <town>." · "Hi, I want to book an online consultation." · "Hi, I want to book a visit with <doctor> at SugarCARE." | same texts |
+
+## Result at the end of Phase 1 (B26, item by item)
+
+**Same as the demo (✅):** G1, G3, G4, G5 (lavender from the brand tint), G6, H1, H2 (same logo file), H3 labels, H5
+(number + icon; icon-only round button 601–1039px), F1, F2, F3 text, F4, F5–F7 labels and order, F8, F10 disclaimer sentence,
+F12, W1, W2, C2, C3, C5, C6, C8, C9, C11, C12.
+
+**Different (≠) and why:**
+| # | Difference | Why |
+|---|---|---|
+| G2 | heading letter-spacing −0.015em (demo −0.025em) | brand rule in the Phase 1 prompt / sugarcare-design skill |
+| G7 | icon stroke 1.5px (demo 1.6px) | brand rule |
+| G8 | focus offset 2px (demo 3px) | brand rule |
+| G9 | no dark theme; EN/മല toggle not rendered | light only; `malayalam` flag OFF |
+| H2 | logo 44px tall (demo 38/32/28px) | brand minimum 44px |
+| H3 | "Check your report" not rendered | `reportCheck` flag OFF |
+| H5 | phone "Call" pill is purple (demo orange) | orange is never a fill |
+| H6 | "Book a visit" purple (demo orange); goes to WhatsApp with "Hi, I want to book a visit at SugarCARE." (demo: clinic list); WhatsApp icon added | brand rule; prompt; UX pass B1 (label must show it opens WhatsApp) |
+| H7 | NEW 44px menu button + full-screen menu panel below 1040px (demo has no phone nav) | prompt |
+| F3 | WhatsApp number and email are links (demo plain text) | tap targets; useful on phones |
+| F5 | "GLP-1 care" and "Check your report" not rendered | `glp1` / `reportCheck` flags OFF |
+| F5–F7 | footer links 44px tall (demo ~24px rows) → footer is longer on phones | 44px tap rule |
+| F7 | "Cookie settings" goes to /cookies.html#settings (demo opens a cookie dialog) | no cookies beyond needed ones yet, so no dialog; question for Jithin |
+| F9 | CIN / GSTIN / registered office line not shown | all empty — never "to add" |
+| F10 | pharmacy licence part not shown | empty |
+| F11 | "Design demo with sample content…" line removed | not for the real site |
+| W3 | phone-only call FAB not built | not asked for; header has Call on every page |
+| C1 | buttons 48 / 44px (demo 52px); no orange "Book" button | prompt sizes; brand rule |
+| C4 | chip text 14px (demo 13px), icon + word on status chips | 14px rule; colour never alone |
+| C7 | clinic card actions labelled "Call · Chat on WhatsApp · Get directions" (demo "Call · WhatsApp · Directions"), wrap to two rows on phones; adds "Open today …"/"Closed today" and "See all opening hours"; online card has no third "Video" button (it duplicated WhatsApp) | prompt wording; prompt asks for today's hours |
+| C8 | adds "View profile"; card shown only when consent is true | prompt |
+| C10 | Notice is a box with icon and optional label (demo had a pill + a box) | one component for both uses |
+| — | heading/eyebrow: SectionHeading has an optional eyebrow (demo headings have none) | prompt |
