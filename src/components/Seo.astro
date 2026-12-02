@@ -1,0 +1,50 @@
+---
+// SEO head for every page. description is REQUIRED — a page without one fails the build.
+import { site } from '../data/site';
+import { SITE_LIVE, ROBOTS_META } from '../lib/site-live';
+import { assertNoEmptyOrRatings } from '../lib/jsonld';
+
+export interface SeoProps {
+  /** page name, e.g. "Clinics" → "Clinics | SugarCARE Clinics". Leave out on the home page. */
+  title?: string;
+  /** required, 50–160 characters is best */
+  description: string;
+  /** set on pages that must never be indexed (404, gallery) */
+  noindex?: boolean;
+  /** the 404 page: no canonical, always noindex */
+  notFound?: boolean;
+  /** JSON-LD blocks built with src/lib/jsonld.ts */
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { title, description, noindex = false, notFound = false, jsonLd = [] } = Astro.props as SeoProps;
+const page = Astro.url.pathname;
+
+if (!description || !description.trim()) {
+  throw new Error(`[seo] ${page}: description is required (pass description="…" to the layout)`);
+}
+const isHome = page === '/' || page === '/index.html' || page === '/index';
+if (!isHome && !notFound && !title) throw new Error(`[seo] ${page}: title is required on every page except home`);
+
+const fullTitle = isHome ? site.homeTitle : `${title} | ${site.brand}`;
+// canonical = https://sugarcareclinics.com/<name>.html (home = /)
+const name = page.replace(/\/+$/, '').replace(/\.html$/, '');
+const canonical = isHome ? `${site.url}/` : `${site.url}${name}.html`;
+const robots = !SITE_LIVE || noindex || notFound ? ROBOTS_META : null;
+
+jsonLd.forEach((b, i) => assertNoEmptyOrRatings(b, `${page} jsonLd[${i}]`));
+---
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{!notFound && <link rel="canonical" href={canonical} />}
+{robots && <meta name="robots" content={robots} />}
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.brand} />
+<meta property="og:locale" content="en_IN" />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+{!notFound && <meta property="og:url" content={canonical} />}
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+{jsonLd.map((b) => <script type="application/ld+json" set:html={JSON.stringify(b).replace(/</g, '\\u003c')} />)}

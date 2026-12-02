@@ -1,0 +1,116 @@
+/* SugarCARE website — base styles (light mode only).
+   Colours come from tokens.css (copied verbatim from design-source). The only colours
+   NOT from tokens are WhatsApp's own green/ink for the WhatsApp button (as in the demo). */
+
+:root {
+  color-scheme: light;
+  --wa-green: #25d366; /* WhatsApp brand green (demo) — WhatsApp buttons only */
+  --wa-ink: #073b1e;   /* text on WhatsApp green (demo) */
+  --lav: var(--tint-brand); /* demo's lavender section band, from the brand tint */
+  --wrap: 1200px;
+  --header-h: 64px;
+}
+
+/* ---- reset ---- */
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 12px); }
+body {
+  margin: 0;
+  background: var(--sc-surface);
+  color: var(--sc-ink);
+  font: 17px/1.6 var(--font);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+ul[role='list'], ol[role='list'] { list-style: none; padding: 0; margin: 0; }
+
+/* ---- type (demo sizes; brand letter-spacing) ---- */
+h1, h2, h3, h4 { margin: 0 0 14px; line-height: 1.06; letter-spacing: -0.015em; text-wrap: balance; color: var(--sc-ink); }
+h1 { font-size: clamp(42px, 6.6vw, 72px); font-weight: 800; }
+h2 { font-size: clamp(32px, 4.4vw, 52px); font-weight: 800; }
+h3 { font-size: 20px; font-weight: 700; line-height: 1.25; }
+h4 { font-size: 17px; font-weight: 700; line-height: 1.3; }
+p { margin: 0 0 14px; max-width: 60ch; }
+.muted { color: var(--sc-muted); }
+.fine { color: var(--sc-faint); font-size: 14px; }
+.big { font-size: 20px; }
+.eyebrow {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--brand-fg);
+}
+
+/* ---- links + focus ---- */
+a { color: var(--brand-fg); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--brand-fg); outline-offset: 2px; }
+:focus:not(:focus-visible) { outline: none; }
+
+/* ---- skip link: hidden until focused, then a 44px pill ---- */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -100px;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--r-pill);
+  background: var(--sc-purple);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus { top: 10px; }
+main:focus { outline: none; }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- layout ---- */
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 20px; }
+.blk { padding: 88px 0; }
+.blk-lav { background: var(--lav); }
+@media (max-width: 600px) { .blk { padding: 64px 0; } }
+
+/* ---- signature rule + wordmark: the ONLY places orange is allowed ---- */
+.sc-rule { border: 0; border-top: 2.5px solid var(--sc-orange); margin: 20px 0; }
+.sc-rule-short { border: 0; border-top: 2.5px solid var(--sc-orange); width: 44px; margin: 0 0 18px; }
+.sc-brand { color: var(--sc-ink); font-weight: 800; letter-spacing: -0.02em; }
+.sc-brand > span { color: var(--sc-orange); }
+
+/* ---- icons: Lucide-style line icons ---- */
+.ico {
+  width: 20px; height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

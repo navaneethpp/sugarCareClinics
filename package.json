@@ -12,14 +12,16 @@
     "preview": "astro preview --port 4322 --ignore-lock",
     "astro": "astro",
     "urlmap": "node scripts/crawl-live-urls.mjs",
-    "test": "node --test tests/*.test.mjs && playwright test && node scripts/check-links.mjs",
+    "test": "npm run test:unit && playwright test && node scripts/check-links.mjs",
     "test:quick": "playwright test --project=mobile-390",
     "links": "npm run build && node scripts/check-links.mjs",
     "lh": "npm run build && node scripts/lighthouse.mjs",
-    "test:unit": "node --test tests/*.test.mjs"
+    "test:unit": "node --test tests/*.test.mjs tests/*.test.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
+    "@fontsource/noto-sans-malayalam": "^5.3.0",
+    "@fontsource/plus-jakarta-sans": "^5.3.0",
     "astro": "^7.4.14"
   },
   "devDependencies": {

@@ -1,9 +1,14 @@
 ---
-import Base from '../layouts/Base.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+import { organization } from '../lib/jsonld';
 ---
 
-<Base title="SugarCARE Clinics">
-  <main>
-    <h1>SugarCARE Clinics — new website, under construction</h1>
-  </main>
-</Base>
+<BaseLayout description={site.homeDescription} jsonLd={[organization(site)]}>
+  <section class="blk">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h1>SugarCARE Clinics — new website, under construction</h1>
+    </div>
+  </section>
+</BaseLayout>
