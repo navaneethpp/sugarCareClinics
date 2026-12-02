@@ -45,7 +45,7 @@ const hasAnyHours = DAY_NAMES.some(([d]) => (clinic.hours?.[d] ?? []).length > 0
   )}
   {!online && hasAnyHours && (
     <details class="cc-week">
-      <summary>All opening hours</summary>
+      <summary>See all opening hours</summary>
       <dl>
         {DAY_NAMES.map(([d, n]) => (
           <div><dt>{n}</dt><dd>{(clinic.hours?.[d] ?? []).length ? formatSlots(clinic.hours![d]!) : 'Closed'}</dd></div>

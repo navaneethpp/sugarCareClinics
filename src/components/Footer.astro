@@ -33,11 +33,11 @@ const columns = footerColumns.map((c) => ({ ...c, links: visible(c.links) }));
         </ul>
         <div class="social" aria-label="SugarCARE on social media" role="group">
           {site.social.map((s) => (
-            <a href={s.url} rel="noopener" target="_blank" aria-label={`SugarCARE on ${s.name}`}>
+            <a href={s.url} rel="noopener" target="_blank" aria-label={`SugarCARE on ${s.name} (opens in a new tab)`}>
               <Icon name={socialIcon[s.name]} />
             </a>
           ))}
-          <a href={waHref(site.whatsapp.digits)} rel="noopener" target="_blank" aria-label="Chat with SugarCARE on WhatsApp">
+          <a href={waHref(site.whatsapp.digits)} rel="noopener" target="_blank" aria-label="Chat with SugarCARE on WhatsApp (opens in a new tab)">
             <Icon name="whatsapp" />
           </a>
         </div>

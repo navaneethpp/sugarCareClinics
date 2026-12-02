@@ -48,7 +48,7 @@ test('section heading: eyebrow, h2 and the 44px orange short rule', async ({ pag
 
 test('clinic card: today\'s hours, three actions, and "Closed today" when there are no hours', async ({ page }) => {
   const open = page.locator('#g-clinic [data-state="open"] .clinic-card');
-  await expect(open.locator('.cc-today')).toHaveText('Today 9 am – 1 pm, 3 pm – 6:30 pm');
+  await expect(open.locator('.cc-today')).toHaveText('Open today 9 am – 1 pm, 3 pm – 6:30 pm');
   await expect(open.locator('a', { hasText: 'Call' })).toHaveAttribute('href', 'tel:+917994884799');
   await expect(open.locator('a', { hasText: 'Chat on WhatsApp' })).toHaveAttribute(
     'href', 'https://wa.me/919292025379?text=Hi%2C%20I%20want%20to%20book%20a%20visit%20at%20SugarCARE%20Sample%20Town.');
@@ -65,7 +65,7 @@ test('clinic card: today\'s hours, three actions, and "Closed today" when there 
 test('clinic card without a fixed day picks today in India time (browser script)', async ({ page }) => {
   const live = page.locator('#g-clinic [data-state="live"] .cc-today');
   await expect(live).toBeVisible();
-  await expect(live).toHaveText(/^(Today .+|Closed today)$/);
+  await expect(live).toHaveText(/^(Open today .+|Closed today)$/);
 });
 
 test('doctor card: initials when there is no photo; nothing when consent is false', async ({ page }) => {

@@ -36,7 +36,7 @@ const isCurrent = (href: string) => current === href || current === href.replace
         <span class="hcall-num">{callText}</span>
         <span class="hcall-word" aria-hidden="true">Call</span>
       </a>
-      <a class="btn btn-primary btn-sm btn-book" href={bookHref} rel="noopener">Book a visit</a>
+      <a class="btn btn-primary btn-sm btn-book" href={bookHref} rel="noopener" aria-label="Book a visit on WhatsApp"><Icon name="whatsapp" />Book a visit</a>
       <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-panel">
         <Icon name="menu" size={24} />
         <span class="sr-only">Menu</span>
@@ -62,7 +62,7 @@ const isCurrent = (href: string) => current === href || current === href.replace
       ))}
     </nav>
     <div class="menu-actions">
-      <a class="btn btn-primary" href={bookHref} rel="noopener">Book a visit</a>
+      <a class="btn btn-primary menu-book" href={bookHref} rel="noopener" aria-label="Book a visit on WhatsApp"><Icon name="whatsapp" />Book a visit</a>
       <a class="btn btn-secondary" href={callHref}><Icon name="phone" />Call {callText}</a>
     </div>
   </dialog>
@@ -98,8 +98,21 @@ const isCurrent = (href: string) => current === href || current === href.replace
     btn.addEventListener('click', open);
     closeBtn.addEventListener('click', () => panel.close());
     panel.addEventListener('click', (e) => {
-      if (e.target === panel) panel.close(); // tap on the backdrop
-      if ((e.target as Element).closest('a')) leaving = true;
+      if (e.target === panel) return panel.close(); // tap on the backdrop
+      const a = (e.target as Element).closest('a');
+      if (!a) return;
+      // Following a link: first drop the history entry the menu added, then go — so one Back
+      // from the next page returns here. tel:/mailto: links don't leave the page: leave them alone.
+      const plain = !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && !a.target && /^https?:/.test(a.href);
+      if (!plain || !history.state?.scMenu) return;
+      e.preventDefault();
+      leaving = true;
+      panel.close();
+      let gone = false;
+      const go = () => { if (!gone) { gone = true; location.assign(a.href); } };
+      window.addEventListener('popstate', go, { once: true });
+      history.back();
+      setTimeout(go, 500); // in case popstate never fires
     });
     window.addEventListener('popstate', () => {
       if (panel.open) panel.close();

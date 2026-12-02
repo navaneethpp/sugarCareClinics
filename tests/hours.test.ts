@@ -18,7 +18,7 @@ test('formatSlots: one or more slots, en dash between open and close', () => {
 
 test('todayLine: hours for that day, or "Closed today"', () => {
   const hours = { mon: [{ open: '09:00', close: '13:00' }], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] };
-  assert.equal(todayLine(hours, 'mon'), 'Today 9 am – 1 pm');
+  assert.equal(todayLine(hours, 'mon'), 'Open today 9 am – 1 pm');
   assert.equal(todayLine(hours, 'tue'), 'Closed today');
   assert.equal(todayLine(undefined, 'tue'), 'Closed today');
 });

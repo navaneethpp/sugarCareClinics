@@ -131,6 +131,28 @@ test.describe('menu (phone)', () => {
     await expect(panel).toBeHidden();
     await expect(page).toHaveURL(/\/$/);
   });
+
+  test('following a menu link leaves no extra history entry: one Back returns to the page', async ({ page }) => {
+    await open(page, '/');
+    const before = await page.evaluate(() => history.length);
+    await page.locator('button.menu-btn').tap();
+    await page.locator('#menu-panel nav a', { hasText: 'Clinics' }).tap();
+    await page.waitForURL(/clinics\.html$/);
+    expect(await page.evaluate(() => history.length)).toBe(before + 1);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    expect(await page.evaluate(() => history.state?.scMenu ?? null)).toBeNull();
+    await expect(page.locator('#menu-panel')).toBeHidden();
+  });
+
+  test('Book a visit says it opens WhatsApp (icon + accessible name)', async ({ page }) => {
+    await open(page, '/');
+    await page.locator('button.menu-btn').tap();
+    const book = page.locator('#menu-panel a.menu-book');
+    await expect(book).toBeVisible();
+    await expect(book.locator('svg')).toHaveCount(1);
+    await expect(book).toHaveAccessibleName('Book a visit on WhatsApp');
+  });
 });
 
 test.describe('sizes', () => {

@@ -19,7 +19,7 @@ export function formatSlots(slots: Slot[]): string {
 
 export function todayLine(hours: Week | undefined, day: Day): string {
   const slots = hours?.[day] ?? [];
-  return slots.length ? `Today ${formatSlots(slots)}` : 'Closed today';
+  return slots.length ? `Open today ${formatSlots(slots)}` : 'Closed today';
 }
 
 const SHORT: Record<string, Day> = { Mon: 'mon', Tue: 'tue', Wed: 'wed', Thu: 'thu', Fri: 'fri', Sat: 'sat', Sun: 'sun' };
