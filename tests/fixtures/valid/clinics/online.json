@@ -1,0 +1,10 @@
+{
+  "slug": "online",
+  "name": "Online consultation",
+  "town": "Online",
+  "type": "online",
+  "hours": { "mon": [], "tue": [], "wed": [], "thu": [], "fri": [], "sat": [], "sun": [] },
+  "doctors": ["sample-name"],
+  "source": "Test fixture — made-up data",
+  "checkedOn": "2026-12-02"
+}

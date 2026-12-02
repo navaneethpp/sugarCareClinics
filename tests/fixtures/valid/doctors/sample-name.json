@@ -1,0 +1,9 @@
+{
+  "slug": "sample-name",
+  "name": "Dr. Sample Name",
+  "role": "Physician",
+  "qualifications": "MBBS",
+  "consent": false,
+  "source": "Test fixture — made-up data",
+  "checkedOn": "2026-12-02"
+}
