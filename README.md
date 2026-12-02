@@ -21,9 +21,13 @@ npx playwright install chromium   # once, project test browser
 | `npm run preview` | serve `dist/` → http://localhost:4322 |
 | `npm test` | unit tests, build, Playwright (390 + 1440), link check |
 | `npm run test:quick` | build + Playwright at 390 only |
-| `npm run links` | check every link in `dist/` |
+| `npm run test:unit` | unit tests only (crawler + link-checker helpers) |
+| `npm run links` | build, then check every link in `dist/` (and noindex on every page while not live) |
 | `npm run urlmap` | re-crawl the live site (GET only) → `docs/url-map.csv` |
 | `npm run lh` | Lighthouse (mobile) of the preview home page → `docs/lighthouse/` |
+| `node scripts/screenshots.mjs <name>` | light screenshots at 390 + 1440 → `docs/shots/<name>/` (build first) |
+
+`STRICT_URL_MAP=1 npm test` also fails while any live address marked "keep" is not built yet (turned on in Phase 5).
 
 ## Ports
 - 4321 — dev server

@@ -46,13 +46,19 @@ test.describe('home page', () => {
     await expect(page).toHaveTitle(/SugarCARE/);
   });
 
-  test('is hidden from search engines while PUBLIC_SITE_LIVE is false', async ({ page, request }) => {
-    test.skip(SITE_LIVE, 'site is live: noindex is expected to be absent');
+  test('search-engine switch: hidden while PUBLIC_SITE_LIVE is off, indexable when on', async ({ page, request }) => {
     await page.goto('/');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
     const robots = await request.get('/robots.txt');
     expect(robots.status()).toBe(200);
-    expect(await robots.text()).toMatch(/^Disallow: \/\s*$/m);
+    const txt = await robots.text();
+    if (SITE_LIVE) {
+      await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+      expect(txt).not.toMatch(/^Disallow: \/\s*$/m);
+      expect(txt).toMatch(/^Sitemap: https:\/\/sugarcareclinics\.com\/sitemap-index\.xml$/m);
+    } else {
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+      expect(txt).toMatch(/^Disallow: \/\s*$/m);
+    }
   });
 
   test('has no sideways scroll', async ({ page }) => {
@@ -75,7 +81,8 @@ test.describe('404 page', () => {
     const res = await page.goto('/this-page-does-not-exist.html');
     expect(res?.status()).toBe(404);
     await expect(page.locator('h1')).toHaveText('Page not found');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', SITE_LIVE ? /.*/ : 'noindex, nofollow');
+    if (SITE_LIVE) await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+    else await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
   });
 
   test('axe: 0 serious or critical issues', async ({ page }) => {

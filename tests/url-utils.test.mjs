@@ -95,3 +95,9 @@ test('classifyPath: html pages and pdfs are crawled; images, css, js are skipped
     assert.equal(classifyPath(p), 'skip', p);
   }
 });
+
+test('same-site check rejects explicit non-default ports', () => {
+  assert.equal(isSameSite('http://sugarcareclinics.com:22/'), false);
+  assert.equal(isSameSite('https://sugarcareclinics.com:8443/x.html'), false);
+  assert.equal(isSameSite('https://sugarcareclinics.com:443/x.html'), true); // default port is dropped by URL
+});

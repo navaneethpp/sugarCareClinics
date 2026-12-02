@@ -32,17 +32,20 @@ no code from the old website and nothing from DM Pro.
 | `npm run dev` | dev server on port 4321 |
 | `npm run build` | static build into `dist/` |
 | `npm run preview` | serve `dist/` on port 4322 |
-| `npm test` | unit tests + build + Playwright (both sizes) + link check |
+| `npm test` | unit tests + build + Playwright (both sizes) + link check + noindex-on-every-page check |
 | `npm run test:quick` | build + Playwright mobile-390 only |
-| `npm run links` | link check of `dist/` |
-| `npm run urlmap` | re-crawl the live site → `docs/url-map.csv` (GET only, slow, polite) |
+| `npm run links` | builds, then checks every internal link in `dist/` and (while not live) that every page has noindex |
+| `npm run urlmap` | re-crawl the live site → `docs/url-map.csv` (GET only, 1 req/s, 15 s timeout, 1 retry, max 300 URLs, ~3 min). On a STOP the committed CSV is left unchanged and the reason goes to `docs/url-map-STOPPED.md` |
 | `npm run lh` | Lighthouse (mobile) on the preview home page → `docs/lighthouse/` |
 | `npm run test:unit` | `node:test` unit tests only (crawler + link-checker helpers) |
 | `node scripts/screenshots.mjs <build>` | light screenshots at 390 + 1440 → `docs/shots/<build>/` (build first) |
 
+`STRICT_URL_MAP=1 npm test` makes the url-map check fail while any "keep" address is not built (off until Phase 5).
+Ports are strict: if 4321/4322 is taken, the server fails instead of moving to another port.
+
 **Astro 7 + agents:** when Astro detects an AI agent, `astro dev` / `astro preview` start as a
 *background* server and return at once (the lock lives in `.astro/`). For a foreground server you own,
-add `--ignore-lock` (Playwright, Lighthouse and the screenshot script already do). If you started a
+add `--ignore-lock` (`npm run dev`, `npm run preview`, Playwright, Lighthouse and the screenshot script already do). If you started a
 background one, stop it with `npx astro preview stop` / `npx astro dev stop` — only ever your own.
 
 ## Ports

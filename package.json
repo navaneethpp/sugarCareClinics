@@ -7,9 +7,9 @@
     "node": "^24.22.3"
   },
   "scripts": {
-    "dev": "astro dev --port 4321",
+    "dev": "astro dev --port 4321 --ignore-lock",
     "build": "astro build",
-    "preview": "astro preview --port 4322",
+    "preview": "astro preview --port 4322 --ignore-lock",
     "astro": "astro",
     "urlmap": "node scripts/crawl-live-urls.mjs",
     "test": "node --test tests/*.test.mjs && playwright test && node scripts/check-links.mjs",

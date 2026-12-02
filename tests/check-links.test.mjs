@@ -24,3 +24,22 @@ test('distCandidates maps an address to the files that could serve it', () => {
   assert.deepEqual(distCandidates('/docs/a.pdf'), ['docs/a.pdf']);
   assert.deepEqual(distCandidates('/blog/'), ['blog', 'blog.html', 'blog/index.html']);
 });
+
+test('internalPath does not crash on a malformed percent-escape', () => {
+  assert.equal(internalPath('/bad%zz.html', '/index.html'), '/bad%zz.html');
+});
+
+test('pagesMissingNoindex lists built pages without the noindex meta', async () => {
+  const { pagesMissingNoindex } = await import('../scripts/check-links.mjs');
+  const { mkdtemp, writeFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const path = await import('node:path');
+  const dir = await mkdtemp(path.join(tmpdir(), 'noindex-'));
+  try {
+    await writeFile(path.join(dir, 'index.html'), '<html><head><meta name="robots" content="noindex, nofollow"></head></html>');
+    await writeFile(path.join(dir, 'raw.html'), '<html><head><title>x</title></head></html>');
+    assert.deepEqual(await pagesMissingNoindex(dir), ['/raw.html']);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

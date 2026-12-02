@@ -40,12 +40,15 @@ if (await portInUse(PORT)) {
   process.exit(2);
 }
 const preview = spawn(path.join(ROOT, 'node_modules/.bin/astro'), ['preview', '--port', String(PORT), '--ignore-lock'], { cwd: ROOT, stdio: 'ignore' });
-const browser = await chromium.launch();
+let browser;
 try {
-  for (let i = 0; i < 120; i++) {
-    try { if ((await fetch(`${BASE}/`)).ok) break; } catch { /* starting */ }
-    await new Promise((r) => setTimeout(r, 250));
+  let up = false;
+  for (let i = 0; i < 120 && !up; i++) {
+    try { up = (await fetch(`${BASE}/`)).ok; } catch { /* starting */ }
+    if (!up) await new Promise((r) => setTimeout(r, 250));
   }
+  if (!up) throw new Error(`preview did not answer on ${BASE}/ within 30 s`);
+  browser = await chromium.launch();
   for (const size of SIZES) {
     const outDir = path.join(ROOT, 'docs/shots', build, size.dir);
     await mkdir(outDir, { recursive: true });
@@ -54,6 +57,8 @@ try {
     const steps = [`Screenshots: ${build}, ${size.viewport.width}×${size.viewport.height}, light mode, Chromium (Playwright).`, ''];
     for (const [n, s] of SHOTS.entries()) {
       const res = await page.goto(BASE + s.url);
+      const expected = s.url === '/' ? 200 : 404;
+      if (res?.status() !== expected) throw new Error(`${s.url} answered ${res?.status()}, expected ${expected}`);
       await page.waitForLoadState('networkidle');
       await page.screenshot({ path: path.join(outDir, s.file), fullPage: true });
       steps.push(`${n + 1}. Open ${s.url} (typed URL — no links to tap yet in Phase 0) → HTTP ${res?.status()} → ${s.file}: ${s.what}`);
@@ -63,6 +68,6 @@ try {
     await ctx.close();
   }
 } finally {
-  await browser.close();
+  await browser?.close();
   preview.kill('SIGTERM');
 }

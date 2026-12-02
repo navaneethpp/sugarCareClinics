@@ -14,6 +14,7 @@ export function isSameSite(url) {
     return false;
   }
   if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+  if (u.port !== '') return false; // only the default ports (URL drops :80 / :443)
   return SITE_HOSTS.has(u.hostname.toLowerCase());
 }
 

@@ -20,7 +20,29 @@ export function internalPath(href, pagePath) {
   if (!raw || raw.startsWith('#') || SKIP_SCHEMES.test(raw)) return null;
   const n = normalizeLink(raw, LOCAL_BASE + pagePath);
   if (!n) return null;
-  return decodeURIComponent(new URL(n.url).pathname);
+  const pathname = new URL(n.url).pathname;
+  try {
+    return decodeURIComponent(pathname);
+  } catch {
+    return pathname; // malformed %-escape: check the raw path (it will be reported as broken)
+  }
+}
+
+/** Built pages (site paths) that lack <meta name="robots" content="noindex, nofollow">. */
+export async function pagesMissingNoindex(distDir) {
+  const missing = [];
+  for (const file of (await walk(distDir)).filter((f) => f.endsWith('.html')).sort()) {
+    const html = await readFile(file, 'utf8');
+    const ok = (html.match(/<meta\b[^>]*>/gi) ?? []).some((t) => {
+      const a = parseAttrs(t);
+      return (a.name ?? '').toLowerCase() === 'robots' && /noindex/i.test(a.content ?? '') && /nofollow/i.test(a.content ?? '');
+    });
+    if (!ok) {
+      const rel = path.relative(distDir, file).split(path.sep).join('/');
+      missing.push(rel === 'index.html' ? '/' : `/${rel}`);
+    }
+  }
+  return missing;
 }
 
 /** Files in dist/ (relative) that could serve a site path. */
@@ -102,4 +124,16 @@ if (isMain) {
     process.exit(1);
   }
   console.log('link check passed: 0 broken');
+
+  // While the site is not live, EVERY built page must be hidden from search engines
+  // (catches pages that skip Base.astro, and raw .html files dropped into public/).
+  if (process.env.PUBLIC_SITE_LIVE !== 'true') {
+    const missing = await pagesMissingNoindex(distDir);
+    if (missing.length) {
+      for (const p of missing) console.error(`  NO NOINDEX  ${p}`);
+      console.error(`noindex check FAILED: ${missing.length} page(s) without noindex while PUBLIC_SITE_LIVE is off`);
+      process.exit(1);
+    }
+    console.log(`noindex check passed: all ${r.pages} pages carry noindex, nofollow`);
+  }
 }
