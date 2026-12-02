@@ -1,0 +1,105 @@
+#!/usr/bin/env node
+// Link checker for the built site in dist/ — offline, no network.
+// Every internal href/src on every built HTML page must resolve to a file in dist/.
+// External links are counted but never fetched.
+// Usage: node scripts/check-links.mjs [distDir]   (exit 1 when a link is broken)
+
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { normalizeLink } from './lib/url-utils.mjs';
+import { parseAttrs } from './lib/html-utils.mjs';
+
+const LOCAL_BASE = 'https://sugarcareclinics.com';
+const SKIP_SCHEMES = /^(mailto|tel|sms|javascript|data|whatsapp):/i;
+
+/** Site path a link points to (query + fragment dropped), or null if it is not an internal page/file. */
+export function internalPath(href, pagePath) {
+  if (typeof href !== 'string') return null;
+  const raw = href.trim();
+  if (!raw || raw.startsWith('#') || SKIP_SCHEMES.test(raw)) return null;
+  const n = normalizeLink(raw, LOCAL_BASE + pagePath);
+  if (!n) return null;
+  return decodeURIComponent(new URL(n.url).pathname);
+}
+
+/** Files in dist/ (relative) that could serve a site path. */
+export function distCandidates(sitePath) {
+  if (sitePath === '/' || sitePath === '') return ['index.html'];
+  const rel = sitePath.replace(/^\/+/, '').replace(/\/+$/, '');
+  if (/\.[a-z0-9]+$/i.test(rel)) return [rel];
+  return [rel, `${rel}.html`, `${rel}/index.html`];
+}
+
+async function exists(file) {
+  try {
+    return (await stat(file)).isFile();
+  } catch {
+    return false;
+  }
+}
+
+async function walk(dir) {
+  const out = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...(await walk(full)));
+    else out.push(full);
+  }
+  return out;
+}
+
+const LINK_ATTRS = [
+  ['a', 'href'], ['area', 'href'], ['link', 'href'], ['script', 'src'], ['img', 'src'],
+  ['source', 'src'], ['iframe', 'src'], ['video', 'src'], ['audio', 'src'], ['video', 'poster'],
+];
+
+export async function checkDist(distDir) {
+  const files = (await walk(distDir)).filter((f) => f.endsWith('.html'));
+  const broken = [];
+  let internal = 0;
+  let external = 0;
+  for (const file of files) {
+    const rel = path.relative(distDir, file).split(path.sep).join('/');
+    const pagePath = rel === 'index.html' ? '/' : `/${rel}`;
+    const html = await readFile(file, 'utf8');
+    for (const [tag, attr] of LINK_ATTRS) {
+      for (const t of html.match(new RegExp(`<${tag}\\b[^>]*>`, 'gi')) ?? []) {
+        const a = parseAttrs(t);
+        const values = [a[attr]];
+        if (a.srcset) values.push(...a.srcset.split(',').map((s) => s.trim().split(/\s+/)[0]));
+        for (const v of values) {
+          if (v === undefined) continue;
+          const p = internalPath(v, pagePath);
+          if (p === null) {
+            if (/^(https?:)?\/\//i.test(v.trim())) external++;
+            continue;
+          }
+          internal++;
+          let ok = false;
+          for (const c of distCandidates(p)) if (await exists(path.join(distDir, c))) { ok = true; break; }
+          if (!ok) broken.push({ page: pagePath, tag, href: v });
+        }
+      }
+    }
+  }
+  return { pages: files.length, internal, external, broken };
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const distDir = path.resolve(process.argv[2] ?? path.join(root, 'dist'));
+  if (!(await exists(path.join(distDir, 'index.html')))) {
+    console.error(`link check: ${distDir}/index.html not found — run "npm run build" first`);
+    process.exit(1);
+  }
+  const r = await checkDist(distDir);
+  console.log(`link check: ${r.pages} pages, ${r.internal} internal links checked, ${r.external} external links not fetched`);
+  if (r.broken.length) {
+    for (const b of r.broken) console.error(`  BROKEN  ${b.page}  <${b.tag}> ${b.href}`);
+    console.error(`link check FAILED: ${r.broken.length} broken internal link(s)`);
+    process.exit(1);
+  }
+  console.log('link check passed: 0 broken');
+}

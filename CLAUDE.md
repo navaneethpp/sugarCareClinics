@@ -37,6 +37,13 @@ no code from the old website and nothing from DM Pro.
 | `npm run links` | link check of `dist/` |
 | `npm run urlmap` | re-crawl the live site → `docs/url-map.csv` (GET only, slow, polite) |
 | `npm run lh` | Lighthouse (mobile) on the preview home page → `docs/lighthouse/` |
+| `npm run test:unit` | `node:test` unit tests only (crawler + link-checker helpers) |
+| `node scripts/screenshots.mjs <build>` | light screenshots at 390 + 1440 → `docs/shots/<build>/` (build first) |
+
+**Astro 7 + agents:** when Astro detects an AI agent, `astro dev` / `astro preview` start as a
+*background* server and return at once (the lock lives in `.astro/`). For a foreground server you own,
+add `--ignore-lock` (Playwright, Lighthouse and the screenshot script already do). If you started a
+background one, stop it with `npx astro preview stop` / `npx astro dev stop` — only ever your own.
 
 ## Ports
 - Dev **4321**, test preview **4322**. Check both are free first; if not, STOP and say what uses them.
