@@ -1,0 +1,5 @@
+Screenshots: phase-1, 1440×900, light mode, Chromium (Playwright), full page.
+
+1. Open / (typed URL: the pages linked from the header are not built until Phase 2) → HTTP 200 → 01-home.png: Home page (placeholder) — header, footer, floating WhatsApp
+2. Open /this-page-does-not-exist.html (typed URL: the pages linked from the header are not built until Phase 2) → HTTP 404 → 02-404.png: 404 page (unknown address)
+3. Open /components.html (typed URL: the pages linked from the header are not built until Phase 2) → HTTP 200 → 03-gallery.png: Component gallery (sample data, built only with INCLUDE_GALLERY=1)
