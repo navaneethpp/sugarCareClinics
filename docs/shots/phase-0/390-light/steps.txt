@@ -1,0 +1,4 @@
+Screenshots: phase-0, 390×844, light mode, Chromium (Playwright).
+
+1. Open / (typed URL — no links to tap yet in Phase 0) → HTTP 200 → 01-home.png: Home page (placeholder)
+2. Open /this-page-does-not-exist.html (typed URL — no links to tap yet in Phase 0) → HTTP 404 → 02-404.png: 404 page (unknown address)
