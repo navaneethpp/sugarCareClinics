@@ -237,7 +237,7 @@ test.describe('privacy', () => {
 });
 
 test.describe('switches and placeholders (built HTML)', () => {
-  test('flags OFF: no report-check link, no language toggle, no GLP-1 link in any page', () => {
+  test('flags OFF: no report-check link, no language toggle, no GLP-1 link, no cookie settings link in any page', () => {
     for (const url of builtPages()) {
       const file = url === '/' ? 'index.html' : url === '/no-such-page.html' ? '404.html' : url.slice(1);
       const html = readFileSync(path.join(DIST, file), 'utf8');
@@ -245,6 +245,7 @@ test.describe('switches and placeholders (built HTML)', () => {
       expect(html, file).not.toMatch(/report-check/i);
       expect(html, file).not.toMatch(/മല|data-lang|class="lang"/);
       expect(html, file).not.toMatch(/GLP-1 care|glp1-care/i);
+      expect(html, file).not.toMatch(/Cookie settings|cookies\.html#settings/i);
     }
   });
 

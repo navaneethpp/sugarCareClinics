@@ -3,6 +3,7 @@
 // Company facts come from src/data/site.ts; empty facts are simply not shown.
 import Icon from './Icon.astro';
 import { site } from '../data/site';
+import { flags } from '../data/flags';
 import { footerColumns, visible } from '../data/nav';
 import { formatPhone, telHref, waHref } from '../lib/format';
 
@@ -47,7 +48,7 @@ const columns = footerColumns.map((c) => ({ ...c, links: visible(c.links) }));
           <h2 class="fhead">{col.title}</h2>
           <ul role="list">
             {col.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-            {col.title === 'Legal' && <li><a href="/cookies.html#settings">Cookie settings</a></li>}
+            {col.title === 'Legal' && flags.cookieSettings && <li><a href="/cookies.html#settings">Cookie settings</a></li>}
           </ul>
         </div>
       ))}

@@ -7,6 +7,8 @@ export const flags = {
   glp1: false,
   /** "Check your report" page and its header/footer links */
   reportCheck: false,
+  /** footer "Cookie settings" link — hidden until the site sets cookies beyond the needed ones (Jithin, 2 Dec 2026) */
+  cookieSettings: false,
 } as const;
 
 export type Flag = keyof typeof flags;
