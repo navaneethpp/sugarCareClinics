@@ -1,0 +1,42 @@
+// Unit tests for the phone and price helpers (node:test, Node type stripping).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { formatPhone, telHref, waHref, formatPrice } from '../src/lib/format.ts';
+
+test('formatPhone: default 5-5 grouping for a 10-digit number', () => {
+  assert.equal(formatPhone('9292025379'), '92920 25379');
+});
+
+test('formatPhone: custom grouping (the call line is shown 3-4-3)', () => {
+  assert.equal(formatPhone('7994884799', [3, 4, 3]), '799 4884 799');
+});
+
+test('formatPhone: rejects anything that is not 10 digits, digits only', () => {
+  for (const bad of ['799488479', '79948847990', '799 4884 799', '+917994884799', '0994884799', '', 'abcdefghij']) {
+    assert.throws(() => formatPhone(bad), /10 digits/, bad);
+  }
+});
+
+test('formatPhone: grouping must add up to 10', () => {
+  assert.throws(() => formatPhone('7994884799', [3, 3, 3]), /group/);
+});
+
+test('telHref and waHref build +91 links', () => {
+  assert.equal(telHref('7994884799'), 'tel:+917994884799');
+  assert.equal(waHref('9292025379'), 'https://wa.me/919292025379');
+  assert.equal(
+    waHref('9292025379', 'Hi, I want to book a visit at SugarCARE.'),
+    'https://wa.me/919292025379?text=Hi%2C%20I%20want%20to%20book%20a%20visit%20at%20SugarCARE.',
+  );
+});
+
+test('formatPrice: whole rupees with Indian grouping', () => {
+  assert.equal(formatPrice(300), '₹300');
+  assert.equal(formatPrice(1799), '₹1,799');
+  assert.equal(formatPrice(100000), '₹1,00,000');
+  assert.equal(formatPrice(0), '₹0');
+});
+
+test('formatPrice: rejects non-integers and negatives', () => {
+  for (const bad of [17.5, -1, Number.NaN, Infinity]) assert.throws(() => formatPrice(bad), /whole rupees/, String(bad));
+});

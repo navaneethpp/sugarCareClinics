@@ -43,3 +43,20 @@ test('pagesMissingNoindex lists built pages without the noindex meta', async () 
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('readPending: one path per line, # comments and blanks ignored, query/fragment dropped', async () => {
+  const { parsePending } = await import('../scripts/check-links.mjs');
+  assert.deepEqual([...parsePending('# pages not built yet\n/clinics.html\n\n/cookies.html#settings\n  /blog.html  \n')].sort(),
+    ['/blog.html', '/clinics.html', '/cookies.html']);
+});
+
+test('splitBroken: pending paths are reported, everything else fails', async () => {
+  const { splitBroken } = await import('../scripts/check-links.mjs');
+  const broken = [
+    { page: '/', tag: 'a', href: '/clinics.html', path: '/clinics.html' },
+    { page: '/', tag: 'a', href: '/missing.html', path: '/missing.html' },
+  ];
+  const r = splitBroken(broken, new Set(['/clinics.html']));
+  assert.deepEqual(r.pending.map((b) => b.path), ['/clinics.html']);
+  assert.deepEqual(r.failing.map((b) => b.path), ['/missing.html']);
+});
