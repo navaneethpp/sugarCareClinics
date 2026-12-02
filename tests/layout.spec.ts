@@ -1,12 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
+import { tooSmall } from './helpers/checks';
 
 // Phase 1 layout, menu, size, privacy, switch and placeholder checks.
 // Runs against the normal build (no gallery) served by `astro preview` on 4322.
 
 const DIST = path.join(process.cwd(), 'dist');
-const SMALL_TEXT_CLASSES = ['eyebrow', 'chip-count', 'badge']; // the only places allowed below 14px
 
 /** Every built HTML page as a URL path ("/" for index.html, 404.html via an unknown address). */
 function builtPages(): string[] {
@@ -134,35 +134,6 @@ test.describe('menu (phone)', () => {
 });
 
 test.describe('sizes', () => {
-  async function tooSmall(page: Page) {
-    return page.evaluate((smallClasses) => {
-      const visible = (el: Element) => {
-        const r = el.getBoundingClientRect();
-        const s = getComputedStyle(el);
-        return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.display !== 'none' &&
-          (el as HTMLElement).checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) !== false;
-      };
-      const taps = [...document.querySelectorAll('a[href], button, summary, [role="button"], input, select, textarea')]
-        .filter(visible)
-        .map((el) => ({ el, r: el.getBoundingClientRect() }))
-        .filter(({ r }) => r.width < 44 || r.height < 44)
-        .map(({ el, r }) => `tap ${Math.round(r.width)}×${Math.round(r.height)}: <${el.tagName.toLowerCase()} class="${el.getAttribute('class') ?? ''}"> ${((el as HTMLElement).innerText || el.getAttribute('aria-label') || '').trim().slice(0, 40)}`);
-      const allowed = (el: Element | null): boolean => {
-        for (let e = el; e; e = e.parentElement) if (smallClasses.some((c) => e!.classList?.contains(c))) return true;
-        return false;
-      };
-      const text: string[] = [];
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-        const el = n.parentElement;
-        if (!el || !n.textContent?.trim() || !visible(el) || allowed(el)) continue;
-        const size = parseFloat(getComputedStyle(el).fontSize);
-        if (size < 14) text.push(`text ${size}px: <${el.tagName.toLowerCase()} class="${el.getAttribute('class') ?? ''}"> ${n.textContent.trim().slice(0, 40)}`);
-      }
-      return [...taps, ...[...new Set(text)]];
-    }, SMALL_TEXT_CLASSES);
-  }
-
   test('every link/button is at least 44×44 and text is at least 14px', async ({ page }) => {
     for (const url of builtPages()) {
       await open(page, url);

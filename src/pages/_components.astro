@@ -1,0 +1,149 @@
+---
+// Component gallery — every shared component and state, with OBVIOUSLY FAKE sample data.
+// Built only with INCLUDE_GALLERY=1 (see astro.config.mjs) into dist-gallery/; never in the
+// normal build, never in the sitemap, always noindex. The underscore keeps Astro from routing it.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/Button.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Card from '../components/Card.astro';
+import Chip from '../components/Chip.astro';
+import ClinicCard from '../components/ClinicCard.astro';
+import DoctorCard from '../components/DoctorCard.astro';
+import Faq from '../components/Faq.astro';
+import NewsCard from '../components/NewsCard.astro';
+import CtaStrip from '../components/CtaStrip.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Notice from '../components/Notice.astro';
+
+const week = {
+  mon: [{ open: '09:00', close: '13:00' }, { open: '15:00', close: '18:30' }],
+  tue: [{ open: '09:00', close: '13:00' }],
+  wed: [], thu: [{ open: '10:00', close: '12:00' }], fri: [], sat: [{ open: '09:00', close: '12:00' }], sun: [],
+};
+const empty = { mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] };
+const sampleClinic = {
+  slug: 'sample-town', name: 'Sample Clinic', town: 'Sample Town', type: 'clinic' as const,
+  address: '1 Sample Road, Sample Town', mapsUrl: 'https://maps.example.test/sample-clinic', hours: week,
+};
+const doctorsHere = [
+  { name: 'Dr. Sample Name', slug: 'sample-name', consent: true },
+  { name: 'Dr. Hidden Sample', slug: 'hidden-sample', consent: false },
+];
+const doctor = { slug: 'sample-name', name: 'Dr. Sample Name', role: 'Physician', qualifications: 'MBBS', consent: true };
+---
+<BaseLayout title="Components" description="Component gallery for the SugarCARE website build — sample data only, never published." noindex>
+  <section class="blk g">
+    <div class="wrap">
+      <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: 'Components' }]} />
+      <h1>Components</h1>
+      <p class="muted big">Every shared part of the site, in every state, with made-up sample data. This page is built only for checks and is never published.</p>
+
+      <section id="g-button" class="g-sec">
+        <h2 class="g-h">Button</h2>
+        <div class="g-row">
+          <Button href="#g-button">Book a visit</Button>
+          <Button href="#g-button" variant="secondary">See all clinics</Button>
+          <Button href="#g-button" variant="link">Read our story</Button>
+        </div>
+        <div class="g-row">
+          <Button href="#g-button" size="sm">Book a visit</Button>
+          <Button href="#g-button" variant="secondary" size="sm" icon="phone">Call 799 4884 799</Button>
+          <Button href="#g-button" variant="wa" size="sm" icon="whatsapp">Chat on WhatsApp</Button>
+          <Button type="button" variant="secondary" size="sm">Show more</Button>
+        </div>
+      </section>
+
+      <section id="g-heading" class="g-sec">
+        <h2 class="g-h">Section heading</h2>
+        <SectionHeading eyebrow="Sample eyebrow" title="Sample section title" lead="A sample lead line under the heading, in the muted colour." level="h3" />
+      </section>
+
+      <section id="g-card" class="g-sec">
+        <h2 class="g-h">Card</h2>
+        <div class="g-grid">
+          <Card><h3>Sample card</h3><p class="muted">Plain card with sample text.</p></Card>
+          <Card href="#g-card"><h3>Sample link card</h3><p class="muted">The whole card is one link.</p></Card>
+          <Card tint><h3>Sample tinted card</h3><p class="muted">Lavender surface, as the demo's online clinic.</p></Card>
+        </div>
+      </section>
+
+      <section id="g-chip" class="g-sec">
+        <h2 class="g-h">Chip</h2>
+        <div class="g-row">
+          <Chip>Sample tag</Chip>
+          <Chip tone="ok">In range</Chip>
+          <Chip tone="warn">Waiting</Chip>
+          <Chip tone="bad">High</Chip>
+          <Chip tone="info">For information</Chip>
+          <Chip tone="neutral">Past</Chip>
+          <Chip tone="brand" count={3}>Sample count</Chip>
+        </div>
+      </section>
+
+      <section id="g-clinic" class="g-sec">
+        <h2 class="g-h">Clinic card</h2>
+        <div class="g-grid">
+          <div data-state="open"><ClinicCard clinic={sampleClinic} doctors={doctorsHere} today="mon" /></div>
+          <div data-state="closed"><ClinicCard clinic={{ ...sampleClinic, slug: 'sample-closed', name: 'Sample Clinic (no hours)', hours: empty }} today="wed" /></div>
+          <div data-state="online"><ClinicCard clinic={{ slug: 'online', name: 'Online consultation', town: 'Online', type: 'online', address: 'Video consultation from anywhere', hours: empty }} /></div>
+          <div data-state="live"><ClinicCard clinic={{ ...sampleClinic, slug: 'sample-live', name: 'Sample Clinic (today, live)' }} /></div>
+        </div>
+      </section>
+
+      <section id="g-doctor" class="g-sec">
+        <h2 class="g-h">Doctor card</h2>
+        <div class="g-dgrid">
+          <div data-state="initials"><DoctorCard person={doctor} clinics={['Sample Town', 'Online consultation']} /></div>
+          <div data-state="dietitian"><DoctorCard person={{ ...doctor, slug: 'sample-dietitian', name: 'Dt. Sample Dietitian', role: 'Dietitian', qualifications: '' }} kind="dietitian" /></div>
+          <div data-state="no-consent"><DoctorCard person={{ ...doctor, slug: 'hidden-sample', name: 'Dr. Hidden Sample', consent: false }} /><p class="fine">Consent off: no card is shown.</p></div>
+        </div>
+      </section>
+
+      <section id="g-news" class="g-sec">
+        <h2 class="g-h">News card</h2>
+        <div class="g-grid">
+          <NewsCard outlet="Sample News" date="2026-10" kind="Article" summary="Sample one-line summary of a made-up article." url="https://news.example.test/sample-article" />
+          <NewsCard outlet="Sample Daily" date="2026-02-09" kind="Funding news" summary="Another made-up summary, with a full date." url="https://news.example.test/sample-2" />
+        </div>
+      </section>
+
+      <section id="g-faq" class="g-sec">
+        <h2 class="g-h">FAQ</h2>
+        <Faq items={[
+          { q: 'Sample question one?', a: 'Sample answer one, in plain words.' },
+          { q: 'Sample question two?', a: 'Sample answer two.' },
+        ]} />
+      </section>
+
+      <section id="g-cta" class="g-sec">
+        <h2 class="g-h">CTA strip</h2>
+        <CtaStrip secondary={{ label: 'See all clinics', href: '#g-clinic' }} />
+      </section>
+
+      <section id="g-breadcrumbs" class="g-sec">
+        <h2 class="g-h">Breadcrumbs</h2>
+        <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: 'Sample section', path: '#g-breadcrumbs' }, { name: 'Sample page' }]} />
+      </section>
+
+      <section id="g-notice" class="g-sec">
+        <h2 class="g-h">Notice</h2>
+        <Notice label="Draft"><p>Sample draft notice — this page is waiting for review.</p></Notice>
+        <Notice icon="alert"><p>Sample notice without a label.</p></Notice>
+      </section>
+
+      <section id="g-wa" class="g-sec">
+        <h2 class="g-h">Floating WhatsApp</h2>
+        <p class="muted">Bottom-right on every page (round on phones). See the corner of this page.</p>
+      </section>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .g-sec { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--sc-border); }
+  .g-h { font-size: 24px; margin-bottom: 20px; }
+  .g-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+  .g-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .g-dgrid { display: grid; gap: 22px 14px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  @media (min-width: 760px) { .g-dgrid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
+</style>

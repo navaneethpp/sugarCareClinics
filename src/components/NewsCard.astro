@@ -1,0 +1,43 @@
+---
+// News card (demo .nw): the whole card links to the article in a new tab.
+// outlet · date · kind · our own one-line summary · "Read the article".
+import Icon from './Icon.astro';
+
+interface Props {
+  outlet: string;
+  /** YYYY-MM or YYYY-MM-DD */
+  date: string;
+  kind: string;
+  summary: string;
+  url: string;
+  headingLevel?: 'h2' | 'h3';
+}
+const { outlet, date, kind, summary, url, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const [y, m, d] = date.split('-').map(Number);
+const shown = new Intl.DateTimeFormat('en-GB', d ? { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' } : { month: 'short', year: 'numeric', timeZone: 'UTC' })
+  .format(new Date(Date.UTC(y, m - 1, d || 1)));
+---
+<a class="news-card" href={url} target="_blank" rel="noopener">
+  <H class="nw-outlet">{outlet}</H>
+  <span class="nw-date"><time datetime={date}>{shown}</time> · {kind}</span>
+  <span class="nw-summary">{summary}</span>
+  <span class="nw-read">Read the article<Icon name="external" size={16} /><span class="sr-only"> (opens on {outlet}, new tab)</span></span>
+</a>
+
+<style is:global>
+  .news-card {
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 20px;
+    background: var(--surface-2);
+    border: 1px solid var(--sc-border);
+    border-radius: var(--r-xl);
+    color: var(--sc-ink);
+    text-decoration: none;
+  }
+  .news-card:hover { border-color: var(--brand-fg); }
+  .nw-outlet { margin: 0; font-size: 18px; font-weight: 800; }
+  .nw-date { font-size: 14px; color: var(--sc-muted); font-variant-numeric: tabular-nums; }
+  .nw-summary { font-size: 15px; line-height: 1.5; }
+  .nw-read { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 6px; color: var(--brand-fg); font-weight: 700; font-size: 15px; }
+</style>

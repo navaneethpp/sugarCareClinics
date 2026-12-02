@@ -1,0 +1,57 @@
+---
+// Doctor / dietitian card (demo .dcard). Rendered ONLY when consent is true.
+// Photo only from consented files; otherwise initials on a lavender tile — never a stock face.
+import Icon from './Icon.astro';
+
+interface Props {
+  person: {
+    slug: string;
+    name: string;
+    role: string;
+    qualifications?: string;
+    photo?: string;
+    consent: boolean;
+  };
+  /** clinic names (towns) where they see patients */
+  clinics?: string[];
+  kind?: 'doctor' | 'dietitian';
+  headingLevel?: 'h2' | 'h3';
+}
+const { person, clinics = [], kind = 'doctor', headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const href = `/${kind === 'doctor' ? 'doctors' : 'dietitians'}/${person.slug}.html`;
+const initials = person.name
+  .replace(/^D[rt]\.\s*/, '')
+  .split(/\s+/)
+  .filter(Boolean)
+  .map((w) => w[0].toUpperCase())
+  .slice(0, 2)
+  .join('');
+---
+{person.consent && (
+  <a class="doctor-card" href={href}>
+    <span class="dc-photo">
+      {person.photo ? <img src={person.photo} alt="" loading="lazy" width="400" height="400" /> : <span class="dc-initials" aria-hidden="true">{initials}</span>}
+    </span>
+    <H class="dc-name">{person.name}</H>
+    <span class="dc-role">{person.role}{person.qualifications && ` · ${person.qualifications}`}</span>
+    {clinics.length > 0 && <span class="dc-clinics">{clinics.join(' · ')}</span>}
+    <span class="dc-more">View profile<Icon name="chevron-right" size={18} /></span>
+  </a>
+)}
+
+<style is:global>
+  .doctor-card { display: flex; flex-direction: column; gap: 4px; color: var(--sc-ink); text-decoration: none; }
+  .dc-photo {
+    display: grid; place-items: center;
+    aspect-ratio: 1; width: 100%;
+    border-radius: 28px; overflow: hidden;
+    background: var(--lav);
+  }
+  .dc-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .dc-initials { font-size: 40px; font-weight: 800; color: var(--brand-fg); letter-spacing: -0.015em; }
+  .dc-name { margin: 10px 0 0; font-size: 18px; }
+  .dc-role, .dc-clinics { color: var(--sc-faint); font-size: 14px; }
+  .dc-more { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--brand-fg); font-weight: 700; font-size: 15px; }
+  .doctor-card:hover .dc-name { text-decoration: underline; }
+</style>

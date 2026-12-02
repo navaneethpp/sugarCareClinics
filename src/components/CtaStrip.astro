@@ -1,0 +1,44 @@
+---
+// Call-to-action row (demo .cta + .callline): Book a visit · optional second action · the call line.
+import Icon from './Icon.astro';
+import { site, waText } from '../data/site';
+import { formatPhone, telHref, waHref } from '../lib/format';
+
+interface Props {
+  /** defaults to "Book a visit" on WhatsApp */
+  primary?: { label: string; href: string };
+  secondary?: { label: string; href: string };
+  showCall?: boolean;
+}
+const {
+  primary = { label: 'Book a visit', href: waHref(site.whatsapp.digits, waText.bookVisit) },
+  secondary,
+  showCall = true,
+} = Astro.props;
+const callText = formatPhone(site.call.digits, site.call.groups);
+---
+<div class="cta-strip">
+  <div class="cta-row">
+    <a class="btn btn-primary" href={primary.href} rel={/^https?:/.test(primary.href) ? 'noopener' : undefined}>{primary.label}</a>
+    {secondary && <a class="btn btn-secondary" href={secondary.href}>{secondary.label}</a>}
+  </div>
+  {showCall && (
+    <a class="callline" href={telHref(site.call.digits)}>
+      <Icon name="phone" size={24} />
+      <span>{callText}<small>Call us to book</small></span>
+    </a>
+  )}
+</div>
+
+<style is:global>
+  .cta-strip { margin: 26px 0 0; }
+  .cta-row { display: grid; gap: 10px; }
+  @media (min-width: 600px) { .cta-row { display: flex; flex-wrap: wrap; } }
+  .callline {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 44px; margin-top: 16px;
+    color: var(--sc-ink); font-size: 20px; font-weight: 800; text-decoration: none;
+  }
+  .callline .ico { color: var(--brand-fg); }
+  .callline small { display: block; font-size: 14px; font-weight: 600; color: var(--sc-muted); }
+</style>

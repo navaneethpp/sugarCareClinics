@@ -1,0 +1,38 @@
+---
+// Amber notice (demo .warnbox / .draft). Used on DRAFT pages and for "check before you act" notes.
+// Amber, never orange.
+import Icon from './Icon.astro';
+
+interface Props {
+  /** small label above the text, e.g. "Draft" */
+  label?: string;
+  icon?: 'info' | 'alert';
+}
+const { label, icon = 'info' } = Astro.props;
+---
+<div class="notice" role="note">
+  <Icon name={icon} />
+  <div>
+    {label && <p class="notice-label">{label}</p>}
+    <div class="notice-body"><slot /></div>
+  </div>
+</div>
+
+<style is:global>
+  .notice {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    max-width: 820px;
+    margin: 20px 0;
+    padding: 18px 20px;
+    border: 1px solid var(--sc-warn-edge);
+    border-radius: var(--r-xl);
+    background: var(--sc-warn-bg);
+    color: var(--sc-warn-fg);
+  }
+  .notice > .ico { margin-top: 3px; }
+  .notice-label { margin: 0 0 2px; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+  .notice-body { font-weight: 600; }
+  .notice-body > :last-child { margin-bottom: 0; }
+</style>

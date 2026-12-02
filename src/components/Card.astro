@@ -1,0 +1,26 @@
+---
+// Card: white surface, 1px border, rounded (demo .tile). With href the whole card is one link.
+interface Props {
+  href?: string;
+  tint?: boolean; // lavender surface (demo online clinic card)
+  class?: string;
+}
+const { href, tint = false, class: cls } = Astro.props;
+const classes = ['card', tint && 'card-tint', href && 'card-link', cls];
+---
+{href ? <a class:list={classes} href={href}><slot /></a> : <div class:list={classes}><slot /></div>}
+
+<style is:global>
+  .card {
+    display: block;
+    background: var(--surface-2);
+    border: 1px solid var(--sc-border);
+    border-radius: var(--r-xl);
+    padding: 22px;
+    color: var(--sc-ink);
+  }
+  .card > :last-child { margin-bottom: 0; }
+  .card-tint { background: var(--lav); border-color: var(--edge-brand); }
+  .card-link { text-decoration: none; }
+  .card-link:hover { border-color: var(--brand-fg); }
+</style>

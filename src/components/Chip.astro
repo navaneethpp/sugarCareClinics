@@ -1,0 +1,51 @@
+---
+// Status chip. Colours from the status tokens; every chip also has an icon AND words,
+// so colour is never the only signal. Optional count uses the 12px .chip-count.
+import Icon, { type IconName } from './Icon.astro';
+
+type Tone = 'brand' | 'ok' | 'warn' | 'bad' | 'info' | 'neutral';
+interface Props {
+  tone?: Tone;
+  count?: number;
+  icon?: IconName | false;
+}
+const { tone = 'brand', count, icon } = Astro.props;
+const defaultIcon: Record<Tone, IconName | false> = { brand: false, ok: 'check', warn: 'clock', bad: 'alert', info: 'info', neutral: false };
+const ico = icon === undefined ? defaultIcon[tone] : icon;
+---
+<span class:list={['chip', `chip-${tone}`]}>
+  {ico && <Icon name={ico} size={16} />}
+  <slot />
+  {count !== undefined && <span class="chip-count">{count}</span>}
+</span>
+
+<style is:global>
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: var(--r-pill);
+    border: 1px solid transparent;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .chip-brand { background: var(--st-processing-bg); color: var(--st-processing-fg); border-color: var(--st-processing-edge); }
+  .chip-ok { background: var(--sc-ok-bg); color: var(--sc-ok-fg); border-color: var(--sc-ok-edge); }
+  .chip-warn { background: var(--sc-warn-bg); color: var(--sc-warn-fg); border-color: var(--sc-warn-edge); }
+  .chip-bad { background: var(--sc-danger-bg); color: var(--sc-danger-fg); border-color: var(--sc-danger-edge); }
+  .chip-info { background: var(--st-collected-bg); color: var(--st-collected-fg); border-color: var(--st-collected-edge); }
+  .chip-neutral { background: var(--st-delivered-bg); color: var(--st-delivered-fg); border-color: var(--st-delivered-edge); }
+  .chip-count {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: var(--r-pill);
+    background: var(--surface-2);
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
