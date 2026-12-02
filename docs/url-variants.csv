@@ -1,0 +1,73 @@
+path,variant,url,status,location,final_url,final_status
+/,http,http://sugarcareclinics.com/,308,https://sugarcareclinics.com/,https://sugarcareclinics.com/,200
+/,www,https://www.sugarcareclinics.com/,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/,error: ERR_TLS_CERT_ALTNAME_INVALID
+/,http-www,http://www.sugarcareclinics.com/,308,https://www.sugarcareclinics.com/,https://www.sugarcareclinics.com/,error: ERR_TLS_CERT_ALTNAME_INVALID
+/,with-.html,https://sugarcareclinics.com/index.html,200,,https://sugarcareclinics.com/index.html,200
+/about.html,http,http://sugarcareclinics.com/about.html,308,https://sugarcareclinics.com/about.html,https://sugarcareclinics.com/about.html,200
+/about.html,www,https://www.sugarcareclinics.com/about.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/about.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/about.html,http-www,http://www.sugarcareclinics.com/about.html,308,https://www.sugarcareclinics.com/about.html,https://www.sugarcareclinics.com/about.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/about.html,no-.html,https://sugarcareclinics.com/about,404,,https://sugarcareclinics.com/about,404
+/areekode.html,http,http://sugarcareclinics.com/areekode.html,308,https://sugarcareclinics.com/areekode.html,https://sugarcareclinics.com/areekode.html,200
+/areekode.html,www,https://www.sugarcareclinics.com/areekode.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/areekode.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/areekode.html,http-www,http://www.sugarcareclinics.com/areekode.html,308,https://www.sugarcareclinics.com/areekode.html,https://www.sugarcareclinics.com/areekode.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/areekode.html,no-.html,https://sugarcareclinics.com/areekode,404,,https://sugarcareclinics.com/areekode,404
+/calicut.html,http,http://sugarcareclinics.com/calicut.html,308,https://sugarcareclinics.com/calicut.html,https://sugarcareclinics.com/calicut.html,200
+/calicut.html,www,https://www.sugarcareclinics.com/calicut.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/calicut.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/calicut.html,http-www,http://www.sugarcareclinics.com/calicut.html,308,https://www.sugarcareclinics.com/calicut.html,https://www.sugarcareclinics.com/calicut.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/calicut.html,no-.html,https://sugarcareclinics.com/calicut,404,,https://sugarcareclinics.com/calicut,404
+/chemmad.html,http,http://sugarcareclinics.com/chemmad.html,308,https://sugarcareclinics.com/chemmad.html,https://sugarcareclinics.com/chemmad.html,200
+/chemmad.html,www,https://www.sugarcareclinics.com/chemmad.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/chemmad.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/chemmad.html,http-www,http://www.sugarcareclinics.com/chemmad.html,308,https://www.sugarcareclinics.com/chemmad.html,https://www.sugarcareclinics.com/chemmad.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/chemmad.html,no-.html,https://sugarcareclinics.com/chemmad,404,,https://sugarcareclinics.com/chemmad,404
+/clinics.html,http,http://sugarcareclinics.com/clinics.html,308,https://sugarcareclinics.com/clinics.html,https://sugarcareclinics.com/clinics.html,200
+/clinics.html,www,https://www.sugarcareclinics.com/clinics.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/clinics.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/clinics.html,http-www,http://www.sugarcareclinics.com/clinics.html,308,https://www.sugarcareclinics.com/clinics.html,https://www.sugarcareclinics.com/clinics.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/clinics.html,no-.html,https://sugarcareclinics.com/clinics,404,,https://sugarcareclinics.com/clinics,404
+/edappal.html,http,http://sugarcareclinics.com/edappal.html,308,https://sugarcareclinics.com/edappal.html,https://sugarcareclinics.com/edappal.html,200
+/edappal.html,www,https://www.sugarcareclinics.com/edappal.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/edappal.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/edappal.html,http-www,http://www.sugarcareclinics.com/edappal.html,308,https://www.sugarcareclinics.com/edappal.html,https://www.sugarcareclinics.com/edappal.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/edappal.html,no-.html,https://sugarcareclinics.com/edappal,404,,https://sugarcareclinics.com/edappal,404
+/index.html,http,http://sugarcareclinics.com/index.html,308,https://sugarcareclinics.com/index.html,https://sugarcareclinics.com/index.html,200
+/index.html,www,https://www.sugarcareclinics.com/index.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/index.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/index.html,http-www,http://www.sugarcareclinics.com/index.html,308,https://www.sugarcareclinics.com/index.html,https://www.sugarcareclinics.com/index.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/index.html,no-.html,https://sugarcareclinics.com/index,404,,https://sugarcareclinics.com/index,404
+/kondotty.html,http,http://sugarcareclinics.com/kondotty.html,308,https://sugarcareclinics.com/kondotty.html,https://sugarcareclinics.com/kondotty.html,200
+/kondotty.html,www,https://www.sugarcareclinics.com/kondotty.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/kondotty.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/kondotty.html,http-www,http://www.sugarcareclinics.com/kondotty.html,308,https://www.sugarcareclinics.com/kondotty.html,https://www.sugarcareclinics.com/kondotty.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/kondotty.html,no-.html,https://sugarcareclinics.com/kondotty,404,,https://sugarcareclinics.com/kondotty,404
+/our-team.html,http,http://sugarcareclinics.com/our-team.html,308,https://sugarcareclinics.com/our-team.html,https://sugarcareclinics.com/our-team.html,200
+/our-team.html,www,https://www.sugarcareclinics.com/our-team.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/our-team.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/our-team.html,http-www,http://www.sugarcareclinics.com/our-team.html,308,https://www.sugarcareclinics.com/our-team.html,https://www.sugarcareclinics.com/our-team.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/our-team.html,no-.html,https://sugarcareclinics.com/our-team,404,,https://sugarcareclinics.com/our-team,404
+/padinjarangadi.html,http,http://sugarcareclinics.com/padinjarangadi.html,308,https://sugarcareclinics.com/padinjarangadi.html,https://sugarcareclinics.com/padinjarangadi.html,200
+/padinjarangadi.html,www,https://www.sugarcareclinics.com/padinjarangadi.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/padinjarangadi.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/padinjarangadi.html,http-www,http://www.sugarcareclinics.com/padinjarangadi.html,308,https://www.sugarcareclinics.com/padinjarangadi.html,https://www.sugarcareclinics.com/padinjarangadi.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/padinjarangadi.html,no-.html,https://sugarcareclinics.com/padinjarangadi,404,,https://sugarcareclinics.com/padinjarangadi,404
+/partner.html,http,http://sugarcareclinics.com/partner.html,308,https://sugarcareclinics.com/partner.html,https://sugarcareclinics.com/partner.html,200
+/partner.html,www,https://www.sugarcareclinics.com/partner.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/partner.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/partner.html,http-www,http://www.sugarcareclinics.com/partner.html,308,https://www.sugarcareclinics.com/partner.html,https://www.sugarcareclinics.com/partner.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/partner.html,no-.html,https://sugarcareclinics.com/partner,404,,https://sugarcareclinics.com/partner,404
+/privacy.html,http,http://sugarcareclinics.com/privacy.html,308,https://sugarcareclinics.com/privacy.html,https://sugarcareclinics.com/privacy.html,200
+/privacy.html,www,https://www.sugarcareclinics.com/privacy.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/privacy.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/privacy.html,http-www,http://www.sugarcareclinics.com/privacy.html,308,https://www.sugarcareclinics.com/privacy.html,https://www.sugarcareclinics.com/privacy.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/privacy.html,no-.html,https://sugarcareclinics.com/privacy,404,,https://sugarcareclinics.com/privacy,404
+/programmes.html,http,http://sugarcareclinics.com/programmes.html,308,https://sugarcareclinics.com/programmes.html,https://sugarcareclinics.com/programmes.html,200
+/programmes.html,www,https://www.sugarcareclinics.com/programmes.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/programmes.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/programmes.html,http-www,http://www.sugarcareclinics.com/programmes.html,308,https://www.sugarcareclinics.com/programmes.html,https://www.sugarcareclinics.com/programmes.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/programmes.html,no-.html,https://sugarcareclinics.com/programmes,404,,https://sugarcareclinics.com/programmes,404
+/punnayurkulam.html,http,http://sugarcareclinics.com/punnayurkulam.html,308,https://sugarcareclinics.com/punnayurkulam.html,https://sugarcareclinics.com/punnayurkulam.html,200
+/punnayurkulam.html,www,https://www.sugarcareclinics.com/punnayurkulam.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/punnayurkulam.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/punnayurkulam.html,http-www,http://www.sugarcareclinics.com/punnayurkulam.html,308,https://www.sugarcareclinics.com/punnayurkulam.html,https://www.sugarcareclinics.com/punnayurkulam.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/punnayurkulam.html,no-.html,https://sugarcareclinics.com/punnayurkulam,404,,https://sugarcareclinics.com/punnayurkulam,404
+/stories.html,http,http://sugarcareclinics.com/stories.html,308,https://sugarcareclinics.com/stories.html,https://sugarcareclinics.com/stories.html,200
+/stories.html,www,https://www.sugarcareclinics.com/stories.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/stories.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/stories.html,http-www,http://www.sugarcareclinics.com/stories.html,308,https://www.sugarcareclinics.com/stories.html,https://www.sugarcareclinics.com/stories.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/stories.html,no-.html,https://sugarcareclinics.com/stories,404,,https://sugarcareclinics.com/stories,404
+/terms.html,http,http://sugarcareclinics.com/terms.html,308,https://sugarcareclinics.com/terms.html,https://sugarcareclinics.com/terms.html,200
+/terms.html,www,https://www.sugarcareclinics.com/terms.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/terms.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/terms.html,http-www,http://www.sugarcareclinics.com/terms.html,308,https://www.sugarcareclinics.com/terms.html,https://www.sugarcareclinics.com/terms.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/terms.html,no-.html,https://sugarcareclinics.com/terms,404,,https://sugarcareclinics.com/terms,404
+/tirur.html,http,http://sugarcareclinics.com/tirur.html,308,https://sugarcareclinics.com/tirur.html,https://sugarcareclinics.com/tirur.html,200
+/tirur.html,www,https://www.sugarcareclinics.com/tirur.html,error: ERR_TLS_CERT_ALTNAME_INVALID,,https://www.sugarcareclinics.com/tirur.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/tirur.html,http-www,http://www.sugarcareclinics.com/tirur.html,308,https://www.sugarcareclinics.com/tirur.html,https://www.sugarcareclinics.com/tirur.html,error: ERR_TLS_CERT_ALTNAME_INVALID
+/tirur.html,no-.html,https://sugarcareclinics.com/tirur,404,,https://sugarcareclinics.com/tirur,404
