@@ -1,0 +1,89 @@
+# SugarCARE website — rules for every Claude Code session
+
+Read this before any work. The task prompt adds to these rules; it never removes them.
+
+## Purpose
+Fresh build of the public website sugarcareclinics.com (SugarCARE Clinics). Built from scratch:
+no code from the old website and nothing from DM Pro.
+
+## Stack
+- Astro (static output, `build.format: 'file'` so pages build as `name.html`), TypeScript strict.
+- Plain CSS. **Light mode only** (`<meta name="color-scheme" content="light">`, no dark theme).
+- One integration: `@astrojs/sitemap`.
+- Tests: Playwright (Chromium only) + `@axe-core/playwright`, `node:test` for scripts, own link checker.
+
+## Folder map
+| Path | What |
+|---|---|
+| `src/pages/` | one file per page; `name.astro` → `dist/name.html` |
+| `src/layouts/` | page shells (`Base.astro` holds the noindex switch) |
+| `src/lib/` | small helpers (`site-live.ts` = go-live switch) |
+| `src/data/` | the ONLY source of clinic, phone and price facts |
+| `scripts/` | Node scripts (live URL crawler, link checker) |
+| `tests/` | Playwright specs (`*.spec.ts`) and unit tests (`*.test.mjs`) |
+| `docs/url-map.csv` | every live address on the old site + proposed action |
+| `docs/reports/` | phase reports |
+| `docs/shots/<build>/` | screenshots, in their own commit |
+| `docs/lighthouse/` | Lighthouse HTML reports |
+
+## Commands
+| Command | Does |
+|---|---|
+| `npm run dev` | dev server on port 4321 |
+| `npm run build` | static build into `dist/` |
+| `npm run preview` | serve `dist/` on port 4322 |
+| `npm test` | unit tests + build + Playwright (both sizes) + link check |
+| `npm run test:quick` | build + Playwright mobile-390 only |
+| `npm run links` | link check of `dist/` |
+| `npm run urlmap` | re-crawl the live site → `docs/url-map.csv` (GET only, slow, polite) |
+| `npm run lh` | Lighthouse (mobile) on the preview home page → `docs/lighthouse/` |
+
+## Ports
+- Dev **4321**, test preview **4322**. Check both are free first; if not, STOP and say what uses them.
+- Other Claude Code sessions on this laptop use their own ports — never touch them.
+
+## Never
+- Add a git remote, push, run `vercel` or any deploy command. Local only until Jithin adds a remote.
+- Install anything system-wide (`sudo`, `npm -g`) or change the system Node version (see `.nvmrc`).
+- Print secrets (tokens, passwords, API keys, `.env` values) in code, logs, tests, screenshots or
+  reports. If output would show one, write `SECRETS PRESENT in <file/command>` and the type only.
+- Put patient data anywhere — tests and screenshots use made-up data only.
+- Touch the live site except with plain GET requests from Node. Never POST, never submit a form,
+  never open it in a browser that runs its scripts (fires the Meta pixel).
+- Invent facts: clinic names, addresses, doctors, prices, phone numbers.
+- Use cure / reversal / "diabetes-free" wording anywhere (copy, alt text, meta, file names).
+- Set `PUBLIC_SITE_LIVE=true` before Jithin says the site goes live.
+
+## Always
+- **Go-live switch** `PUBLIC_SITE_LIVE` (default false). False: every page has
+  `<meta name="robots" content="noindex, nofollow">` and `robots.txt` says `Disallow: /`.
+  Only the exact string `true` turns it on (then indexing is allowed and robots.txt links the sitemap).
+- **Live addresses:** every address in `docs/url-map.csv` is kept at the same path in the new site,
+  or gets a 301 — Jithin decides which. Never drop one on your own.
+- **Facts only from `src/data/`:** clinics, phones (929… = WhatsApp, 799… = call) and prices are read
+  from `src/data`, never typed into a page or invented.
+- **Drafts behind switches that are OFF:** Malayalam pages, GLP-1 pages, each doctor page.
+- **Brand:** tokens and fonts come from the `sugarcare-design` skill (Phase 1) — never retyped from memory.
+- **Screens:** light mode only; text 14px minimum; tap targets 44px minimum; check at 390 and 1440.
+- **Verification before "done":** run every check and show the real output. Find the cause before
+  fixing. Break each new rule once on purpose and confirm a test fails, then put it back.
+- **Commits:** small commits on `main`, clear messages (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).
+  If interrupted, resume from the last commit; don't redo finished tasks.
+- **Screenshots** in `docs/shots/<build-name>/<size>-light/` with `steps.txt` and a `README.md`,
+  committed on their own ("docs: <build> screenshots").
+- **Review:** one independent review sub-agent that didn't write the code, on every change.
+  `/security-review` once there is a backend, secrets or user data (forms) — say in the report if skipped and why.
+- If something is unclear, or a step fails twice, STOP and ask. Don't guess.
+
+## Skills
+Load before work and name them in the report's `Skills:` line; if one is not installed, say so and carry on:
+incremental-implementation, systematic-debugging, test-driven-development, verification-before-completion,
+git-workflow-and-versioning, dmpro-build-safety (sections 5–6 only), requesting-code-review, playwright-cli.
+Screen work adds: sugarcare-design, sugarcare-ux-checks, accessibility. Copy/marketing adds: sugarcare-marketing-compliance.
+
+## Report (always)
+Save `docs/reports/PHASE_<n>_REPORT.md`, commit it, and paste a short summary in chat:
+`Skills:` line (loaded / missing) · environment checks · commits (sha + message) and tag · files created ·
+test table (check | expected | actual, incl. break-once checks) · URL-map changes · timings if measured ·
+review findings + fixes · screenshots path + commit sha · every assumption · what is NOT done ·
+questions for Jithin.

@@ -1,0 +1,24 @@
+# dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# test output
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# env files (secrets never committed)
+.env
+.env.*
+
+# raw Lighthouse JSON (HTML report in docs/lighthouse/ is kept)
+*.report.json
+docs/lighthouse/*.json
+
+# editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.log

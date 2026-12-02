@@ -1,0 +1,45 @@
+---
+import { SITE_LIVE, ROBOTS_META } from '../lib/site-live';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    {!SITE_LIVE && <meta name="robots" content={ROBOTS_META} />}
+    {description && <meta name="description" content={description} />}
+    <!-- no favicon yet (Phase 1); empty data URL stops the browser asking for /favicon.ico -->
+    <link rel="icon" href="data:," />
+    <title>{title}</title>
+    <style is:global>
+      /* Phase 0 placeholder only. Brand tokens and fonts arrive in Phase 1. */
+      :root {
+        color-scheme: light;
+      }
+      html {
+        font-size: 100%;
+      }
+      body {
+        margin: 0;
+        padding: 1.5rem;
+        font-family: system-ui, sans-serif;
+        font-size: 1rem;
+        line-height: 1.5;
+        color: #1a1a1a;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
