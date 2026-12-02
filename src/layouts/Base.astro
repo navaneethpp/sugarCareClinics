@@ -37,6 +37,12 @@ const { title, description } = Astro.props;
         color: #1a1a1a;
         background: #fff;
       }
+      /* 44px minimum tap target (house rule) */
+      main a {
+        display: inline-block;
+        min-height: 44px;
+        line-height: 44px;
+      }
     </style>
   </head>
   <body>
