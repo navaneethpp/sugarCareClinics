@@ -239,3 +239,113 @@ images, JSON-LD, Open now in India time, brand / 14 px / 44 px, no third-party r
 9. Exact Google Business Profile name per clinic (for search): "SugarCARE Kondotty" or "SugarCARE Clinics Kondotty"?
 10. Who signs off the claims list rows (Dr. Rakesh: health; Jithin: business terms)?
 11. OK to push `phase-2-pages` and open it for review? (Not merged.)
+
+---
+
+## Update 3 Dec 2026 — Jithin's answers + clinic data from his sheet
+
+Commits: `a90e77d` feat: clinic data from Jithin's sheet + call-line hours · (next) docs: phase 2 report — sheet data update.
+Not pushed, not merged.
+
+### Answers applied
+| # | Answer | Done |
+|---|---|---|
+| 1 | Kanjirathani: keep its card (Nirmal), demo details | Unchanged: card only, demo details, unverified |
+| 2 | "Remission…" name and "Most chosen" tag stay | Unchanged; still on the claims list; claims gate unchanged |
+| 3 | Call line 8 am – 8 pm, every day incl. Sunday | `src/data/site.ts` (verified). Shown as "Call line: 8 am – 8 pm, all 7 days" in its own "Call to book" row on each clinic page, and "Call us to book. Call line: …" under the booking buttons. Never mixed with a clinic's hours |
+| 4 | Clinic data from the "Clinics and Doctor Details" sheet | 8 clinics, 10 doctors' degrees and timings, 10 dietitians — below |
+| 5 | /our-team.html, /stories.html parked | No change |
+| 6 | Google profile names later | No change |
+
+### How the sheet data shows
+- **Addresses** in Malayalam exactly as written (`lang="ml"`, Noto Sans Malayalam self-hosted via @fontsource, line height 1.7); the English town name stays the heading. Kanjirathani's demo address (English) is not marked Malayalam.
+- **Consultation hours** (not opening hours): each clinic page and card shows all its doctors' timings merged per day, **without names** (consent gate unchanged). Days without a doctor say "No consultation", never "Closed". Live line, in India time: "Consultation now, until 11 am" / "Next consultation: today 11:30 am" / "Next consultation: Tuesday 9:30 am" / "No consultation today. Next consultation: Monday 9:30 am". Doctors row: "2 doctors see patients here at the consultation hours above. Doctor profiles are coming soon."
+- **Opening hours**: not in the sheet → `openingHours` left empty, listed as "unknown" for every clinic in `docs/data-to-confirm.md`. Not shown anywhere, and JSON-LD gets no `openingHoursSpecification` (doctor timings are not opening hours).
+- **Map links** from the sheet (none had a `?g_st=` tail); every one is `mapsVerified: false` → a live build lists "map link not verified (tap it)" for each.
+- **No staff phone numbers**: no clinic has a `phone`; a test scans every page's text and links for any 10-digit number other than 799 4884 799 and 92920 25379.
+- **People**: degrees and timings in data; profiles (preview build only) show "Timings: Kondotty: Mon–Sat 9:30 – 11 am". No names, cards or pages in `dist/`.
+
+### Sheet vs demo — every difference (the sheet wins)
+| Clinic | Demo | Sheet (now) |
+|---|---|---|
+| Areekode | "Al Rayhan Eye Hospital, Mukkam Road" | adds Thazhathangadi, opposite the petrol pump (Malayalam) · dietitian Dt. Shahida (demo: none) |
+| Calicut | no address, no map link | address in Thiruthiyad, Kozhikode (Malayalam) + map link · dietitian Dt. Mithilaj |
+| Chemmad | "Al Rayhan Eye Hospital, Bypass Road, near Taluk Hospital" | same, plus "Chemmad, Tirurangadi" (Malayalam) · dietitians Dt. Fathima Sabna, Dt. Fathima Dilsha |
+| Edappal | "Preventify **Clinic**, Pattambi Road" | "Preventify **Hospital**", opposite New HP petrol pump, Pattambi Road · dietitian Dt. Shehala |
+| Kondotty | "Al Rayhan Eye Hospital, **Bypass Road**"; doctors Dr. Ameena, Dr. Ajmal | "near Relief Hospital" (no Bypass Road); doctors **Dr. Ajmal, Dr. Mufeeda** (Dr. Ameena only at Areekode) · dietitians Dt. Henna, Dt. Gopika |
+| Padinjarangadi | "Parakkulam Road"; doctors Dr. Rakesh, Dr. Ajay Biju, Dr. Krishnendu | adds "Preventify Hospital"; doctors Dr. Ajay Biju, Dr. Krishnendu (**Dr. Rakesh not listed**) |
+| Punnayurkulam | doctors Dr. Krishnendu, Dr. Mimitha | Dr. Krishnendu only (Dr. Mimitha only at Edappal) · dietitian Dt. Neethu |
+| Tirur | no address, no map link, no doctor | address near Tirur railway / fire station (Malayalam) + map link; Dr. Fiyas Jasim · dietitian Dt. Maryam Husna |
+| All 8 | map link = Google search "SugarCARE Clinics {town}"; no timings; degrees only for Dr. Rakesh | sheet map links (to tap); doctor timings; degrees for 6 doctors (4 blank in the sheet: Ajmal, Mufeeda, Liminu, Neelima) |
+| People | 10 doctors, 3 dietitians | + Dr. Mufeeda (new); + 9 dietitians. Sheet names are short ("Dr Sameena"); the demo's fuller names ("Dr. Sameena M N") are kept with a CONFIRM note each |
+
+Not in the sheet (unchanged, unverified): Kanjirathani, Online consultation, Dr. Rakesh, Dt. Shabna and Dt. Mariyam (CONFIRM: same people as Dt. Fathima Sabna / Dt. Maryam Husna?).
+
+### CONFIRM items (verified = false)
+- 8 map links (tap each).
+- Chemmad, Dr Sameena: Mon–Thu morning ends 12 noon? (sheet: "12.00 am") — shown as 12 noon.
+- Chemmad: sheet note "THURSDAY (10-12), FRIDAY (2-5)" — not used; which is right?
+- 8 full names (demo initials vs sheet short names); Anjana's surname; Shabna / Mariyam possible duplicates.
+- Role and about text of every sheet person whose text came from the demo (Ameena's and Mimitha's clinic lists corrected to the sheet).
+- Dr. Mufeeda's role: written as "Doctor" (the sheet gives no role; the demo calls the others "Physician").
+- Dr. Rakesh's about text says Padinjarangadi; the sheet does not list him there.
+- New people's list order (sheet order, after the demo's) — made up, sort only.
+
+### data-to-confirm.md
+**214 rows** now (unverified 37, empty 152, to confirm 24, to decide 1) — was 208 rows before this update. The sheet
+verified most clinic facts; the 10 new people add empty rows (registration no., languages, photo, consent…) and the
+CONFIRM notes add 24.
+Go-live guard now: **77 problems** (was 87): 8 untapped map links, 2 Chemmad CONFIRM notes, Kanjirathani (unverified,
+map, no consultation hours), Online (unverified), prices, 47 claims. Live build exits 1, no pages written.
+
+### Tests
+`npm test` after the review fixes: **exit 0 in 3 min 17 s** — unit 128/128, Playwright 187 passed / 78 skipped,
+links 0 broken, noindex 19/19, gallery 36, people preview 16.
+
+New checks: sheet data locked to `tests/expected/clinic-sheet-2026-12-03.json` (real clinic data, kept out of `tests/fixtures/`, which is made-up data only); doctor-timing merge and week summary; "Consultation now / Next / No consultation today" in India time (unit + pinned clock on the Kondotty page); Malayalam address = data, `lang="ml"`, font loaded, line height; no "Opening hours / Open / Closed" on clinic pages; call line apart; no phone other than 799 / 929; Malayalam only inside `lang="ml"` addresses (Malayalam switch still OFF); JSON-LD has no opening hours from doctor timings; guard: untapped map, CONFIRM notes, consultation hours required, opening hours not required.
+
+Changed checks (and why):
+- `layout.spec.ts`: the Malayalam-toggle check banned the letters "മല" anywhere; the Calicut address has "മലബാർ" → narrowed to the toggle word "മലയാളം" / `hreflang="ml"`, plus the new "Malayalam only inside lang=ml addresses" check.
+- Old "Calicut has no address" / "Doctor days: call" / "Opening hours" expectations moved to the online page, which still has no timings.
+
+| Break once | Expected | Actual |
+|---|---|---|
+| A staff phone added to Kondotty | sheet test fails | ✅ "staff numbers never go on the site" |
+| Edappal address partly transliterated | sheet test fails | ✅ 1 failed |
+| Live line back to "Open now until" | open-now test fails | ✅ 1 failed |
+| Clinic page address without `lang="ml"` | page test fails | ✅ expected "ml", got "" |
+
+**Fresh clone** of `phase-2-pages` at `a90e77d` into a temp folder, `npm ci && npm test`: **exit 0 in 2 min 57 s** —
+309 packages; unit 128/128, Playwright 187 passed / 78 skipped, links 0 broken, noindex 19/19, gallery 36, people 16.
+(The report commit after it changes only this file.)
+
+### Independent review (read-only sub-agent)
+No critical findings. Checked clean: data = sheet table (by script), consent (no names in cards, pages, JSON-LD or
+`data-week`), merge logic, India time, call line, Malayalam font/lang, guard, phones.
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | `verified: true` on people also "verified" demo-only role/about; Dr. Ameena's and Dr. Mimitha's about texts named clinics the sheet does not link them to | **Fixed** — about clinic lists corrected to the sheet; CONFIRM note on every demo role/about; Dr. Mufeeda's role flagged; Dr. Rakesh's "Padinjarangadi" flagged; tests for both |
+| 2 | Sheet test compares with a table written by the same hand | Partly — added dietitian names, people `verified`/`confirm`. Matching the real sheet needs a human eye: addresses were copied from the message, not retyped |
+| 3 | Malayalam leak check allowed any `<p lang="ml">` and all JSON-LD | **Fixed** — only the card/page address class and JSON-LD `streetAddress` |
+| 4 | My new `tests/hours.test.ts` overwrote the old one (lost `formatTime` cases); no card-wording check on /clinics.html; a duplicate assertion | **Fixed** — cases restored, card check added, duplicate removed |
+| 5 | Kanjirathani can never pass go-live (needs consultation hours, which need a listed doctor) | Question 5 below |
+| 6 | data-to-confirm header implied empty opening hours block go-live | **Fixed** — header says they do not, and why |
+| 7 | "N doctors see patients here…" typed into the page | **Fixed** — moved to `src/data/copy.ts` |
+| 8 | 4 facts in a 3-column grid at ≥900 px (call line alone on a row) | **Fixed** — 2 × 2 |
+| 9 | JSON-LD `streetAddress` Malayalam, `addressLocality` English | Kept (valid); noted for the Google profile names step |
+| 10 | Stale "Open now" comments, Malayalam check written twice | **Fixed** — comments; one `isMalayalam` helper in `src/lib/format.ts` |
+
+### Assumptions
+- Clinic opening hours unknown → not shown and do not block go-live; consultation hours are shown and do block go-live while empty (Kanjirathani has none → it blocks until decided).
+- Chemmad "12.00 am" shown as 12 noon until confirmed.
+- Merged consultation hours join touching slots (Calicut 9–3 + 3–6 → "9 am – 6 pm").
+- The demo's fuller names are kept (not shown anywhere until consent).
+
+### Questions for Jithin
+1. Tap the 8 map links (or send corrections).
+2. Chemmad: Dr Sameena's real Mon–Thu morning end, and is the "THURSDAY (10-12), FRIDAY (2-5)" note current?
+3. Full names for the doctors and dietitians (sheet vs demo); are Dt. Shabna / Dt. Mariyam the same as Dt. Fathima Sabna / Dt. Maryam Husna?
+4. Dr. Rakesh: still seeing patients at Padinjarangadi (demo) or online only (sheet)?
+5. Kanjirathani: consultation timings for its card (otherwise it blocks go-live as "consultation hours are empty").
+6. OK to push `phase-2-pages`?
