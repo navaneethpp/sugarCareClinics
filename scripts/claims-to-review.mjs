@@ -52,6 +52,10 @@ export const CLAIMS = [
   { text: 'Evidence-based modern medicine, with diet and exercise changes and a care team that follows up.', why: 'treatment approach' },
   { text: 'It is especially useful if you have high sugar, BP, cholesterol or extra weight, or diabetes in the family.', why: 'who benefits from the check' },
   { text: 'Medicines are used only if your doctor decides they suit you.', why: 'medicines for weight' },
+  // home hero (demo)
+  { text: 'Diabetes rarely comes alone.', why: 'clinical statement (hero)' },
+  { text: 'Your doctor checks sugar, heart, kidneys and weight together, and your care team stays with you month after month', why: 'care promise (hero)' },
+  { text: 'Evidence-based modern medicine', why: 'trust line under the hero' },
   // programmes (src/content/programmes)
   { text: 'Remission and Early Management Programme', why: 'programme NAME uses "remission" — the house rules ban reversal wording; Jithin / Dr. Rakesh to decide' },
   { text: 'Most chosen', why: 'tag on the Diabetes Control card — needs numbers behind it, or remove' },

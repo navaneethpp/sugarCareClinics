@@ -50,7 +50,7 @@ const hasAnyHours = DAY_NAMES.some(([d]) => (clinic.hours?.[d] ?? []).length > 0
   {hasAnyHours ? (
     <OpenNow hours={clinic.hours} now={now} />
   ) : (
-    <p class="cc-timings"><Icon name="clock" />{shown.length ? 'Timings' : 'Timings and doctor days'}: call <span class="nowrap">{callText}</span></p>
+    <p class="cc-timings"><Icon name="clock" /><span>{shown.length ? 'Timings' : 'Timings and doctor days'}: call <span class="nowrap">{callText}</span></span></p>
   )}
   {hasAnyHours && (
     <details class="cc-week">
