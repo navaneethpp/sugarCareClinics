@@ -37,7 +37,6 @@ export const site = {
 
 /** Prefilled WhatsApp messages, worded as in the demo. */
 export const waText = {
-  bookVisit: 'Hi, I want to book a visit at SugarCARE.',
   bookVisitAt: (town: string) => `Hi, I want to book a visit at SugarCARE ${town}.`,
   bookOnline: 'Hi, I want to book an online consultation.',
   bookWithDoctor: (name: string) => `Hi, I want to book a visit with ${name} at SugarCARE.`,

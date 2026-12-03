@@ -2,15 +2,16 @@
 // Header copied from the demo (v16): logo · nav · [EN/മല] · Call · Book a visit.
 // Phone (< 1040px): the nav moves into a menu panel opened by a 44px menu button.
 import Icon from './Icon.astro';
-import { site, waText } from '../data/site';
+import { site } from '../data/site';
 import { flags } from '../data/flags';
 import { headerNav, visible } from '../data/nav';
-import { formatPhone, telHref, waHref } from '../lib/format';
+import { formatPhone, telHref } from '../lib/format';
 
 const nav = visible(headerNav);
 const callText = formatPhone(site.call.digits, site.call.groups);
 const callHref = telHref(site.call.digits);
-const bookHref = waHref(site.whatsapp.digits, waText.bookVisit);
+// Book a visit → the clinics page first: the family picks a clinic, and that clinic's WhatsApp message names the town
+const bookHref = '/clinics.html';
 const current = Astro.url.pathname;
 const isCurrent = (href: string) => current === href || current === href.replace(/\.html$/, '');
 ---
@@ -36,7 +37,7 @@ const isCurrent = (href: string) => current === href || current === href.replace
         <span class="hcall-num">{callText}</span>
         <span class="hcall-word" aria-hidden="true">Call</span>
       </a>
-      <a class="btn btn-primary btn-sm btn-book" href={bookHref} rel="noopener" aria-label="Book a visit on WhatsApp"><Icon name="whatsapp" />Book a visit</a>
+      <a class="btn btn-primary btn-sm btn-book" href={bookHref} aria-current={isCurrent(bookHref) ? 'page' : undefined}>Book a visit</a>
       <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-panel">
         <Icon name="menu" size={24} />
         <span class="sr-only">Menu</span>
@@ -62,7 +63,7 @@ const isCurrent = (href: string) => current === href || current === href.replace
       ))}
     </nav>
     <div class="menu-actions">
-      <a class="btn btn-primary menu-book" href={bookHref} rel="noopener" aria-label="Book a visit on WhatsApp"><Icon name="whatsapp" />Book a visit</a>
+      <a class="btn btn-primary menu-book" href={bookHref}>Book a visit</a>
       <a class="btn btn-secondary" href={callHref}><Icon name="phone" />Call {callText}</a>
     </div>
   </dialog>

@@ -1,8 +1,9 @@
 ---
 // Call-to-action row (demo .cta + .callline): Book a visit · optional second action · the call line.
+// Default Book a visit → the clinics page (the clinic's WhatsApp names the town).
 import Icon from './Icon.astro';
-import { site, waText } from '../data/site';
-import { formatPhone, telHref, waHref } from '../lib/format';
+import { site } from '../data/site';
+import { formatPhone, telHref } from '../lib/format';
 
 interface Props {
   /** defaults to "Book a visit" on WhatsApp */
@@ -11,7 +12,7 @@ interface Props {
   showCall?: boolean;
 }
 const {
-  primary = { label: 'Book a visit', href: waHref(site.whatsapp.digits, waText.bookVisit) },
+  primary = { label: 'Book a visit', href: '/clinics.html' },
   secondary,
   showCall = true,
 } = Astro.props;

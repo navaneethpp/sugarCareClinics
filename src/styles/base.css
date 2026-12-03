@@ -14,7 +14,7 @@
 
 /* ---- reset ---- */
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 12px); }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-top: calc(var(--header-h) + 12px); }
 body {
   margin: 0;
   background: var(--sc-surface);
@@ -48,7 +48,9 @@ p { margin: 0 0 14px; max-width: 60ch; }
   color: var(--brand-fg);
 }
 
-/* ---- links + focus ---- */
+/* ---- links + focus ----
+   No browser tap highlight (the grey/blue flash on phones); keyboard focus keeps the 2px purple ring. */
+a, button, summary, [role='button'] { -webkit-tap-highlight-color: transparent; }
 a { color: var(--brand-fg); text-underline-offset: 0.18em; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--brand-fg); outline-offset: 2px; }
