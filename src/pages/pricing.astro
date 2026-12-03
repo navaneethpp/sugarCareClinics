@@ -1,0 +1,53 @@
+---
+// /pricing.html — demo P['pricing']: every price on the site, read from src/content.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import BookEnd from '../components/BookEnd.astro';
+import { site } from '../data/site';
+import { pricing } from '../data/copy';
+import { formatDate } from '../lib/format';
+import { breadcrumbList } from '../lib/jsonld';
+import { getProgrammes, getPackage } from '../lib/content';
+
+const programmes = await getProgrammes();
+const pkg = await getPackage('metabolic-health-check');
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Pricing', path: '/pricing.html' }];
+---
+<BaseLayout
+  title="Pricing"
+  description="SugarCARE Clinics prices: monthly programmes for diabetes, BP and weight, and the Metabolic Health Check. In Indian rupees, billed monthly, no contract."
+  jsonLd={[breadcrumbList(crumbs, site)]}
+>
+  <section class="blk">
+    <div class="wrap narrow">
+      <Breadcrumbs items={crumbs} />
+      <hr class="sc-rule-short" />
+      <h1 class="page-h1">{pricing.title}</h1>
+      <p class="big">{pricing.intro}</p>
+      <h2>Programmes</h2>
+      <ul class="price-list">
+        {programmes.map((p) => <li>{pricing.programme(p.fullName, p.pricePerMonth.rupees, p.recommendedMonths)}</li>)}
+      </ul>
+      <h2>Tests</h2>
+      <ul class="price-list">
+        <li>{pricing.package(pkg.name, pkg.price.rupees, pkg.separatePrice?.rupees)}</li>
+      </ul>
+      <p>{pricing.extras}</p>
+      <p class="fine">Metabolic Health Check prices as on {formatDate(pkg.pricesAsOn)}.</p>
+      <ul class="price-links" role="list">
+        <li><a href="/programmes.html">See the programmes</a></li>
+        <li><a href="/metabolic-check.html">See the Metabolic Health Check</a></li>
+      </ul>
+    </div>
+  </section>
+  <BookEnd />
+</BaseLayout>
+
+<style>
+  .price-list { margin: 12px 0 20px; padding-left: 20px; }
+  .price-list li { margin: 4px 0; }
+  .price-list li { margin: 8px 0; }
+  .price-links { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 0 24px; }
+  .price-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-fg); font-weight: 700; }
+  h2 { margin-top: 32px; }
+</style>

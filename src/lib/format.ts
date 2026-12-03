@@ -43,3 +43,19 @@ export function formatPrice(rupees: number): string {
   if (!Number.isInteger(rupees) || rupees < 0) throw new Error(`price must be whole rupees (integer ≥ 0): ${rupees}`);
   return `₹${INR.format(rupees)}`;
 }
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "2026-11-28" → "28 November 2026". Read from the string itself, so no time zone can shift the day. */
+export function formatDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  const month = m ? Number(m[2]) : 0;
+  const day = m ? Number(m[3]) : 0;
+  if (!m || month < 1 || month > 12 || day < 1 || day > 31) throw new Error(`date must be YYYY-MM-DD: ${iso}`);
+  return `${day} ${MONTHS[month - 1]} ${m[1]}`;
+}
+
+/** 6 → "6 months", 12 → "1 year", 24 → "2 years" (whole years only, as the demo writes them). */
+export function formatMonths(months: number): string {
+  if (months % 12 === 0) return `${months / 12} year${months > 12 ? 's' : ''}`;
+  return `${months} month${months === 1 ? '' : 's'}`;
+}

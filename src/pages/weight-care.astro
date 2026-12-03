@@ -1,0 +1,39 @@
+---
+// /weight-care.html — demo #home-weight as a page. GLP-1 link and the "Price: to add" line left out.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import WeightBlock from '../components/WeightBlock.astro';
+import Faq from '../components/Faq.astro';
+import BookEnd from '../components/BookEnd.astro';
+import { site } from '../data/site';
+import { faqs } from '../data/faq';
+import { breadcrumbList, faqPage } from '../lib/jsonld';
+import { getPackage } from '../lib/content';
+
+const pkg = await getPackage('metabolic-health-check');
+const f = faqs({ check: pkg.price.rupees, checkSeparate: pkg.separatePrice?.rupees });
+const questions = [f.weightDiet, f.whoFor];
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Weight care', path: '/weight-care.html' }];
+---
+<BaseLayout
+  title="Weight care"
+  description="Doctor-led weight care at SugarCARE: a check and tests first, a food plan around Kerala meals, and the same team every month."
+  jsonLd={[breadcrumbList(crumbs, site), faqPage(questions)]}
+>
+  <section class="blk">
+    <div class="wrap">
+      <Breadcrumbs items={crumbs} />
+      <WeightBlock level="h1" />
+    </div>
+  </section>
+
+  <section class="blk blk-lav">
+    <div class="wrap narrow">
+      <hr class="sc-rule-short" />
+      <h2>Questions</h2>
+      <Faq items={questions} />
+    </div>
+  </section>
+
+  <BookEnd />
+</BaseLayout>

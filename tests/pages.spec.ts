@@ -123,3 +123,14 @@ test.describe('sources: facts only from src/data and src/content', () => {
     expect(bad).toEqual([]);
   });
 });
+
+test.describe('claims list for Dr. Rakesh (docs/claims-to-review.md)', () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== 'mobile-390', 'reads dist/ only'));
+
+  test('every listed claim is still shown word for word on at least one page (the list is not stale)', async () => {
+    const { claimPages } = await import('../scripts/claims-to-review.mjs');
+    const where: Map<string, string[]> = claimPages(DIST);
+    const missing = [...where].filter(([, list]) => list.length === 0);
+    expect(missing.map(([t]) => t)).toEqual([]);
+  });
+});

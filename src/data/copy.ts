@@ -2,7 +2,7 @@
 // Prices are NEVER typed here: anything with a price is a function that takes it from src/content.
 // Health claims on these lines are listed in docs/claims-to-review.md for Dr. Rakesh — don't rewrite them here.
 import type { IconName } from '../components/Icon.astro';
-import { formatPrice } from '../lib/format';
+import { formatPrice, formatMonths } from '../lib/format';
 
 export interface Tile { icon: IconName; title: string; text: string; fine?: string; href?: string }
 
@@ -103,7 +103,7 @@ export const weight = {
 export const plans = {
   title: 'Simple monthly programmes',
   lead: 'No contract. Cancel any month. Pay at the clinic.',
-  recommended: (months: number) => `Recommended for ${months % 12 === 0 ? `${months / 12} year${months > 12 ? 's' : ''}` : `${months} months`}.`,
+  recommended: (months: number) => `Recommended for ${formatMonths(months)}.`,
   book: 'Book this programme',
   callNote: 'Not sure which programme? Call us',
 };
@@ -178,4 +178,14 @@ export const people = {
   },
   /** red bar on every profile built with PREVIEW_ALL_PEOPLE=1 for someone without consent */
   previewBar: 'Preview — not published (no consent yet)',
+};
+
+/** demo P['pricing']. The consultation fee line is left out (blank in the demo — on the to-confirm list).
+ *  Changed from the demo: the Metabolic Health Check line is added, so every price on the site is on this page. */
+export const pricing = {
+  title: 'Pricing',
+  intro: 'All prices are in Indian rupees and include applicable taxes unless stated. Programmes are billed monthly, with no contract.',
+  programme: (fullName: string, price: number, months?: number) => `${fullName} — ${formatPrice(price)} a month${months ? ` (recommended ${formatMonths(months)})` : ''}`,
+  package: (name: string, price: number, separate?: number) => `${name} — ${formatPrice(price)}${separate ? ` (${formatPrice(separate)} if booked test by test)` : ''}`,
+  extras: 'Lab tests and medicines are charged separately at the prices shown at the clinic.',
 };

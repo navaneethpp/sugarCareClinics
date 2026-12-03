@@ -1,7 +1,7 @@
 // Unit tests for the phone and price helpers (node:test, Node type stripping).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatPhone, telHref, waHref, formatPrice } from '../src/lib/format.ts';
+import { formatPhone, telHref, waHref, formatPrice, formatDate, formatMonths } from '../src/lib/format.ts';
 
 test('formatPhone: default 5-5 grouping for a 10-digit number', () => {
   assert.equal(formatPhone('9292025379'), '92920 25379');
@@ -39,4 +39,19 @@ test('formatPrice: whole rupees with Indian grouping', () => {
 
 test('formatPrice: rejects non-integers and negatives', () => {
   for (const bad of [17.5, -1, Number.NaN, Infinity]) assert.throws(() => formatPrice(bad), /whole rupees/, String(bad));
+});
+
+test('formatDate: ISO date → "28 November 2026" (no time zone shift)', () => {
+  assert.equal(formatDate('2026-11-28'), '28 November 2026');
+  assert.equal(formatDate('2027-01-01'), '1 January 2027');
+  assert.throws(() => formatDate('28/11/2026'));
+  assert.throws(() => formatDate('2026-13-01'));
+});
+
+test('formatMonths: 6 → "6 months", 12 → "1 year", 24 → "2 years"', () => {
+  assert.equal(formatMonths(6), '6 months');
+  assert.equal(formatMonths(1), '1 month');
+  assert.equal(formatMonths(12), '1 year');
+  assert.equal(formatMonths(24), '2 years');
+  assert.equal(formatMonths(18), '18 months');
 });
