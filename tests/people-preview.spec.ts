@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { tooSmall, seriousAxe } from './helpers/checks';
 
@@ -104,4 +104,12 @@ test('listing pages with cards pass axe and the 14px / 44px checks', async ({ pa
     expect(await seriousAxe(page), url).toEqual([]);
     expect(await tooSmall(page), url).toEqual([]);
   }
+});
+
+test('the preview build\'s sitemap lists no profile (people without consent are never offered to crawlers)', () => {
+  const dir = path.join(ROOT, 'dist-preview');
+  const maps = readdirSync(dir).filter((f) => /^sitemap.*\.xml$/.test(f));
+  expect(maps.length).toBeGreaterThan(0);
+  for (const f of maps) expect(readFileSync(path.join(dir, f), 'utf8'), f).not.toMatch(/\/(doctors|dietitians)\//);
+  expect(existsSync(path.join(dir, 'doctors'))).toBe(true); // the profiles themselves are still built for review
 });

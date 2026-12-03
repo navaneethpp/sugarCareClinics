@@ -85,6 +85,12 @@ interface ClinicFacts {
   hours?: Partial<Record<Day, { open: string; close: string }[]>>;
 }
 
+/** The ONE public name of a clinic, used by its page h1 and its MedicalClinic block (NAP: same name everywhere):
+ *  "SugarCARE Kondotty"; the online service keeps its own name. Exact Google profile names: to confirm. */
+export function clinicDisplayName(c: { name: string; town: string; type?: string }): string {
+  return c.type === 'online' ? c.name : `SugarCARE ${c.town}`;
+}
+
 export function medicalClinic(c: ClinicFacts, site: SiteFacts): Json {
   const hours = Object.entries(c.hours ?? {}).flatMap(([d, slots]) =>
     (slots ?? []).map((s) => ({
@@ -97,7 +103,7 @@ export function medicalClinic(c: ClinicFacts, site: SiteFacts): Json {
   return clean({
     '@context': CONTEXT,
     '@type': 'MedicalClinic',
-    name: c.name,
+    name: clinicDisplayName(c),
     url: abs(site, `/${c.slug}.html`),
     telephone: phone(c.phone || site.call.digits),
     address: c.type === 'online' ? undefined : {

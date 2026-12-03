@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { loadDir, validateData } from '../src/lib/schemas.ts';
-import { goLiveProblems } from '../src/lib/go-live.ts';
+import { goLiveProblems, astroMode } from '../src/lib/go-live.ts';
 
 const fixture = () => structuredClone(validateData(loadDir(path.join(import.meta.dirname, 'fixtures/valid'))).data);
 const fullSite = { cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievanceOfficer: 'X', callHours: { text: '9 am to 5 pm', verified: true } };
@@ -73,4 +73,22 @@ test('call-line hours: shown on the site, so they must be verified (or left empt
   const d = allGood();
   assert.match(goLiveProblems(d, { ...fullSite, callHours: { text: '9 am to 5 pm', verified: false } }).join('\n'), /site: call-line hours not verified/);
   assert.deepEqual(goLiveProblems(d, { ...fullSite, callHours: { text: '', verified: false } }), []);
+});
+
+test('health claims and business terms not yet approved block go-live; approved ones do not', () => {
+  const claims = [
+    { text: 'Remission and Early Management Programme', approved: false },
+    { text: 'No contract. Cancel any month. Pay at the clinic.', approved: true },
+  ];
+  const p = goLiveProblems(allGood(), fullSite, { claims });
+  assert.deepEqual(p, ['claims: not approved — "Remission and Early Management Programme"']);
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { claims: claims.map((c) => ({ ...c, approved: true })) }), []);
+});
+
+test('astroMode: the mode Vite reads .env files for, including a custom --mode', () => {
+  assert.equal(astroMode(['node', 'astro', 'build']), 'production');
+  assert.equal(astroMode(['node', 'astro', 'preview']), 'production');
+  assert.equal(astroMode(['node', 'astro', 'dev']), 'development');
+  assert.equal(astroMode(['node', 'astro', 'build', '--mode', 'staging']), 'staging');
+  assert.equal(astroMode(['node', 'astro', 'build', '--mode=staging']), 'staging');
 });

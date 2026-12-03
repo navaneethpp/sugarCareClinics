@@ -34,7 +34,8 @@ test.describe('clinics: name, address and phone come from one entry', () => {
       const card = page.locator(`#clinic-${c.slug}`);
       await expect(card.locator('.cc-name'), c.slug).toHaveText(c.name);
       if (c.address) await expect(card.locator('.cc-addr'), c.slug).toHaveText(c.address);
-      else await expect(card.locator('.cc-addr'), c.slug).toHaveCount(c.type === 'online' ? 0 : 0);
+      else if (c.type === 'online') await expect(card.locator('.cc-addr'), c.slug).toHaveText(c.tagline); // demo: "Video consultation from anywhere"
+      else await expect(card.locator('.cc-addr'), c.slug).toHaveCount(0);
       await expect(card.locator('a[href^="tel:"]'), c.slug).toHaveAttribute('href', c.phone ? `tel:+91${c.phone}` : BOOKING_TEL);
     }
     for (const c of clinics.filter((x) => x.ownPage !== false)) {
@@ -68,7 +69,10 @@ test.describe('JSON-LD on clinic pages', () => {
       const blocks = [...html(`${c.slug}.html`).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
       const mc = blocks.find((b) => b['@type'] === 'MedicalClinic');
       expect(mc, c.slug).toBeTruthy();
-      expect(mc.name).toBe(c.name);
+      // same name as the page's h1 (NAP: one name per clinic everywhere a search engine reads it)
+      const h1 = html(`${c.slug}.html`).match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1].replace(/<[^>]+>/g, '').trim();
+      expect(mc.name, c.slug).toBe(decode(h1));
+      expect(mc.name, c.slug).toBe(c.type === 'online' ? c.name : `SugarCARE ${c.town}`);
       expect(mc.url).toBe(`https://sugarcareclinics.com/${c.slug}.html`);
       expect(mc.telephone).toBe(`+91-${c.phone ?? '7994884799'}`);
       if (c.type === 'clinic') {
@@ -97,6 +101,9 @@ test.describe('consent gate (normal build)', () => {
       for (const p of noConsent) {
         const bare = p.name.replace(/^D[rt]\.\s*/, '');
         expect(h.includes(p.name) || h.includes(bare), `${f} names ${p.name}`).toBe(false);
+        // "Dr. Rakesh", "Dr. Ajay" (the demo chat's style) or a bare first name
+        const first = bare.split(/\s+/)[0];
+        if (first.length >= 3) expect(new RegExp(`\\b${first}\\b`).test(h), `${f} names ${first} (${p.name})`).toBe(false);
       }
     }
   });
@@ -132,6 +139,21 @@ test.describe('claims list for Dr. Rakesh (docs/claims-to-review.md)', () => {
     const where: Map<string, string[]> = claimPages(DIST);
     const missing = [...where].filter(([, list]) => list.length === 0);
     expect(missing.map(([t]) => t)).toEqual([]);
+  });
+
+  test('every claim has an approved flag, and the guard gets the list (a live build fails while any is not approved)', async () => {
+    const { CLAIMS } = await import('../scripts/claims-to-review.mjs');
+    for (const c of CLAIMS) expect(typeof c.approved, c.text).toBe('boolean');
+    expect(readFileSync(path.join(ROOT, 'astro.config.mjs'), 'utf8')).toMatch(/claims:\s*CLAIMS/);
+  });
+
+  test('"remission" appears only inside a listed claim (programme name waiting for Dr. Rakesh)', async () => {
+    const { CLAIMS } = await import('../scripts/claims-to-review.mjs');
+    for (const f of pages()) {
+      let h = decode(html(f)).replace(/’/g, '’');
+      for (const c of CLAIMS) h = h.split(c.text).join(' ');
+      expect(h.match(/.{0,40}remission.{0,40}/i)?.[0] ?? null, f).toBeNull();
+    }
   });
 });
 

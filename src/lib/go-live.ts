@@ -23,7 +23,21 @@ interface CompanyFacts {
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 const hasHours = (c: Clinic) => !!c.hours && DAYS.some((d) => (c.hours?.[d] ?? []).length > 0);
 
-export function goLiveProblems(data: GoLiveData, site: CompanyFacts, opts: { previewAllPeople?: boolean } = {}): string[] {
+/** the mode Vite loads .env files for: `astro dev` = development, build/preview = production, unless --mode is given */
+export function astroMode(argv: readonly string[]): string {
+  const i = argv.indexOf('--mode');
+  if (i >= 0 && argv[i + 1]) return argv[i + 1];
+  const eq = argv.find((a) => a.startsWith('--mode='));
+  if (eq) return eq.slice('--mode='.length);
+  return argv.includes('dev') ? 'development' : 'production';
+}
+
+/** claims: the health claims and business terms the site shows (scripts/claims-to-review.mjs) — each must be approved */
+export function goLiveProblems(
+  data: GoLiveData,
+  site: CompanyFacts,
+  opts: { previewAllPeople?: boolean; claims?: readonly { text: string; approved: boolean }[] } = {},
+): string[] {
   const out: string[] = [];
   if (opts.previewAllPeople) out.push('PREVIEW_ALL_PEOPLE=1 builds profiles without consent — local review only, never live');
 
@@ -62,5 +76,6 @@ export function goLiveProblems(data: GoLiveData, site: CompanyFacts, opts: { pre
   const company: [Exclude<keyof CompanyFacts, 'callHours'>, string][] = [['cin', 'CIN'], ['gstin', 'GSTIN'], ['registeredOffice', 'registered office'], ['pharmacyLicence', 'pharmacy drug licence'], ['grievanceOfficer', 'grievance officer']];
   for (const [k, label] of company) if (!site[k]) out.push(`site: ${label} is empty`);
   if (site.callHours.text && !site.callHours.verified) out.push('site: call-line hours not verified');
+  for (const c of opts.claims ?? []) if (!c.approved) out.push(`claims: not approved — "${c.text}"`);
   return out;
 }

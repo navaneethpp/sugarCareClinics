@@ -5,12 +5,13 @@ import { loadEnv } from 'vite';
 import { loadDir, validateData } from './src/lib/schemas.ts';
 import { site as siteFacts } from './src/data/site.ts';
 import { writeToConfirm } from './scripts/to-confirm.mjs';
-import { goLiveProblems } from './src/lib/go-live.ts';
+import { goLiveProblems, astroMode } from './src/lib/go-live.ts';
+import { CLAIMS } from './scripts/claims-to-review.mjs';
 
 // Go-live switch PUBLIC_SITE_LIVE is read in src/lib/site-live.ts (default: not live).
 // Printed on every build so nobody ships indexable pages by accident (e.g. from a stray .env file).
-// same mode Vite uses: `astro dev` = development, everything else (build, preview) = production
-const mode = process.argv.includes('dev') ? 'development' : 'production';
+// same mode Vite uses: `astro dev` = development, build/preview = production, or a custom --mode (reads .env.<mode>)
+const mode = astroMode(process.argv);
 const env = loadEnv(mode, process.cwd(), 'PUBLIC_');
 const live = (process.env.PUBLIC_SITE_LIVE ?? env.PUBLIC_SITE_LIVE) === 'true';
 console.log(live
@@ -41,7 +42,7 @@ const dataCheck = {
       writeToConfirm(process.cwd(), siteFacts);
       // go-live guard: a live build must not show an unchecked fact or leave a required field empty
       if (live) {
-        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW });
+        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, claims: CLAIMS });
         if (problems.length) throw new Error(`go-live check FAILED — ${problems.length} problem(s) (see docs/data-to-confirm.md):\n  ${problems.join('\n  ')}`);
         logger.info('go-live check passed');
       }
@@ -73,7 +74,8 @@ export default defineConfig({
     ...(GALLERY ? [gallery] : []),
     sitemap({
       // never list the error page in the sitemap
-      filter: (page) => !/\/404(\.html)?$/.test(page) && !/\/components(\.html)?$/.test(page),
+      // and never a profile in the preview build (people without consent)
+      filter: (page) => !/\/404(\.html)?$/.test(page) && !/\/components(\.html)?$/.test(page) && !(PREVIEW && /\/(doctors|dietitians)\//.test(page)),
       // build.format 'file' serves pages as name.html (the live addresses); list them that way
       serialize: (item) => {
         const u = new URL(item.url);

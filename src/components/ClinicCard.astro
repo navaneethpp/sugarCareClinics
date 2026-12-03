@@ -16,6 +16,8 @@ interface Props {
     town: string;
     type?: 'clinic' | 'online';
     address?: string;
+    /** online consultation: the line shown instead of an address (demo: "Video consultation from anywhere") */
+    tagline?: string;
     mapsUrl?: string;
     phone?: string;
     hours?: Week;
@@ -46,7 +48,7 @@ const hasAnyHours = DAY_NAMES.some(([d]) => (clinic.hours?.[d] ?? []).length > 0
       <><Icon name={online ? 'video' : 'pin'} />{clinic.name}</>
     )}
   </H>
-  {clinic.address && <p class="cc-addr">{clinic.address}</p>}
+  {(clinic.address || (online && clinic.tagline)) && <p class="cc-addr">{clinic.address || clinic.tagline}</p>}
   {hasAnyHours ? (
     <OpenNow hours={clinic.hours} now={now} />
   ) : (

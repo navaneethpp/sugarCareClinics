@@ -30,6 +30,7 @@ test('PUBLIC_SITE_LIVE=true with unverified demo data: the build FAILS and print
     assert.match(r.text, /clinics\/calicut: address is empty/);
     assert.match(r.text, /clinics\/kondotty: not verified/);
     assert.match(r.text, /packages\/metabolic-health-check: price not verified/);
+    assert.match(r.text, /claims: not approved — "Remission and Early Management Programme"/);
     assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');
   } finally {
     rmSync(r.out, { recursive: true, force: true });
