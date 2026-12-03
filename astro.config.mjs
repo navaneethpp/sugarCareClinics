@@ -5,6 +5,7 @@ import { loadEnv } from 'vite';
 import { loadDir, validateData } from './src/lib/schemas.ts';
 import { site as siteFacts } from './src/data/site.ts';
 import { writeToConfirm } from './scripts/to-confirm.mjs';
+import { goLiveProblems } from './src/lib/go-live.ts';
 
 // Go-live switch PUBLIC_SITE_LIVE is read in src/lib/site-live.ts (default: not live).
 // Printed on every build so nobody ships indexable pages by accident (e.g. from a stray .env file).
@@ -38,13 +39,25 @@ const dataCheck = {
       logger.info(`data check passed: ${Object.entries(data).map(([k, v]) => `${k} ${v.length}`).join(', ')}`);
       // docs/data-to-confirm.md: every unverified / empty fact and who can confirm it (no dates: changes only with the data)
       writeToConfirm(process.cwd(), siteFacts);
+      // go-live guard: a live build must not show an unchecked fact or leave a required field empty
+      if (live) {
+        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW });
+        if (problems.length) throw new Error(`go-live check FAILED — ${problems.length} problem(s) (see docs/data-to-confirm.md):\n  ${problems.join('\n  ')}`);
+        logger.info('go-live check passed');
+      }
     },
   },
 };
 if (GALLERY) console.log('[site] INCLUDE_GALLERY=1 — building the component gallery into dist-gallery/');
+// Local review of doctor/dietitian profiles WITHOUT consent: PREVIEW_ALL_PEOPLE=1 builds every profile, with a
+// red "Preview — not published" bar and noindex, into dist-preview/ — never dist/. Read in src/lib/people.ts.
+const PREVIEW = process.env.PREVIEW_ALL_PEOPLE === '1';
+if (PREVIEW) console.log('[site] PREVIEW_ALL_PEOPLE=1 — every profile, with a preview bar, into dist-preview/ (local review only)');
+// SC_OUT_DIR: tests build into a temp folder (go-live guard test) so they never touch dist/
+const OUT_DIR = process.env.SC_OUT_DIR || (GALLERY ? './dist-gallery' : PREVIEW ? './dist-preview' : './dist');
 
 export default defineConfig({
-  outDir: GALLERY ? './dist-gallery' : './dist',
+  outDir: OUT_DIR,
   site: 'https://sugarcareclinics.com',
   output: 'static',
   trailingSlash: 'never',

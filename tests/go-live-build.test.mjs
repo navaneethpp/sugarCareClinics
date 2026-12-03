@@ -1,0 +1,47 @@
+// Go-live guard on a REAL build (node:test, ~20 s). Builds into a temp folder (SC_OUT_DIR), never dist/.
+// Breaks it catches: the guard not wired into astro build; a live build with demo (unverified) data
+// finishing; the guard firing on normal hidden builds.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const ASTRO = path.join(ROOT, 'node_modules/.bin/astro');
+
+function build(env) {
+  const out = mkdtempSync(path.join(tmpdir(), 'sc-golive-'));
+  const r = spawnSync(ASTRO, ['build'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', ...env, SC_OUT_DIR: out },
+    timeout: 120_000,
+  });
+  return { ...r, out, text: `${r.stdout}\n${r.stderr}` };
+}
+
+test('PUBLIC_SITE_LIVE=true with unverified demo data: the build FAILS and prints the list', () => {
+  const r = build({ PUBLIC_SITE_LIVE: 'true' });
+  try {
+    assert.notEqual(r.status, 0, 'live build should fail');
+    assert.match(r.text, /go-live check FAILED/);
+    assert.match(r.text, /clinics\/calicut: address is empty/);
+    assert.match(r.text, /clinics\/kondotty: not verified/);
+    assert.match(r.text, /packages\/metabolic-health-check: price not verified/);
+    assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');
+  } finally {
+    rmSync(r.out, { recursive: true, force: true });
+  }
+});
+
+test('normal (hidden) build passes', () => {
+  const r = build({});
+  try {
+    assert.equal(r.status, 0, r.text.slice(-2000));
+    assert.equal(existsSync(path.join(r.out, 'index.html')), true);
+  } finally {
+    rmSync(r.out, { recursive: true, force: true });
+  }
+});

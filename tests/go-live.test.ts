@@ -1,0 +1,70 @@
+// Go-live guard (node:test). A live build must not show an unchecked fact or leave a required field empty.
+// Breaks it catches: unverified clinic/price/consented person passing; empty address/map/hours passing;
+// a consented doctor without qualifications or registration number; preview builds made live;
+// people WITHOUT consent (never shown) wrongly blocking go-live.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { loadDir, validateData } from '../src/lib/schemas.ts';
+import { goLiveProblems } from '../src/lib/go-live.ts';
+
+const fixture = () => structuredClone(validateData(loadDir(path.join(import.meta.dirname, 'fixtures/valid'))).data);
+const fullSite = { cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievanceOfficer: 'X' };
+
+/** everything verified and filled */
+function allGood() {
+  const d = fixture();
+  for (const list of Object.values(d)) for (const e of list as any[]) e.verified = true;
+  for (const p of d.programmes) p.pricePerMonth.verified = true;
+  for (const p of d.packages) { p.price.verified = true; if (p.separatePrice) p.separatePrice.verified = true; }
+  d.clinics.find((c) => c.type === 'online')!.tagline = 'Video consultation';
+  return d;
+}
+
+test('all verified and filled → no problems', () => {
+  assert.deepEqual(goLiveProblems(allGood(), fullSite), []);
+});
+
+test('unverified facts are listed: clinic, programme price, package price, news', () => {
+  const d = allGood();
+  d.clinics[1].verified = false;
+  d.programmes[0].pricePerMonth.verified = false;
+  d.packages[0].separatePrice!.verified = false;
+  d.news[0].verified = false;
+  const p = goLiveProblems(d, fullSite).join('\n');
+  assert.match(p, /clinics\/sample-town: not verified/);
+  assert.match(p, /programmes\/sample-programme: price a month not verified/);
+  assert.match(p, /packages\/sample-check: price if booked test by test not verified/);
+  assert.match(p, /news\/sample-news: not verified/);
+});
+
+test('required public fields: clinic address, map link, hours; online tagline; company facts', () => {
+  const d = allGood();
+  const c = d.clinics.find((x) => x.slug === 'sample-town')!;
+  c.address = ''; delete c.mapsUrl; delete c.hours;
+  d.clinics.find((x) => x.type === 'online')!.tagline = '';
+  const p = goLiveProblems(d, { ...fullSite, cin: '' }).join('\n');
+  assert.match(p, /clinics\/sample-town: address is empty/);
+  assert.match(p, /clinics\/sample-town: map link is empty/);
+  assert.match(p, /clinics\/sample-town: opening hours are empty/);
+  assert.match(p, /clinics\/online: tagline is empty/);
+  assert.match(p, /site: CIN is empty/);
+});
+
+test('people: only consented (shown) people count; they need verification, qualifications and (doctors) a registration no.', () => {
+  const d = allGood();
+  d.doctors[0].verified = false; // consent false in the fixture → not shown → no problem
+  assert.deepEqual(goLiveProblems(d, fullSite), []);
+  d.doctors[0].consent = true;
+  d.doctors[0].registrationNo = '';
+  const p = goLiveProblems(d, fullSite).join('\n');
+  assert.match(p, /doctors\/sample-name: not verified/);
+  assert.match(p, /doctors\/sample-name: registration no\. is empty/);
+  d.dietitians[0].consent = true;
+  d.dietitians[0].qualifications = '';
+  assert.match(goLiveProblems(d, fullSite).join('\n'), /dietitians\/sample-dietitian: qualifications is empty/);
+});
+
+test('PREVIEW_ALL_PEOPLE is never allowed in a live build', () => {
+  assert.match(goLiveProblems(allGood(), fullSite, { previewAllPeople: true }).join('\n'), /PREVIEW_ALL_PEOPLE/);
+});
