@@ -134,3 +134,66 @@ test.describe('claims list for Dr. Rakesh (docs/claims-to-review.md)', () => {
     expect(missing.map(([t]) => t)).toEqual([]);
   });
 });
+
+test.describe('banned words, banned images, live clinic addresses (normal build)', () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== 'mobile-390', 'reads dist/ only'));
+
+  // Words never allowed anywhere on the built site — copy, alt text, meta, JSON-LD, file names.
+  const BANNED: [string, RegExp][] = [
+    ['cure', /\bcur(e|es|ed|ing)\b/i],
+    ['reverse / reversal', /\brevers(e|es|ed|al|ing)\b/i],
+    ['diabetes-free', /diabetes[\s-]*free/i],
+    ['guaranteed', /\bguarantee(d|s)?\b/i],
+    ['best', /\bbest\b/i],
+    ['No. 1', /\bno\.?\s?1\b|number one/i],
+    ['medicine names', /\b(semaglutide|tirzepatide|liraglutide|dulaglutide|exenatide|ozempic|wegovy|mounjaro|rybelsus|saxenda|trulicity|metformin|glimepiride|gliclazide|sitagliptin|vildagliptin|empagliflozin|dapagliflozin|jardiance|januvia|insulin|orlistat)\b/i],
+    ['kg / % promise', /\d+(\.\d+)?\s?(kg|kilo|%)/i],
+    ['before / after', /before[\s-]*(and|&|\/)[\s-]*after/i],
+  ];
+
+  /** what people read in an HTML file: text, alt / title / aria-label / meta content, JSON-LD (no CSS, no URLs) */
+  const humanText = (h: string) => {
+    const attrs = [...h.matchAll(/\s(?:alt|title|aria-label|content)="([^"]*)"/g)].map((m) => m[1]);
+    const ld = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    const body = h.replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ');
+    return decode([body, ...attrs, ...ld].join(' \n '));
+  };
+
+  test('no banned word in any built file or file name', () => {
+    const files = builtFiles().filter((f) => /\.(html|js|css|xml|txt|json)$/.test(f));
+    const hits: string[] = [];
+    for (const f of builtFiles()) for (const [label, re] of BANNED) if (re.test(f)) hits.push(`${f} (file name): ${label}`);
+    for (const f of files) {
+      const raw = readFileSync(path.join(DIST, f), 'utf8');
+      const isHtml = f.endsWith('.html');
+      const text = isHtml ? humanText(raw) : raw;
+      for (const [label, re] of BANNED) {
+        if (!isHtml && label === 'kg / % promise') continue; // CSS/JS: 50%, %20 — not words people read
+        const m = text.match(re);
+        if (m) hits.push(`${f}: ${label} — "…${text.slice(Math.max(0, m.index! - 40), m.index! + 40).replace(/\s+/g, ' ')}…"`);
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+
+  test('the demo banner (AI faces), the two food photos and the demo doctor photos are not in dist/', () => {
+    const sha = (buf: Buffer) => createHash('sha256').update(buf).digest('hex');
+    const demo = path.join(ROOT, 'design-source/demo-v16/img');
+    const banned = ['banner.jpg', 'food/appam-kadala-egg.jpg', 'food/fish-curry-veg.jpg', 'rakesh.jpg', 'ajay.jpg', 'mimitha.jpg'].map((f) => ({ f, h: sha(readFileSync(path.join(demo, f))) }));
+    const found: string[] = [];
+    for (const f of builtFiles()) {
+      const h = sha(readFileSync(path.join(DIST, f)));
+      for (const b of banned) if (h === b.h) found.push(`${f} = demo ${b.f}`);
+    }
+    expect(found).toEqual([]);
+  });
+
+  test('every live clinic address marked "keep" in docs/url-map.csv is built (strict now)', async () => {
+    const { parseCsv } = await import('../scripts/lib/html-utils.mjs');
+    const rows: Record<string, string>[] = parseCsv(readFileSync(path.join(ROOT, 'docs/url-map.csv'), 'utf8'));
+    const clinicPaths = new Set(['/clinics.html', ...clinics.map((c) => `/${c.slug}.html`)]);
+    const keep = rows.filter((r) => r.proposed_action === 'keep' && clinicPaths.has(r.path));
+    expect(keep.length).toBeGreaterThanOrEqual(9);
+    expect(keep.filter((r) => !existsSync(path.join(DIST, r.path.slice(1)))).map((r) => r.path)).toEqual([]);
+  });
+});
