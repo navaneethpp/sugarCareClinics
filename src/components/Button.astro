@@ -1,0 +1,29 @@
+---
+// Button: primary (purple fill), secondary (outline), link-style, WhatsApp. Sizes 48px (md) / 44px (sm).
+// Never orange. Label starts with a verb and says the result ("Book a visit", "Get directions").
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  variant?: 'primary' | 'secondary' | 'link' | 'wa';
+  size?: 'md' | 'sm';
+  href?: string;
+  type?: 'button' | 'submit';
+  icon?: IconName;
+  /** opens in a new tab (adds rel="noopener" and a hidden "(opens in a new tab)") */
+  external?: boolean;
+  block?: boolean;
+  label?: string; // aria-label: only when the visible text needs more context; must contain the visible text
+  class?: string;
+}
+const { variant = 'primary', size = 'md', href, type = 'button', icon, external = false, block = false, label, class: cls } = Astro.props;
+const classes = ['btn', `btn-${variant}`, size === 'sm' && 'btn-sm', block && 'btn-block', cls];
+---
+{href ? (
+  <a class:list={classes} href={href} aria-label={label} target={external ? '_blank' : undefined} rel={external || /^https?:/.test(href) ? 'noopener' : undefined}>
+    {icon && <Icon name={icon} />}<slot />{external && <span class="sr-only"> (opens in a new tab)</span>}
+  </a>
+) : (
+  <button class:list={classes} type={type} aria-label={label}>
+    {icon && <Icon name={icon} />}<slot />
+  </button>
+)}

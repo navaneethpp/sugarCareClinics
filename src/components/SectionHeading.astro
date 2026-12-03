@@ -1,0 +1,18 @@
+---
+// Section start, as in the demo: 44px orange short rule · (eyebrow) · h2 · (lead).
+interface Props {
+  title: string;
+  eyebrow?: string;
+  lead?: string;
+  level?: 'h1' | 'h2' | 'h3';
+  id?: string;
+}
+const { title, eyebrow, lead, level = 'h2', id } = Astro.props;
+const H = level;
+---
+<div class="section-heading">
+  <hr class="sc-rule-short" />
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <H id={id}>{title}</H>
+  {lead && <p class="muted big">{lead}</p>}
+</div>

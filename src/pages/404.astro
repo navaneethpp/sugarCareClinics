@@ -1,11 +1,14 @@
 ---
-import Base from '../layouts/Base.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<Base title="Page not found — SugarCARE Clinics">
-  <main>
-    <h1>Page not found</h1>
-    <p>We could not find that page.</p>
-    <p><a href="/">Go to the home page</a></p>
-  </main>
-</Base>
+<BaseLayout title="Page not found" description="We could not find that page on the SugarCARE Clinics website." notFound>
+  <section class="blk">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h1>Page not found</h1>
+      <p class="muted big">We could not find that page.</p>
+      <a class="btn btn-primary" href="/">Go to the home page</a>
+    </div>
+  </section>
+</BaseLayout>

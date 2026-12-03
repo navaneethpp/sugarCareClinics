@@ -1,0 +1,39 @@
+/* Buttons — demo look (pill, 700 weight), brand rules: primary = purple fill, never orange.
+   Sizes: default 48px, .btn-sm 44px. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  min-width: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--r-pill);
+  font: 700 16px/1.2 var(--font);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+}
+.btn-sm { min-height: 44px; padding: 0 16px; font-size: 15px; }
+.btn-block { display: flex; width: 100%; }
+
+.btn-primary { background: var(--sc-purple); color: var(--on-fill); }
+.btn-primary:hover { background: var(--sc-purple-hover); }
+
+.btn-secondary { background: transparent; color: var(--brand-fg); box-shadow: inset 0 0 0 1.5px currentColor; }
+.btn-secondary:hover { background: var(--tint-brand-lift); }
+
+.btn-link {
+  background: none;
+  color: var(--brand-fg);
+  padding: 0 4px;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.btn-link:hover { text-decoration-thickness: 2px; }
+
+.btn-wa { background: var(--wa-green); color: var(--wa-ink); }
+
+.btn[aria-disabled='true'], .btn:disabled { opacity: 0.45; pointer-events: none; }

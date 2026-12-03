@@ -1,0 +1,264 @@
+---
+// Header copied from the demo (v16): logo · nav · [EN/മല] · Call · Book a visit.
+// Phone (< 1040px): the nav moves into a menu panel opened by a 44px menu button.
+import Icon from './Icon.astro';
+import { site, waText } from '../data/site';
+import { flags } from '../data/flags';
+import { headerNav, visible } from '../data/nav';
+import { formatPhone, telHref, waHref } from '../lib/format';
+
+const nav = visible(headerNav);
+const callText = formatPhone(site.call.digits, site.call.groups);
+const callHref = telHref(site.call.digits);
+const bookHref = waHref(site.whatsapp.digits, waText.bookVisit);
+const current = Astro.url.pathname;
+const isCurrent = (href: string) => current === href || current === href.replace(/\.html$/, '');
+---
+<header class="site-header">
+  <div class="wrap hd">
+    <a href="/" class="logo-link" aria-label="SugarCARE Clinics home">
+      <img class="logo" src={site.logo} alt="SugarCARE Clinics" width="183" height="44" />
+    </a>
+
+    <nav class="main-nav" aria-label="Main">
+      {nav.map((l) => <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+
+    <div class="hd-actions">
+      {flags.malayalam && (
+        <div class="lang" role="group" aria-label="Language">
+          <button type="button" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="ml" aria-pressed="false" lang="ml">മല</button>
+        </div>
+      )}
+      <a class="hcall" href={callHref} aria-label={`Call ${callText}`}>
+        <Icon name="phone" />
+        <span class="hcall-num">{callText}</span>
+        <span class="hcall-word" aria-hidden="true">Call</span>
+      </a>
+      <a class="btn btn-primary btn-sm btn-book" href={bookHref} rel="noopener" aria-label="Book a visit on WhatsApp"><Icon name="whatsapp" />Book a visit</a>
+      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-panel">
+        <Icon name="menu" size={24} />
+        <span class="sr-only">Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <dialog id="menu-panel" class="menu-panel" aria-label="Menu">
+    <div class="menu-top">
+      <a href="/" class="logo-link" aria-label="SugarCARE Clinics home">
+        <img class="logo" src={site.logo} alt="SugarCARE Clinics" width="183" height="44" />
+      </a>
+      <button type="button" class="menu-close">
+        <Icon name="close" size={24} />
+        <span class="sr-only">Close menu</span>
+      </button>
+    </div>
+    <nav aria-label="Main" class="menu-nav">
+      {nav.map((l) => (
+        <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>
+          {l.label}<Icon name="chevron-right" />
+        </a>
+      ))}
+    </nav>
+    <div class="menu-actions">
+      <a class="btn btn-primary menu-book" href={bookHref} rel="noopener" aria-label="Book a visit on WhatsApp"><Icon name="whatsapp" />Book a visit</a>
+      <a class="btn btn-secondary" href={callHref}><Icon name="phone" />Call {callText}</a>
+    </div>
+  </dialog>
+</header>
+
+<script>
+  // Phone menu: native <dialog> (focus moves in, Escape closes, page behind is inert).
+  // Browser Back also closes it. Focus returns to the menu button.
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+  const panel = document.querySelector<HTMLDialogElement>('#menu-panel');
+  const closeBtn = panel?.querySelector<HTMLButtonElement>('.menu-close');
+  if (btn && panel && closeBtn) {
+    const root = document.documentElement;
+    // set only while a menu link is being followed: the close must not also step back
+    let leaving = false;
+    // set while OUR history.back() is on its way (it finishes asynchronously)
+    let ownBack = false;
+
+    // a reload on the menu's history entry: forget it, so Back is not stepped twice later
+    if (history.state?.scMenu) history.replaceState(null, '');
+    // back from another page (bfcache): start clean
+    window.addEventListener('pageshow', () => { leaving = false; });
+
+    const open = () => {
+      if (panel.open) return;
+      panel.showModal();
+      btn.setAttribute('aria-expanded', 'true');
+      root.style.overflow = 'hidden';
+      if (!history.state?.scMenu) history.pushState({ scMenu: true }, '');
+      closeBtn.focus();
+    };
+
+    panel.addEventListener('close', () => {
+      const skipBack = leaving;
+      leaving = false; // reset on every close, whatever the path
+      btn.setAttribute('aria-expanded', 'false');
+      root.style.overflow = '';
+      if (btn.checkVisibility()) btn.focus();
+      // drop the history entry we added, unless a link is being followed
+      if (!skipBack && history.state?.scMenu) {
+        ownBack = true;
+        history.back();
+      }
+    });
+
+    btn.addEventListener('click', open);
+    closeBtn.addEventListener('click', () => panel.close());
+    // (no "tap outside" close: the panel fills the screen, so a tap on empty space must not close it)
+    panel.addEventListener('click', (e) => {
+      const a = (e.target as Element).closest('a');
+      if (!a) return;
+      // Following a link: first drop the history entry the menu added, then go — so one Back
+      // from the next page returns here. tel:/mailto: links don't leave the page: leave them alone.
+      const plain = !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) && !a.target && /^https?:/.test(a.href);
+      if (!plain || !history.state?.scMenu) return;
+      e.preventDefault();
+      leaving = true;
+      panel.close();
+      let gone = false;
+      const go = () => {
+        if (gone) return;
+        gone = true;
+        leaving = false; // e.g. wa.me handed to the WhatsApp app and this page stays
+        location.assign(a.href);
+      };
+      window.addEventListener('popstate', go, { once: true });
+      history.back();
+      setTimeout(go, 500); // in case popstate never fires
+    });
+    window.addEventListener('popstate', () => {
+      if (ownBack) {
+        // the step back we asked for on close; if the menu was reopened meanwhile, give it its entry again
+        ownBack = false;
+        if (panel.open && !history.state?.scMenu) history.pushState({ scMenu: true }, '');
+        return;
+      }
+      if (panel.open) panel.close(); // the visitor pressed Back
+    });
+    // the panel is for phones; close it if the window grows to desktop width
+    matchMedia('(min-width: 1040px)').addEventListener('change', (e) => {
+      if (e.matches && panel.open) panel.close();
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--glass-solid);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--sc-border);
+  }
+  .hd { display: flex; align-items: center; gap: 12px; height: var(--header-h); }
+  .logo-link { display: inline-flex; align-items: center; flex: none; min-height: 44px; border-radius: var(--r-sm); }
+  .logo { height: 44px; width: auto; }
+
+  .main-nav { display: none; gap: 2px; margin-left: auto; }
+  .main-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--r-pill);
+    color: var(--sc-ink);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .main-nav a:hover { background: var(--tint-brand-lift); }
+  .main-nav a[aria-current='page'] { color: var(--brand-fg); box-shadow: inset 0 -2px 0 var(--brand-fg); border-radius: 0; }
+
+  .hd-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
+
+  .lang { display: flex; border-radius: var(--r-pill); box-shadow: inset 0 0 0 1.5px var(--sc-border); padding: 3px; }
+  .lang button {
+    border: 0; background: none; color: var(--sc-muted);
+    font: 700 14px/1 var(--font-ml);
+    border-radius: var(--r-pill); min-height: 44px; min-width: 44px; padding: 0 10px; cursor: pointer;
+  }
+  .lang button[aria-pressed='true'] { background: var(--sc-purple); color: var(--on-fill); }
+
+  .hcall {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; min-width: 44px; padding: 0 6px;
+    color: var(--sc-ink); font-weight: 800; text-decoration: none; white-space: nowrap;
+  }
+  .hcall :global(.ico) { color: var(--brand-fg); }
+  .hcall-word { display: none; }
+
+  .menu-btn {
+    display: inline-grid; place-items: center;
+    width: 44px; height: 44px; padding: 0;
+    border: 0; border-radius: var(--r-pill);
+    background: none; color: var(--sc-ink); cursor: pointer;
+    box-shadow: inset 0 0 0 1.5px var(--sc-border);
+  }
+
+  /* tablet: icon-only round call button (demo) */
+  @media (max-width: 1039px) and (min-width: 601px) {
+    .hcall { width: 44px; padding: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--sc-border); }
+    .hcall-num { display: none; }
+  }
+  /* phone: Book a visit moves into the menu; Call becomes a pill (purple — never orange) */
+  @media (max-width: 600px) {
+    .hd { gap: 8px; }
+    .btn-book { display: none; }
+    .hcall { background: var(--sc-purple); color: var(--on-fill); border-radius: var(--r-pill); padding: 0 16px; }
+    .hcall :global(.ico) { color: var(--on-fill); }
+    .hcall-num { display: none; }
+    .hcall-word { display: inline; }
+  }
+  @media (max-width: 380px) {
+    .hd { padding: 0 14px; }
+    .hcall { padding: 0 12px; gap: 6px; }
+  }
+  @media (min-width: 1040px) {
+    .main-nav { display: flex; }
+    .hd-actions { margin-left: 8px; }
+    .menu-btn { display: none; }
+  }
+
+  /* ---- menu panel (phone) ---- */
+  .menu-panel {
+    width: 100%; max-width: 100%;
+    height: 100dvh; max-height: 100dvh;
+    margin: 0; padding: 0 20px 32px;
+    border: 0;
+    background: var(--sc-surface);
+    color: var(--sc-ink);
+    overflow-y: auto;
+  }
+  .menu-panel::backdrop { background: var(--overlay-veil); }
+  .menu-top {
+    display: flex; align-items: center; justify-content: space-between;
+    height: var(--header-h);
+    border-bottom: 1px solid var(--sc-border);
+    margin: 0 -20px 8px; padding: 0 20px;
+  }
+  .menu-close {
+    display: inline-grid; place-items: center;
+    width: 44px; height: 44px; padding: 0;
+    border: 0; border-radius: var(--r-pill);
+    background: none; color: var(--sc-ink); cursor: pointer;
+    box-shadow: inset 0 0 0 1.5px var(--sc-border);
+  }
+  .menu-nav { display: grid; }
+  .menu-nav a {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 56px;
+    border-bottom: 1px solid var(--sc-border);
+    color: var(--sc-ink); font-size: 18px; font-weight: 700; text-decoration: none;
+  }
+  .menu-nav a :global(.ico) { color: var(--brand-fg); }
+  .menu-nav a[aria-current='page'] { color: var(--brand-fg); }
+  .menu-actions { display: grid; gap: 10px; margin-top: 24px; }
+</style>

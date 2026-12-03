@@ -1,0 +1,112 @@
+---
+// Clinic card (demo .cc): pin + name, address, today's hours, doctors, then
+// Call · Chat on WhatsApp · Get directions. Online consultation: video icon, no directions.
+// "Today" is worked out in the visitor's browser in India time; pass `today` to fix it (gallery/tests).
+import Icon from './Icon.astro';
+import { site, waText } from '../data/site';
+import { telHref, waHref } from '../lib/format';
+import { todayLine, formatSlots, type Day, type Week } from '../lib/hours';
+
+interface Props {
+  clinic: {
+    slug: string;
+    name: string;
+    town: string;
+    type?: 'clinic' | 'online';
+    address?: string;
+    mapsUrl?: string;
+    phone?: string;
+    hours?: Week;
+  };
+  /** doctors seen at this clinic; only those with consent are shown */
+  doctors?: { name: string; slug: string; consent: boolean }[];
+  today?: Day;
+  headingLevel?: 'h2' | 'h3';
+}
+const { clinic, doctors = [], today, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const online = clinic.type === 'online';
+const call = telHref(clinic.phone || site.call.digits);
+const wa = waHref(site.whatsapp.digits, online ? waText.bookOnline : waText.bookVisitAt(clinic.town));
+const shown = doctors.filter((d) => d.consent);
+const DAY_NAMES: [Day, string][] = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']];
+const lines = Object.fromEntries(DAY_NAMES.map(([d]) => [d, todayLine(clinic.hours, d)]));
+const hasAnyHours = DAY_NAMES.some(([d]) => (clinic.hours?.[d] ?? []).length > 0);
+---
+<article class:list={['clinic-card', online && 'clinic-card-online']} id={`clinic-${clinic.slug}`}>
+  <H class="cc-name"><Icon name={online ? 'video' : 'pin'} />{clinic.name}</H>
+  {clinic.address && <p class="cc-addr">{clinic.address}</p>}
+  {!online && (
+    today ? (
+      <p class="cc-today"><Icon name="clock" />{lines[today]}</p>
+    ) : (
+      <p class="cc-today" data-hours={JSON.stringify(lines)} hidden><Icon name="clock" /><span>{lines.mon}</span></p>
+    )
+  )}
+  {!online && hasAnyHours && (
+    <details class="cc-week">
+      <summary>See all opening hours</summary>
+      <dl>
+        {DAY_NAMES.map(([d, n]) => (
+          <div><dt>{n}</dt><dd>{(clinic.hours?.[d] ?? []).length ? formatSlots(clinic.hours![d]!) : 'Closed'}</dd></div>
+        ))}
+      </dl>
+    </details>
+  )}
+  {shown.length > 0 && (
+    <p class="cc-docs">
+      {shown.map((d, i) => <>{i > 0 && ', '}<a href={`/doctors/${d.slug}.html`}>{d.name}</a></>)}
+    </p>
+  )}
+  <div class="cc-acts">
+    <a class="btn btn-primary btn-sm" href={call} aria-label={`Call to book at ${clinic.name}`}><Icon name="phone" />Call</a>
+    <a class="btn btn-secondary btn-sm" href={wa} rel="noopener" aria-label={`Chat on WhatsApp to book at ${clinic.name}`}><Icon name="whatsapp" />Chat on WhatsApp</a>
+    {!online && clinic.mapsUrl && (
+      <a class="btn btn-secondary btn-sm" href={clinic.mapsUrl} target="_blank" rel="noopener" aria-label={`Get directions to ${clinic.name} (opens in a new tab)`}><Icon name="directions" />Get directions</a>
+    )}
+  </div>
+</article>
+
+<script>
+  // Fill "Today …" in India time (the page is built once; the day must come from the visitor's clock).
+  const day = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  const parts = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Kolkata' }).format(new Date());
+  const today = day[['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts)];
+  document.querySelectorAll<HTMLElement>('.cc-today[data-hours]').forEach((el) => {
+    const lines = JSON.parse(el.dataset.hours || '{}');
+    const span = el.querySelector('span');
+    if (span && lines[today]) span.textContent = lines[today];
+    el.hidden = false;
+  });
+</script>
+
+<style is:global>
+  .clinic-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 18px 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--sc-border);
+    border-radius: var(--r-xl);
+  }
+  .clinic-card-online { background: var(--lav); }
+  .cc-name { display: flex; gap: 10px; align-items: center; margin: 0; font-size: 19px; }
+  .cc-name .ico { color: var(--brand-fg); }
+  .cc-addr { margin: 0; color: var(--sc-muted); font-size: 15px; }
+  .cc-today { display: flex; gap: 8px; align-items: center; margin: 2px 0 0; font-size: 15px; font-weight: 700; }
+  .cc-today .ico { width: 18px; height: 18px; color: var(--brand-fg); }
+  .cc-today[hidden] { display: none; }
+  .cc-week summary {
+    display: inline-flex; align-items: center; min-height: 44px;
+    color: var(--brand-fg); font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .cc-week dl { margin: 0 0 6px; display: grid; gap: 2px; font-size: 15px; }
+  .cc-week dl div { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
+  .cc-week dt { color: var(--sc-muted); }
+  .cc-week dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .cc-docs { margin: 0; font-size: 15px; color: var(--sc-muted); }
+  .cc-docs a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  .cc-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .cc-acts .btn { flex: 1 1 auto; border-radius: var(--r-md); }
+</style>

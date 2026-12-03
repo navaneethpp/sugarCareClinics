@@ -1,0 +1,66 @@
+// Header and footer links — labels copied from the demo (v16).
+// Paths follow the live site's name.html addresses. Pages that do not exist yet are
+// listed in tests/pending-links.txt (the link check fails on any other broken link).
+import { flags, type Flag } from './flags.ts';
+
+export interface NavLink {
+  label: string;
+  href: string;
+  /** only rendered when this flag is ON */
+  flag?: Flag;
+}
+
+export const headerNav: NavLink[] = [
+  { label: 'What we treat', href: '/what-we-treat.html' },
+  { label: 'Weight care', href: '/weight-care.html' },
+  { label: 'Programmes', href: '/programmes.html' },
+  { label: 'Clinics', href: '/clinics.html' },
+  { label: 'Check your report', href: '/report-check.html', flag: 'reportCheck' },
+];
+
+export const footerColumns: { title: string; links: NavLink[] }[] = [
+  {
+    title: 'Care',
+    links: [
+      { label: 'Our doctors', href: '/doctors.html' },
+      { label: 'Our dietitians', href: '/dietitians.html' },
+      { label: 'Metabolic Health Check', href: '/metabolic-check.html' },
+      { label: 'What we treat', href: '/what-we-treat.html' },
+      { label: 'Weight care', href: '/weight-care.html' },
+      { label: 'GLP-1 care', href: '/glp1-care.html', flag: 'glp1' },
+      { label: 'Programmes', href: '/programmes.html' },
+      { label: 'Pricing', href: '/pricing.html' },
+      { label: 'Clinics', href: '/clinics.html' },
+      { label: 'Check your report', href: '/report-check.html', flag: 'reportCheck' },
+      { label: 'Blog', href: '/blog.html' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'About us', href: '/about.html' },
+      { label: 'Our story', href: '/our-story.html' },
+      { label: 'In the news', href: '/in-the-news.html' },
+      { label: 'Contact us', href: '/contact.html' },
+      { label: 'Grievance officer', href: '/grievance.html' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Terms of use', href: '/terms.html' },
+      { label: 'Privacy policy', href: '/privacy.html' },
+      { label: 'Cookie policy', href: '/cookies.html' },
+      { label: 'Cancellation and refunds', href: '/refunds.html' },
+      { label: 'Shipping and delivery', href: '/shipping.html' },
+      { label: 'Medical disclaimer', href: '/disclaimer.html' },
+      { label: 'Online consultation terms', href: '/online-consult.html' },
+      { label: 'How we use AI', href: '/ai-use.html' },
+      { label: 'Accessibility', href: '/accessibility.html' },
+      { label: 'Sitemap', href: '/sitemap.html' },
+    ],
+  },
+];
+
+/** Drop links whose flag is OFF. */
+export const visible = (links: NavLink[]) => links.filter((l) => !l.flag || flags[l.flag]);

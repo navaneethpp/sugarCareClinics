@@ -1,7 +1,7 @@
 # sugarcareclinics.com — new website
 
 Fresh static build of the SugarCARE Clinics website (Astro, plain CSS, light mode only).
-Phase 0: skeleton, live URL inventory and test harness only — no real pages yet.
+Phase 1: tokens, fonts, layout (header, menu, footer), data schemas, SEO base and shared components — no real pages or data yet.
 
 The site is **hidden from search engines** until `PUBLIC_SITE_LIVE=true` is set at go-live.
 
@@ -21,7 +21,8 @@ npx playwright install chromium   # once, project test browser
 | `npm run preview` | serve `dist/` → http://localhost:4322 |
 | `npm test` | unit tests, build, Playwright (390 + 1440), link check |
 | `npm run test:quick` | build + Playwright at 390 only |
-| `npm run test:unit` | unit tests only (crawler + link-checker helpers) |
+| `npm run test:unit` | unit tests only (`node:test`) |
+| `npm run test:gallery` | build the component gallery (`/components.html`, never published) and test it |
 | `npm run links` | build, then check every link in `dist/` (and noindex on every page while not live) |
 | `npm run urlmap` | re-crawl the live site (GET only) → `docs/url-map.csv` |
 | `npm run lh` | Lighthouse (mobile) of the preview home page → `docs/lighthouse/` |

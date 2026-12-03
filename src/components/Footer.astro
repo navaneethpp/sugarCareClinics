@@ -1,0 +1,103 @@
+---
+// Footer copied from the demo (v16): brand column · Care · Company · Legal · legal lines.
+// Company facts come from src/data/site.ts; empty facts are simply not shown.
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { flags } from '../data/flags';
+import { footerColumns, visible } from '../data/nav';
+import { formatPhone, telHref, waHref } from '../lib/format';
+
+const callText = formatPhone(site.call.digits, site.call.groups);
+const waText = formatPhone(site.whatsapp.digits, site.whatsapp.groups);
+const year = new Date().getFullYear();
+const socialIcon = { YouTube: 'youtube', Instagram: 'instagram', LinkedIn: 'linkedin', Facebook: 'facebook' } as const;
+
+// Legal lines: only filled facts are rendered — never a placeholder.
+const factLine = [
+  site.cin && `CIN: ${site.cin}`,
+  site.gstin && `GSTIN: ${site.gstin}`,
+  site.registeredOffice && `Registered office: ${site.registeredOffice}`,
+].filter(Boolean).join(' · ');
+const licence = site.pharmacyLicence ? `Pharmacy drug licence: ${site.pharmacyLicence} · ` : '';
+const columns = footerColumns.map((c) => ({ ...c, links: visible(c.links) }));
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="fgrid">
+      <div class="brandcol">
+        <span class="logo-tile"><img class="logo" src={site.logo} alt="SugarCARE Clinics" width="183" height="44" loading="lazy" /></span>
+        <p class="brandline">{site.brandLine}</p>
+        <ul class="contact" role="list">
+          <li><a class="call" href={telHref(site.call.digits)}>{callText}</a></li>
+          <li><a href={waHref(site.whatsapp.digits)} rel="noopener">WhatsApp {waText}</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        </ul>
+        <div class="social" aria-label="SugarCARE on social media" role="group">
+          {site.social.map((s) => (
+            <a href={s.url} rel="noopener" target="_blank" aria-label={`SugarCARE on ${s.name} (opens in a new tab)`}>
+              <Icon name={socialIcon[s.name]} />
+            </a>
+          ))}
+          <a href={waHref(site.whatsapp.digits)} rel="noopener" target="_blank" aria-label="Chat with SugarCARE on WhatsApp (opens in a new tab)">
+            <Icon name="whatsapp" />
+          </a>
+        </div>
+      </div>
+      {columns.map((col) => (
+        <div>
+          <h2 class="fhead">{col.title}</h2>
+          <ul role="list">
+            {col.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+            {col.title === 'Legal' && flags.cookieSettings && <li><a href="/cookies.html#settings">Cookie settings</a></li>}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <div class="legal">
+      <p>© {year} {site.legalName}. All rights reserved. SugarCARE is a brand of {site.legalName}.</p>
+      {factLine && <p>{factLine}</p>}
+      <p>{licence}This website gives general information and is not a substitute for a doctor's advice.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--sc-ink);
+    color: var(--toast-fg);
+    padding: 56px 0 120px; /* bottom room so the floating WhatsApp button never covers a link */
+    font-size: 15px;
+    --f-muted: color-mix(in srgb, var(--toast-fg) 74%, var(--sc-ink));
+    --f-line: color-mix(in srgb, var(--toast-fg) 16%, var(--sc-ink));
+  }
+  .site-footer a { color: var(--toast-fg); text-decoration: none; }
+  .site-footer a:hover { text-decoration: underline; }
+  .site-footer :focus-visible { outline-color: var(--toast-fg); }
+  .fgrid { display: grid; gap: 32px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brandcol { grid-column: 1 / -1; }
+  @media (min-width: 900px) {
+    .fgrid { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; }
+    .brandcol { grid-column: auto; }
+  }
+  .logo-tile { display: inline-block; background: var(--paper-bg); border-radius: var(--r-sm); padding: 6px 10px; }
+  .logo { height: 44px; width: auto; }
+  .brandline { margin: 16px 0 8px; max-width: 34ch; }
+  .fhead { margin: 0 0 6px; font-size: 14px; font-weight: 700; letter-spacing: 0; color: var(--f-muted); line-height: 1.4; }
+  .site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; }
+  .site-footer li a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  .contact .call { font-weight: 800; font-size: 18px; }
+  .social { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .social a {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: grid; place-items: center;
+    border: 1.5px solid color-mix(in srgb, var(--toast-fg) 40%, var(--sc-ink));
+  }
+  .social a:hover { border-color: var(--toast-fg); }
+  .legal {
+    border-top: 1px solid var(--f-line);
+    margin-top: 40px; padding-top: 24px;
+    display: grid; gap: 6px;
+    font-size: 14px; color: var(--f-muted);
+  }
+  .legal p { margin: 0; max-width: none; }
+</style>

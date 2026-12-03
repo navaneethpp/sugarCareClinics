@@ -15,12 +15,16 @@ no code from the old website and nothing from DM Pro.
 ## Folder map
 | Path | What |
 |---|---|
-| `src/pages/` | one file per page; `name.astro` → `dist/name.html` |
-| `src/layouts/` | page shells (`Base.astro` holds the noindex switch) |
-| `src/lib/` | small helpers (`site-live.ts` = go-live switch) |
-| `src/data/` | the ONLY source of clinic, phone and price facts |
-| `scripts/` | Node scripts (live URL crawler, link checker) |
-| `tests/` | Playwright specs (`*.spec.ts`) and unit tests (`*.test.mjs`) |
+| `src/pages/` | one file per page; `name.astro` → `dist/name.html`. `_components.astro` = gallery (not routed) |
+| `src/layouts/BaseLayout.astro` | every page: skip link, Header, `<main id="main">`, Footer, floating WhatsApp, Seo |
+| `src/components/` | Header (+ phone menu), Footer, Seo, Button, SectionHeading, Card, Chip, ClinicCard, DoctorCard, Faq, NewsCard, CtaStrip, Breadcrumbs, Notice, FloatingWhatsApp, Icon |
+| `src/styles/` | `tokens.css` (VERBATIM copy of design-source — never edit), `base.css`, `buttons.css` |
+| `src/lib/` | `site-live.ts` (go-live switch), `format.ts` (the ONE phone/price formatter), `hours.ts`, `jsonld.ts`, `schemas.ts` (all data rules) |
+| `src/data/` | `site.ts` (company facts — empty = not shown), `flags.ts` (switches, all OFF), `nav.ts` (header/footer links) |
+| `src/content/<collection>/` | JSON entries for clinics, doctors, dietitians, programmes, news (empty in Phase 1) |
+| `design-source/` | brand tokens, logo, demo v16 — REFERENCE ONLY, never shipped (see its README for image rules) |
+| `scripts/` | live URL crawler, link checker, data validator, Lighthouse, screenshots |
+| `tests/` | Playwright specs (`*.spec.ts`), unit tests (`*.test.mjs`, `*.test.ts`), `fixtures/` (made-up data only), `pending-links.txt` |
 | `docs/url-map.csv` | every live address on the old site + proposed action |
 | `docs/reports/` | phase reports |
 | `docs/shots/<build>/` | screenshots, in their own commit |
@@ -30,15 +34,21 @@ no code from the old website and nothing from DM Pro.
 | Command | Does |
 |---|---|
 | `npm run dev` | dev server on port 4321 |
-| `npm run build` | static build into `dist/` |
+| `npm run build` | static build into `dist/`; the data check runs inside every `astro build` / `astro dev` (integration in `astro.config.mjs`) |
 | `npm run preview` | serve `dist/` on port 4322 |
-| `npm test` | unit tests + build + Playwright (both sizes) + link check + noindex-on-every-page check |
+| `npm test` | unit tests + build + Playwright (both sizes) + link check + noindex check + gallery tests |
+| `npm run test:gallery` | gallery build (`INCLUDE_GALLERY=1` → `dist-gallery/`, `/components.html`) + its Playwright checks |
 | `npm run test:quick` | build + Playwright mobile-390 only |
 | `npm run links` | builds, then checks every internal link in `dist/` and (while not live) that every page has noindex |
 | `npm run urlmap` | re-crawl the live site → `docs/url-map.csv` (GET only, 1 req/s, 15 s timeout, 1 retry, max 300 URLs, ~3 min). On a STOP the committed CSV is left unchanged and the reason goes to `docs/url-map-STOPPED.md` |
 | `npm run lh` | Lighthouse (mobile) on the preview home page → `docs/lighthouse/` |
-| `npm run test:unit` | `node:test` unit tests only (crawler + link-checker helpers) |
-| `node scripts/screenshots.mjs <build>` | light screenshots at 390 + 1440 → `docs/shots/<build>/` (build first) |
+| `npm run test:unit` | `node:test` unit tests only (`*.test.mjs` + `*.test.ts`, Node type stripping) |
+| `node scripts/validate-data.ts [dir]` | check data files: schemas, unique slugs, doctor/dietitian references |
+| `node scripts/screenshots.mjs <build>` | light screenshots at 390 + 1440 (+ `key/`) → `docs/shots/<build>/`; with `INCLUDE_GALLERY=1` also the gallery |
+
+**Pending links:** `tests/pending-links.txt` lists pages the header/footer link to that are not built yet.
+The link check fails on any other broken link. Remove a line when its page is built; Phase 5 needs the file empty.
+**Gallery:** never in `dist/`, never in the sitemap, always noindex. Sample data there must look obviously fake.
 
 `STRICT_URL_MAP=1 npm test` makes the url-map check fail while any "keep" address is not built (off until Phase 5).
 Ports are strict: if 4321/4322 is taken, the server fails instead of moving to another port.
@@ -73,7 +83,14 @@ background one, stop it with `npx astro preview stop` / `npx astro dev stop` —
 - **Facts only from `src/data/`:** clinics, phones (929… = WhatsApp, 799… = call) and prices are read
   from `src/data`, never typed into a page or invented.
 - **Drafts behind switches that are OFF:** Malayalam pages, GLP-1 pages, each doctor page.
-- **Brand:** tokens and fonts come from the `sugarcare-design` skill (Phase 1) — never retyped from memory.
+- **Brand:** tokens are `src/styles/tokens.css`, a byte-for-byte copy of `design-source/brand/tokens-light.css`
+  (its dark block is inert: we never set `data-theme`). Use tokens by ROLE: `--sc-purple` = fill behind white text,
+  `--brand-fg` = purple text/icons/borders. Orange ONLY in `.sc-rule` / `.sc-rule-short` (2.5px rule) and `.sc-brand`
+  (wordmark) — never a button, background or warning (tests scan the built CSS). No gradients, no heavy shadows.
+  Fonts self-hosted via `@fontsource` — no Google Fonts, CDNs, analytics, pixels or map embeds (no third-party requests, tested).
+  Logo `public/sugarcare-logo.svg` as-is, ≥44px tall, never "Clinics" next to it. No emoji; icons via `Icon.astro`.
+- **Images:** no AI faces; `banner.jpg` and `food/*` from the demo are NOT allowed; doctor photos only when that doctor's `consent` is true.
+- **SEO:** every page passes `description` (build fails without) and `title` (except home). JSON-LD only via `src/lib/jsonld.ts` — no empty values, never ratings or reviews.
 - **Screens:** light mode only; text 14px minimum; tap targets 44px minimum; check at 390 and 1440.
 - **Verification before "done":** run every check and show the real output. Find the cause before
   fixing. Break each new rule once on purpose and confirm a test fails, then put it back.

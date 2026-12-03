@@ -1,0 +1,17 @@
+{
+  "slug": "sample-town",
+  "name": "Sample Clinic",
+  "town": "Sample Town",
+  "type": "clinic",
+  "address": "1 Sample Road, Sample Town",
+  "mapsUrl": "https://maps.example.test/sample-clinic",
+  "hours": {
+    "mon": [{ "open": "09:00", "close": "13:00" }, { "open": "15:00", "close": "18:30" }],
+    "tue": [{ "open": "09:00", "close": "13:00" }],
+    "wed": [], "thu": [], "fri": [], "sat": [], "sun": []
+  },
+  "doctors": ["sample-name"],
+  "dietitians": ["sample-dietitian"],
+  "source": "Test fixture — made-up data",
+  "checkedOn": "2026-12-02"
+}

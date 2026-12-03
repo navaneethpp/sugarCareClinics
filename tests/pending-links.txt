@@ -1,0 +1,27 @@
+# Pages that header/footer link to but which are not built yet.
+# One path per line. The link check fails on any broken link NOT listed here.
+# Phase 5 requires this file to be empty (every page built, or the link removed).
+/about.html
+/accessibility.html
+/ai-use.html
+/blog.html
+/clinics.html
+/contact.html
+/cookies.html
+/dietitians.html
+/disclaimer.html
+/doctors.html
+/grievance.html
+/in-the-news.html
+/metabolic-check.html
+/online-consult.html
+/our-story.html
+/pricing.html
+/privacy.html
+/programmes.html
+/refunds.html
+/shipping.html
+/sitemap.html
+/terms.html
+/weight-care.html
+/what-we-treat.html

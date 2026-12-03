@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SugarCARE Clinics — diabetes, BP and weight care in Kerala</title>
+<meta name="description" content="Doctor-led care for diabetes, BP, cholesterol, weight, thyroid and kidney health in your own town in Kerala. Tests, home sample pickup, medicines delivered home and a care team on WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, calm, doctor-led — looked after by people from your own town.
+   IDEA: a patient's week with SugarCARE: the clinic visit, then life on WhatsApp — shown in real-looking chats.
+   PICTURE: full-bleed clinic photo; a swipeable row of WhatsApp phones (meal photo, reading, report, refill, visit confirm); real doctors; an illustrated Kerala plate.
+   COLOUR and TYPE: white + soft lavender fields, deep ink, purple structure; orange only for wordmark, 2.5px rule and Book; WhatsApp green only on the chat button. Plus Jakarta Sans / Noto Sans Malayalam.
+   LAYOUT: phone first; one column opening to two at 900px; floating WhatsApp; EN / ML switch. */
+:root{color-scheme:light dark;
+--bg:light-dark(#FFFFFF,#131120);--lav:light-dark(#F5F2FC,#1A1728);--card:light-dark(#FFFFFF,#201C30);
+--ink:light-dark(#1A0E50,#EEEBF8);--muted:light-dark(#5C5478,#B4ADCE);--faint:light-dark(#6E668C,#ABA3C6);
+--line:light-dark(#E8E5F1,#2F2942);--fill:light-dark(#4A2FA0,#7C5CE6);--brand:light-dark(#4A2FA0,#C3B5FF);
+--orange:light-dark(#E86A1A,#F08A44);--wa:#25D366;--wa-ink:#073B1E;
+--ok-fg:light-dark(#166534,#86EFAC);--ok-bg:light-dark(#DCFCE7,rgba(22,163,74,.2));--bad-fg:light-dark(#991B1B,#FCA5A5);--bad-bg:light-dark(#FEE2E2,rgba(220,38,38,.2));
+--warn-fg:light-dark(#92400E,#FCD34D);--warn-bg:light-dark(#FEF3C7,rgba(217,119,6,.18))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+body.ml{font-family:"Noto Sans Malayalam","Plus Jakarta Sans",sans-serif;line-height:1.75}
+img{display:block;max-width:100%}
+a{color:var(--brand)}
+h1,h2,h3{margin:0 0 14px;letter-spacing:-.025em;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(42px,6.6vw,72px);font-weight:800}
+h2{font-size:clamp(32px,4.4vw,52px);font-weight:800}
+h3{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+body.ml h1{font-size:clamp(30px,4.6vw,50px);line-height:1.3;letter-spacing:0}
+body.ml h2{font-size:clamp(25px,3.4vw,38px);line-height:1.3;letter-spacing:0}
+body.ml h3{line-height:1.45;letter-spacing:0}
+p{margin:0 0 14px;max-width:60ch}.muted{color:var(--muted)}.fine{color:var(--faint);font-size:14px}
+.big{font-size:20px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+section.blk{padding:88px 0}.lavb{background:var(--lav)}
+@media(max-width:600px){section.blk{padding:64px 0}}
+.rule-s{border:0;border-top:2.5px solid var(--orange);width:44px;margin:0 0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;font:700 16px/1.2 inherit;font-family:inherit;text-decoration:none;border:0;cursor:pointer;text-align:center}
+.btn-book{background:var(--orange);color:#1A0E50}.btn-pri{background:var(--fill);color:#fff}
+.btn-line{background:transparent;color:var(--brand);box-shadow:inset 0 0 0 1.5px currentColor}
+.btn:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.ico{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* header */
+header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:12px;height:64px}
+.logo{height:38px;width:auto}
+.logo-wrap{border-radius:8px;flex:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo-wrap{background:#fff;padding:3px 8px}}
+:root[data-theme=dark] .logo-wrap{background:#fff;padding:3px 8px}
+nav.main{display:none;gap:2px;margin-left:auto}
+nav.main a{color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:999px;white-space:nowrap}
+.lang{display:flex;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--line);padding:3px;margin-left:auto;flex:none}
+.lang button{border:0;background:none;color:var(--muted);font:700 13px/1 "Plus Jakarta Sans","Noto Sans Malayalam",sans-serif;border-radius:999px;min-height:36px;min-width:44px;padding:0 10px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--fill);color:#fff}
+.hd .btn{min-height:44px;padding:0 16px;font-size:15px;flex:none}
+@media(max-width:420px){.hd .btn{padding:0 12px;font-size:14px}.logo{height:32px}}
+@media(min-width:1040px){nav.main{display:flex}.lang{margin-left:8px}}
+/* hero */
+.hero{display:grid}
+.hero-img{height:min(62vh,460px);overflow:hidden;background:var(--lav)}
+.hero-img img{width:100%;height:100%;object-fit:cover;object-position:76% 40%}
+.hero-card{background:var(--bg);border-radius:28px 28px 0 0;margin-top:-36px;position:relative;padding:32px 20px 40px}
+.hero .lead{font-size:19px;color:var(--muted)}
+.cta{display:grid;gap:10px;margin:26px 0 22px}
+.trust{display:flex;flex-wrap:wrap;gap:12px 22px;padding:0;margin:0;list-style:none;font-weight:600;font-size:15px}
+.trust li{display:flex;align-items:center;gap:8px}.trust .ico{color:var(--brand)}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:56px;max-width:1200px;margin:0 auto;padding:40px 20px 88px}
+ .hero-img{order:2;height:auto;aspect-ratio:5/4.4;border-radius:32px}.hero-card{margin:0;padding:0;border-radius:0}.cta{display:flex}}
+/* chat stories */
+.stories{display:grid;grid-auto-flow:column;grid-auto-columns:296px;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 20px 22px;margin:36px -20px 0;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.stories>figure{scroll-snap-align:start;margin:0}
+@media(min-width:1240px){.stories{margin:36px 0 0;padding:8px 0 22px}}
+.phone{background:#111;border-radius:40px;padding:10px;box-shadow:0 22px 50px rgba(26,14,80,.16)}
+.scr{background:#EFEAE2;border-radius:31px;overflow:hidden;height:520px;display:flex;flex-direction:column}
+.wbar{background:#075E54;color:#fff;padding:14px 14px 12px;display:flex;align-items:center;gap:10px;font-size:14.5px;line-height:1.3}
+.wbar .dot{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#4A2FA0;font-weight:800;font-size:12px;flex:none}
+.wbar small{display:block;opacity:.8;font-size:12px}
+.chat{padding:12px 10px;display:grid;gap:7px;align-content:start;font:14px/1.45 "Plus Jakarta Sans","Noto Sans Malayalam",sans-serif;color:#111;flex:1}
+.msg{max-width:84%;padding:7px 10px;border-radius:10px;background:#fff;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.msg.me{justify-self:end;background:#D9FDD3}
+.msg time{display:block;text-align:right;font-size:10.5px;color:#667;margin-top:2px}
+.msg.pic{padding:4px}.msg.pic svg{display:block;width:200px;height:150px;border-radius:7px}
+.msg .doc{display:flex;gap:8px;align-items:center;background:#f3f3f3;border-radius:7px;padding:8px;font-weight:600}
+.qbtn{display:grid;gap:4px;max-width:84%}
+.qbtn span{background:#fff;border-radius:8px;text-align:center;color:#027EB5;font-weight:600;padding:7px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+figcaption{margin-top:14px;font-weight:700;font-size:16px;text-align:center}
+@media(prefers-reduced-motion:no-preference){.chat.go .msg,.chat.go .qbtn{animation:pop .4s both}@keyframes pop{from{opacity:0;transform:translateY(8px)}}}
+.howgrid{display:grid;gap:28px;margin-top:36px}
+@media(min-width:900px){.howgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.steps-n{width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--brand);display:grid;place-items:center;font-weight:800;margin-bottom:12px}
+/* plate */
+.plate{display:grid;gap:32px;align-items:center}
+@media(min-width:900px){.plate{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px}}
+.plate svg{width:min(420px,100%);margin:0 auto;display:block}
+.legend{list-style:none;padding:0;margin:20px 0;display:grid;gap:12px}
+.legend li{display:flex;gap:12px;align-items:center;font-weight:600}
+.legend i{width:18px;height:18px;border-radius:50%;flex:none}
+/* rails */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(272px,82%);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 18px;margin:28px -20px 0;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail>*{scroll-snap-align:start}
+@media(min-width:900px){.rail{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;margin:28px 0 0;padding:4px 0}}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:26px;display:flex;flex-direction:column}
+.plan.star{border:2px solid var(--fill)}
+.tag{align-self:flex-start;background:var(--lav);color:var(--brand);font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px;margin-bottom:14px}
+.price{font-size:42px;font-weight:800;letter-spacing:-.03em;margin:8px 0 2px;white-space:nowrap;font-family:"Plus Jakarta Sans",sans-serif}.price small{font-size:16px;font-weight:600;color:var(--muted);letter-spacing:0}
+.plan .btn{margin-top:auto}
+.docs{grid-auto-columns:minmax(220px,64%)}
+.doc img{aspect-ratio:1;object-fit:cover;width:100%;border-radius:28px;background:var(--lav)}
+.doc h3{margin:14px 0 2px}
+.more{aspect-ratio:1;border-radius:28px;background:var(--card);display:grid;place-items:center;text-align:center;padding:20px;color:var(--brand);font-weight:700}
+/* report teaser */
+.rep{display:grid;gap:32px;align-items:center}
+@media(min-width:900px){.rep{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px}}
+.mini{background:var(--card);border-radius:28px;padding:22px;border:1px solid var(--line);box-shadow:0 16px 40px rgba(26,14,80,.08)}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.mrow:first-of-type{border-top:0}
+.v{font-weight:800;font-size:20px;white-space:nowrap;font-family:"Plus Jakarta Sans",sans-serif}
+.chip{font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.chip.bad{background:var(--bad-bg);color:var(--bad-fg)}.chip.ok{background:var(--ok-bg);color:var(--ok-fg)}
+/* clinics */
+.clin{display:grid;border-top:1px solid var(--line);margin-top:24px}
+@media(min-width:900px){.clin{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}}
+.clin a{display:flex;align-items:center;gap:14px;padding:18px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:64px}
+.clin .pin{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--brand);flex:none}
+.clin strong{font-size:18px}.clin span.s{display:block;font-size:14px;color:var(--muted)}
+.clin .go{margin-left:auto;color:var(--brand);font-weight:700;font-size:15px;white-space:nowrap}
+.quote{font-size:clamp(26px,3.6vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.25;max-width:22ch;margin:0 0 16px}
+.why{display:grid;gap:32px}
+@media(min-width:900px){.why{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center}}
+details{border-bottom:1px solid var(--line);padding:18px 0}details summary{font-weight:700;font-size:18px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+details summary::after{content:"+";color:var(--brand);font-size:24px;line-height:1}details[open] summary::after{content:"–"}
+details p{margin:10px 0 0;color:var(--muted)}
+/* footer */
+footer{background:#1A0E50;color:#E9E6F5;padding:56px 0 120px;font-size:15px}
+footer a{color:#fff;text-decoration:none}footer a:hover{text-decoration:underline}
+footer .fine{color:#B4ADCE}
+.fgrid{display:grid;gap:32px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:900px){.fgrid{grid-template-columns:1.4fr 1fr 1fr 1.2fr}}
+.fgrid .brandcol{grid-column:1/-1}@media(min-width:900px){.fgrid .brandcol{grid-column:auto}}
+footer h4{margin:0 0 12px;font-size:14px;color:#B4ADCE;font-weight:700}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+footer .logo-wrap{background:#fff;display:inline-block;padding:6px 10px}
+.legal{border-top:1px solid rgba(255,255,255,.14);margin-top:40px;padding-top:24px;display:grid;gap:6px;font-size:13.5px;color:#B4ADCE}
+/* floating WhatsApp */
+.wa{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;align-items:center;gap:10px;background:var(--wa);color:var(--wa-ink);text-decoration:none;font-weight:800;border-radius:999px;height:60px;padding:0 18px 0 16px;box-shadow:0 10px 28px rgba(7,59,30,.32);font-family:"Plus Jakarta Sans","Noto Sans Malayalam",sans-serif}
+.wa svg{width:30px;height:30px;fill:currentColor}
+.wa span{font-size:15px}
+@media(max-width:600px){.wa{width:60px;padding:0;justify-content:center}.wa span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+body.cb-open .wa{bottom:var(--cbh,120px)}
+/* cookie banner */
+.cookie{position:fixed;left:12px;right:12px;bottom:12px;z-index:70;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 18px 50px rgba(26,14,80,.22);max-width:560px}
+@media(min-width:700px){.cookie{left:20px;right:auto}}
+.cookie p{font-size:15px;margin:0 0 12px}
+.cookie .row .btn{min-height:44px;padding:0 18px;font-size:15px;flex:1}
+.cookie label{display:flex;gap:10px;align-items:center;font-size:15px;min-height:40px}
+.cookie input{width:20px;height:20px;accent-color:var(--fill)}
+/* sub views */
+.view[hidden]{display:none}
+.page{max-width:760px;margin:0 auto}
+.page h2{font-size:24px;margin-top:32px}
+.draft{display:inline-block;background:var(--warn-bg);color:var(--warn-fg);font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px;margin-bottom:16px}
+.blank{background:var(--warn-bg);color:var(--warn-fg);padding:0 6px;border-radius:6px;font-weight:600}
+.flow{max-width:620px;margin:0 auto}
+.stp{display:flex;gap:6px;margin:0 0 22px;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}
+.stp li{font-size:14px;font-weight:600;color:var(--faint);padding:6px 12px;border-radius:999px;background:var(--lav);white-space:nowrap;flex:none}
+.stp li.on{color:#fff;background:var(--fill)}.stp li.done{color:var(--brand)}
+label.f{display:block;font-weight:700;margin:0 0 6px}
+input[type=tel],input[type=text],input[type=email],textarea{width:100%;font:17px "Plus Jakarta Sans",sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;min-height:52px}
+textarea{min-height:96px}
+.err{color:var(--bad-fg);font-size:14px;font-weight:600;margin-top:6px;display:none}.bad-in{border-color:var(--bad-fg)!important}
+.tick{display:flex;gap:12px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;background:var(--card)}
+.tick input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--fill)}
+.drop{border:1.5px dashed var(--line);border-radius:20px;padding:24px;text-align:center;background:var(--lav)}
+.res{border:1px solid var(--line);border-radius:20px;padding:4px 18px;margin:14px 0;background:var(--card)}
+.alert{border-radius:18px;padding:18px;margin:14px 0}.alert.bad{background:var(--bad-bg);color:var(--bad-fg)}.alert.info{background:var(--lav)}
+.flow,.page{padding-bottom:40px}
+.backers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:28px}
+.bk{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:4px;min-height:120px;justify-content:center;text-decoration:none;color:var(--ink)}
+.bk strong{font-size:18px}.bk span{color:var(--muted);font-size:15px}
+.bk.logo{align-items:center;background:#fff}.bk.logo img{max-height:44px;width:auto}
+.bk.logo small{color:#5C5478;font-size:13px;margin-top:6px}
+.posts{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:28px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:8px}
+.post .k{color:var(--brand);font-weight:700;font-size:14px}
+.post h3{margin:0}.post p{margin:0;color:var(--muted)}
+.byline{display:flex;gap:10px;flex-wrap:wrap;color:var(--faint);font-size:14px;margin-bottom:18px}
+
+
+.ckm{display:grid;gap:32px;align-items:center}
+@media(min-width:900px){.ckm{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:64px}}
+.ckm svg{width:100%;max-width:400px;justify-self:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:36px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;text-decoration:none;color:var(--ink);display:block}
+a.tile:hover{border-color:var(--brand)}
+.ib{width:44px;height:44px;border-radius:50%;background:var(--lav);color:var(--brand);display:grid;place-items:center;margin-bottom:12px;flex:none}
+.tiles.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+@media(min-width:900px){.tiles.two{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){.tiles.two .tile{padding:16px}.tiles.two .tile h3{font-size:16px}.tiles.two .tile p{font-size:14px}}
+.tile h3{font-size:18px;margin:0 0 6px}.tile p{margin:0;color:var(--muted);font-size:15px}.tile .fine{margin-top:8px}
+.tl{list-style:none;padding:0;margin:40px 0 0;display:grid;gap:28px;counter-reset:s}
+@media(min-width:900px){.tl{grid-template-columns:repeat(4,minmax(0,1fr))}.tl li:not(:last-child)::after{content:"";position:absolute;top:22px;left:58px;right:-14px;height:2px;background:var(--line)}}
+.tl li{position:relative;padding-top:60px}
+.tl li::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:44px;height:44px;border-radius:50%;background:var(--card);border:2px solid var(--brand);color:var(--brand);display:grid;place-items:center;font-weight:800;font-family:"Plus Jakarta Sans",sans-serif}
+.tl h3{font-size:19px;margin:0 0 6px}.tl p{color:var(--muted);margin:0}
+.big2{font-size:clamp(34px,5vw,54px);letter-spacing:-.025em;line-height:1.08;max-width:18ch}
+body.ml .big2{font-size:clamp(28px,4vw,40px);line-height:1.35}
+.wl{display:grid;gap:36px;align-items:start}
+@media(min-width:900px){.wl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px}}
+.pts{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:6px 24px;list-style:none;margin:0}
+.pts li{display:flex;gap:14px;padding:18px 0;border-top:1px solid var(--line)}.pts li:first-child{border-top:0}
+.pts .ib{margin:0}.pts strong{display:block;font-size:17px;margin-bottom:2px}.pts .d{color:var(--muted)}
+
+.pkgwrap{background:var(--lav);border-radius:32px;padding:clamp(22px,4vw,44px);display:grid;gap:28px;margin-top:32px}
+@media(min-width:900px){.pkgwrap{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:48px;align-items:start}}
+.pkg h3.grp{font-size:14px;font-weight:800;color:var(--brand);margin:0 0 8px}
+.pkg ul.tests{list-style:none;padding:0;margin:0 0 22px}
+.pkg ul.tests li{display:grid;grid-template-columns:112px 1fr;gap:4px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.pkg ul.tests li strong{font-size:16px}.pkg ul.tests li span.d{color:var(--muted)}
+.buy{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px}
+.buy .price{margin:4px 0 0}.buy .was{color:var(--muted);font-size:15px;margin:0 0 16px}
+.buy ul{list-style:none;padding:0;margin:0 0 20px}.buy li{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.buy li .ico{color:var(--brand);flex:none;margin-top:2px}
+.buy .btn{width:100%;justify-content:center}
+.buy .btn+.btn{margin-top:10px}
+@media(max-width:899px){.buy{order:-1}}
+@media(max-width:600px){.pkg ul.tests li{grid-template-columns:1fr}}
+.warnbox{display:flex;gap:14px;align-items:flex-start;background:var(--warn-bg);color:var(--warn-fg);border-radius:20px;padding:18px 20px;margin-top:28px;max-width:820px}
+.warnbox p{margin:0;color:inherit;font-weight:600}
+
+.social{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.social a{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);color:var(--brand);text-decoration:none}
+.social a:hover{border-color:var(--brand)}
+footer .social a{color:inherit;border-color:rgba(255,255,255,.4)}footer .social a:hover{border-color:#fff}
+.vids{display:grid;gap:24px;margin-top:28px}
+@media(min-width:900px){.vids{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
+.yt{position:relative;display:block;width:100%;border:0;padding:0;border-radius:22px;overflow:hidden;background:var(--fill);cursor:pointer;color:#fff;text-align:left;font:inherit}
+.yt.wide{aspect-ratio:16/9}.yt.tall{aspect-ratio:9/16}
+.yt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.yt .pl{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:rgba(26,14,80,.78);display:grid;place-items:center}
+.yt .pl svg{width:26px;height:26px;fill:#fff;margin-left:4px}
+.yt .cap{position:absolute;left:0;right:0;bottom:0;padding:40px 14px 12px;background:linear-gradient(transparent,rgba(26,14,80,.88));font-weight:700;font-size:15px;line-height:1.35}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.shorts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,46%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.shorts>*{scroll-snap-align:start}
+@media(min-width:900px){.shorts{grid-auto-columns:minmax(150px,31%)}}
+.vmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.vmeta .tag{margin:0}
+.vfig{margin:0}.vfig figcaption{margin-top:8px;font-size:15px;font-weight:600;color:var(--ink);text-align:left}
+
+.vrow{position:relative}
+.vnav{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.vnav .btn{width:52px;padding:0}
+.vnav .btn[disabled]{opacity:.45;pointer-events:none}
+@media(min-width:900px){.shorts{grid-auto-columns:minmax(150px,30%)}}
+.shorts{grid-auto-columns:minmax(150px,44%)}
+.shorts:focus-visible{outline:2px solid var(--brand);outline-offset:4px;border-radius:22px}
+
+.hcall{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--ink);text-decoration:none;min-height:44px;padding:0 6px;white-space:nowrap;font-family:"Plus Jakarta Sans",sans-serif;flex:none}
+.hcall .ico{color:var(--brand)}
+@media(max-width:1039px) and (min-width:601px){.hcall .n{display:none}.hcall{width:44px;justify-content:center;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line)}}
+.hcall .c{display:none}
+@media(max-width:600px){.hd .btn-book{display:none}.hcall{background:var(--orange,#E86A1A);color:var(--ink);border-radius:999px;padding:0 16px}.hcall .ico{color:var(--ink)}.hcall .n{display:none}.hcall .c{display:inline}.hd{gap:8px}}
+@media(max-width:420px){.hcall{padding:0 12px;font-size:14px;gap:6px}.logo{height:28px}.lang button{min-width:40px;padding:0 8px}}
+.callline{display:inline-flex;align-items:center;gap:10px;margin-top:16px;font-weight:800;font-size:20px;color:var(--ink);text-decoration:none;font-family:"Plus Jakarta Sans",sans-serif;min-height:44px}
+.callline .ico{color:var(--brand)}
+.callline small{display:block;font-size:14px;font-weight:600;color:var(--muted)}
+.callfab{position:fixed;right:22px;bottom:90px;z-index:60;width:52px;height:52px;border-radius:50%;background:var(--fill);color:#fff;display:none;place-items:center;box-shadow:0 10px 24px rgba(26,14,80,.3)}
+.callfab .ico{width:24px;height:24px}
+@media(max-width:600px){.callfab{display:grid}}
+body.cb-open .callfab{bottom:calc(var(--cbh,120px) + 72px)}
+
+.clin2{display:grid;gap:14px;margin-top:24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.cc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:6px}
+.cc h3{margin:0;font-size:19px;display:flex;gap:10px;align-items:center}
+.cc h3 .ico{color:var(--brand)}
+.cc .addr{color:var(--muted);font-size:15px;margin:0}
+.cc .doc{font-size:14px;margin:0;color:var(--muted)}
+.cc .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.cc .acts a{min-height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:14px;text-decoration:none;border:1.5px solid var(--line);color:var(--brand)}
+.cc .acts a:hover{border-color:var(--brand)}
+.cc .acts a.p{background:var(--fill);border-color:var(--fill);color:#fff}
+.cc.online{background:var(--lav)}
+
+.dcard{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--ink)}
+.ph{aspect-ratio:1;width:100%;border-radius:28px;background:var(--lav);display:grid;place-items:center;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph b{font-size:44px;color:var(--brand);font-weight:800}
+.dcard h3{margin:6px 0 0;font-size:18px}.dcard .fine{margin:0}
+.dgrid{display:grid;gap:22px 14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:24px}
+@media(min-width:760px){.dgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+.dgrid .ph b{font-size:34px}
+.dhead{display:grid;gap:24px;align-items:center;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.dhead{grid-template-columns:220px minmax(0,1fr)}}
+.dhead .ph{max-width:220px}
+.facts{list-style:none;padding:0;margin:16px 0 0;border-top:1px solid var(--line)}
+.facts li{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts li span:first-child{color:var(--muted);font-size:15px}
+.crumb{font-size:14px;color:var(--muted);margin-bottom:6px}.crumb a{color:var(--brand)}
+.cc .doc a{color:var(--brand);font-weight:600}
+
+/* ---- GLP-1 care (v14) ---- */
+.gstat{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:28px}
+@media(min-width:900px){.gstat{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gstat div{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px}
+.gstat b{display:block;font-size:clamp(30px,4vw,44px);line-height:1.1;color:var(--brand);font-weight:800;font-variant-numeric:tabular-nums}
+.gstat span{color:var(--muted);font-size:15px}
+.gsteps{list-style:none;padding:0;margin:32px 0 0;display:grid;gap:16px;counter-reset:g}
+@media(min-width:900px){.gsteps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gsteps>li{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:6px}
+.gsteps>li::before{counter-increment:g;content:"Step " counter(g);color:var(--brand);font-weight:800;font-size:14px}
+.gsteps .price{font-size:30px;font-weight:800;margin:4px 0;font-variant-numeric:tabular-nums}
+.gsteps ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:15px}
+.yr{width:100%;border-collapse:collapse;margin-top:24px;font-size:15px}
+.yr th{background:var(--fill);color:#fff;text-align:left;padding:12px 14px;font-size:13px;letter-spacing:.04em}
+.yr td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.yr td:first-child{font-weight:700;white-space:nowrap}
+.yr tr:nth-child(even) td{background:var(--lav)}
+.tbl-wrap{overflow-x:auto}
+.incl{display:grid;gap:24px;margin-top:28px}@media(min-width:900px){.incl{grid-template-columns:1.4fr 1fr}}
+.incl ul{list-style:none;padding:0;margin:0}.incl li{display:flex;gap:10px;padding:8px 0}.incl li .ico{color:var(--brand);margin-top:3px}
+.nobox{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px}
+.nobox h3{margin:0 0 8px;font-size:18px}
+.chk{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,4vw,36px);margin-top:28px;max-width:820px}
+.chk .prog{font-size:14px;font-weight:700;color:var(--brand);margin:0 0 6px}
+.chk h3{margin:0 0 6px;font-size:22px}
+.chk fieldset{border:0;padding:0;margin:18px 0 0}
+.chk legend{font-weight:700;margin-bottom:8px;padding:0}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;min-height:52px;padding:12px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);cursor:pointer;font-size:16px}
+.opt:has(input:checked){border-color:var(--brand);background:var(--lav)}
+.opt input{width:22px;height:22px;accent-color:var(--fill);flex:none;margin:0}
+.row2{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}
+@media(min-width:700px){.row2.r3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+input[type=number],select{width:100%;font:17px "Plus Jakarta Sans",sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;min-height:52px}
+.bmi{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:18px;padding:16px 18px;border-radius:16px;background:var(--lav)}
+.bmi b{font-size:32px;font-variant-numeric:tabular-nums}.bmi span{color:var(--muted);font-size:15px}
+.navb{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.res{border-radius:24px;padding:22px;margin-top:4px}
+.res.may{background:var(--lav);border:1.5px solid var(--brand)}
+.res.doc{background:var(--warn-bg);color:var(--warn-fg)}
+.res.doc p,.res.doc h3{color:inherit}
+.res.not{background:var(--bg);border:1.5px solid var(--line)}
+.res h3{font-size:22px;margin:0 0 8px}
+.res ol{margin:10px 0 0;padding-left:20px}
+.priv{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--muted);margin:10px 0 0}
+.priv .ico{color:var(--brand);margin-top:3px}
+.cb{margin-top:22px;border-top:1px solid var(--line);padding-top:22px}
+.cb .opt{min-height:0;align-items:flex-start}.cb .opt input{margin-top:2px}
+.okmsg{background:var(--ok-bg);color:var(--ok-fg);border-radius:16px;padding:16px 18px;font-weight:600;margin-top:16px}
+.glink{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px 24px;margin-top:24px}
+.btn{font-size:16px;font-weight:700;line-height:1.2}
+@media(max-width:600px){.cb .row2{grid-template-columns:minmax(0,1fr)}}
+.glink p{margin:0}.glink strong{display:block;font-size:18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.linkbtn{background:none;border:0;padding:0;font:inherit;color:var(--brand);text-decoration:underline;cursor:pointer;min-height:44px}
+/* ---- In the news (v16) ---- */
+.news{display:grid;gap:14px;margin-top:24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.nw{display:flex;flex-direction:column;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;color:var(--ink);text-decoration:none;min-height:44px}
+.nw:hover{border-color:var(--brand)}
+.nw:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.nw-o{font-weight:800;font-size:18px}
+.nw-d{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nw-s{font-size:15px;line-height:1.5}
+.nw-r{margin-top:auto;padding-top:6px;color:var(--brand);font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center}
+.nw-r .ico{width:16px;height:16px}
+.newsnote{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:15px;color:var(--muted);max-width:760px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "MedicalOrganization", "name": "SugarCARE Clinics", "alternateName": ["Preventify", "SugarCARE Clinics by Preventify"], "legalName": "HomoRx Healthtech Private Limited", "url": "https://www.sugarcareclinics.com", "logo": "https://www.sugarcareclinics.com/img/logo.svg", "telephone": "+91-7994884799", "sameAs": ["https://www.youtube.com/@SugarCAREClinics", "https://www.instagram.com/sugarcare_clinics/", "https://www.facebook.com/profile.php?id=61589205602656", "https://www.linkedin.com/company/104773937/"], "medicalSpecialty": "Endocrine"}</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Physician", "name": "Dr. Rakesh K R", "url": "https://www.sugarcareclinics.com/doctors/rakesh-kr/", "medicalSpecialty": "Endocrine", "worksFor": {"@type": "MedicalClinic", "name": "SugarCARE Clinics"}}, {"@context": "https://schema.org", "@type": "Physician", "name": "Dr. Ajay Biju", "url": "https://www.sugarcareclinics.com/doctors/ajay-biju/", "medicalSpecialty": "Endocrine", "worksFor": {"@type": "MedicalClinic", "name": "SugarCARE Clinics"}}, {"@context": "https://schema.org", "@type": "Physician", "name": "Dr. Krishnendu U K", "url": "https://www.sugarcareclinics.com/doctors/krishnendu-uk/", "medicalSpecialty": "Endocrine", "worksFor": {"@type": "MedicalClinic", "name": "SugarCARE Clinics"}}, {"@context": "https://schema.org", "@type": "Physician", "name": "Dr. Mimitha A M", "url": "https://www.sugarcareclinics.com/doctors/mimitha-am/", "medicalSpecialty": "Endocrine", "worksFor": {"@type": "MedicalClinic", "name": "SugarCARE Clinics"}}, {"@context": "https://schema.org", "@type": "Physician", "name": "Dr. Ameena O K", "url": "https://www.sugarcareclinics.com/doctors/ameena-ok/", "medicalSpecialty": "Endocrine", "worksFor": {"@type": "MedicalClinic", "name": "SugarCARE Clinics"}}, {"@context": "https://schema.org", "@type": "Physician", "name": "Dr. Ajmal", "url": "https://www.sugarcareclinics.com/doctors/ajmal/", "medicalSpecialty": "Endocrine", "worksFor": {"@type": "MedicalClinic", "name": "SugarCARE Clinics"}}, {"@context": "https://schema.org", "@type": "Physician", "name": "Dr. Sameena M N", "url": "https://www.sugarcareclinics.com/doctors/sameena-mn/", "medicalSpecialty": "Endocrine", "worksFor": {"@type": "MedicalClinic", "name": "SugarCARE Clinics"}}, {"@context": "https://schema.org", "@type": "Physician", "name": "Dr. Liminu P", "url": "https://www.sugarcareclinics.com/doctors/liminu-p/", "medicalSpecialty": "Endocrine", "worksFor": {"@type": "MedicalClinic", "name": "SugarCARE Clinics"}}, {"@context": "https://schema.org", "@type": "Physician", "name": "Dr. Neelima P", "url": "https://www.sugarcareclinics.com/doctors/neelima-p/", "medicalSpecialty": "Endocrine", "worksFor": {"@type": "MedicalClinic", "name": "SugarCARE Clinics"}}, {"@context": "https://schema.org", "@type": "Physician", "name": "Dr. Fiyas Jasim P K", "url": "https://www.sugarcareclinics.com/doctors/fiyas-jasim-pk/", "medicalSpecialty": "Endocrine", "worksFor": {"@type": "MedicalClinic", "name": "SugarCARE Clinics"}}, {"@context": "https://schema.org", "@type": "Person", "name": "Dt. Anjana Sakthidharan", "jobTitle": "Dietitian", "url": "https://www.sugarcareclinics.com/dietitians/anjana-sakthidharan/", "worksFor": {"@type": "MedicalClinic", "name": "SugarCARE Clinics"}}, {"@context": "https://schema.org", "@type": "Person", "name": "Dt. Shabna", "jobTitle": "Dietitian", "url": "https://www.sugarcareclinics.com/dietitians/shabna/", "worksFor": {"@type": "MedicalClinic", "name": "SugarCARE Clinics"}}, {"@context": "https://schema.org", "@type": "Person", "name": "Dt. Mariyam", "jobTitle": "Dietitian", "url": "https://www.sugarcareclinics.com/dietitians/mariyam/", "worksFor": {"@type": "MedicalClinic", "name": "SugarCARE Clinics"}}]</script>
+</head>
+<body>
+<style>body:not(.ml) .m{display:none!important}body.ml .e{display:none!important}</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <g id="plate">
+   <circle cx="100" cy="100" r="96" fill="#F4F4F2"/><circle cx="100" cy="100" r="80" fill="#FFFFFF"/><circle cx="100" cy="100" r="80" fill="none" stroke="#E6E3DC" stroke-width="2"/>
+   <path d="M100 100 L100 20 A80 80 0 0 1 100 180 Z" fill="#7FB069"/>
+   <g fill="#A7C957"><circle cx="128" cy="60" r="7"/><circle cx="146" cy="88" r="6"/><circle cx="132" cy="118" r="7"/><circle cx="150" cy="128" r="5"/><circle cx="118" cy="150" r="6"/></g>
+   <g fill="#F2A65A"><rect x="120" y="80" width="14" height="5" rx="2"/><rect x="138" y="106" width="12" height="5" rx="2"/><rect x="114" y="128" width="12" height="5" rx="2"/></g>
+   <g fill="#FFF8E7"><circle cx="134" cy="70" r="2"/><circle cx="124" cy="100" r="2"/><circle cx="142" cy="140" r="2"/><circle cx="110" cy="66" r="2"/></g>
+   <path d="M100 100 L20 100 A80 80 0 0 1 100 20 Z" fill="#C9907A"/>
+   <g fill="#B97A63"><ellipse cx="62" cy="60" rx="5" ry="2.5"/><ellipse cx="78" cy="48" rx="5" ry="2.5"/><ellipse cx="50" cy="80" rx="5" ry="2.5"/><ellipse cx="80" cy="74" rx="5" ry="2.5"/></g>
+   <path d="M100 100 L100 180 A80 80 0 0 1 20 100 Z" fill="#E9B44C"/>
+   <ellipse cx="62" cy="138" rx="26" ry="15" fill="#C4652F"/><ellipse cx="62" cy="134" rx="22" ry="10" fill="#D97B3F"/>
+  </g>
+ </defs>
+</svg>
+<header><div class="wrap hd">
+  <a href="#home" class="logo-wrap" aria-label="SugarCARE Clinics home"><img class="logo" src="img/logo.svg" alt="SugarCARE Clinics"></a>
+  <nav class="main" aria-label="Main">
+    <a href="#home-treat"><span class="e">What we treat</span><span class="m">ചികിത്സകൾ</span></a>
+    <a href="#home-weight"><span class="e">Weight care</span><span class="m">ഭാര പരിചരണം</span></a>
+    <a href="#home-plans"><span class="e">Programmes</span><span class="m">പ്രോഗ്രാമുകൾ</span></a>
+    <a href="#home-clinics"><span class="e">Clinics</span><span class="m">ക്ലിനിക്കുകൾ</span></a>
+    <a href="#report-check"><span class="e">Check your report</span><span class="m">റിപ്പോർട്ട് പരിശോധന</span></a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="ml" aria-pressed="false" lang="ml">മല</button></div>
+  <a class="hcall" href="tel:+917994884799" aria-label="Call 799 4884 799"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span class="n">799 4884 799</span><span class="c"><span class="e">Call</span><span class="m">വിളിക്കൂ</span></span></a>
+  <a class="btn btn-book" href="#home-clinics"><span class="e">Book a visit</span><span class="m">ബുക്ക് ചെയ്യൂ</span></a>
+</div></header>
+
+<main>
+<div class="view" id="v-home">
+  <div class="hero">
+    <div class="hero-img"><img src="img/banner.jpg" alt="A SugarCARE coordinator going through a care plan with a patient and his daughter"></div>
+    <div class="hero-card">
+      <h1><span class="e">Diabetes, BP and weight, cared for together.</span><span class="m">പ്രമേഹം, BP, ഭാരം — എല്ലാം ഒരുമിച്ച് പരിചരിക്കാം.</span></h1>
+      <p class="lead"><span class="e">Diabetes rarely comes alone. Your doctor checks sugar, heart, kidneys and weight together, and your care team stays with you month after month — in your own town, from ₹300 a month.</span><span class="m">പ്രമേഹം പലപ്പോഴും ഒറ്റയ്ക്ക് വരാറില്ല. ഷുഗർ, ഹൃദയം, കിഡ്നി, ഭാരം — ഡോക്ടർ എല്ലാം ഒരുമിച്ച് പരിശോധിക്കും; കെയർ ടീം മാസങ്ങളോളം കൂടെയുണ്ടാകും. നിങ്ങളുടെ നാട്ടിൽ തന്നെ, മാസം ₹300 മുതൽ.</span></p>
+      <div class="cta"><a class="btn btn-book" href="#home-clinics"><span class="e">Book a visit</span><span class="m">ബുക്ക് ചെയ്യൂ</span></a><a class="btn btn-line" href="#report-check"><span class="e">Check your report free</span><span class="m">റിപ്പോർട്ട് സൗജന്യമായി പരിശോധിക്കൂ</span></a></div>
+      <a class="callline" href="tel:+917994884799"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>799 4884 799<small><span class="e">Call us to book — 9 am to 6:30 pm</span><span class="m">വിളിച്ച് ബുക്ക് ചെയ്യൂ — രാവിലെ 9 മുതൽ വൈകിട്ട് 6:30 വരെ</span></small></span></a>
+      <ul class="trust">
+        <li><svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span class="e">60,000+ patients in Kerala</span><span class="m">കേരളത്തിൽ 60,000+ രോഗികൾ</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 12 0V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg><span class="e">Doctor-led</span><span class="m">ഡോക്ടർ നയിക്കുന്നത്</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span class="e">Evidence-based modern medicine</span><span class="m">തെളിവ് അടിസ്ഥാനമാക്കിയ ആധുനിക വൈദ്യം</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="blk" id="home-clinics"><div class="wrap">
+    <hr class="rule-s"><h2><span class="e">Find your nearest clinic</span><span class="m">അടുത്തുള്ള ക്ലിനിക്ക് കണ്ടെത്തൂ</span></h2>
+    <p class="muted big"><span class="e">A SugarCARE clinic is close to home. Call, WhatsApp or get directions — our team books the visit for you.</span><span class="m">SugarCARE ക്ലിനിക്ക് നിങ്ങളുടെ അടുത്തുണ്ട്. വിളിക്കാം, WhatsApp ചെയ്യാം, വഴി നോക്കാം — ഞങ്ങളുടെ ടീം ബുക്ക് ചെയ്യും.</span></p>
+    <div class="clin2" id="clinics"></div>
+  </div></section>
+
+  <section class="blk lavb" id="home-treat"><div class="wrap">
+    <div class="ckm"><div>
+      <hr class="rule-s">
+      <h2><span class="e">Diabetes is rarely just about sugar.</span><span class="m">പ്രമേഹം ഷുഗർ മാത്രമല്ല.</span></h2>
+      <p class="muted big"><span class="e">High sugar, BP, cholesterol and extra weight feed each other and, over time, strain the heart and kidneys. Doctors call this cardio-kidney-metabolic (CKM) health. So one team checks and treats them together — and catches problems early, when they are easiest to manage.</span><span class="m">ഉയർന്ന ഷുഗർ, BP, കൊളസ്ട്രോൾ, അമിതഭാരം — ഇവ പരസ്പരം കൂട്ടുകയും കാലക്രമേണ ഹൃദയത്തെയും കിഡ്നിയെയും ബാധിക്കുകയും ചെയ്യും. ഡോക്ടർമാർ ഇതിനെ കാർഡിയോ-കിഡ്നി-മെറ്റബോളിക് (CKM) ആരോഗ്യം എന്ന് വിളിക്കുന്നു. അതുകൊണ്ട് ഒരു ടീം ഇവയെല്ലാം ഒരുമിച്ച് പരിശോധിച്ച് ചികിത്സിക്കുന്നു — പ്രശ്നങ്ങൾ നേരത്തെ, നിയന്ത്രിക്കാൻ എളുപ്പമുള്ളപ്പോൾ തന്നെ കണ്ടെത്തുന്നു.</span></p>
+    </div><svg viewBox="0 0 320 300" role="img" aria-label="Three overlapping circles: heart, kidneys, and sugar and weight, joined by one care plan in the middle">
+  <g style="fill:var(--brand);fill-opacity:.07;stroke:var(--brand);stroke-width:1.5">
+    <circle cx="112" cy="110" r="88"/><circle cx="208" cy="110" r="88"/><circle cx="160" cy="192" r="88"/></g>
+  <g style="fill:var(--ink);font:700 15px 'Plus Jakarta Sans','Noto Sans Malayalam',sans-serif" text-anchor="middle">
+    <text class="e" x="84" y="88">Heart</text><text class="m" x="84" y="88">ഹൃദയം</text>
+    <text class="e" x="236" y="88">Kidneys</text><text class="m" x="236" y="88">കിഡ്നി</text>
+    <text class="e" x="160" y="246">Sugar &amp; weight</text><text class="m" x="160" y="246">ഷുഗറും ഭാരവും</text>
+  </g>
+  <g style="fill:var(--brand);font:800 14px 'Plus Jakarta Sans','Noto Sans Malayalam',sans-serif" text-anchor="middle">
+    <text class="e" x="160" y="152">One plan</text><text class="m" x="160" y="152">ഒരു പ്ലാൻ</text></g>
+</svg></div>
+    <div class="tiles two">
+      <div class="tile"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2.7s6 6.3 6 11.3a6 6 0 0 1-12 0c0-5 6-11.3 6-11.3z"/></svg></span><h3><span class="e">Diabetes and prediabetes</span><span class="m">പ്രമേഹവും പ്രീ-ഡയബറ്റിസും</span></h3><p><span class="e">From early warning signs to long-standing diabetes.</span><span class="m">ആദ്യ സൂചനകൾ മുതൽ വർഷങ്ങളായുള്ള പ്രമേഹം വരെ.</span></p></div>
+      <div class="tile"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.5 12H9l1-2 2 4 1-2h7.5"/></svg></span><h3><span class="e">High BP</span><span class="m">ഉയർന്ന BP</span></h3><p><span class="e">Checked at every visit and treated with your sugar plan.</span><span class="m">എല്ലാ സന്ദർശനത്തിലും പരിശോധന, ഷുഗർ പ്ലാനിനൊപ്പം ചികിത്സ.</span></p></div>
+      <div class="tile"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M14.5 2v17.5a2.5 2.5 0 0 1-5 0V2"/><path d="M8.5 2h7M9.5 15h5"/></svg></span><h3><span class="e">Cholesterol</span><span class="m">കൊളസ്ട്രോൾ</span></h3><p><span class="e">Lipid tests and treatment to protect your heart.</span><span class="m">ഹൃദയം സംരക്ഷിക്കാൻ ലിപിഡ് ടെസ്റ്റും ചികിത്സയും.</span></p></div>
+      <a class="tile" href="#home-weight"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M3 7h18M12 3v18M8 21h8M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></svg></span><h3><span class="e">Weight</span><span class="m">ഭാരം</span></h3><p><span class="e">Doctor-led weight care, not a diet chart.</span><span class="m">ഡയറ്റ് ചാർട്ട് അല്ല, ഡോക്ടർ നയിക്കുന്ന ഭാര പരിചരണം.</span></p></a>
+      <div class="tile"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10c0-3 3-5 8-5 6 0 10 2 10 5 0 4-5 9-11 9-4 0-7-4-7-9z"/><path d="M12 5v6"/></svg></span><h3><span class="e">Fatty liver</span><span class="m">ഫാറ്റി ലിവർ</span></h3><p><span class="e">Often found with diabetes and extra weight; watched with simple tests.</span><span class="m">പ്രമേഹത്തോടും അമിതഭാരത്തോടും ഒപ്പം കാണാറുണ്ട്; ലളിതമായ ടെസ്റ്റുകളിലൂടെ ശ്രദ്ധിക്കുന്നു.</span></p></div>
+      <div class="tile"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M15 4c-3 0-4 2-4 4 0 1.5 1.5 2 1.5 4S11 15 11 17c0 2 1.5 3 4 3 4 0 6-4 6-8s-2-8-6-8z"/><path d="M3 12h6"/></svg></span><h3><span class="e">Kidney health</span><span class="m">കിഡ്നി ആരോഗ്യം</span></h3><p><span class="e">Urine and blood tests that catch kidney changes early.</span><span class="m">കിഡ്നിയിലെ മാറ്റങ്ങൾ നേരത്തെ കണ്ടെത്താൻ മൂത്ര, രക്ത ടെസ്റ്റുകൾ.</span></p></div>
+      <div class="tile"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M12 7v10"/><path d="M12 10c-2-4-8-4-8 1s4 6 8 3"/><path d="M12 10c2-4 8-4 8 1s-4 6-8 3"/></svg></span><h3><span class="e">Thyroid</span><span class="m">തൈറോയ്ഡ്</span></h3><p><span class="e">Tested and treated alongside your other conditions.</span><span class="m">മറ്റ് അസുഖങ്ങൾക്കൊപ്പം പരിശോധനയും ചികിത്സയും.</span></p></div>
+      <div class="tile"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M12 14v8M9 19h6"/></svg></span><h3><span class="e">PCOS</span><span class="m">PCOS</span></h3><p><span class="e">Hormone, sugar and weight care for women with PCOS.</span><span class="m">PCOS ഉള്ള സ്ത്രീകൾക്ക് ഹോർമോൺ, ഷുഗർ, ഭാര പരിചരണം.</span></p></div>
+    </div>
+    <p class="fine" style="margin-top:18px"><span class="e">If you need a specialist, your doctor refers you and keeps your plan in one place.</span><span class="m">സ്പെഷ്യലിസ്റ്റിനെ കാണേണ്ടി വന്നാൽ ഡോക്ടർ റഫർ ചെയ്യും; നിങ്ങളുടെ പ്ലാൻ ഒരിടത്ത് തന്നെ.</span></p>
+  </div></section>
+
+  <section class="blk" id="home-check"><div class="wrap">
+    <hr class="rule-s">
+    <h2><span class="e">Test first. Know where you stand.</span><span class="m">ആദ്യം ടെസ്റ്റ്. നിങ്ങളുടെ അവസ്ഥ അറിയൂ.</span></h2>
+    <p class="muted big"><span class="e">One check shows how your sugar, heart, liver, kidneys, nerves and leg blood flow are doing — explained by a doctor. Then you decide what is next.</span><span class="m">നിങ്ങളുടെ ഷുഗർ, ഹൃദയം, ലിവർ, കിഡ്നി, ഞരമ്പുകൾ, കാലിലെ രക്തയോട്ടം — ഇവ എങ്ങനെയെന്ന് ഒരൊറ്റ പരിശോധനയിൽ അറിയാം; ഡോക്ടർ വിശദീകരിക്കും. പിന്നെ എന്ത് ചെയ്യണമെന്ന് നിങ്ങൾ തീരുമാനിക്കൂ.</span></p>
+    <div class="pkgwrap pkg">
+      <div>
+        <h3 class="grp"><span class="e">Blood and urine sample — at home or at the clinic</span><span class="m">രക്ത, മൂത്ര സാമ്പിൾ — വീട്ടിലോ ക്ലിനിക്കിലോ</span></h3>
+        <ul class="tests">
+          <li><strong>HbA1c</strong><span class="d"><span class="e">Your average sugar over the last 3 months</span><span class="m">കഴിഞ്ഞ 3 മാസത്തെ ശരാശരി ഷുഗർ</span></span></li>
+          <li><strong><span class="e">Lipids</span><span class="m">ലിപിഡ്</span></strong><span class="d"><span class="e">Cholesterol and triglycerides — your heart risk</span><span class="m">കൊളസ്ട്രോളും ട്രൈഗ്ലിസറൈഡും — ഹൃദയ അപകടസാധ്യത</span></span></li>
+          <li><strong>LFT</strong><span class="d"><span class="e">Liver health, including signs of fatty liver</span><span class="m">ലിവർ ആരോഗ്യം, ഫാറ്റി ലിവറിന്റെ സൂചനകൾ ഉൾപ്പെടെ</span></span></li>
+          <li><strong><span class="e">Creatinine</span><span class="m">ക്രിയാറ്റിനിൻ</span></strong><span class="d"><span class="e">How well your kidneys filter</span><span class="m">കിഡ്നി എത്ര നന്നായി അരിക്കുന്നു</span></span></li>
+          <li><strong>UACR</strong><span class="d"><span class="e">Early signs of kidney damage (urine test)</span><span class="m">കിഡ്നി കേടുപാടിന്റെ ആദ്യ സൂചനകൾ (മൂത്ര പരിശോധന)</span></span></li>
+        </ul>
+        <h3 class="grp"><span class="e">At your clinic visit</span><span class="m">ക്ലിനിക്ക് സന്ദർശനത്തിൽ</span></h3>
+        <ul class="tests">
+          <li><strong>ABI</strong><span class="d"><span class="e">Blood flow in your legs — a painless BP check at ankle and arm</span><span class="m">കാലുകളിലെ രക്തയോട്ടം — കണങ്കാലിലും കൈയിലും വേദനയില്ലാത്ത BP പരിശോധന</span></span></li>
+          <li><strong><span class="e">Nerve check</span><span class="m">ഞരമ്പ് പരിശോധന</span></strong><span class="d"><span class="e">Feeling in your feet, to catch nerve damage early</span><span class="m">കാലിലെ സ്പർശനശേഷി — ഞരമ്പ് തകരാർ നേരത്തെ കണ്ടെത്താൻ</span></span></li>
+          <li><strong><span class="e">Doctor</span><span class="m">ഡോക്ടർ</span></strong><span class="d"><span class="e">Goes through every result with you and answers your questions</span><span class="m">ഓരോ ഫലവും നിങ്ങളോടൊപ്പം പരിശോധിച്ച് സംശയങ്ങൾക്ക് മറുപടി നൽകും</span></span></li>
+        </ul>
+      </div>
+      <div class="buy">
+        <p class="fine" style="margin:0"><span class="e">Metabolic Health Check</span><span class="m">മെറ്റബോളിക് ഹെൽത്ത് ചെക്ക്</span></p>
+        <p class="price">₹1,799</p>
+        <p class="was"><span class="e">₹3,999 if booked test by test</span><span class="m">ഓരോ ടെസ്റ്റും വെവ്വേറെ ചെയ്താൽ ₹3,999</span></p>
+        <ul>
+          <li><svg class="ico" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span class="e">Doctor consultation included</span><span class="m">ഡോക്ടർ കൺസൾട്ടേഷൻ ഉൾപ്പെടെ</span></li>
+          <li><svg class="ico" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span class="e">Come fasting for 8–10 hours — water is fine</span><span class="m">8–10 മണിക്കൂർ ഭക്ഷണം കഴിക്കാതെ വരൂ — വെള്ളം കുടിക്കാം</span></li>
+          <li><svg class="ico" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span class="e">No obligation to join a programme</span><span class="m">പ്രോഗ്രാമിൽ ചേരണമെന്ന് നിർബന്ധമില്ല</span></li>
+        </ul>
+        <a class="btn btn-book" href="https://wa.me/919292025379?text=Hi%2C%20I%20want%20to%20book%20the%20Metabolic%20Health%20Check%20%28%E2%82%B91%2C799%29." rel="noopener"><span class="e">Book on WhatsApp</span><span class="m">WhatsApp-ൽ ബുക്ക് ചെയ്യൂ</span></a>
+        <a class="btn btn-line" href="tel:+917994884799"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span class="e">Call 799 4884 799</span><span class="m">വിളിക്കൂ 799 4884 799</span></a>
+        <a class="btn btn-line" href="#metabolic-check"><span class="e">See how it works</span><span class="m">എങ്ങനെ എന്ന് കാണൂ</span></a>
+      </div>
+    </div>
+    <div class="glink"><p><strong><span class="e">Next step for some people</span><span class="m">GLP-1 കെയർ പ്രോഗ്രാം</span></strong><span class="muted"><span class="e">If you may qualify for GLP-1 care, this check is Step 1.</span><span class="m">ചിലർക്ക് മാത്രം, സ്പെഷ്യലിസ്റ്റ് തീരുമാനിക്കും. ഒരു മിനിറ്റിൽ പരിശോധിക്കൂ.</span></span></p><a class="btn btn-line" href="#glp1-care"><span class="e">See GLP-1 care</span><span class="m">കൂടുതൽ അറിയൂ</span></a></div>
+  </div></section>
+
+  <section class="blk lavb" id="home-care"><div class="wrap">
+    <hr class="rule-s">
+    <h2 class="big2"><span class="e">Not one visit. Care that continues.</span><span class="m">ഒരു സന്ദർശനം മാത്രമല്ല. തുടരുന്ന പരിചരണം.</span></h2>
+    <p class="muted big"><span class="e">In many towns, care is one visit and a prescription. With SugarCARE, the same team stays with you between visits too.</span><span class="m">പല സ്ഥലങ്ങളിലും പരിചരണം ഒരു സന്ദർശനവും ഒരു കുറിപ്പടിയും മാത്രം. SugarCARE-ൽ സന്ദർശനങ്ങൾക്കിടയിലും ഒരേ ടീം നിങ്ങളോടൊപ്പം.</span></p>
+    <ol class="tl">
+      <li><h3><span class="e">First visit</span><span class="m">ആദ്യ സന്ദർശനം</span></h3><p><span class="e">A full check by your doctor, tests to find out what is going on, and a plan made for you.</span><span class="m">ഡോക്ടറുടെ പൂർണ്ണ പരിശോധന, പ്രശ്നം കണ്ടെത്താൻ ടെസ്റ്റുകൾ, നിങ്ങൾക്കായി ഒരു പ്ലാൻ.</span></p></li>
+      <li><h3><span class="e">Your plan starts</span><span class="m">പ്ലാൻ തുടങ്ങുന്നു</span></h3><p><span class="e">Your dietitian builds a food plan around Kerala meals. Your coordinator checks in on WhatsApp.</span><span class="m">കേരള ഭക്ഷണത്തെ ചുറ്റിപ്പറ്റി ഡയറ്റീഷ്യൻ ഭക്ഷണ പ്ലാൻ തയ്യാറാക്കും. കോർഡിനേറ്റർ WhatsApp-ൽ വിവരം തിരക്കും.</span></p></li>
+      <li><h3><span class="e">Between visits</span><span class="m">സന്ദർശനങ്ങൾക്കിടയിൽ</span></h3><p><span class="e">Readings and meal photos on WhatsApp, follow-up visits, and medicines delivered before they run out.</span><span class="m">റീഡിംഗുകളും ഭക്ഷണ ഫോട്ടോകളും WhatsApp-ൽ, ഫോളോ-അപ്പ് സന്ദർശനങ്ങൾ, മരുന്ന് തീരുന്നതിന് മുമ്പ് വീട്ടിലെത്തിക്കൽ.</span></p></li>
+      <li><h3><span class="e">Every 3 months</span><span class="m">ഓരോ 3 മാസവും</span></h3><p><span class="e">Repeat tests and complication checks. Your doctor adjusts the plan.</span><span class="m">വീണ്ടും ടെസ്റ്റുകളും സങ്കീർണ്ണതാ പരിശോധനകളും. ഡോക്ടർ പ്ലാൻ ക്രമീകരിക്കും.</span></p></li>
+    </ol>
+  </div></section>
+
+  <section class="blk" id="home-evidence"><div class="wrap">
+    <hr class="rule-s">
+    <h2><span class="e">Modern medicine, backed by evidence.</span><span class="m">തെളിവുകളുള്ള ആധുനിക വൈദ്യശാസ്ത്രം.</span></h2>
+    <p class="muted big"><span class="e">Every treatment we use has been tested in proper research and is prescribed by a registered doctor. We track your progress with lab tests, not promises.</span><span class="m">ഞങ്ങൾ ഉപയോഗിക്കുന്ന ഓരോ ചികിത്സയും ശരിയായ ഗവേഷണത്തിൽ പരീക്ഷിച്ചതാണ്; രജിസ്റ്റർ ചെയ്ത ഡോക്ടർ മാത്രം നിർദ്ദേശിക്കുന്നു. നിങ്ങളുടെ പുരോഗതി ലാബ് ടെസ്റ്റുകൾ കൊണ്ട് അളക്കുന്നു, വാഗ്ദാനങ്ങൾ കൊണ്ടല്ല.</span></p>
+    <div class="tiles">
+      <div class="tile"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M8 7h8M8 11h6"/></svg></span><h3><span class="e">Tested in research</span><span class="m">ഗവേഷണത്തിൽ തെളിഞ്ഞത്</span></h3><p><span class="e">Medicines and advice follow national and international diabetes guidelines.</span><span class="m">മരുന്നുകളും നിർദ്ദേശങ്ങളും ദേശീയ, അന്തർദേശീയ പ്രമേഹ ചികിത്സാ മാർഗ്ഗരേഖകൾ പിന്തുടരുന്നു.</span></p></div>
+      <div class="tile"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 12 0V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg></span><h3><span class="e">Registered doctors</span><span class="m">രജിസ്റ്റർ ചെയ്ത ഡോക്ടർമാർ</span></h3><p><span class="e">Every prescription comes from a doctor registered with the medical council.</span><span class="m">ഓരോ കുറിപ്പടിയും മെഡിക്കൽ കൗൺസിലിൽ രജിസ്റ്റർ ചെയ്ത ഡോക്ടറിൽ നിന്ന്.</span></p></div>
+      <div class="tile"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><h3><span class="e">Measured, not guessed</span><span class="m">ഊഹമല്ല, അളവ്</span></h3><p><span class="e">HbA1c, kidney and other tests show whether your plan is working.</span><span class="m">പ്ലാൻ ഫലിക്കുന്നുണ്ടോ എന്ന് HbA1c, കിഡ്നി തുടങ്ങിയ ടെസ്റ്റുകൾ കാണിക്കും.</span></p></div>
+    </div>
+    <div class="warnbox" role="note"><svg class="ico" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><p><span class="e">Be careful of any product that promises to cure diabetes or lets you stop medicines on your own. Ask your doctor first.</span><span class="m">പ്രമേഹം ‘മാറ്റിത്തരാം’ എന്നോ സ്വയം മരുന്ന് നിർത്താം എന്നോ അവകാശപ്പെടുന്ന ഉൽപ്പന്നങ്ങളെ സൂക്ഷിക്കുക. ആദ്യം ഡോക്ടറോട് ചോദിക്കൂ.</span></p></div>
+  </div></section>
+
+  <section class="blk lavb" id="home-how"><div class="wrap">
+    <hr class="rule-s">
+    <h2><span class="e">Your care team, in your WhatsApp.</span><span class="m">നിങ്ങളുടെ കെയർ ടീം, നിങ്ങളുടെ WhatsApp-ൽ.</span></h2>
+    <p class="muted big"><span class="e">Between visits, your coordinator and dietitian are one message away. Swipe to see a week with SugarCARE.</span><span class="m">സന്ദർശനങ്ങൾക്കിടയിലും കോർഡിനേറ്ററും ഡയറ്റീഷ്യനും ഒരു മെസ്സേജ് അകലെ. SugarCARE-നൊപ്പമുള്ള ഒരാഴ്ച കാണാൻ സ്വൈപ്പ് ചെയ്യൂ.</span></p>
+    <div class="stories" id="stories"></div>
+    <div class="row" style="justify-content:space-between;margin-top:4px"><p class="fine" style="margin:0"><span class="e">Example chats with made-up names.</span><span class="m">ഉദാഹരണ ചാറ്റുകൾ — പേരുകൾ സാങ്കൽപ്പികം.</span></p><div class="row"><button class="btn btn-line" id="stPrev" aria-label="Previous chat" style="width:52px;padding:0">&#8249;</button><button class="btn btn-line" id="stNext" aria-label="Next chat" style="width:52px;padding:0">&#8250;</button></div></div>
+  </div></section>
+
+  <section class="blk" id="home-tests"><div class="wrap">
+    <hr class="rule-s">
+    <h2><span class="e">Tests, treatment and medicines — all in one place.</span><span class="m">ടെസ്റ്റ്, ചികിത്സ, മരുന്ന് — എല്ലാം ഒരിടത്ത്.</span></h2>
+    <p class="muted big"><span class="e">No running between a lab, a pharmacy and different clinics. We find out what is going on, treat it, and watch for complications early.</span><span class="m">ലാബ്, ഫാർമസി, പല ക്ലിനിക്കുകൾ — ഇവയ്ക്കിടയിൽ ഓടേണ്ടതില്ല. പ്രശ്നം കണ്ടെത്തി, ചികിത്സിച്ച്, സങ്കീർണ്ണതകൾ നേരത്തെ ശ്രദ്ധിക്കുന്നു.</span></p>
+    <div class="tiles">
+      <div class="tile"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M9 2v6L4 18a2 2 0 0 0 1.8 3h12.4a2 2 0 0 0 1.8-3L15 8V2"/><path d="M8 2h8M7 15h10"/></svg></span><h3><span class="e">Tests to find out</span><span class="m">കണ്ടെത്താനുള്ള ടെസ്റ്റുകൾ</span></h3><p><span class="e">HbA1c, sugar, cholesterol, thyroid, kidney and liver tests — so we know exactly what we are treating.</span><span class="m">HbA1c, ഷുഗർ, കൊളസ്ട്രോൾ, തൈറോയ്ഡ്, കിഡ്നി, ലിവർ ടെസ്റ്റുകൾ — എന്താണ് ചികിത്സിക്കുന്നത് എന്ന് കൃത്യമായി അറിയാൻ.</span></p></div>
+      <div class="tile"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><h3><span class="e">Complications checked early</span><span class="m">സങ്കീർണ്ണതകൾ നേരത്തെ</span></h3><p><span class="e">Regular checks of kidneys, feet, nerves, eyes and heart, and problems treated in your plan.</span><span class="m">കിഡ്നി, കാൽ, ഞരമ്പുകൾ, കണ്ണ്, ഹൃദയം — പതിവ് പരിശോധന; പ്രശ്നങ്ങൾ പ്ലാനിൽ തന്നെ ചികിത്സിക്കും.</span></p></div>
+      <div class="tile"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9.5 21v-6h5v6"/></svg></span><h3><span class="e">Samples picked up from home</span><span class="m">സാമ്പിൾ വീട്ടിൽ നിന്ന്</span></h3><p><span class="e">Our team collects your blood sample at home. Results come to you on WhatsApp.</span><span class="m">ഞങ്ങളുടെ ടീം വീട്ടിൽ വന്ന് രക്ത സാമ്പിൾ എടുക്കും. റിസൾട്ട് WhatsApp-ൽ ലഭിക്കും.</span></p><p class="fine"><span class="e">In selected areas.</span><span class="m">തിരഞ്ഞെടുത്ത സ്ഥലങ്ങളിൽ.</span></p></div>
+      <div class="tile"><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><h3><span class="e">Medicines delivered home</span><span class="m">മരുന്ന് വീട്ടിലെത്തും</span></h3><p><span class="e">Your prescribed medicines from our licensed pharmacy, delivered before they run out.</span><span class="m">ഞങ്ങളുടെ ലൈസൻസുള്ള ഫാർമസിയിൽ നിന്ന് കുറിപ്പടി മരുന്നുകൾ, തീരുന്നതിന് മുമ്പ് വീട്ടിലെത്തും.</span></p></div>
+    </div>
+  </div></section>
+
+  <section class="blk lavb" id="home-weight"><div class="wrap wl">
+    <div>
+      <hr class="rule-s">
+      <h2><span class="e">Weight care led by your doctor, not a diet chart.</span><span class="m">ഡയറ്റ് ചാർട്ട് അല്ല, ഡോക്ടർ നയിക്കുന്ന ഭാര പരിചരണം.</span></h2>
+      <p class="muted big"><span class="e">Weight is a medical condition, not a lack of willpower. Your SugarCARE doctor finds out why, builds a plan with your dietitian, and stays with you month after month.</span><span class="m">അമിതഭാരം ഇച്ഛാശക്തിയുടെ കുറവല്ല, ഒരു ആരോഗ്യ പ്രശ്നമാണ്. SugarCARE ഡോക്ടർ കാരണം കണ്ടെത്തും, ഡയറ്റീഷ്യനോടൊപ്പം പ്ലാൻ തയ്യാറാക്കും, മാസങ്ങളോളം കൂടെ നിൽക്കും.</span></p>
+      <div class="cta"><a class="btn btn-book" href="https://wa.me/919292025379?text=Hi%2C%20I%20want%20to%20book%20a%20weight%20check%20at%20SugarCARE." rel="noopener"><span class="e">Book a weight check</span><span class="m">ഭാര പരിശോധന ബുക്ക് ചെയ്യൂ</span></a><a class="btn btn-line" href="#home-check"><span class="e">Start with the metabolic check</span><span class="m">മെറ്റബോളിക് ചെക്കിൽ തുടങ്ങാം</span></a></div>
+      <a class="callline" href="tel:+917994884799"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>799 4884 799<small><span class="e">Call to book a weight check</span><span class="m">ഭാര പരിശോധനയ്ക്ക് വിളിക്കൂ</span></small></span></a>
+      <div class="glink"><p><strong><span class="e">GLP-1 care, for those who qualify</span><span class="m">GLP-1 കെയർ പ്രോഗ്രാം</span></strong><span class="muted"><span class="e">A year of supervised care. A specialist decides. Check in a minute.</span><span class="m">ചിലർക്ക് മാത്രം, സ്പെഷ്യലിസ്റ്റ് തീരുമാനിക്കും. ഒരു മിനിറ്റിൽ പരിശോധിക്കൂ.</span></span></p><a class="btn btn-line" href="#glp1-care"><span class="e">See GLP-1 care</span><span class="m">കൂടുതൽ അറിയൂ</span></a></div>
+      <p class="fine" style="margin-top:16px"><span class="e">Individual results may vary. Medicines are prescribed only after a doctor’s assessment.</span><span class="m">വ്യക്തിഗത ഫലങ്ങൾ വ്യത്യാസപ്പെടാം. ഡോക്ടറുടെ പരിശോധനയ്ക്ക് ശേഷം മാത്രമേ മരുന്ന് നിർദ്ദേശിക്കൂ.</span><br><span class="e">Price:</span><span class="m">നിരക്ക്:</span> <span class="blank">to add</span></p>
+    </div>
+    <ul class="pts">
+      <li><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M9 2v6L4 18a2 2 0 0 0 1.8 3h12.4a2 2 0 0 0 1.8-3L15 8V2"/><path d="M8 2h8M7 15h10"/></svg></span><div><strong><span class="e">Check first</span><span class="m">ആദ്യം പരിശോധന</span></strong><span class="d"><span class="e">A doctor’s assessment and tests — sugar, BP, thyroid, liver, kidneys.</span><span class="m">ഡോക്ടറുടെ പരിശോധനയും ടെസ്റ്റുകളും — ഷുഗർ, BP, തൈറോയ്ഡ്, ലിവർ, കിഡ്നി.</span></span></div></li>
+      <li><span class="ib"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg></span><div><strong><span class="e">A plan around your food</span><span class="m">നിങ്ങളുടെ ഭക്ഷണത്തിനൊത്ത പ്ലാൻ</span></strong><span class="d"><span class="e">Kerala meals you already eat, not a crash diet.</span><span class="m">ഇപ്പോൾ കഴിക്കുന്ന കേരള ഭക്ഷണം തന്നെ — കഠിനമായ ഡയറ്റ് അല്ല.</span></span></div></li>
+      <li><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><div><strong><span class="e">With or without medicines</span><span class="m">മരുന്നോടെയോ മരുന്നില്ലാതെയോ</span></strong><span class="d"><span class="e">If medicines could help, your doctor decides and watches how you do.</span><span class="m">മരുന്ന് സഹായിക്കുമെങ്കിൽ ഡോക്ടർ തീരുമാനിക്കും, നിങ്ങളുടെ പുരോഗതി ശ്രദ്ധിക്കും.</span></span></div></li>
+      <li><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span><div><strong><span class="e">The same team every month</span><span class="m">എല്ലാ മാസവും ഒരേ ടീം</span></strong><span class="d"><span class="e">Reviews and WhatsApp check-ins, with your plan adjusted as you go.</span><span class="m">റിവ്യൂകളും WhatsApp വിവരം തിരക്കലും; ആവശ്യാനുസരണം പ്ലാൻ മാറ്റും.</span></span></div></li>
+      <li><span class="ib"><svg class="ico" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div><strong><span class="e">Health beyond the scale</span><span class="m">തൂക്കത്തിനപ്പുറമുള്ള ആരോഗ്യം</span></strong><span class="d"><span class="e">What we aim for: more energy, better sleep, steadier sugar and BP, easier joints.</span><span class="m">ലക്ഷ്യം: കൂടുതൽ ഊർജ്ജം, നല്ല ഉറക്കം, സ്ഥിരതയുള്ള ഷുഗറും BP-യും, എളുപ്പമുള്ള സന്ധികൾ.</span></span></div></li>
+    </ul>
+  </div></section>
+
+  <section class="blk"><div class="wrap plate">
+    <svg viewBox="0 0 200 200" role="img" aria-label="Illustrated Kerala plate: half vegetables, a quarter rice, a quarter fish curry"><use href="#plate"/></svg>
+    <div>
+      <hr class="rule-s">
+      <h2><span class="e">Keep eating Kerala food. Just plate it smarter.</span><span class="m">കേരള ഭക്ഷണം തന്നെ കഴിക്കാം. പ്ലേറ്റ് ഒന്ന് മാറ്റിയാൽ മതി.</span></h2>
+      <p class="muted big"><span class="e">Your dietitian builds a plan around what you already cook — rice, thoran, curry — not a diet you can't keep.</span><span class="m">നിങ്ങൾ ഇപ്പോൾ പാചകം ചെയ്യുന്നതിനെ ചുറ്റിപ്പറ്റിയാണ് ഡയറ്റീഷ്യൻ പ്ലാൻ തയ്യാറാക്കുന്നത് — ചോറ്, തോരൻ, കറി.</span></p>
+      <ul class="legend">
+        <li><i style="background:#7FB069"></i><span class="e">Half the plate: vegetables and thoran</span><span class="m">പ്ലേറ്റിന്റെ പകുതി: പച്ചക്കറിയും തോരനും</span></li>
+        <li><i style="background:#C9907A"></i><span class="e">A quarter: red rice or chapati</span><span class="m">നാലിലൊന്ന്: ചുവന്ന അരി / ചപ്പാത്തി</span></li>
+        <li><i style="background:#E9B44C"></i><span class="e">A quarter: fish, egg, dal or chicken</span><span class="m">നാലിലൊന്ന്: മീൻ, മുട്ട, പരിപ്പ്, ചിക്കൻ</span></li>
+      </ul>
+      <p class="fine"><span class="e">General guide. Your dietitian adjusts it for you.</span><span class="m">പൊതുവായ മാർഗ്ഗനിർദ്ദേശം. ഡയറ്റീഷ്യൻ നിങ്ങൾക്കനുസരിച്ച് മാറ്റും.</span></p>
+    </div>
+  </div></section>
+
+  <section class="blk lavb" id="home-plans"><div class="wrap">
+    <hr class="rule-s"><h2><span class="e">Simple monthly programmes</span><span class="m">ലളിതമായ മാസ പ്രോഗ്രാമുകൾ</span></h2>
+    <p class="muted big"><span class="e">No contract. Cancel any month. Pay at the clinic.</span><span class="m">കരാർ ഇല്ല. ഏത് മാസവും നിർത്താം. ക്ലിനിക്കിൽ പണമടയ്ക്കാം.</span></p>
+    <div class="rail" id="plans"></div>
+    <div class="glink"><p><strong><span class="e">GLP-1 care programme · ₹19,999 for one year</span><span class="m">GLP-1 കെയർ പ്രോഗ്രാം</span></strong><span class="muted"><span class="e">For adults who meet the government rules. Medicine billed separately. Check first.</span><span class="m">ചിലർക്ക് മാത്രം, സ്പെഷ്യലിസ്റ്റ് തീരുമാനിക്കും. ഒരു മിനിറ്റിൽ പരിശോധിക്കൂ.</span></span></p><a class="btn btn-line" href="#glp1-care"><span class="e">See GLP-1 care</span><span class="m">കൂടുതൽ അറിയൂ</span></a></div>
+    <a class="callline" href="tel:+917994884799"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>799 4884 799<small><span class="e">Not sure which programme? Call us</span><span class="m">ഏത് പ്രോഗ്രാം വേണമെന്ന് സംശയമുണ്ടോ? വിളിക്കൂ</span></small></span></a>
+  </div></section>
+
+  <section class="blk"><div class="wrap">
+    <hr class="rule-s"><h2><span class="e">Meet your care team</span><span class="m">നിങ്ങളുടെ കെയർ ടീം</span></h2>
+    <h3 style="margin:8px 0 16px;font-size:22px"><span class="e">Doctors</span><span class="m">ഡോക്ടർമാർ</span></h3>
+    <div class="rail docs" id="docRail"></div>
+    <a class="btn btn-line" href="#doctors" style="margin-top:20px"><span class="e">See all doctors</span><span class="m">എല്ലാ ഡോക്ടർമാരും</span></a>
+    <h3 style="margin:40px 0 0;font-size:22px"><span class="e">Our dietitians</span><span class="m">ഞങ്ങളുടെ ഡയറ്റീഷ്യൻമാർ</span></h3>
+    <div class="rail docs" id="dtRail" style="margin-top:16px"></div>
+    <a class="btn btn-line" href="#dietitians" style="margin-top:20px"><span class="e">See all dietitians</span><span class="m">എല്ലാ ഡയറ്റീഷ്യൻമാരും</span></a>
+  </div></section>
+
+  <section class="blk lavb"><div class="wrap rep">
+    <div><hr class="rule-s"><h2><span class="e">Got a sugar report? Check it free.</span><span class="m">ഷുഗർ റിപ്പോർട്ട് ഉണ്ടോ? സൗജന്യമായി പരിശോധിക്കൂ.</span></h2>
+      <p class="muted big"><span class="e">Upload a photo of your HbA1c or sugar test. See where each number sits, and our care team answers your questions on WhatsApp.</span><span class="m">HbA1c അല്ലെങ്കിൽ ഷുഗർ ടെസ്റ്റിന്റെ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യൂ. ഓരോ നമ്പറും എവിടെ നിൽക്കുന്നു എന്ന് കാണാം; സംശയങ്ങൾക്ക് കെയർ ടീം WhatsApp-ൽ മറുപടി നൽകും.</span></p>
+      <a class="btn btn-pri" href="#report-check"><span class="e">Check my report</span><span class="m">റിപ്പോർട്ട് പരിശോധിക്കൂ</span></a></div>
+    <div class="mini" aria-hidden="true">
+      <div class="fine" style="margin-bottom:6px"><span class="e">Your report</span><span class="m">നിങ്ങളുടെ റിപ്പോർട്ട്</span></div>
+      <div class="mrow"><div><strong>HbA1c</strong><div class="fine"><span class="e">Average sugar, last 3 months</span><span class="m">കഴിഞ്ഞ 3 മാസത്തെ ശരാശരി ഷുഗർ</span></div></div><div class="row"><span class="v">7.8%</span><span class="chip bad"><span class="e">High</span><span class="m">കൂടുതൽ</span></span></div></div>
+      <div class="mrow"><div><strong><span class="e">Fasting sugar</span><span class="m">ഫാസ്റ്റിംഗ് ഷുഗർ</span></strong><div class="fine"><span class="e">After an overnight fast</span><span class="m">രാത്രി മുഴുവൻ ഉപവാസത്തിന് ശേഷം</span></div></div><div class="row"><span class="v">96</span><span class="chip ok"><span class="e">Good</span><span class="m">നല്ലത്</span></span></div></div>
+      <div class="fine" style="margin-top:10px"><span class="e">Sample report</span><span class="m">ഉദാഹരണ റിപ്പോർട്ട്</span></div>
+    </div>
+  </div></section>
+
+
+
+  <section class="blk lavb"><div class="wrap why">
+    <div><p class="quote"><span class="e">“HbA1c from 11 to 6 in one year.”</span><span class="m">“ഒരു വർഷം കൊണ്ട് HbA1c 11-ൽ നിന്ന് 6-ലേക്ക്.”</span></p><p class="muted"><span class="e">A patient from Vadakara, shared with consent.</span><span class="m">വടകരയിൽ നിന്നുള്ള ഒരു രോഗി, സമ്മതത്തോടെ പങ്കുവെച്ചത്.</span></p><p class="fine"><span class="e">Individual results may vary.</span><span class="m">വ്യക്തിഗത ഫലങ്ങൾ വ്യത്യാസപ്പെടാം.</span></p></div>
+    <div><hr class="rule-s"><h2><span class="e">Why we started SugarCARE</span><span class="m">SugarCARE തുടങ്ങിയത് എന്തിന്</span></h2><p class="muted big"><span class="e">Kerala's diabetes rate is about twice India's average, and in smaller towns care is often one visit and then nothing. We run clinics inside trusted local hospitals so steady care is close to home.</span><span class="m">കേരളത്തിലെ പ്രമേഹ നിരക്ക് ഇന്ത്യൻ ശരാശരിയുടെ ഏകദേശം ഇരട്ടിയാണ്. ചെറിയ പട്ടണങ്ങളിൽ പലപ്പോഴും ഒരു സന്ദർശനം മാത്രം. വിശ്വസ്ത ആശുപത്രികൾക്കുള്ളിൽ ഞങ്ങളുടെ ക്ലിനിക്കുകൾ — തുടർച്ചയായ പരിചരണം വീടിനടുത്ത്.</span></p><a class="btn btn-line" href="#our-story"><span class="e">Read our story</span><span class="m">ഞങ്ങളുടെ കഥ വായിക്കൂ</span></a></div>
+  </div></section>
+
+<section class="blk" id="home-news"><div class="wrap">
+    <hr class="rule-s"><h2><span class="e">In the news</span><span class="m">വാർത്തകളിൽ</span></h2><p class="muted big"><span class="e">Most coverage uses the name <strong>Preventify</strong> — the company behind SugarCARE Clinics (HomoRx Healthtech Private Limited).</span><span class="m">മിക്ക വാർത്തകളിലും <strong>Preventify</strong> എന്ന പേരാണ് — SugarCARE Clinics-ന് പിന്നിലുള്ള കമ്പനി (HomoRx Healthtech Private Limited).</span></p><div class="news"><a class="nw" href="https://www.digitalhealthnews.com/the-chronic-care-gap-why-india-needs-to-manage-disease-before-it-becomes-an-emergency" target="_blank" rel="noopener"><span class="nw-o">Digital Health News</span><span class="nw-d"><time datetime="2026-10">Oct 2026</time> · Article by our team</span><span class="nw-s">Article by our co-founder Nirmal N R on why chronic disease must be managed in the community, long before it becomes an emergency.</span><span class="nw-r">Read the article<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="sr"> (opens on Digital Health News, new tab)</span></span></a><a class="nw" href="https://india.entrepreneur.com/news-and-trends/elevate-now-satlabs-and-preventify-raise-fresh-funds/502580" target="_blank" rel="noopener"><span class="nw-o">Entrepreneur India</span><span class="nw-d"><time datetime="2026-02-10">10 Feb 2026</time> · Funding news</span><span class="nw-s">Funding round-up: Preventify raises a ₹2 crore pre-seed round to build its first cluster of clinics in Kerala.</span><span class="nw-r">Read the article<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="sr"> (opens on Entrepreneur India, new tab)</span></span></a><a class="nw" href="https://entrackr.com/snippets/healthcare-startup-preventify-raises-rs-2-cr-in-pre-seed-round-led-by-pedalstart-11089416" target="_blank" rel="noopener"><span class="nw-o">Entrackr</span><span class="nw-d"><time datetime="2026-02-09">9 Feb 2026</time> · Funding news</span><span class="nw-s">Preventify raises ₹2 crore led by PedalStart, with angel investors including Viren Shetty.</span><span class="nw-r">Read the article<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="sr"> (opens on Entrackr, new tab)</span></span></a><a class="nw" href="https://biospectrumindia.com/news/20/27299/preventify-announces-rs-2-cr-pre-seed-funding-to-expand-branded-healthcare-clinics.html" target="_blank" rel="noopener"><span class="nw-o">BioSpectrum India</span><span class="nw-d"><time datetime="2026-02-09">9 Feb 2026</time> · Funding news</span><span class="nw-s">Pre-seed funding to grow a cluster of clinics and strengthen chronic care programmes.</span><span class="nw-r">Read the article<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="sr"> (opens on BioSpectrum India, new tab)</span></span></a><a class="nw" href="https://indianstartupnews.com/funding/preventify-raises-rs-2-crore-to-deliver-standardized-preventive-and-chronic-care-in-tier-2-and-tier-3-cities-11089609" target="_blank" rel="noopener"><span class="nw-o">Indian Startup News</span><span class="nw-d"><time datetime="2026-02-09">9 Feb 2026</time> · Funding news</span><span class="nw-s">Funding to bring standard preventive and chronic care to smaller towns, with quotes from the co-founders.</span><span class="nw-r">Read the article<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="sr"> (opens on Indian Startup News, new tab)</span></span></a><a class="nw" href="https://startuptalky.com/preventify-raises-2-crore-pre-seed-funding-led-by-pedalstart-to-expand-branded-healthcare-clinics-in-tier-2-and-tier-3-india" target="_blank" rel="noopener"><span class="nw-o">StartupTalky</span><span class="nw-d"><time datetime="2026-02-09">9 Feb 2026</time> · Funding news</span><span class="nw-s">PedalStart backs Preventify as lead investor and accelerator partner.</span><span class="nw-r">Read the article<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="sr"> (opens on StartupTalky, new tab)</span></span></a></div><p class="newsnote"><span class="e">Each article describes us on the day it was published. Numbers in the February 2026 funding news, such as three clinics and over 40,000 patients served, were correct then. We have grown since.</span><span class="m">ഓരോ വാർത്തയും പ്രസിദ്ധീകരിച്ച ദിവസത്തെ വിവരങ്ങളാണ്. 2026 ഫെബ്രുവരിയിലെ വാർത്തകളിലെ കണക്കുകൾ (മൂന്ന് ക്ലിനിക്കുകൾ, 40,000-ലധികം രോഗികൾ) അന്നത്തേതാണ്. അതിനുശേഷം ഞങ്ങൾ വളർന്നു.</span></p><div class="cta" style="margin-top:18px"><a class="btn btn-line" href="#in-the-news"><span class="e">See all news coverage</span><span class="m">എല്ലാ വാർത്തകളും കാണൂ</span></a></div>
+  </div></section>
+
+<section class="blk"><div class="wrap">
+    <hr class="rule-s"><h2><span class="e">From our doctors and dietitians</span><span class="m">ഡോക്ടർമാരിൽ നിന്നും ഡയറ്റീഷ്യൻമാരിൽ നിന്നും</span></h2>
+    <div class="posts" id="homePosts"></div>
+    <a class="btn btn-line" href="#blog" style="margin-top:24px"><span class="e">See all articles</span><span class="m">എല്ലാ ലേഖനങ്ങളും</span></a>
+  </div></section>
+
+  <section class="blk lavb" id="home-videos"><div class="wrap">
+    <hr class="rule-s"><h2><span class="e">Watch our doctors explain</span><span class="m">ഡോക്ടർമാർ വിശദീകരിക്കുന്നു</span></h2>
+    <p class="muted big"><span class="e">Short, plain-language videos in Malayalam from the SugarCARE care team.</span><span class="m">SugarCARE കെയർ ടീമിന്റെ ലളിതമായ മലയാളം വീഡിയോകൾ.</span></p>
+    <div class="vids">
+      <figure class="vfig"><div class="ytw"><button type="button" class="yt wide" data-yt="6S_UKGg2bIk" aria-label="Play video: Is Kerala India’s diabetes capital?"><img src="https://i.ytimg.com/vi/6S_UKGg2bIk/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span></button></div>
+        <figcaption><span class="e">Is Kerala India’s diabetes capital? — Dr. Rakesh K.R, CMO, SugarCARE Podcast Ep. 1</span><span class="m">കേരളം — ഇന്ത്യയുടെ പ്രമേഹ തലസ്ഥാനമോ? — ഡോ. രാകേഷ് കെ.ആർ, CMO, SugarCARE പോഡ്‌കാസ്റ്റ് എപ്പി. 1</span></figcaption>
+        <div class="vmeta"><span class="tag"><span class="e">Malayalam · 28 min</span><span class="m">മലയാളം · 28 മിനിറ്റ്</span></span></div></figure>
+      <div class="shorts" tabindex="0" role="region" aria-label="Videos — use arrow keys to scroll"><div class="ytw"><button type="button" class="yt tall" data-yt="-IKvcmZqM5g" aria-label="Play video: Do diabetes medicines damage the kidneys?"><img src="https://i.ytimg.com/vi/-IKvcmZqM5g/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span class="cap"><span class="e">Do diabetes medicines damage the kidneys?</span><span class="m">പ്രമേഹ മരുന്ന് കിഡ്നി കേടാക്കുമോ?</span></span></button></div><div class="ytw"><button type="button" class="yt tall" data-yt="Aed6Mc_c3J4" aria-label="Play video: What is the HbA1c test?"><img src="https://i.ytimg.com/vi/Aed6Mc_c3J4/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span class="cap"><span class="e">What is the HbA1c test?</span><span class="m">എന്താണ് HbA1c ടെസ്റ്റ്?</span></span></button></div><div class="ytw"><button type="button" class="yt tall" data-yt="kx-64drINd8" aria-label="Play video: Can thin people get diabetes?"><img src="https://i.ytimg.com/vi/kx-64drINd8/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span class="cap"><span class="e">Can thin people get diabetes?</span><span class="m">മെലിഞ്ഞവർക്കും പ്രമേഹം വരുമോ?</span></span></button></div><div class="ytw"><button type="button" class="yt tall" data-yt="SeuaUGuklfc" aria-label="Play video: How diabetes affects the whole body"><img src="https://i.ytimg.com/vi/SeuaUGuklfc/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span class="cap"><span class="e">How diabetes affects the whole body</span><span class="m">പ്രമേഹം ശരീരത്തെ മുഴുവൻ ബാധിക്കും</span></span></button></div><div class="ytw"><button type="button" class="yt tall" data-yt="2G2nqkWz2H8" aria-label="Play video: Sugar normal? Keep your medicines and tests"><img src="https://i.ytimg.com/vi/2G2nqkWz2H8/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span class="cap"><span class="e">Sugar normal? Keep your medicines and tests</span><span class="m">ഷുഗർ നോർമലായാലും മരുന്നും ടെസ്റ്റും നിർത്തരുത്</span></span></button></div><div class="ytw"><button type="button" class="yt tall" data-yt="vSkGv-Luflo" aria-label="Play video: Can you eat laddu with diabetes?"><img src="https://i.ytimg.com/vi/vSkGv-Luflo/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span class="cap"><span class="e">Can you eat laddu with diabetes?</span><span class="m">പ്രമേഹമുള്ളവർക്ക് ലഡ്ഡു കഴിക്കാമോ?</span></span></button></div><div class="ytw"><button type="button" class="yt tall" data-yt="Oe1iLm8wIVE" aria-label="Play video: Tea, coffee, soda — how much hidden sugar?"><img src="https://i.ytimg.com/vi/Oe1iLm8wIVE/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span class="cap"><span class="e">Tea, coffee, soda — how much hidden sugar?</span><span class="m">ചായ, കാപ്പി, സോഡ — എത്ര പഞ്ചസാര?</span></span></button></div></div>
+    </div>
+    <div class="cta" style="margin-top:24px"><a class="btn btn-line" href="https://www.youtube.com/@SugarCAREClinics" rel="noopener" target="_blank"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 17a24 24 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24 24 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg><span class="e">More videos on YouTube</span><span class="m">കൂടുതൽ വീഡിയോകൾ YouTube-ൽ</span></a></div>
+    <p class="fine" style="margin-top:12px"><span class="e">Videos play from YouTube only when you tap them.</span><span class="m">തൊട്ടാൽ മാത്രമേ വീഡിയോ YouTube-ൽ നിന്ന് പ്ലേ ആകൂ.</span></p>
+  </div></section>
+
+    <section class="blk"><div class="wrap" style="max-width:820px">
+    <hr class="rule-s"><h2><span class="e">Questions</span><span class="m">ചോദ്യങ്ങൾ</span></h2>
+    <details><summary><span class="e">Do you treat only diabetes?</span><span class="m">പ്രമേഹം മാത്രമാണോ ചികിത്സിക്കുന്നത്?</span></summary><p><span class="e">No. We also treat high BP, cholesterol, weight, fatty liver, thyroid, PCOS and early kidney problems — conditions that often come with diabetes. One team looks after all of them.</span><span class="m">അല്ല. ഉയർന്ന BP, കൊളസ്ട്രോൾ, അമിതഭാരം, ഫാറ്റി ലിവർ, തൈറോയ്ഡ്, PCOS, ആദ്യഘട്ട കിഡ്നി പ്രശ്നങ്ങൾ എന്നിവയും ഞങ്ങൾ ചികിത്സിക്കുന്നു — പ്രമേഹത്തോടൊപ്പം പലപ്പോഴും വരുന്നവ. ഒരു ടീം എല്ലാം നോക്കും.</span></p></details>
+    <details><summary><span class="e">Do you use herbal or traditional remedies?</span><span class="m">ഹെർബൽ അല്ലെങ്കിൽ പരമ്പരാഗത ചികിത്സകൾ ഉപയോഗിക്കുമോ?</span></summary><p><span class="e">No. We use modern, evidence-based medicine only. If you take herbal or traditional products, tell your doctor — some can affect sugar, the liver or kidneys, or mix badly with medicines. Never stop prescribed medicines without asking your doctor.</span><span class="m">ഇല്ല. ഞങ്ങൾ തെളിവ് അടിസ്ഥാനമാക്കിയ ആധുനിക വൈദ്യം മാത്രമാണ് ഉപയോഗിക്കുന്നത്. ഹെർബൽ അല്ലെങ്കിൽ പരമ്പരാഗത ഉൽപ്പന്നങ്ങൾ കഴിക്കുന്നുണ്ടെങ്കിൽ ഡോക്ടറോട് പറയൂ — ചിലത് ഷുഗറിനെയോ ലിവറിനെയോ കിഡ്നിയെയോ ബാധിക്കാം, മരുന്നുകളുമായി പ്രശ്നമുണ്ടാക്കാം. ഡോക്ടറോട് ചോദിക്കാതെ നിർദ്ദേശിച്ച മരുന്ന് ഒരിക്കലും നിർത്തരുത്.</span></p></details>
+    <details><summary><span class="e">What is in the Metabolic Health Check?</span><span class="m">മെറ്റബോളിക് ഹെൽത്ത് ചെക്കിൽ എന്തൊക്കെ?</span></summary><p><span class="e">HbA1c, lipids, liver tests (LFT), creatinine and urine albumin (UACR), plus an ABI leg blood-flow check, a nerve check of your feet and a doctor consultation — ₹1,799. Come fasting for 8–10 hours.</span><span class="m">HbA1c, ലിപിഡ്, ലിവർ ടെസ്റ്റ് (LFT), ക്രിയാറ്റിനിൻ, മൂത്രത്തിലെ ആൽബുമിൻ (UACR), കൂടാതെ കാലിലെ രക്തയോട്ടം അളക്കുന്ന ABI, കാലിലെ ഞരമ്പ് പരിശോധന, ഡോക്ടർ കൺസൾട്ടേഷൻ — ₹1,799. 8–10 മണിക്കൂർ ഭക്ഷണം കഴിക്കാതെ വരൂ.</span></p></details>
+    <details><summary><span class="e">I’m not sure if I have diabetes. Can you find out?</span><span class="m">പ്രമേഹം ഉണ്ടോ എന്ന് ഉറപ്പില്ല. കണ്ടെത്താമോ?</span></summary><p><span class="e">Yes. Your doctor orders the right tests — HbA1c, fasting sugar and others — and explains the results. Finding out early makes it easier to manage.</span><span class="m">അതെ. ഡോക്ടർ ശരിയായ ടെസ്റ്റുകൾ — HbA1c, ഫാസ്റ്റിംഗ് ഷുഗർ തുടങ്ങിയവ — നിർദ്ദേശിച്ച് ഫലം വിശദീകരിക്കും. നേരത്തെ കണ്ടെത്തിയാൽ നിയന്ത്രിക്കാൻ എളുപ്പമാണ്.</span></p></details>
+    <details><summary><span class="e">Do you manage complications?</span><span class="m">സങ്കീർണ്ണതകൾ ചികിത്സിക്കുമോ?</span></summary><p><span class="e">Yes. We check your kidneys, feet, nerves, eyes and heart regularly and treat problems early. If you need a specialist, we refer you and keep your plan in one place.</span><span class="m">അതെ. കിഡ്നി, കാൽ, ഞരമ്പുകൾ, കണ്ണ്, ഹൃദയം എന്നിവ പതിവായി പരിശോധിച്ച് പ്രശ്നങ്ങൾ നേരത്തെ ചികിത്സിക്കും. സ്പെഷ്യലിസ്റ്റിനെ കാണേണ്ടി വന്നാൽ റഫർ ചെയ്യും; പ്ലാൻ ഒരിടത്ത് തന്നെ.</span></p></details>
+    <details><summary><span class="e">Can my blood sample be collected at home?</span><span class="m">രക്ത സാമ്പിൾ വീട്ടിൽ നിന്ന് എടുക്കുമോ?</span></summary><p><span class="e">Yes, in selected areas. Our team comes to your home, and your results come to you on WhatsApp.</span><span class="m">അതെ, തിരഞ്ഞെടുത്ത സ്ഥലങ്ങളിൽ. ഞങ്ങളുടെ ടീം വീട്ടിൽ വരും; റിസൾട്ട് WhatsApp-ൽ ലഭിക്കും.</span></p></details>
+    <details><summary><span class="e">Is the weight programme just a diet?</span><span class="m">ഭാര പരിചരണം ഒരു ഡയറ്റ് മാത്രമാണോ?</span></summary><p><span class="e">No. It starts with a doctor’s check and tests, then a food plan from your dietitian and regular follow-up. Medicines are used only if your doctor decides they suit you.</span><span class="m">അല്ല. ഡോക്ടറുടെ പരിശോധനയും ടെസ്റ്റുകളും കൊണ്ട് തുടങ്ങും; പിന്നെ ഡയറ്റീഷ്യന്റെ ഭക്ഷണ പ്ലാനും പതിവ് ഫോളോ-അപ്പും. ഡോക്ടർ അനുയോജ്യമെന്ന് തീരുമാനിച്ചാൽ മാത്രം മരുന്ന്.</span></p></details>
+    <details><summary><span class="e">Can I cancel any month?</span><span class="m">ഏത് മാസവും നിർത്താമോ?</span></summary><p><span class="e">Yes. Billing is monthly with no contract.</span><span class="m">അതെ. മാസം തോറും പണമടയ്ക്കൽ, കരാർ ഇല്ല.</span></p></details>
+    <details><summary><span class="e">What kind of treatment is it?</span><span class="m">ഏത് തരം ചികിത്സയാണ്?</span></summary><p><span class="e">Evidence-based modern medicine, with diet and exercise changes and a care team that follows up.</span><span class="m">തെളിവുകളെ അടിസ്ഥാനമാക്കിയ ആധുനിക വൈദ്യം, ഭക്ഷണ-വ്യായാമ മാറ്റങ്ങൾ, പിന്തുടരുന്ന കെയർ ടീം.</span></p></details>
+    <details><summary><span class="e">Can I book for my parents?</span><span class="m">മാതാപിതാക്കൾക്കായി ബുക്ക് ചെയ്യാമോ?</span></summary><p><span class="e">Yes. Book for a family member, or choose an online consultation if you live away.</span><span class="m">അതെ. കുടുംബാംഗത്തിനായി ബുക്ക് ചെയ്യാം; ദൂരെയാണെങ്കിൽ ഓൺലൈൻ കൺസൾട്ടേഷൻ തിരഞ്ഞെടുക്കാം.</span></p></details>
+    <details><summary><span class="e">Do you deliver medicines?</span><span class="m">മരുന്ന് വീട്ടിലെത്തിക്കുമോ?</span></summary><p><span class="e">Yes. Medicines your doctor prescribes come from our licensed pharmacy — collect them at the clinic or get them delivered home in Kerala.</span><span class="m">അതെ. ഡോക്ടർ നിർദ്ദേശിക്കുന്ന മരുന്നുകൾ ഞങ്ങളുടെ ലൈസൻസുള്ള ഫാർമസിയിൽ നിന്ന് — ക്ലിനിക്കിൽ നിന്ന് വാങ്ങാം, അല്ലെങ്കിൽ കേരളത്തിൽ വീട്ടിലെത്തിക്കാം.</span></p></details>
+  </div></section>
+</div>
+
+<div class="view" id="v-report-check" hidden><section class="blk"><div class="wrap flow">
+  <hr class="rule-s"><h1 style="font-size:clamp(34px,5vw,48px)"><span class="e">Check your report</span><span class="m">റിപ്പോർട്ട് പരിശോധന</span></h1>
+  <p class="muted"><span class="e">Free. We show where each number sits; our care team answers your questions on WhatsApp.</span><span class="m">സൗജന്യം. ഓരോ നമ്പറും എവിടെ നിൽക്കുന്നു എന്ന് കാണിക്കും; സംശയങ്ങൾക്ക് കെയർ ടീം WhatsApp-ൽ മറുപടി നൽകും.</span></p>
+  <p class="fine m">ഈ ഫോം ഇപ്പോൾ ഇംഗ്ലീഷിൽ മാത്രം (ഡെമോ).</p>
+  <ol class="stp" id="stp"><li>Phone</li><li>Code</li><li>Consent</li><li>Report</li><li>Result</li></ol>
+  <div id="flow"></div>
+</div></section></div>
+
+<div class="view" id="v-metabolic-check" hidden>
+  <section class="blk"><div class="wrap">
+    <hr class="rule-s">
+    <h1 style="font-size:clamp(34px,5vw,56px)"><span class="e">Metabolic Health Check</span><span class="m">മെറ്റബോളിക് ഹെൽത്ത് ചെക്ക്</span></h1>
+    <p class="muted big"><span class="e">Sugar, heart, liver, kidneys, nerves and leg blood flow — checked together and explained by a doctor. ₹1,799, doctor consultation included.</span><span class="m">ഷുഗർ, ഹൃദയം, ലിവർ, കിഡ്നി, ഞരമ്പുകൾ, കാലിലെ രക്തയോട്ടം — ഒരുമിച്ച് പരിശോധിച്ച് ഡോക്ടർ വിശദീകരിക്കും. ₹1,799, ഡോക്ടർ കൺസൾട്ടേഷൻ ഉൾപ്പെടെ.</span></p>
+    <div class="pkgwrap pkg">
+      <div>
+        <h3 class="grp"><span class="e">Blood and urine sample — at home or at the clinic</span><span class="m">രക്ത, മൂത്ര സാമ്പിൾ — വീട്ടിലോ ക്ലിനിക്കിലോ</span></h3>
+        <ul class="tests">
+          <li><strong>HbA1c</strong><span class="d"><span class="e">Your average sugar over the last 3 months</span><span class="m">കഴിഞ്ഞ 3 മാസത്തെ ശരാശരി ഷുഗർ</span></span></li>
+          <li><strong><span class="e">Lipids</span><span class="m">ലിപിഡ്</span></strong><span class="d"><span class="e">Cholesterol and triglycerides — your heart risk</span><span class="m">കൊളസ്ട്രോളും ട്രൈഗ്ലിസറൈഡും — ഹൃദയ അപകടസാധ്യത</span></span></li>
+          <li><strong>LFT</strong><span class="d"><span class="e">Liver health, including signs of fatty liver</span><span class="m">ലിവർ ആരോഗ്യം, ഫാറ്റി ലിവറിന്റെ സൂചനകൾ ഉൾപ്പെടെ</span></span></li>
+          <li><strong><span class="e">Creatinine</span><span class="m">ക്രിയാറ്റിനിൻ</span></strong><span class="d"><span class="e">How well your kidneys filter</span><span class="m">കിഡ്നി എത്ര നന്നായി അരിക്കുന്നു</span></span></li>
+          <li><strong>UACR</strong><span class="d"><span class="e">Early signs of kidney damage (urine test)</span><span class="m">കിഡ്നി കേടുപാടിന്റെ ആദ്യ സൂചനകൾ (മൂത്ര പരിശോധന)</span></span></li>
+        </ul>
+        <h3 class="grp"><span class="e">At your clinic visit</span><span class="m">ക്ലിനിക്ക് സന്ദർശനത്തിൽ</span></h3>
+        <ul class="tests">
+          <li><strong>ABI</strong><span class="d"><span class="e">Blood flow in your legs — a painless BP check at ankle and arm</span><span class="m">കാലുകളിലെ രക്തയോട്ടം — കണങ്കാലിലും കൈയിലും വേദനയില്ലാത്ത BP പരിശോധന</span></span></li>
+          <li><strong><span class="e">Nerve check</span><span class="m">ഞരമ്പ് പരിശോധന</span></strong><span class="d"><span class="e">Feeling in your feet, to catch nerve damage early</span><span class="m">കാലിലെ സ്പർശനശേഷി — ഞരമ്പ് തകരാർ നേരത്തെ കണ്ടെത്താൻ</span></span></li>
+          <li><strong><span class="e">Doctor</span><span class="m">ഡോക്ടർ</span></strong><span class="d"><span class="e">Goes through every result with you and answers your questions</span><span class="m">ഓരോ ഫലവും നിങ്ങളോടൊപ്പം പരിശോധിച്ച് സംശയങ്ങൾക്ക് മറുപടി നൽകും</span></span></li>
+        </ul>
+      </div>
+      <div class="buy">
+        <p class="fine" style="margin:0"><span class="e">Metabolic Health Check</span><span class="m">മെറ്റബോളിക് ഹെൽത്ത് ചെക്ക്</span></p>
+        <p class="price">₹1,799</p>
+        <p class="was"><span class="e">₹3,999 if booked test by test</span><span class="m">ഓരോ ടെസ്റ്റും വെവ്വേറെ ചെയ്താൽ ₹3,999</span></p>
+        <ul>
+          <li><svg class="ico" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span class="e">Doctor consultation included</span><span class="m">ഡോക്ടർ കൺസൾട്ടേഷൻ ഉൾപ്പെടെ</span></li>
+          <li><svg class="ico" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span class="e">Come fasting for 8–10 hours — water is fine</span><span class="m">8–10 മണിക്കൂർ ഭക്ഷണം കഴിക്കാതെ വരൂ — വെള്ളം കുടിക്കാം</span></li>
+          <li><svg class="ico" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg><span class="e">No obligation to join a programme</span><span class="m">പ്രോഗ്രാമിൽ ചേരണമെന്ന് നിർബന്ധമില്ല</span></li>
+        </ul>
+        <a class="btn btn-book" href="https://wa.me/919292025379?text=Hi%2C%20I%20want%20to%20book%20the%20Metabolic%20Health%20Check%20%28%E2%82%B91%2C799%29." rel="noopener"><span class="e">Book on WhatsApp</span><span class="m">WhatsApp-ൽ ബുക്ക് ചെയ്യൂ</span></a>
+        <a class="btn btn-line" href="tel:+917994884799"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span class="e">Call 799 4884 799</span><span class="m">വിളിക്കൂ 799 4884 799</span></a>
+        
+      </div>
+    </div>
+    <div class="glink"><p><strong><span class="e">Next step for some people</span><span class="m">GLP-1 കെയർ പ്രോഗ്രാം</span></strong><span class="muted"><span class="e">If you may qualify for GLP-1 care, this check is Step 1.</span><span class="m">ചിലർക്ക് മാത്രം, സ്പെഷ്യലിസ്റ്റ് തീരുമാനിക്കും. ഒരു മിനിറ്റിൽ പരിശോധിക്കൂ.</span></span></p><a class="btn btn-line" href="#glp1-care"><span class="e">See GLP-1 care</span><span class="m">കൂടുതൽ അറിയൂ</span></a></div>
+  </div></section>
+  <section class="blk lavb"><div class="wrap">
+    <hr class="rule-s"><h2><span class="e">How it works</span><span class="m">എങ്ങനെ</span></h2>
+    <ol class="tl">
+      <li><h3><span class="e">Book on WhatsApp</span><span class="m">WhatsApp-ൽ ബുക്ക് ചെയ്യൂ</span></h3><p><span class="e">Tap the button. Our team confirms a day and time with you.</span><span class="m">ബട്ടൺ തൊടൂ. ഞങ്ങളുടെ ടീം ദിവസവും സമയവും ഉറപ്പിക്കും.</span></p></li>
+      <li><h3><span class="e">Give your samples</span><span class="m">സാമ്പിൾ നൽകൂ</span></h3><p><span class="e">Blood and urine, at home or at the clinic. Come fasting for 8–10 hours — water is fine.</span><span class="m">രക്തവും മൂത്രവും, വീട്ടിലോ ക്ലിനിക്കിലോ. 8–10 മണിക്കൂർ ഭക്ഷണം കഴിക്കാതെ — വെള്ളം കുടിക്കാം.</span></p></li>
+      <li><h3><span class="e">Clinic visit</span><span class="m">ക്ലിനിക്ക് സന്ദർശനം</span></h3><p><span class="e">ABI and nerve checks, then your doctor goes through every result with you.</span><span class="m">ABI, ഞരമ്പ് പരിശോധനകൾ; പിന്നെ ഡോക്ടർ ഓരോ ഫലവും നിങ്ങളോടൊപ്പം പരിശോധിക്കും.</span></p></li>
+      <li><h3><span class="e">You decide</span><span class="m">നിങ്ങൾ തീരുമാനിക്കൂ</span></h3><p><span class="e">Get a clear picture and a suggested next step. There is no obligation to join a programme.</span><span class="m">വ്യക്തമായ ചിത്രവും അടുത്ത ഘട്ടത്തിനുള്ള നിർദ്ദേശവും. പ്രോഗ്രാമിൽ ചേരണമെന്ന് നിർബന്ധമില്ല.</span></p></li>
+    </ol>
+  </div></section>
+  <section class="blk"><div class="wrap">
+    <hr class="rule-s"><h2><span class="e">Why these tests matter</span><span class="m">ഈ ടെസ്റ്റുകൾ എന്തിന്</span></h2>
+    <div class="shorts" tabindex="0" role="region" aria-label="Videos — use arrow keys to scroll" style="margin-top:24px"><div class="ytw"><button type="button" class="yt tall" data-yt="Z0CX4_Thjks" aria-label="Play video: The tests that measure diabetes properly"><img src="https://i.ytimg.com/vi/Z0CX4_Thjks/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span class="cap"><span class="e">The tests that measure diabetes properly</span><span class="m">പ്രമേഹം കൃത്യമായി അളക്കുന്ന ടെസ്റ്റുകൾ</span></span></button></div><div class="ytw"><button type="button" class="yt tall" data-yt="mDCNkb3-lZI" aria-label="Play video: Can’t feel a thorn in your foot?"><img src="https://i.ytimg.com/vi/mDCNkb3-lZI/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span class="cap"><span class="e">Can’t feel a thorn in your foot?</span><span class="m">കാലിൽ മുള്ളു തറച്ചാലും അറിയുന്നില്ലേ?</span></span></button></div><div class="ytw"><button type="button" class="yt tall" data-yt="-IKvcmZqM5g" aria-label="Play video: Do diabetes medicines damage the kidneys?"><img src="https://i.ytimg.com/vi/-IKvcmZqM5g/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span class="cap"><span class="e">Do diabetes medicines damage the kidneys?</span><span class="m">പ്രമേഹ മരുന്ന് കിഡ്നി കേടാക്കുമോ?</span></span></button></div></div>
+  </div></section>
+  <section class="blk lavb"><div class="wrap" style="max-width:820px">
+    <hr class="rule-s"><h2><span class="e">Questions</span><span class="m">ചോദ്യങ്ങൾ</span></h2>
+    <details><summary><span class="e">Who is this for?</span><span class="m">ആർക്കാണ് ഇത്?</span></summary><p><span class="e">Anyone who wants to know their metabolic health — whether or not you have diabetes. It is especially useful if you have high sugar, BP, cholesterol or extra weight, or diabetes in the family.</span><span class="m">പ്രമേഹം ഉണ്ടെങ്കിലും ഇല്ലെങ്കിലും, മെറ്റബോളിക് ആരോഗ്യം അറിയാൻ ആഗ്രഹിക്കുന്ന ആർക്കും. ഉയർന്ന ഷുഗർ, BP, കൊളസ്ട്രോൾ, അമിതഭാരം, കുടുംബത്തിൽ പ്രമേഹം എന്നിവ ഉള്ളവർക്ക് പ്രത്യേകിച്ചും.</span></p></details>
+    <details><summary><span class="e">Why ₹1,799 and not ₹3,999?</span><span class="m">₹3,999 അല്ലാതെ ₹1,799 എന്തുകൊണ്ട്?</span></summary><p><span class="e">₹3,999 is what these tests and the consultation cost when booked one by one at SugarCARE. As a package you pay ₹1,799.</span><span class="m">ഈ ടെസ്റ്റുകളും കൺസൾട്ടേഷനും SugarCARE-ൽ വെവ്വേറെ ബുക്ക് ചെയ്താൽ ₹3,999 ആകും. പാക്കേജായി ₹1,799 മാത്രം.</span></p></details>
+    <details><summary><span class="e">Do you use herbal or traditional remedies?</span><span class="m">ഹെർബൽ അല്ലെങ്കിൽ പരമ്പരാഗത ചികിത്സകൾ ഉപയോഗിക്കുമോ?</span></summary><p><span class="e">No. We use modern, evidence-based medicine only. If you take herbal or traditional products, tell your doctor.</span><span class="m">ഇല്ല. തെളിവ് അടിസ്ഥാനമാക്കിയ ആധുനിക വൈദ്യം മാത്രം. ഹെർബൽ അല്ലെങ്കിൽ പരമ്പരാഗത ഉൽപ്പന്നങ്ങൾ കഴിക്കുന്നുണ്ടെങ്കിൽ ഡോക്ടറോട് പറയൂ.</span></p></details>
+    <p class="fine" style="margin-top:20px"><span class="e">Prices as on 28 November 2026.</span><span class="m">28 നവംബർ 2026-ലെ നിരക്ക്.</span> <a href="#home"><span class="e">Back to home</span><span class="m">ഹോമിലേക്ക്</span></a></p>
+  </div></section>
+</div>
+
+
+<div class="view" id="v-glp1-care" hidden>
+  <section class="blk"><div class="wrap" style="max-width:980px">
+    <span class="draft">Draft — not yet reviewed by our lawyer or Dr. Rakesh</span>
+    <p class="fine m">ഈ പേജ് ഇപ്പോൾ ഇംഗ്ലീഷിൽ മാത്രം (ഡെമോ). മലയാളം പതിപ്പ് ഉടൻ.</p>
+    <hr class="rule-s">
+    <h1 style="font-size:clamp(34px,5vw,56px)">GLP-1 care, supervised for a full year</h1>
+    <p class="muted big">GLP-1 medicines can help some adults whose weight is affecting their health, including people with type 2 diabetes. They work best with close care: the dose goes up slowly, side effects are handled early, and food and muscle are looked after. A specialist decides who qualifies after tests, and our care team stays with you for 12 months.</p>
+    <div class="cta"><button type="button" class="btn btn-pri" data-go="glp-check">Check if you may qualify</button><a class="btn btn-line" href="tel:+917994884799"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call 799 4884 799</a></div>
+    <p class="fine" style="margin-top:14px">Not everyone qualifies. Individual results may vary.</p>
+  </div></section>
+
+  <section class="blk lavb" id="glp-care"><div class="wrap">
+    <hr class="rule-s"><h2>Not one prescription. A year of care.</h2>
+    <p class="muted big">The first months on a GLP-1 medicine are when people need the most help. That is when we are with you most.</p>
+    <div class="gstat">
+      <div><b>7</b><span>doctor visits in the year</span></div>
+      <div><b>12</b><span>weekly pharmacist calls in the first 3 months</span></div>
+      <div><b>13</b><span>dietitian sessions, built around Kerala food</span></div>
+      <div><b>Monthly</b><span>a check-in between visits, plus a WhatsApp helpline</span></div>
+    </div>
+  </div></section>
+
+  <section class="blk" id="glp-check"><div class="wrap">
+    <hr class="rule-s"><h2>Check if you may qualify</h2>
+    <p class="muted big">Three short steps, about a minute. This is a first check only. A specialist makes the final decision after your tests.</p>
+    <p class="priv"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Your answers stay in this browser. Nothing is sent unless you ask for a call back.</span></p>
+    <div class="chk" id="gchk" aria-live="polite"></div>
+  </div></section>
+
+  <section class="blk lavb"><div class="wrap">
+    <hr class="rule-s"><h2>How it works</h2>
+    <ol class="gsteps">
+      <li><h3>Metabolic Health Check</h3><p class="price">₹1,799</p><p class="muted" style="margin:0">Doctor consultation included. The doctor also checks whether you may qualify.</p>
+        <ul><li>HbA1c, lipids, LFT, creatinine, UACR</li><li>ABI and nerve check at the clinic</li><li>Come fasting for 8–10 hours</li></ul></li>
+      <li><h3>Detailed tests and scans</h3><p class="price">₹3,499</p><p class="muted" style="margin:0">Only for people who may qualify. Ends with the decision to start or not.</p>
+        <ul><li>Abdomen ultrasound, eye photo read by an eye specialist, ECG</li><li>Lipase, calcium, blood count, fasting glucose, electrolytes, urine test</li><li>Liver or heart scan only if needed</li><li>Grip strength, chair-stand test, 6-minute walk</li><li>Safety checklist, and reviews with the doctor, nurse, dietitian and exercise coach</li></ul></li>
+      <li><h3>GLP-1 care programme</h3><p class="price">₹19,999</p><p class="muted" style="margin:0">For one year. Paid once. Medicine billed separately.</p>
+        <ul><li>Prescribed by an internal medicine specialist or endocrinologist on our team</li><li>Visits at your nearest SugarCARE clinic, some by video</li><li>Medicine from our pharmacy, home delivered in cold packing if you need</li></ul></li>
+    </ol>
+    <div class="warnbox" style="max-width:none"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg><p>Before any medicine, your specialist may ask you to try diet and exercise with our team first. If that is already working for you, a medicine may not be needed.</p></div>
+  </div></section>
+
+  <section class="blk"><div class="wrap">
+    <hr class="rule-s"><h2>Your year, visit by visit</h2>
+    <div class="tbl-wrap"><table class="yr">
+      <thead><tr><th scope="col">WHEN</th><th scope="col">WHAT HAPPENS</th></tr></thead>
+      <tbody>
+        <tr><td>Start</td><td>First dose given at the clinic, with someone watching. Doctor, pharmacist, nurse, dietitian and exercise coach.</td></tr>
+        <tr><td>Weeks 1–12</td><td>A pharmacist call every week, while the dose goes up step by step.</td></tr>
+        <tr><td>Weeks 4 and 8</td><td>Doctor visits: how you are feeling, side effects, whether to raise the dose.</td></tr>
+        <tr><td>Months 3, 6, 9</td><td>Reviews with tests: HbA1c, kidney, liver, blood count, lipids, urine albumin. At month 6 the doctor checks the medicine is helping and safe before it continues.</td></tr>
+        <tr><td>Months in between</td><td>A check-in from your coordinator, dietitian and pharmacist.</td></tr>
+        <tr><td>Month 12</td><td>Full review, with the eye photo and ECG repeated, and a plan for what comes next.</td></tr>
+        <tr><td>Any time</td><td>The WhatsApp helpline for questions between visits.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="incl">
+      <div><h3>Included in ₹19,999</h3><ul>
+        <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>7 doctor visits and every review test listed above</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>23 pharmacist contacts, including 12 weekly calls</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>13 dietitian sessions and 7 exercise reviews, with strength checks</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Monthly check-ins and the WhatsApp helpline</span></li>
+        <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Safety checks all year</span></li></ul>
+        <p class="fine">No GST on care. Prices as on 30 November 2026.</p></div>
+      <div class="nobox"><h3>Not included</h3><p class="muted" style="margin:0">The medicine itself (billed by our pharmacy; we tell you the monthly cost before you start), hospital care if a side effect needs it, and travel.</p></div>
+    </div>
+  </div></section>
+
+  <section class="blk lavb"><div class="wrap" style="max-width:860px">
+    <hr class="rule-s"><h2>Who should not take a GLP-1 medicine</h2>
+    <p class="muted">Your doctor checks all of these before you start. Tell us if any apply to you or your family.</p>
+    <ul class="incl" style="display:block;list-style:none;padding:0">
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg><span>Ever had pancreatitis</span></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg><span>Medullary thyroid cancer (MTC) or MEN2, in you or your family</span></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg><span>Pregnant, breastfeeding, or planning a pregnancy</span></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg><span>Serious diabetic eye disease (severe NPDR or PDR)</span></li>
+      <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3z"/><path d="M12 9v4M12 17h.01"/></svg><span>Severe acid reflux, a slow stomach (gastroparesis), inflammatory bowel disease, or past weight-loss surgery</span></li>
+    </ul>
+  </div></section>
+
+  <section class="blk"><div class="wrap" style="max-width:820px">
+    <hr class="rule-s"><h2>Questions</h2>
+    <details><summary>What is a GLP-1 medicine?</summary><p>A prescription medicine that acts like a natural gut hormone. It helps the body release insulin when sugar is high, slows the stomach and reduces hunger. It comes as a weekly injection or a daily tablet. In India it can only be prescribed by an endocrinologist or internal medicine specialist, and for some uses a cardiologist.</p></details>
+    <details><summary>Who can join?</summary><p>We follow the uses these medicines are approved for in India: adults with type 2 diabetes, adults with a BMI of 30 or more, and adults with a BMI of 27 or more who also have a weight-related condition such as high BP, type 2 diabetes or high cholesterol. A specialist decides after Steps 1 and 2, and may ask you to start with diet and exercise.</p></details>
+    <details><summary>Why so many tests before starting?</summary><p>To check your kidneys, liver, pancreas, eyes, heart and muscle strength before the first dose. For example, sugar that falls quickly can affect the eyes, so we photograph them first.</p></details>
+    <details><summary>Is the medicine included in ₹19,999?</summary><p>No. The programme price covers your care. The medicine is billed separately by our pharmacy, and we tell you the monthly cost before you start.</p></details>
+    <details><summary>Can I get only the prescription, without the programme?</summary><p>No. Our specialists prescribe GLP-1 medicines only inside the programme, because the dose goes up step by step and side effects need watching.</p></details>
+    <details><summary>What side effects can happen?</summary><p>The most common are nausea, feeling full, constipation or loose motions, mostly in the early weeks. We raise the dose slowly, and the weekly pharmacist calls help with these. If you get severe belly pain that spreads to your back, or vomiting that will not stop, get medical help at once and call us.</p></details>
+    <details><summary>Do I stop my other diabetes medicines?</summary><p>Never on your own. Your doctor reviews all your medicines, and some may be reduced.</p></details>
+    <details><summary>Will I lose weight?</summary><p>Many people do, but it varies from person to person. The programme looks at more than weight: sugar control, keeping your muscle, and your heart, kidneys and liver. Individual results may vary.</p></details>
+    <details><summary>What happens after 12 months?</summary><p>Stopping often brings sugar and weight back. At month 12 your doctor plans the next step with you.</p></details>
+    <details><summary>Can the medicine be delivered home?</summary><p>Yes. Our pharmacy delivers to enrolled patients with a specialist's prescription, packed cold.</p></details>
+    <details><summary>What if I don't qualify?</summary><p>There are other proven ways to treat sugar, BP and weight, and many people do better with them. Our regular diabetes and weight care covers medicines your doctor chooses, a Kerala meal plan, exercise and regular checks.</p></details>
+    <p class="fine" style="margin-top:20px">General information, not medical advice. Medicines are prescribed only after a specialist's assessment. <a href="#disclaimer">Medical disclaimer</a> · <a href="#home">Back to home</a></p>
+  </div></section>
+</div>
+
+<div class="view" id="v-our-story" hidden>
+  <section class="blk"><div class="wrap" style="max-width:860px">
+    <hr class="rule-s"><h1 style="font-size:clamp(34px,5vw,56px)"><span class="e">Good diabetes care shouldn't depend on which town you live in.</span><span class="m">നല്ല പ്രമേഹ പരിചരണം നിങ്ങൾ താമസിക്കുന്ന സ്ഥലത്തെ ആശ്രയിക്കരുത്.</span></h1>
+    <p class="muted big"><span class="e">Kerala's diabetes rate is about twice India's average. In tier-2 and tier-3 towns, care is usually a single visit, then silence until something goes wrong. SugarCARE was built to stay with people — in their own town, with a doctor, a coordinator and a plan.</span><span class="m">കേരളത്തിലെ പ്രമേഹ നിരക്ക് ഇന്ത്യൻ ശരാശരിയുടെ ഏകദേശം ഇരട്ടി. ചെറിയ പട്ടണങ്ങളിൽ ഒരു സന്ദർശനം, പിന്നെ എന്തെങ്കിലും പ്രശ്നം വരുന്നതുവരെ നിശ്ശബ്ദത. ആളുകളോടൊപ്പം നിൽക്കാനാണ് SugarCARE — അവരുടെ നാട്ടിൽ, ഡോക്ടറും കോർഡിനേറ്ററും പ്ലാനുമായി.</span></p>
+  </div></section>
+  <section class="blk lavb"><div class="wrap">
+    <div class="rail">
+      <div class="plan"><h3>Clinic-in-Clinic</h3><p class="muted"><span class="e">Our clinics run inside trusted local hospitals, so we reach new towns without new buildings.</span><span class="m">വിശ്വസ്ത ആശുപത്രികൾക്കുള്ളിൽ ഞങ്ങളുടെ ക്ലിനിക്കുകൾ — പുതിയ കെട്ടിടങ്ങളില്ലാതെ പുതിയ പട്ടണങ്ങളിലേക്ക്.</span></p></div>
+      <div class="plan"><h3><span class="e">Care between visits</span><span class="m">സന്ദർശനങ്ങൾക്കിടയിലെ പരിചരണം</span></h3><p class="muted"><span class="e">A coordinator on WhatsApp keeps every patient on track week to week.</span><span class="m">WhatsApp-ലെ കോർഡിനേറ്റർ ഓരോ ആഴ്ചയും ഓരോ രോഗിയെയും ട്രാക്കിൽ നിർത്തുന്നു.</span></p></div>
+      <div class="plan"><h3>DM Pro</h3><p class="muted"><span class="e">Our own care platform: records, prescriptions, labs, reminders and the WhatsApp care desk in one place.</span><span class="m">ഞങ്ങളുടെ സ്വന്തം കെയർ പ്ലാറ്റ്‌ഫോം: റെക്കോർഡുകൾ, കുറിപ്പടികൾ, ലാബ്, ഓർമ്മപ്പെടുത്തലുകൾ, WhatsApp കെയർ ഡെസ്ക്.</span></p></div>
+      <div class="plan"><h3>60,000+</h3><p class="muted"><span class="e">patients across Kerala trust SugarCARE with their care.</span><span class="m">കേരളത്തിലുടനീളം രോഗികൾ SugarCARE-നെ വിശ്വസിക്കുന്നു.</span></p></div>
+    </div>
+  </div></section>
+<section class="blk" style="padding-block:0 8px"><div class="wrap"><a class="btn btn-line" href="https://www.linkedin.com/company/104773937/" rel="noopener" target="_blank"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg><span class="e">Follow our company on LinkedIn</span><span class="m">LinkedIn-ൽ ഞങ്ങളെ പിന്തുടരൂ</span></a></div></section>
+<section class="blk" id="backers"><div class="wrap">
+    <hr class="rule-s"><h2><span class="e">Backed by</span><span class="m">ഞങ്ങളുടെ പിന്തുണക്കാർ</span></h2>
+    <p class="muted big"><span class="e">People and partners who believe small-town Kerala deserves better diabetes care.</span><span class="m">ചെറിയ പട്ടണങ്ങളിലും മികച്ച പ്രമേഹ പരിചരണം വേണമെന്ന് വിശ്വസിക്കുന്നവർ.</span></p>
+    <div class="backers">
+      <a class="bk logo" href="https://www.pedalstart.com" rel="noopener"><img src="img/pedalstart.png" alt="PedalStart"><small>pedalstart.com</small></a>
+      <div class="bk"><strong>Viren Shetty</strong><span>Executive Vice Chairman, Narayana Health</span></div>
+      <div class="bk"><strong>Founders of Supertails</strong><span class="blank">names to add</span></div>
+      <div class="bk"><strong>Founders of Agrizy</strong><span class="blank">names to add</span></div>
+      <div class="bk"><strong>Founder of Cautio</strong><span class="blank">name to add</span></div>
+    </div>
+    <p class="fine" style="margin-top:14px"><span class="e">Our backers are investors and advisers. They do not endorse any treatment.</span><span class="m">ഞങ്ങളുടെ പിന്തുണക്കാർ നിക്ഷേപകരും ഉപദേശകരുമാണ്; ഒരു ചികിത്സയും അവർ ശുപാർശ ചെയ്യുന്നില്ല.</span></p>
+  </div></section>
+<section class="blk"><div class="wrap">
+    <hr class="rule-s"><h2><span class="e">In the news</span><span class="m">വാർത്തകളിൽ</span></h2><p class="muted big"><span class="e">Most coverage uses the name <strong>Preventify</strong> — the company behind SugarCARE Clinics (HomoRx Healthtech Private Limited).</span><span class="m">മിക്ക വാർത്തകളിലും <strong>Preventify</strong> എന്ന പേരാണ് — SugarCARE Clinics-ന് പിന്നിലുള്ള കമ്പനി (HomoRx Healthtech Private Limited).</span></p><div class="news"><a class="nw" href="https://www.digitalhealthnews.com/the-chronic-care-gap-why-india-needs-to-manage-disease-before-it-becomes-an-emergency" target="_blank" rel="noopener"><span class="nw-o">Digital Health News</span><span class="nw-d"><time datetime="2026-10">Oct 2026</time> · Article by our team</span><span class="nw-s">Article by our co-founder Nirmal N R on why chronic disease must be managed in the community, long before it becomes an emergency.</span><span class="nw-r">Read the article<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="sr"> (opens on Digital Health News, new tab)</span></span></a><a class="nw" href="https://india.entrepreneur.com/news-and-trends/elevate-now-satlabs-and-preventify-raise-fresh-funds/502580" target="_blank" rel="noopener"><span class="nw-o">Entrepreneur India</span><span class="nw-d"><time datetime="2026-02-10">10 Feb 2026</time> · Funding news</span><span class="nw-s">Funding round-up: Preventify raises a ₹2 crore pre-seed round to build its first cluster of clinics in Kerala.</span><span class="nw-r">Read the article<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="sr"> (opens on Entrepreneur India, new tab)</span></span></a><a class="nw" href="https://entrackr.com/snippets/healthcare-startup-preventify-raises-rs-2-cr-in-pre-seed-round-led-by-pedalstart-11089416" target="_blank" rel="noopener"><span class="nw-o">Entrackr</span><span class="nw-d"><time datetime="2026-02-09">9 Feb 2026</time> · Funding news</span><span class="nw-s">Preventify raises ₹2 crore led by PedalStart, with angel investors including Viren Shetty.</span><span class="nw-r">Read the article<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="sr"> (opens on Entrackr, new tab)</span></span></a><a class="nw" href="https://biospectrumindia.com/news/20/27299/preventify-announces-rs-2-cr-pre-seed-funding-to-expand-branded-healthcare-clinics.html" target="_blank" rel="noopener"><span class="nw-o">BioSpectrum India</span><span class="nw-d"><time datetime="2026-02-09">9 Feb 2026</time> · Funding news</span><span class="nw-s">Pre-seed funding to grow a cluster of clinics and strengthen chronic care programmes.</span><span class="nw-r">Read the article<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="sr"> (opens on BioSpectrum India, new tab)</span></span></a><a class="nw" href="https://indianstartupnews.com/funding/preventify-raises-rs-2-crore-to-deliver-standardized-preventive-and-chronic-care-in-tier-2-and-tier-3-cities-11089609" target="_blank" rel="noopener"><span class="nw-o">Indian Startup News</span><span class="nw-d"><time datetime="2026-02-09">9 Feb 2026</time> · Funding news</span><span class="nw-s">Funding to bring standard preventive and chronic care to smaller towns, with quotes from the co-founders.</span><span class="nw-r">Read the article<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="sr"> (opens on Indian Startup News, new tab)</span></span></a><a class="nw" href="https://startuptalky.com/preventify-raises-2-crore-pre-seed-funding-led-by-pedalstart-to-expand-branded-healthcare-clinics-in-tier-2-and-tier-3-india" target="_blank" rel="noopener"><span class="nw-o">StartupTalky</span><span class="nw-d"><time datetime="2026-02-09">9 Feb 2026</time> · Funding news</span><span class="nw-s">PedalStart backs Preventify as lead investor and accelerator partner.</span><span class="nw-r">Read the article<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span class="sr"> (opens on StartupTalky, new tab)</span></span></a></div><p class="newsnote"><span class="e">Each article describes us on the day it was published. Numbers in the February 2026 funding news, such as three clinics and over 40,000 patients served, were correct then. We have grown since.</span><span class="m">ഓരോ വാർത്തയും പ്രസിദ്ധീകരിച്ച ദിവസത്തെ വിവരങ്ങളാണ്. 2026 ഫെബ്രുവരിയിലെ വാർത്തകളിലെ കണക്കുകൾ (മൂന്ന് ക്ലിനിക്കുകൾ, 40,000-ലധികം രോഗികൾ) അന്നത്തേതാണ്. അതിനുശേഷം ഞങ്ങൾ വളർന്നു.</span></p><div class="cta" style="margin-top:18px"><a class="btn btn-line" href="#in-the-news"><span class="e">See all news coverage</span><span class="m">എല്ലാ വാർത്തകളും കാണൂ</span></a></div>
+  </div></section>
+  <section class="blk lavb"><div class="wrap" style="max-width:620px">
+    <hr class="rule-s"><h2><span class="e">Investors and partners</span><span class="m">നിക്ഷേപകരും പങ്കാളികളും</span></h2>
+    <form id="inv" novalidate>
+      <label class="f" for="iname">Your name</label><input id="iname" type="text" autocomplete="name"><div class="err" id="iname-e">Add your name so we know who to reply to.</div>
+      <label class="f" for="imail" style="margin-top:14px">Email or phone</label><input id="imail" type="text"><div class="err" id="imail-e">Add an email or phone number.</div>
+      <label class="f" for="imsg" style="margin-top:14px">What would you like to discuss?</label><textarea id="imsg"></textarea>
+      <button class="btn btn-pri" style="margin-top:16px">Send message</button>
+      <p class="fine" id="invOk" hidden style="margin-top:12px">Demo — nothing was sent. In the real site this goes to the founders.</p>
+    </form>
+  </div></section>
+</div>
+
+<div class="view" id="v-page" hidden><section class="blk"><div class="wrap page" id="pageBody"></div></section></div>
+</main>
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div class="brandcol"><span class="logo-wrap"><img class="logo" src="img/logo.svg" alt="SugarCARE Clinics"></span>
+      <p style="margin-top:16px;max-width:34ch"><span class="e">Doctor-led diabetes and metabolic care in your own town.</span><span class="m">നിങ്ങളുടെ നാട്ടിൽ ഡോക്ടർ നയിക്കുന്ന പ്രമേഹ-മെറ്റബോളിക് പരിചരണം.</span></p>
+      <p style="margin:0"><a href="tel:+917994884799" style="font-weight:800;font-size:18px">799 4884 799</a><br>WhatsApp 92920 25379<br>marketing@sugarcareclinics.com</p><div class="social" aria-label="SugarCARE on social media">
+        <a href="https://www.youtube.com/@SugarCAREClinics" rel="noopener" target="_blank" aria-label="SugarCARE on YouTube"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 17a24 24 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24 24 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg></a>
+        <a href="https://www.instagram.com/sugarcare_clinics/" rel="noopener" target="_blank" aria-label="SugarCARE on Instagram"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5"/><path d="M16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4z"/><path d="M17.5 6.5h.01"/></svg></a>
+        <a href="https://www.linkedin.com/company/104773937/" rel="noopener" target="_blank" aria-label="SugarCARE on LinkedIn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a>
+        <a href="https://www.facebook.com/profile.php?id=61589205602656" rel="noopener" target="_blank" aria-label="SugarCARE on Facebook"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+        <a href="https://wa.me/919292025379" rel="noopener" target="_blank" aria-label="Chat with SugarCARE on WhatsApp"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></a></div></div>
+    <div><h4><span class="e">Care</span><span class="m">പരിചരണം</span></h4><ul>
+      <li><a href="#doctors"><span class="e">Our doctors</span><span class="m">ഡോക്ടർമാർ</span></a></li><li><a href="#dietitians"><span class="e">Our dietitians</span><span class="m">ഡയറ്റീഷ്യൻമാർ</span></a></li><li><a href="#metabolic-check"><span class="e">Metabolic Health Check</span><span class="m">മെറ്റബോളിക് ഹെൽത്ത് ചെക്ക്</span></a></li><li><a href="#home-treat"><span class="e">What we treat</span><span class="m">ചികിത്സകൾ</span></a></li><li><a href="#home-weight"><span class="e">Weight care</span><span class="m">ഭാര പരിചരണം</span></a></li><li><a href="#glp1-care"><span class="e">GLP-1 care</span><span class="m">GLP-1 കെയർ</span></a></li>
+      <li><a href="#home-plans"><span class="e">Programmes</span><span class="m">പ്രോഗ്രാമുകൾ</span></a></li><li><a href="#pricing"><span class="e">Pricing</span><span class="m">നിരക്കുകൾ</span></a></li>
+      <li><a href="#home-clinics"><span class="e">Clinics</span><span class="m">ക്ലിനിക്കുകൾ</span></a></li><li><a href="#report-check"><span class="e">Check your report</span><span class="m">റിപ്പോർട്ട് പരിശോധന</span></a></li><li><a href="#blog"><span class="e">Blog</span><span class="m">ബ്ലോഗ്</span></a></li></ul></div>
+    <div><h4><span class="e">Company</span><span class="m">കമ്പനി</span></h4><ul>
+      <li><a href="#about"><span class="e">About us</span><span class="m">ഞങ്ങളെക്കുറിച്ച്</span></a></li><li><a href="#our-story"><span class="e">Our story</span><span class="m">ഞങ്ങളുടെ കഥ</span></a></li><li><a href="#in-the-news"><span class="e">In the news</span><span class="m">വാർത്തകളിൽ</span></a></li>
+      <li><a href="#contact"><span class="e">Contact us</span><span class="m">ബന്ധപ്പെടുക</span></a></li><li><a href="#grievance"><span class="e">Grievance officer</span><span class="m">പരാതി ഓഫീസർ</span></a></li></ul></div>
+    <div><h4><span class="e">Legal</span><span class="m">നിയമപരം</span></h4><ul>
+      <li><a href="#terms">Terms of use</a></li><li><a href="#privacy">Privacy policy</a></li><li><a href="#cookies">Cookie policy</a></li>
+      <li><a href="#refunds">Cancellation and refunds</a></li><li><a href="#shipping">Shipping and delivery</a></li><li><a href="#disclaimer">Medical disclaimer</a></li>
+      <li><a href="#online-consult">Online consultation terms</a></li><li><a href="#ai-use">How we use AI</a></li><li><a href="#accessibility">Accessibility</a></li><li><a href="#sitemap">Sitemap</a></li>
+      <li><a href="#" id="cookieOpen">Cookie settings</a></li></ul></div>
+  </div>
+  <div class="legal">
+    <div>© 2026 HomoRx Healthtech Private Limited. All rights reserved. SugarCARE is a brand of HomoRx Healthtech Private Limited.</div>
+    <div>CIN: <span class="blank">to add</span> · GSTIN: <span class="blank">to add</span> · Registered office: <span class="blank">to add</span>, Kerala, India</div>
+    <div>Pharmacy drug licence: <span class="blank">to add</span> · This website gives general information and is not a substitute for a doctor's advice.</div>
+    <div>Design demo with sample content. Legal text is a draft for lawyer review. Malayalam is a draft for a native reader.</div>
+  </div>
+</div></footer>
+
+<a class="wa" href="https://wa.me/919292025379" rel="noopener" aria-label="Chat with us on WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.5z"/></svg>
+  <span><span class="e">Chat on WhatsApp</span><span class="m">WhatsApp-ൽ ചാറ്റ് ചെയ്യൂ</span></span>
+</a>
+
+<div class="cookie" id="cookie" role="dialog" aria-label="Cookie choices" hidden>
+  <p><strong><span class="e">We use cookies</span><span class="m">ഞങ്ങൾ കുക്കികൾ ഉപയോഗിക്കുന്നു</span></strong><br><span class="e">Needed cookies keep the site working. With your OK we also measure visits and show our ads to the right people. <a href="#cookies">Cookie policy</a></span><span class="m">സൈറ്റ് പ്രവർത്തിക്കാൻ ആവശ്യമായ കുക്കികൾ ഉണ്ട്. നിങ്ങളുടെ സമ്മതത്തോടെ സന്ദർശനങ്ങൾ അളക്കാനും പരസ്യങ്ങൾക്കും ഉപയോഗിക്കും. <a href="#cookies">കുക്കി നയം</a></span></p>
+  <div id="cookieMore" hidden>
+    <label><input type="checkbox" checked disabled> <span class="e">Needed (always on)</span><span class="m">ആവശ്യമായവ (എപ്പോഴും)</span></label>
+    <label><input type="checkbox" id="ckA"> <span class="e">Measuring visits</span><span class="m">സന്ദർശനം അളക്കൽ</span></label>
+    <label><input type="checkbox" id="ckM"> <span class="e">Ads (Meta, Google)</span><span class="m">പരസ്യങ്ങൾ (Meta, Google)</span></label>
+  </div>
+  <div class="row">
+    <button class="btn btn-pri" id="ckAll"><span class="e">Accept all</span><span class="m">എല്ലാം സ്വീകരിക്കുക</span></button>
+    <button class="btn btn-line" id="ckNo"><span class="e">Reject</span><span class="m">നിരസിക്കുക</span></button>
+    <button class="btn btn-line" id="ckPick"><span class="e">Choose</span><span class="m">തിരഞ്ഞെടുക്കുക</span></button>
+  </div>
+</div>
+<script>
+{
+let LANG='en';try{LANG=localStorage.getItem('sc-lang')||'en'}catch(e){}
+const B='<span class="blank">to add</span>';
+/* ---------- chat stories ---------- */
+const plateImg='<img src="img/food/appam-kadala-egg.jpg" alt="Photo of appam with kadala curry, boiled egg and banana" style="display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 60%;border-radius:10px">';
+const plateSvg='<svg viewBox="0 0 200 150" role="img" aria-label="Photo of a lunch plate"><rect width="200" height="150" fill="#8B5E3C"/><rect width="200" height="150" fill="url(#none)" opacity=".1"/><g transform="translate(30 -5) scale(.8)"><use href="#plate"/></g></svg>';
+const S=[
+ {cap:['Send a meal photo','ഭക്ഷണത്തിന്റെ ഫോട്ടോ അയക്കൂ'],who:['Reshma · dietitian','രേഷ്മ · ഡയറ്റീഷ്യൻ'],msgs:[
+  {me:1,pic:1,t:['Breakfast today','ഇന്നത്തെ പ്രഭാതഭക്ഷണം'],time:'8:31'},
+  {me:1,t:['Is this okay?','ഇത് ശരിയാണോ?'],time:'8:31'},
+  {t:['Good breakfast — kadala and egg give you protein. Keep it to two appams, and have the banana as a snack later.','നല്ല പ്രഭാതഭക്ഷണം — കടലയും മുട്ടയും പ്രോട്ടീൻ തരും. അപ്പം രണ്ടെണ്ണം മതി, പഴം പിന്നീട് ഇടനേരത്ത് കഴിക്കാം.'],time:'8:40'},
+  {me:1,t:['Okay, will do','ശരി, ചെയ്യാം'],time:'8:42'}]},
+ {cap:['Share your readings','റീഡിംഗുകൾ പങ്കുവെക്കൂ'],who:['Anjali · your coordinator','അഞ്ജലി · കോർഡിനേറ്റർ'],msgs:[
+  {t:['Good morning! What was your fasting sugar today?','സുപ്രഭാതം! ഇന്നത്തെ ഫാസ്റ്റിംഗ് ഷുഗർ എത്ര?'],time:'7:30'},
+  {me:1,t:['128','128'],time:'7:42'},
+  {t:['Thank you, noted. Dr. Ajay will see it before Thursday\'s visit.','നന്ദി, രേഖപ്പെടുത്തി. വ്യാഴാഴ്ചത്തെ സന്ദർശനത്തിന് മുമ്പ് ഡോ. അജയ് ഇത് കാണും.'],time:'7:43'}]},
+ {cap:['Send your reports','റിപ്പോർട്ടുകൾ അയക്കൂ'],who:['Anjali · your coordinator','അഞ്ജലി · കോർഡിനേറ്റർ'],msgs:[
+  {me:1,doc:'HbA1c_report.pdf',time:'5:02'},
+  {me:1,t:['Got my test results','ടെസ്റ്റ് റിസൾട്ട് കിട്ടി'],time:'5:02'},
+  {t:['Thank you. Saved to your file. Dr. Rakesh will review it and we\'ll message you by this evening.','നന്ദി. നിങ്ങളുടെ ഫയലിൽ സേവ് ചെയ്തു. ഡോ. രാകേഷ് പരിശോധിച്ച് ഇന്ന് വൈകുന്നേരത്തിനകം മെസ്സേജ് ചെയ്യും.'],time:'5:10'}]},
+ {cap:['Tests without leaving home','വീട്ടിൽ ഇരുന്ന് ടെസ്റ്റ്'],who:['SugarCARE Lab','SugarCARE ലാബ്'],msgs:[
+  {t:['Your 3-month tests are due. Shall we collect the blood sample from home?','നിങ്ങളുടെ 3 മാസത്തെ ടെസ്റ്റുകൾ ആയി. രക്ത സാമ്പിൾ വീട്ടിൽ വന്ന് എടുക്കട്ടെ?'],time:'9:00'},
+  {btns:[['Collect from home','I\'ll come to the clinic'],['വീട്ടിൽ നിന്ന് എടുക്കൂ','ക്ലിനിക്കിൽ വരാം']]},
+  {me:1,t:['Collect from home','വീട്ടിൽ നിന്ന് എടുക്കൂ'],time:'9:06'},
+  {t:['Booked for tomorrow, 7–8 am. Please fast overnight — water is fine. Results will come here on WhatsApp.','നാളെ രാവിലെ 7–8 മണിക്ക് ബുക്ക് ചെയ്തു. രാത്രി ഭക്ഷണത്തിന് ശേഷം ഒന്നും കഴിക്കരുത് — വെള്ളം കുടിക്കാം. റിസൾട്ട് ഇവിടെ WhatsApp-ൽ വരും.'],time:'9:07'}]},
+ {cap:['Medicines at your door','മരുന്ന് വീട്ടുപടിക്കൽ'],who:['SugarCARE Pharmacy','SugarCARE ഫാർമസി'],msgs:[
+  {t:['Your medicines run out in 5 days. Shall we deliver them home?','നിങ്ങളുടെ മരുന്ന് 5 ദിവസത്തിനകം തീരും. വീട്ടിൽ എത്തിക്കട്ടെ?'],time:'10:00'},
+  {btns:[['Yes, deliver','I\'ll collect at the clinic'],['അതെ, എത്തിക്കൂ','ക്ലിനിക്കിൽ നിന്ന് വാങ്ങാം']]},
+  {me:1,t:['Yes, deliver','അതെ, എത്തിക്കൂ'],time:'10:04'},
+  {t:['Done. Arriving Friday. Pay on delivery.','ശരി. വെള്ളിയാഴ്ച എത്തും. ഡെലിവറി സമയത്ത് പണമടയ്ക്കാം.'],time:'10:05'}]},
+ {cap:['Confirm your visit','സന്ദർശനം ഉറപ്പിക്കൂ'],who:['SugarCARE Clinics','SugarCARE ക്ലിനിക്സ്'],msgs:[
+  {t:['Reminder: your visit is tomorrow, 10:30 at Tirur with Dr. Ajay.','ഓർമ്മപ്പെടുത്തൽ: നാളെ 10:30-ന് തിരൂരിൽ ഡോ. അജയുമായി നിങ്ങളുടെ സന്ദർശനം.'],time:'6:00'},
+  {btns:[['വരും','ദിവസം മാറ്റണം','വരാൻ പറ്റില്ല'],['വരും','ദിവസം മാറ്റണം','വരാൻ പറ്റില്ല']]},
+  {me:1,t:['വരും','വരും'],time:'6:15'},
+  {t:['See you tomorrow!','നാളെ കാണാം!'],time:'6:15'}]}];
+const L=()=>LANG==='ml'?1:0;
+function stories(){document.getElementById('stories').innerHTML=S.map(s=>`<figure><div class="phone"><div class="scr"><div class="wbar"><span class="dot">SC</span><div>${s.who[L()]}<small>SugarCARE Clinics</small></div></div><div class="chat">${s.msgs.map((m,i)=>{const d=`style="animation-delay:${i*0.35}s"`;
+  if(m.btns)return `<div class="qbtn" ${d}>${m.btns[L()].map(b=>`<span>${b}</span>`).join('')}</div>`;
+  if(m.pic)return `<div class="msg me pic" ${d}>${plateImg}<div style="padding:4px 6px 0">${m.t[L()]}<time>${m.time}</time></div></div>`;
+  if(m.doc)return `<div class="msg me" ${d}><div class="doc"><svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>${m.doc}</div><time>${m.time}</time></div>`;
+  return `<div class="msg${m.me?' me':''}" ${d}>${m.t[L()]}<time>${m.time}</time></div>`}).join('')}</div></div></div><figcaption>${s.cap[L()]}</figcaption></figure>`).join('');
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('go');io.unobserve(e.target)}}),{threshold:.3});
+ document.querySelectorAll('.chat').forEach(c=>io.observe(c))}
+/* ---------- programmes + clinics ---------- */
+const plans=[[['Diabetes Prevention','പ്രമേഹ പ്രതിരോധ'],300,['6 months','6 മാസം']],[['Remission and Early Management','റെമിഷൻ & ആദ്യഘട്ട മാനേജ്മെന്റ്'],700,['1 year','1 വർഷം']],[['Diabetes Control','പ്രമേഹ നിയന്ത്രണ'],1200,['1 year','1 വർഷം']],[['Complication Protection','സങ്കീർണ്ണത പ്രതിരോധ'],1800,['1 year','1 വർഷം']]];
+function planCards(){document.getElementById('plans').innerHTML=plans.map(([n,p,d],i)=>`<div class="plan${i===2?' star':''}">${i===2?`<span class="tag">${['Most chosen','കൂടുതൽ പേർ തിരഞ്ഞെടുക്കുന്നത്'][L()]}</span>`:''}<h3>${n[L()]} ${['Programme','പ്രോഗ്രാം'][L()]}</h3><p class="price">₹${p.toLocaleString('en-IN')}<small> / ${['month','മാസം'][L()]}</small></p><p class="muted">${['Recommended for ','ശുപാർശ: '][L()]}${d[L()]}. ${['Doctor visits, labs, diet plan and a WhatsApp coordinator — more included as you go up.','ഡോക്ടർ സന്ദർശനം, ലാബ്, ഡയറ്റ് പ്ലാൻ, WhatsApp കോർഡിനേറ്റർ — മുകളിലെ പ്രോഗ്രാമുകളിൽ കൂടുതൽ.'][L()]}</p><a class="btn ${i===2?'btn-pri':'btn-line'}" href="#home-clinics">${['Book this programme','ഈ പ്രോഗ്രാം ബുക്ക് ചെയ്യൂ'][L()]}</a></div>`).join('')}
+const towns=[
+ ['Online consultation','ഓൺലൈൻ കൺസൾട്ടേഷൻ','Video consultation from anywhere','എവിടെ നിന്നും വീഡിയോ കൺസൾട്ടേഷൻ'],
+ ['Calicut','കോഴിക്കോട്','',''],
+ ['Kondotty','കൊണ്ടോട്ടി','Al Rayhan Eye Hospital, Bypass Road','അൽ റയ്ഹാൻ ഐ ഹോസ്പിറ്റൽ, ബൈപാസ് റോഡ്'],
+ ['Areekode','അരീക്കോട്','Al Rayhan Eye Hospital, Mukkam Road','അൽ റയ്ഹാൻ ഐ ഹോസ്പിറ്റൽ, മുക്കം റോഡ്'],
+ ['Chemmad','ചെമ്മാട്','Al Rayhan Eye Hospital, Bypass Road, near Taluk Hospital','അൽ റയ്ഹാൻ ഐ ഹോസ്പിറ്റൽ, ബൈപാസ് റോഡ്, താലൂക്ക് ആശുപത്രിക്ക് സമീപം'],
+ ['Tirur','തിരൂർ','',''],
+ ['Edappal','എടപ്പാൾ','Preventify Clinic, Pattambi Road','പ്രിവന്റിഫൈ ക്ലിനിക്ക്, പട്ടാമ്പി റോഡ്'],
+ ['Punnayurkulam','പുന്നയൂർക്കുളം','Family Lab, opposite Santhi Hospital','ഫാമിലി ലാബ്, ശാന്തി ഹോസ്പിറ്റലിന് എതിർവശം'],
+ ['Padinjarangadi','പടിഞ്ഞാറങ്ങാടി','Parakkulam Road','പാറക്കുളം റോഡ്'],
+ ['Kanjirathani','കാഞ്ഞിരത്താണി','Peekay’s Clinic','പീക്കെയ്സ് ക്ലിനിക്ക്']];
+const pin='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>';
+const icPh='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
+const icWa='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>';
+const icMap='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 19-9-9 19-2-8z"/></svg>';
+const icVid='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 8-6 4 6 4z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>';
+function clinicList(){const l=L();document.getElementById('clinics').innerHTML=towns.map(([t,tm,a,am],i)=>{
+ const on=i===0;const name=[t,tm][l];
+ const msg=encodeURIComponent(on?'Hi, I want to book an online consultation.':`Hi, I want to book a visit at SugarCARE ${t}.`);
+ const addr=[a,am][l]||['Address to add','വിലാസം ചേർക്കാനുണ്ട്'][l];
+ const maps='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('SugarCARE Clinics '+t);
+ const third=on?`<a href="https://wa.me/919292025379?text=${msg}" rel="noopener">${icVid}${['Video','വീഡിയോ'][l]}</a>`:`<a href="${maps}" rel="noopener" target="_blank" aria-label="${['Directions to SugarCARE','SugarCARE-ലേക്കുള്ള വഴി'][l]} ${name}">${icMap}${['Directions','വഴി'][l]}</a>`;
+ return `<article class="cc${on?' online':''}" id="clinic-${t.toLowerCase().replace(/\s+/g,'-')}"><h3>${on?icVid:pin}${name}</h3><p class="addr">${addr}</p><p class="doc">${(()=>{const ds=DOCS.filter(d=>d.cl.includes(t));return ds.length?ds.map(d=>`<a href="#doctor-${d.s}">${d.n}</a>`).join(', ')+' · '+['timings from DM Pro','സമയം DM Pro-യിൽ നിന്ന്'][l]:['Doctor and timings: from DM Pro','ഡോക്ടറും സമയവും: DM Pro-യിൽ നിന്ന്'][l]})()}</p>
+ <div class="acts"><a class="p" href="tel:+917994884799" aria-label="${['Call to book at','ബുക്ക് ചെയ്യാൻ വിളിക്കൂ —'][l]} ${name}">${icPh}${['Call','വിളിക്കൂ'][l]}</a><a href="https://wa.me/919292025379?text=${msg}" rel="noopener" aria-label="WhatsApp — ${name}">${icWa}WhatsApp</a>${third}</div></article>`}).join('')}
+/* ---------- standard pages (drafts) ---------- */
+const upd='<p class="fine">Last updated: 28 November 2026</p>';
+const P={
+about:['About us',`<p>SugarCARE Clinics is run by HomoRx Healthtech Private Limited, Kerala. We provide doctor-led diabetes and metabolic care through clinics inside partner hospitals and clinics across Malabar, with a coordinator who stays in touch on WhatsApp between visits.</p><p>Our care team includes doctors, dietitians, coordinators, lab staff and a licensed pharmacy. Our clinical work is led by Dr. Rakesh KR, Co-Founder and Chief Medical Officer.</p><p>Backed by <a href="https://www.pedalstart.com" rel="noopener">PedalStart</a>, Viren Shetty (Executive Vice Chairman, Narayana Health) and the founders of Supertails, Agrizy and Cautio. <a href="#backers">See our backers</a></p><p>Some news coverage calls us Preventify, the company brand behind SugarCARE Clinics. <a href="#in-the-news">See us in the news</a></p><p><a href="#our-story">Read our story</a> · <a href="#contact">Contact us</a></p>`],
+contact:['Contact us',`<p><strong>HomoRx Healthtech Private Limited</strong> (SugarCARE Clinics)</p><p>Registered office: ${B}<br><a href="tel:+917994884799">799 4884 799</a><br>WhatsApp: 92920 25379<br>Email: marketing@sugarcareclinics.com<br>Support hours: ${B}</p><p>Follow us: <a href="https://www.youtube.com/@SugarCAREClinics" rel="noopener">YouTube</a> · <a href="https://www.instagram.com/sugarcare_clinics/" rel="noopener">Instagram</a> · <a href="https://www.facebook.com/profile.php?id=61589205602656" rel="noopener">Facebook</a> · <a href="https://www.linkedin.com/company/104773937/" rel="noopener">LinkedIn</a></p><p>Clinic addresses and hours are on each <a href="#home-clinics">clinic</a> and match our Google profiles.</p><p>For complaints about our service or your data, write to our <a href="#grievance">Grievance officer</a>.</p>`],
+pricing:['Pricing',`<p>All prices are in Indian rupees and include applicable taxes unless stated. Programmes are billed monthly, with no contract.</p><ul><li>Diabetes Prevention Programme — ₹300 a month (recommended 6 months)</li><li>Diabetes Remission and Early Management Programme — ₹700 a month (recommended 1 year)</li><li>Diabetes Control Programme — ₹1,200 a month (recommended 1 year)</li><li>Complication Protection Programme — ₹1,800 a month (recommended 1 year)</li></ul><p>Lab tests and medicines are charged separately at the prices shown at the clinic. Consultation fee for visits outside a programme: ${B}.</p>`],
+terms:['Terms of use',`<p>These terms apply to sugarcareclinics.com and our WhatsApp services, run by HomoRx Healthtech Private Limited ("SugarCARE", "we"). By using them you agree to these terms.</p><h2>Our services</h2><p>We provide information, bookings, programmes, consultations by registered medical practitioners, lab tests and pharmacy services. Medical advice is given only by our doctors after a consultation.</p><h2>Your responsibilities</h2><p>Give accurate details, use the services lawfully, and book only for yourself or someone who has agreed. In an emergency, call 108 or go to the nearest hospital — do not rely on the website or WhatsApp.</p><h2>Payments</h2><p>Prices are on our <a href="#pricing">Pricing</a> page. Cancellations and refunds follow our <a href="#refunds">refund policy</a>.</p><h2>Content</h2><p>All content on this site, including text, images, the SugarCARE name and logo, belongs to HomoRx Healthtech Private Limited. You may not copy it for commercial use without our written permission.</p><h2>Liability</h2><p>We take reasonable care to keep information correct but it is general and may change. To the extent the law allows, we are not liable for indirect losses from using the website.</p><h2>Law and disputes</h2><p>These terms are governed by the laws of India. Courts at ${B}, Kerala have jurisdiction.</p><p>Questions: <a href="#contact">Contact us</a>.</p>`],
+privacy:['Privacy policy',`<p>This notice explains what personal data HomoRx Healthtech Private Limited (SugarCARE Clinics) collects, why, and your rights under the Digital Personal Data Protection Act, 2023 and the IT Rules.</p><h2>What we collect</h2><ul><li>Contact details: name, phone, WhatsApp number, email, address for delivery.</li><li>Health information you or your doctor give us: history, readings, reports, prescriptions.</li><li>Booking and payment records.</li><li>Website data: pages visited and device details, only with your cookie consent where needed.</li></ul><h2>Why we use it</h2><ul><li>To book visits, provide care, follow up on WhatsApp, deliver medicines and bill you.</li><li>To answer questions you send, including reports you upload.</li><li>To meet legal duties (medical records, tax).</li><li>For reminders and offers only if you agree.</li></ul><h2>Who sees it</h2><p>Only our care team and service providers who work for us (for example hosting, WhatsApp messaging, labs, delivery), under contract. We do not sell your data. Health details are never used for ads.</p><h2>How long we keep it</h2><p>As long as needed for your care and as the law requires. Reports uploaded by people who are not our patients are kept for at least one year, then deleted.</p><h2>Your rights</h2><p>You can ask to see, correct or delete your data, withdraw consent, and name someone to act for you. Withdrawing is as easy as giving consent: reply "DELETE" on WhatsApp or write to our <a href="#grievance">Grievance officer</a>. You can also complain to the Data Protection Board of India.</p><h2>Security</h2><p>We use access controls, encryption and logs, and keep logs for at least one year.</p><p>A Malayalam version of this notice will be available.</p>`],
+cookies:['Cookie policy',`<p>Cookies are small files saved by your browser.</p><ul><li><strong>Needed</strong> — keep the site working (always on).</li><li><strong>Measuring visits</strong> — tell us which pages help people (only with your OK).</li><li><strong>Ads</strong> — Meta and Google cookies that show our ads to the right people (only with your OK). Health details are never shared with them.</li></ul><p>Change your choice any time with <a href="#" data-cookie-open>Cookie settings</a>.</p>`],
+refunds:['Cancellation and refunds',`<ul><li><strong>Programmes:</strong> cancel any month by telling your coordinator or calling 799 4884 799 before the next billing date. The current month is not refunded once a visit or service has been used. ${B}</li><li><strong>Appointments:</strong> reschedule or cancel up to ${B} hours before at no cost.</li><li><strong>Lab tests:</strong> refundable if the sample has not been collected.</li><li><strong>Medicines:</strong> returns are accepted only for wrong or damaged items, reported within ${B} days, as allowed by pharmacy rules.</li><li><strong>How refunds are paid:</strong> to the original payment method within ${B} working days of approval.</li></ul><p>To request a refund: <a href="#contact">Contact us</a>.</p>`],
+shipping:['Shipping and delivery',`<p>Medicines are delivered by our licensed pharmacy only against a valid prescription.</p><ul><li>Areas: ${B} (Kerala).</li><li>Time: usually ${B} working days after confirmation.</li><li>Charges: ${B}.</li><li>Payment: online or on delivery.</li><li>If a parcel is late or damaged, tell us on WhatsApp 92920 25379.</li></ul><p>Programmes and consultations are services; nothing is shipped for them.</p>`],
+disclaimer:['Medical disclaimer',`<p>The information on this website, in our blog and in automated replies is general and educational. It is not a diagnosis and does not replace advice from a doctor who has examined you.</p><p>Do not start, stop or change any medicine without speaking to your doctor.</p><p><strong>In an emergency</strong> — very low or very high sugar with symptoms, chest pain, breathlessness, confusion — call 108 or go to the nearest hospital now.</p><p>Patient stories are real and shared with consent. Individual results may vary.</p>`],
+'online-consult':['Online consultation terms',`<p>Online consultations are given by registered medical practitioners following the Telemedicine Practice Guidelines, 2020.</p><ul><li>The doctor decides whether an online consult is suitable or an in-person visit is needed.</li><li>Some medicines cannot be prescribed online by law.</li><li>Use a private place and a working phone. You may be asked to show ID.</li><li>Consult records are kept in your file like a clinic visit.</li></ul><p>Fees and refunds: <a href="#pricing">Pricing</a> · <a href="#refunds">Refunds</a>.</p>`],
+'ai-use':['How we use AI',`<p>We use AI only to help our team work faster. It never decides your treatment.</p><ul><li><strong>Check your report:</strong> AI reads the numbers from your photo or PDF. Whether a number is good, borderline or high is decided by fixed ranges set by our doctors, not by AI. Any question about what to do, medicines or symptoms goes to a person.</li><li><strong>WhatsApp:</strong> AI may sort and translate messages so the right person replies sooner.</li><li>If AI can't read something clearly, a person checks it.</li></ul><p>Your data is used only as described in our <a href="#privacy">privacy policy</a>.</p>`],
+grievance:['Grievance officer',`<p>For complaints about our services, this website, or how we handle your personal data:</p><p><strong>Grievance officer / Data protection contact</strong><br>Name: ${B}<br>Email: ${B}<br>Phone: ${B}<br>Address: ${B}</p><p>We acknowledge complaints within 24 hours and aim to resolve them within 15 days. If you're not satisfied, you may approach the Data Protection Board of India.</p>`],
+accessibility:['Accessibility',`<p>We want everyone to be able to use this site, including older patients and people using screen readers.</p><ul><li>Large text and buttons, clear contrast, works with keyboard and screen readers.</li><li>Available in English and Malayalam.</li><li>Every action can also be done by phone: 799 4884 799.</li></ul><p>If something doesn't work for you, tell us on WhatsApp 92920 25379.</p>`],
+sitemap:['Sitemap',`<ul><li><a href="#home">Home</a></li><li><a href="#home-plans">Programmes</a> · <a href="#pricing">Pricing</a> · <a href="#metabolic-check">Metabolic Health Check</a></li><li><a href="#home-clinics">Clinics</a></li><li><a href="#report-check">Check your report</a></li><li><a href="#blog">Blog</a></li><li><a href="#our-story">Our story</a> · <a href="#in-the-news">In the news</a> · <a href="#about">About us</a> · <a href="#contact">Contact us</a></li><li><a href="#terms">Terms of use</a> · <a href="#privacy">Privacy policy</a> · <a href="#cookies">Cookie policy</a></li><li><a href="#refunds">Cancellation and refunds</a> · <a href="#shipping">Shipping and delivery</a></li><li><a href="#disclaimer">Medical disclaimer</a> · <a href="#online-consult">Online consultation terms</a> · <a href="#ai-use">How we use AI</a></li><li><a href="#grievance">Grievance officer</a> · <a href="#accessibility">Accessibility</a></li></ul>`]};
+
+const POSTS=[
+ {id:'blog-ckm',k:['Beyond sugar','ഷുഗറിനപ്പുറം'],t:['Diabetes, BP and kidneys: why we check them together','പ്രമേഹം, BP, കിഡ്നി: എന്തിന് ഒരുമിച്ച് പരിശോധിക്കുന്നു'],d:['What doctors mean by cardio-kidney-metabolic health.','കാർഡിയോ-കിഡ്നി-മെറ്റബോളിക് ആരോഗ്യം എന്താണ്.'],
+  body:`<p>High blood sugar, high blood pressure, high cholesterol and extra weight often show up together. Each one strains the heart, blood vessels and kidneys, and each one makes the others harder to control. Doctors now group them as cardio-kidney-metabolic (CKM) health.</p><h2>Why this matters for you</h2><ul><li>Kidney changes from diabetes or BP often cause no symptoms at first. A urine test (urine albumin) and a blood test (creatinine, eGFR) can find them early.</li><li>Keeping BP and cholesterol in range protects the heart, alongside keeping sugar in range.</li><li>Some medicines help with more than one of these, so your doctor looks at the whole picture before choosing.</li></ul><h2>What we check</h2><p>Your SugarCARE doctor reviews sugar (HbA1c), BP, cholesterol, weight, and kidney and liver tests together, and repeats them on a schedule that fits you.</p><p><a href="#home-clinics">Book a visit</a> or <a href="#report-check">check a report</a> you already have.</p>`},
+ {id:'blog-matta-rice',k:['Kerala food','കേരള ഭക്ഷണം'],t:['Is matta rice okay if you have diabetes?','പ്രമേഹമുള്ളവർക്ക് മട്ട അരി കഴിക്കാമോ?'],d:['How much, how often, and what to eat it with.','എത്ര, എത്ര തവണ, ഒപ്പം എന്ത് കഴിക്കണം.'],
+  body:`<figure style="margin:0 0 20px"><img src="img/food/fish-curry-veg.jpg" alt="Kerala fish curry with tomato and capsicum" style="width:100%;max-width:720px;border-radius:20px;display:block"><figcaption class="fine" style="margin-top:6px;text-align:left">Fish curry is a good partner for a small portion of matta rice. Photo: Athul Santhosh, Pexels.</figcaption></figure><p>Matta (red) rice keeps more of its outer layer than white rice, so it has a little more fibre. But it is still rice, and the amount on your plate matters more than the colour.</p><h2>What our dietitians suggest</h2><ul><li>Keep rice to about a quarter of the plate — roughly one cup cooked at a meal.</li><li>Fill half the plate with thoran, avial or other vegetables first.</li><li>Add a protein: fish, egg, dal, chicken or curd.</li><li>Prefer rice at one main meal rather than three times a day.</li></ul><p>Your dietitian will adjust this to your readings, your medicines and how active you are.</p>`},
+ {id:'blog-hba1c',k:['Your tests','ടെസ്റ്റുകൾ'],t:['What your HbA1c number means','നിങ്ങളുടെ HbA1c നമ്പർ എന്താണ് പറയുന്നത്'],d:['The 3-month sugar test, explained in plain words.','3 മാസത്തെ ഷുഗർ ടെസ്റ്റ്, ലളിതമായി.'],
+  body:`<p>HbA1c shows your average blood sugar over the last two to three months. Unlike a fasting test, one sweet or one skipped meal does not change it much — which is why doctors use it to see the bigger picture.</p><h2>How it is usually read</h2><ul><li>Below 5.7% — usual range</li><li>5.7% to 6.4% — higher than usual (prediabetes range)</li><li>6.5% or above — in the diabetes range</li></ul><p>If you already have diabetes, your doctor will set a target that fits you; it is not the same for everyone.</p><div style="max-width:300px;margin:8px 0 20px"><div class="ytw"><button type="button" class="yt tall" data-yt="Aed6Mc_c3J4" aria-label="Play video: What is the HbA1c test?"><img src="https://i.ytimg.com/vi/Aed6Mc_c3J4/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span class="cap"><span class="e">What is the HbA1c test?</span><span class="m">എന്താണ് HbA1c ടെസ്റ്റ്?</span></span></button></div></div><p><a href="#report-check">Upload your report</a> and our care team will help you understand it.</p>`},
+ {id:'blog-gulf-parents',k:['Gulf families','ഗൾഫ് കുടുംബങ്ങൾ'],t:['Looking after a parent\'s diabetes from the Gulf','ഗൾഫിൽ നിന്ന് മാതാപിതാക്കളുടെ പ്രമേഹം നോക്കാം'],d:['Visits, reports and medicines — without flying home.','സന്ദർശനം, റിപ്പോർട്ടുകൾ, മരുന്നുകൾ — നാട്ടിൽ വരാതെ.'],
+  body:`<p>Many of our patients' children live in the Gulf. You can stay involved without being there.</p><ul><li><strong>Book for them:</strong> tap their town on our <a href="#home-clinics">clinic list</a> and send the WhatsApp message.</li><li><strong>Join online:</strong> with your parent's OK, you can join an online consultation.</li><li><strong>Get updates:</strong> your parent can share their reports and prescriptions with you on WhatsApp.</li><li><strong>Medicines at home:</strong> our pharmacy delivers in Kerala, so refills don't depend on someone driving to town.</li></ul>`}];
+function posts(){const card=p=>`<a class="post" href="#${p.id}"><span class="k">${p.k[L()]}</span><h3>${p.t[L()]}</h3><p>${p.d[L()]}</p></a>`;
+ document.getElementById('homePosts').innerHTML=POSTS.map(card).join('');
+ P.blog=['Articles from our care team',`<p class="muted">Written in plain words by our doctors and dietitians. Each article is reviewed by a doctor before it goes live.</p><div class="posts">${POSTS.map(card).join('')}</div>`,'Sample articles — doctor review needed'];
+ POSTS.forEach(p=>{P[p.id]=[p.t[0],`<div class="byline"><span>Written by: <span class="blank">doctor or dietitian</span></span><span>Medically reviewed by: <span class="blank">doctor</span></span></div>${p.body}<p class="fine">General information, not a substitute for your doctor's advice. <a href="#disclaimer">Medical disclaimer</a></p><a class="btn btn-book" href="#home-clinics">Book a visit</a>`,'Sample article — doctor review needed']})}
+/* ---------- router ---------- */
+const views=['home','report-check','our-story','metabolic-check','glp1-care'];
+const DTS=[{"s": "anjana-sakthidharan", "n": "Dt. Anjana Sakthidharan", "img": "", "deg": "", "role": "Dietitian and care coordinator lead", "cl": ["Padinjarangadi"]}, {"s": "shabna", "n": "Dt. Shabna", "img": "", "deg": "", "role": "Dietitian", "cl": []}, {"s": "mariyam", "n": "Dt. Mariyam", "img": "", "deg": "", "role": "Dietitian", "cl": []}];
+const DOCS=[{"s": "rakesh-kr", "n": "Dr. Rakesh K R", "img": "img/rakesh.jpg", "deg": "MBBS, MD", "role": "Co-Founder and Chief Medical Officer", "cl": ["Padinjarangadi", "Online consultation"]}, {"s": "ajay-biju", "n": "Dr. Ajay Biju", "img": "img/ajay.jpg", "deg": "", "role": "Physician", "cl": ["Padinjarangadi", "Online consultation"]}, {"s": "krishnendu-uk", "n": "Dr. Krishnendu U K", "img": "", "deg": "", "role": "Physician", "cl": ["Padinjarangadi", "Punnayurkulam", "Online consultation"]}, {"s": "mimitha-am", "n": "Dr. Mimitha A M", "img": "img/mimitha.jpg", "deg": "", "role": "Physician", "cl": ["Edappal", "Punnayurkulam"]}, {"s": "ameena-ok", "n": "Dr. Ameena O K", "img": "", "deg": "", "role": "Physician", "cl": ["Areekode", "Kondotty"]}, {"s": "ajmal", "n": "Dr. Ajmal", "img": "", "deg": "", "role": "Physician", "cl": ["Kondotty"]}, {"s": "sameena-mn", "n": "Dr. Sameena M N", "img": "", "deg": "", "role": "Physician", "cl": ["Chemmad"]}, {"s": "liminu-p", "n": "Dr. Liminu P", "img": "", "deg": "", "role": "Physician", "cl": ["Calicut"]}, {"s": "neelima-p", "n": "Dr. Neelima P", "img": "", "deg": "", "role": "Physician", "cl": ["Calicut"]}, {"s": "fiyas-jasim-pk", "n": "Dr. Fiyas Jasim P K", "img": "", "deg": "", "role": "Physician", "cl": []}];
+
+const ini=n=>n.replace(/^D[rt]\.\s*/,'').split(/\s+/).map(w=>w[0]).slice(0,2).join('');
+const ph=d=>`<div class="ph">${d.img?`<img src="${d.img}" alt="${d.n}">`:`<b aria-hidden="true">${ini(d.n)}</b>`}</div>`;
+const clinicSlug=c=>'clinic-'+c.toLowerCase().replace(/\s+/g,'-');
+const dcard=(d,k='doctor')=>`<a class="dcard doc" href="#${k}-${d.s}">${ph(d)}<h3>${d.n}</h3><p class="fine">${d.role}${d.deg?' · '+d.deg:''}</p><p class="fine">${d.cl.length?d.cl.join(' · '):'Clinic: from DM Pro'}</p></a>`;
+function docRail(){const r=document.getElementById('docRail');if(r)r.innerHTML=DOCS.map(d=>dcard(d)).join('');const q=document.getElementById('dtRail');if(q)q.innerHTML=DTS.map(d=>dcard(d,'dietitian')).join('')}
+const BLANK='<span class="blank">from DM Pro</span>';
+P['in-the-news']=['In the news',"<p class=\"crumb\"><a href=\"#home\">Home</a> › In the news</p><p class=\"muted big\">Articles about SugarCARE Clinics and Preventify, newest first. Most coverage uses the name <strong>Preventify</strong> — the company behind SugarCARE Clinics (HomoRx Healthtech Private Limited).</p><div class=\"warnbox\" style=\"max-width:none\"><svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 8v5M12 16h.01\"/></svg><p>Each article describes us on the day it was published. Numbers in the February 2026 funding news, such as three clinics and over 40,000 patients served, were correct then. We have grown since.</p></div><div class=\"news\"><a class=\"nw\" href=\"https://www.digitalhealthnews.com/the-chronic-care-gap-why-india-needs-to-manage-disease-before-it-becomes-an-emergency\" target=\"_blank\" rel=\"noopener\"><span class=\"nw-o\">Digital Health News</span><span class=\"nw-d\"><time datetime=\"2026-10\">Oct 2026</time> · Article by our team</span><span class=\"nw-s\">Article by our co-founder Nirmal N R on why chronic disease must be managed in the community, long before it becomes an emergency.</span><span class=\"nw-r\">Read the article<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/></svg><span class=\"sr\"> (opens on Digital Health News, new tab)</span></span></a><a class=\"nw\" href=\"https://india.entrepreneur.com/news-and-trends/elevate-now-satlabs-and-preventify-raise-fresh-funds/502580\" target=\"_blank\" rel=\"noopener\"><span class=\"nw-o\">Entrepreneur India</span><span class=\"nw-d\"><time datetime=\"2026-02-10\">10 Feb 2026</time> · Funding news</span><span class=\"nw-s\">Funding round-up: Preventify raises a ₹2 crore pre-seed round to build its first cluster of clinics in Kerala.</span><span class=\"nw-r\">Read the article<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/></svg><span class=\"sr\"> (opens on Entrepreneur India, new tab)</span></span></a><a class=\"nw\" href=\"https://entrackr.com/snippets/healthcare-startup-preventify-raises-rs-2-cr-in-pre-seed-round-led-by-pedalstart-11089416\" target=\"_blank\" rel=\"noopener\"><span class=\"nw-o\">Entrackr</span><span class=\"nw-d\"><time datetime=\"2026-02-09\">9 Feb 2026</time> · Funding news</span><span class=\"nw-s\">Preventify raises ₹2 crore led by PedalStart, with angel investors including Viren Shetty.</span><span class=\"nw-r\">Read the article<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/></svg><span class=\"sr\"> (opens on Entrackr, new tab)</span></span></a><a class=\"nw\" href=\"https://biospectrumindia.com/news/20/27299/preventify-announces-rs-2-cr-pre-seed-funding-to-expand-branded-healthcare-clinics.html\" target=\"_blank\" rel=\"noopener\"><span class=\"nw-o\">BioSpectrum India</span><span class=\"nw-d\"><time datetime=\"2026-02-09\">9 Feb 2026</time> · Funding news</span><span class=\"nw-s\">Pre-seed funding to grow a cluster of clinics and strengthen chronic care programmes.</span><span class=\"nw-r\">Read the article<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/></svg><span class=\"sr\"> (opens on BioSpectrum India, new tab)</span></span></a><a class=\"nw\" href=\"https://indianstartupnews.com/funding/preventify-raises-rs-2-crore-to-deliver-standardized-preventive-and-chronic-care-in-tier-2-and-tier-3-cities-11089609\" target=\"_blank\" rel=\"noopener\"><span class=\"nw-o\">Indian Startup News</span><span class=\"nw-d\"><time datetime=\"2026-02-09\">9 Feb 2026</time> · Funding news</span><span class=\"nw-s\">Funding to bring standard preventive and chronic care to smaller towns, with quotes from the co-founders.</span><span class=\"nw-r\">Read the article<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/></svg><span class=\"sr\"> (opens on Indian Startup News, new tab)</span></span></a><a class=\"nw\" href=\"https://startuptalky.com/preventify-raises-2-crore-pre-seed-funding-led-by-pedalstart-to-expand-branded-healthcare-clinics-in-tier-2-and-tier-3-india\" target=\"_blank\" rel=\"noopener\"><span class=\"nw-o\">StartupTalky</span><span class=\"nw-d\"><time datetime=\"2026-02-09\">9 Feb 2026</time> · Funding news</span><span class=\"nw-s\">PedalStart backs Preventify as lead investor and accelerator partner.</span><span class=\"nw-r\">Read the article<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/></svg><span class=\"sr\"> (opens on StartupTalky, new tab)</span></span></a><a class=\"nw\" href=\"https://biovoicenews.com/?p=65180\" target=\"_blank\" rel=\"noopener\"><span class=\"nw-o\">BioVoice News</span><span class=\"nw-d\"><time datetime=\"2026-02-10\">10 Feb 2026</time> · Funding news</span><span class=\"nw-s\">Funding to scale a cluster-based clinic model with in-clinic and digital follow-up.</span><span class=\"nw-r\">Read the article<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/></svg><span class=\"sr\"> (opens on BioVoice News, new tab)</span></span></a><a class=\"nw\" href=\"https://www.indianstartuptimes.com/investment/preventify-raises-%E2%82%B92-crore-pre-seed-round-led-by-pedalstart-to-expand-preventive-healthcare-clinics-in-tier-2-and-tier-3-india/\" target=\"_blank\" rel=\"noopener\"><span class=\"nw-o\">Indian Startup Times</span><span class=\"nw-d\"><time datetime=\"2026-02-09\">9 Feb 2026</time> · Funding news</span><span class=\"nw-s\">Pre-seed round to expand preventive healthcare clinics in tier-2 and tier-3 India.</span><span class=\"nw-r\">Read the article<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/></svg><span class=\"sr\"> (opens on Indian Startup Times, new tab)</span></span></a><a class=\"nw\" href=\"https://www.localsamosa.com/news/preventify-raises-rs-2-crore-11089243\" target=\"_blank\" rel=\"noopener\"><span class=\"nw-o\">Local Samosa</span><span class=\"nw-d\"><time datetime=\"2026-02-09\">9 Feb 2026</time> · Funding news</span><span class=\"nw-s\">Preventify’s pre-seed funding led by PedalStart.</span><span class=\"nw-r\">Read the article<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/></svg><span class=\"sr\"> (opens on Local Samosa, new tab)</span></span></a><a class=\"nw\" href=\"https://techstory.in/preventify-raises-rs-2-cr-to-expand-preventive-healthcare-network/\" target=\"_blank\" rel=\"noopener\"><span class=\"nw-o\">TechStory</span><span class=\"nw-d\"><time datetime=\"2026-02-09\">9 Feb 2026</time> · Funding news</span><span class=\"nw-s\">Funding to expand a preventive healthcare network in Kerala.</span><span class=\"nw-r\">Read the article<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/></svg><span class=\"sr\"> (opens on TechStory, new tab)</span></span></a><a class=\"nw\" href=\"https://www.startupresearcher.com/news/preventify-raises-usd220-000-in-pre-seed-round-to-expand-clinic-network\" target=\"_blank\" rel=\"noopener\"><span class=\"nw-o\">Startup Researcher</span><span class=\"nw-d\"><time datetime=\"2026-02-10\">10 Feb 2026</time> · Funding news</span><span class=\"nw-s\">Pre-seed round to build new clinics and chronic care programmes.</span><span class=\"nw-r\">Read the article<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/></svg><span class=\"sr\"> (opens on Startup Researcher, new tab)</span></span></a></div><p class=\"fine\" style=\"margin-top:20px\">Links go to the publishers’ websites. Summaries are ours. Are you a journalist? Write to <a href=\"mailto:marketing@sugarcareclinics.com\">marketing@sugarcareclinics.com</a> or call <a href=\"tel:+917994884799\">799 4884 799</a>.</p><p><a href=\"#our-story\">Read our story</a> · <a href=\"#about\">About us</a></p>",'Coverage found on 30 Nov 2026 — add Malayalam press when available','30 November 2026'];
+P['doctors']=['Our doctors',`<p class="crumb"><a href="#home">Home</a> › Doctors</p><p class="muted big">Every SugarCARE doctor, the clinics they see patients at, and how to book. Details come from our clinic system (DM Pro).</p><div class="dgrid">${DOCS.map(d=>dcard(d)).join('')}</div><p style="margin-top:20px"><a href="#dietitians">Meet our dietitians</a></p><p class="fine">Need help choosing? Call <a href="tel:+917994884799">799 4884 799</a>.</p>`,'Sample — details from DM Pro'];
+P['dietitians']=['Our dietitians',`<p class="crumb"><a href="#home">Home</a> › Dietitians</p><p class="muted big">Our dietitians build food plans around the Kerala meals you already eat, check your meal photos on WhatsApp, and work with your doctor on every visit.</p><div class="dgrid">${DTS.map(d=>dcard(d,'dietitian')).join('')}</div><p style="margin-top:20px"><a href="#doctors">Meet our doctors</a></p>`,'Sample — details from DM Pro'];
+DTS.forEach(d=>{
+ const wa=encodeURIComponent(`Hi, I want to book a diet consultation with ${d.n} at SugarCARE.`);
+ const clin=d.cl.length?d.cl.map(c=>`<a href="#${clinicSlug(c)}">${c}</a>`).join(' · '):BLANK;
+ P['dietitian-'+d.s]=[d.n,`<p class="crumb"><a href="#home">Home</a> › <a href="#dietitians">Dietitians</a> › ${d.n}</p>
+<div class="dhead">${ph(d)}<div><p class="muted big" style="margin:0">${d.role} at SugarCARE Clinics</p>
+<ul class="facts"><li><span>Qualifications</span><span>${d.deg||BLANK}</span></li><li><span>Works at</span><span>${clin}</span></li><li><span>Days</span><span>${BLANK}</span></li><li><span>Languages</span><span>${BLANK}</span></li></ul></div></div>
+<div class="cta" style="margin-top:20px"><a class="btn btn-book" href="tel:+917994884799">Call 799 4884 799</a><a class="btn btn-line" href="https://wa.me/919292025379?text=${wa}" rel="noopener">WhatsApp to book</a></div>
+<h2>About</h2><p>${d.n} plans meals around the foods your family already cooks — rice, fish, thoran, appam — and adjusts them as your sugar, weight and tests change. Meal photos sent on WhatsApp get a reply from your dietitian. <span class="blank">Short bio — dietitian to write, Dr. Rakesh to approve</span></p>
+<h2>Helps with</h2><p>Diet for diabetes and prediabetes, weight care, cholesterol, fatty liver, PCOS and kidney-friendly eating, always alongside your doctor's plan.</p>
+<p class="fine" style="margin-top:24px">Information on this page is factual and comes from our clinic records. We do not publish ratings or testimonials.</p>`,'Sample dietitian page — details from DM Pro'];
+});
+DOCS.forEach(d=>{
+ const wa=encodeURIComponent(`Hi, I want to book a visit with ${d.n} at SugarCARE.`);
+ const clin=d.cl.length?d.cl.map(c=>`<a href="#${clinicSlug(c)}">${c}</a>`).join(' · '):BLANK;
+ const rk=d.s==='rakesh-kr';
+ const extra=rk?`<h2>Videos</h2><div style="max-width:560px"><button type="button" class="yt wide" data-yt="6S_UKGg2bIk" aria-label="Play video: Is Kerala India's diabetes capital?"><img src="https://i.ytimg.com/vi/6S_UKGg2bIk/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></span><span class="cap">Is Kerala India's diabetes capital? — SugarCARE Podcast Ep. 1</span></button></div>
+<h2>Articles reviewed by ${d.n}</h2><ul>${POSTS.map(p=>`<li><a href="#${p.id}">${p.t[0]}</a></li>`).join('')}</ul>`:'';
+ P['doctor-'+d.s]=[d.n,`<p class="crumb"><a href="#home">Home</a> › <a href="#doctors">Doctors</a> › ${d.n}</p>
+<div class="dhead">${ph(d)}<div><p class="muted big" style="margin:0">${d.role} at SugarCARE Clinics</p>
+<ul class="facts"><li><span>Qualifications</span><span>${d.deg||BLANK}</span></li><li><span>Registration no.</span><span>${BLANK}</span></li><li><span>Sees patients at</span><span>${clin}</span></li><li><span>This week</span><span>${BLANK} — timings and leave, updated daily</span></li><li><span>Languages</span><span>${BLANK}</span></li></ul></div></div>
+<div class="cta" style="margin-top:20px"><a class="btn btn-book" href="tel:+917994884799">Call 799 4884 799</a><a class="btn btn-line" href="https://wa.me/919292025379?text=${wa}" rel="noopener">WhatsApp to book</a></div>
+<h2>About</h2><p>${rk?'Dr. Rakesh K R leads clinical care at SugarCARE Clinics. He sets the treatment protocols our doctors follow, reviews the health information we publish, and sees patients at Padinjarangadi and online.':`${d.n} sees patients at SugarCARE${d.cl.length?' '+d.cl.join(', '):''}, working with a dietitian and a care coordinator who stays in touch on WhatsApp between visits.`} <span class="blank">Short bio — doctor to write, Dr. Rakesh to approve</span></p>
+<h2>Conditions cared for</h2><p>Diabetes and prediabetes, high BP, cholesterol, weight, fatty liver, kidney health, thyroid and PCOS — with tests, complication checks and medicines delivered home.</p>${extra}
+<p class="fine" style="margin-top:24px">Information on this page is factual and comes from our clinic records. We do not publish ratings or patient testimonials for doctors.</p>`,'Sample doctor page — details from DM Pro'];
+});
+
+function route(){const h=(location.hash||'#home').slice(1);
+ const isPage=Object.prototype.hasOwnProperty.call(P,h);
+ const v=isPage?'page':h==='backers'?'our-story':(h.startsWith('home')||!views.includes(h))?'home':h;
+ ['home','report-check','our-story','metabolic-check','glp1-care','page'].forEach(x=>document.getElementById('v-'+x).hidden=x!==v);
+ if(isPage){const [t,body,lab,dt]=P[h];document.getElementById('pageBody').innerHTML=`<hr class="rule-s"><span class="draft">${lab||'Draft — for lawyer review'}</span><h1 style="font-size:clamp(34px,5vw,48px)">${t}</h1>${dt?'<p class="fine">Last updated: '+dt+'</p>':upd}${body}${LANG==='ml'?'<p class="fine">മലയാളം പതിപ്പ് ഉടൻ.</p>':''}`;bindCookieLinks()}
+ const t=(h.startsWith('home-')||h.startsWith('clinic-')||h==='backers')?document.getElementById(h):null;if(t)t.scrollIntoView();else window.scrollTo(0,0)}
+/* ---------- language ---------- */
+function setLang(l){LANG=l;try{localStorage.setItem('sc-lang',l)}catch(e){}
+ document.body.classList.toggle('ml',l==='ml');document.documentElement.lang=l==='ml'?'ml':'en';
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+ stories();planCards();clinicList();posts();docRail();if(!document.getElementById('v-page').hidden)route()}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+/* ---------- cookies ---------- */
+const ck=document.getElementById('cookie');
+function showCookie(){ck.hidden=false;document.body.classList.add('cb-open');document.body.style.setProperty('--cbh',(ck.offsetHeight+24)+'px')}
+function closeCookie(){ck.hidden=true;document.body.classList.remove('cb-open');try{localStorage.setItem('sc-ck','1')}catch(e){}}
+let seen=null;try{seen=localStorage.getItem('sc-ck')}catch(e){}
+if(!seen)showCookie();
+document.getElementById('ckAll').onclick=closeCookie;document.getElementById('ckNo').onclick=closeCookie;
+document.getElementById('ckPick').onclick=()=>{const m=document.getElementById('cookieMore');if(m.hidden){m.hidden=false;showCookie()}else closeCookie()};
+function bindCookieLinks(){document.querySelectorAll('#cookieOpen,[data-cookie-open]').forEach(a=>a.onclick=e=>{e.preventDefault();showCookie()})}
+bindCookieLinks();
+{const st=document.getElementById('stories');const go=d=>st.scrollBy({left:d*318,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.getElementById('stPrev').onclick=()=>go(-1);document.getElementById('stNext').onclick=()=>go(1);st.tabIndex=0;st.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)})}
+
+/* ---------- lite YouTube: loads only on tap ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('.yt[data-yt]');if(!b||b.querySelector('iframe'))return;
+ const id=b.dataset.yt;
+ /* demo host blocks YouTube players: open the video on YouTube instead */
+ if(!/sugarcareclinics\.com$/.test(location.hostname)&&location.protocol!=='file:'){window.open('https://www.youtube.com/watch?v='+id,'_blank','noopener');return}const f=document.createElement('iframe');
+ f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0';f.title=b.getAttribute('aria-label')||'Video';
+ f.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;
+ b.innerHTML='';b.appendChild(f);b.removeAttribute('aria-label');
+ const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+id;a.target='_blank';a.rel='noopener';a.className='fine';a.textContent=LANG==='ml'?'YouTube-ൽ തുറക്കൂ':'Open on YouTube';a.style.display='inline-block';a.style.marginTop='8px';b.after(a)});
+
+/* ---------- video rows: ‹ › buttons + arrow keys ---------- */
+document.querySelectorAll('.shorts').forEach(row=>{
+ const nav=document.createElement('div');nav.className='vnav';
+ const mk=(d,lab,ch)=>{const b=document.createElement('button');b.type='button';b.className='btn btn-line';b.setAttribute('aria-label',lab);b.innerHTML=ch;
+  b.onclick=()=>row.scrollBy({left:d*row.clientWidth*0.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return b};
+ const p=mk(-1,'Previous videos','&#8249;'),n=mk(1,'Next videos','&#8250;');nav.append(p,n);const w=document.createElement('div');w.className='vrow';row.before(w);w.append(row,nav);
+ const upd=()=>{p.disabled=row.scrollLeft<4;n.disabled=row.scrollLeft+row.clientWidth>=row.scrollWidth-4};
+ row.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);addEventListener('hashchange',()=>setTimeout(upd,60));setTimeout(upd,100);
+ row.addEventListener('keydown',e=>{if(e.target!==row)return;if(e.key==='ArrowRight'){n.click();e.preventDefault()}if(e.key==='ArrowLeft'){p.click();e.preventDefault()}});
+});
+addEventListener('hashchange',route);
+setLang(LANG);route();
+/* ---------- investor form ---------- */
+document.getElementById('inv').addEventListener('submit',e=>{e.preventDefault();let first=null;
+ [['iname','iname-e'],['imail','imail-e']].forEach(([i,er])=>{const el=document.getElementById(i),bad=!el.value.trim();el.classList.toggle('bad-in',bad);document.getElementById(er).style.display=bad?'block':'none';if(bad&&!first)first=el});
+ if(first){first.scrollIntoView({block:'center'});first.focus();return}document.getElementById('invOk').hidden=false});
+const F=document.getElementById('flow'),SP=[...document.querySelectorAll('#stp li')];let st={step:0,phone:''};
+const samples={high:{rows:[["HbA1c","7.8 %","bad","Average sugar over about 3 months"],["Fasting sugar (FBS)","142 mg/dL","bad","Sugar after an overnight fast"]]},urgent:{rows:[["Fasting sugar (FBS)","48 mg/dL","urgent","Sugar after an overnight fast"]],urgent:true},unclear:{unclear:true}};
+const band={bad:['bad','High'],urgent:['bad','Needs attention now']};
+function steps(){SP.forEach((li,i)=>li.className=i<st.step?'done':i===st.step?'on':'')}
+function err(id,msg){const el=document.getElementById(id);el.classList.add('bad-in');const e=document.getElementById(id+'-e');e.textContent=msg;e.style.display='block';el.scrollIntoView({block:'center'});el.focus()}
+function render(){steps();const s=st.step;
+ if(s===0)F.innerHTML=`<label class="f" for="ph">Your mobile number</label><input id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit number"><div class="err" id="ph-e"></div><p class="fine" style="margin-top:8px">We send a 6-digit code on WhatsApp from 92920 25379.</p><button class="btn btn-pri" id="go">Send code</button>`;
+ if(s===1)F.innerHTML=`<label class="f" for="cd">Code sent to ${st.phone}</label><input id="cd" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6 digits"><div class="err" id="cd-e"></div><p class="fine" style="margin-top:8px">Demo: any 6 digits work.</p><div class="row"><button class="btn btn-pri" id="go">Verify</button><button class="btn btn-line" id="back">Change number</button></div>`;
+ if(s===2)F.innerHTML=`<div class="tick"><input type="checkbox" id="c1"><label for="c1"><strong>Use my report to answer my question.</strong><br><span class="muted">We keep it for at least 1 year, as the law requires, then delete it. Only our care team sees it, never for ads. Delete it any time.</span></label></div><div class="err" id="c1-e"></div><div class="tick"><input type="checkbox" id="c2"><label for="c2"><strong>Contact me about booking a visit</strong> <span class="muted">(optional)</span></label></div><button class="btn btn-pri" id="go">Continue</button>`;
+ if(s===3)F.innerHTML=`<div class="drop"><p><strong>Add a photo or PDF of your report</strong></p><input type="file" id="file" accept="image/*,application/pdf"><p class="fine" style="margin-top:12px">Or try a sample:</p><div class="row" style="justify-content:center"><button class="btn btn-line" data-s="high">High HbA1c</button><button class="btn btn-line" data-s="urgent">Very low sugar</button><button class="btn btn-line" data-s="unclear">Blurry photo</button></div></div><label class="f" for="q" style="margin-top:18px">Your question (optional)</label><textarea id="q" placeholder="For example: is this number okay?"></textarea>`;
+ if(s===4)result();bind()}
+function result(){const r=samples[st.sample];let h='';
+ if(r.unclear)h=`<div class="alert info"><h3>We couldn't read this report clearly</h3><p style="margin:0">It's with our care team now. They'll reply on WhatsApp within 4 working hours.</p></div>`;
+ else{if(r.urgent)h+=`<div class="alert bad" role="alert"><h3>This number needs attention now</h3><p style="margin:0">If you feel unwell, call 108 now. Our doctor will call you on ${st.phone} within 15 minutes.</p><p class="fine" style="margin:8px 0 0;color:inherit">Final wording from Dr. Rakesh.</p></div>`;
+  h+=`<div class="res">${r.rows.map(([n,v,b,ex])=>`<div class="mrow"><div><strong>${n}</strong><div class="fine">${ex}</div></div><div class="row"><span class="v">${v}</span><span class="chip ${band[b][0]}">${band[b][1]}</span></div></div>`).join('')}</div><p class="fine">Ratings come from fixed ranges set by our doctors, not AI. Demo ranges until Dr. Rakesh signs off.</p><div class="alert info"><h3>What happens next</h3><p style="margin:0">Our care team replies on WhatsApp within 4 working hours. A doctor answers anything about medicines or what to do next.</p></div>`}
+ h+=`<div class="row"><a class="btn btn-book" href="#home-clinics">Book a visit</a><button class="btn btn-line" id="del">Delete my report</button></div><div id="delBox"></div>`;F.innerHTML=h}
+function bind(){const go=document.getElementById('go');
+ if(go)go.onclick=()=>{if(st.step===0){const v=document.getElementById('ph').value.replace(/\D/g,'');if(v.length!==10)return err('ph','Enter a 10-digit mobile number.');st.phone=v.slice(0,5)+' '+v.slice(5)}
+  if(st.step===1){const v=document.getElementById('cd').value.replace(/\D/g,'');if(v.length!==6)return err('cd','Enter the 6-digit code from WhatsApp.')}
+  if(st.step===2&&!document.getElementById('c1').checked){const e=document.getElementById('c1-e');e.textContent='Tick this so we can use your report to answer you.';e.style.display='block';document.getElementById('c1').focus();return}
+  st.step++;render()};
+ const b=document.getElementById('back');if(b)b.onclick=()=>{st.step=0;render()};
+ F.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{st.sample=x.dataset.s;st.step=4;render()});
+ const f=document.getElementById('file');if(f)f.onchange=()=>{if(f.files.length){st.sample='high';st.step=4;render()}};
+ const d=document.getElementById('del');if(d)d.onclick=()=>{document.getElementById('delBox').innerHTML=`<div class="alert info"><p><strong>Delete this report?</strong> Our team will no longer see it. A locked copy is kept only for the 1-year legal minimum, then erased.</p><div class="row"><button class="btn btn-pri" id="dy">Delete report</button><button class="btn btn-line" id="dn">Keep it</button></div></div>`;
+  document.getElementById('dy').onclick=()=>{document.getElementById('delBox').innerHTML='<p class="chip ok" style="display:inline-block;margin-top:14px">Report deleted. We\'ll confirm on WhatsApp.</p>'};document.getElementById('dn').onclick=()=>{document.getElementById('delBox').innerHTML=''}}}
+render();
+}
+
+/* ---------- GLP-1 first check (v14) ----------
+   PRIVACY RULE FOR THE REAL SITE: answers to this check are health data.
+   Never send them to the Meta pixel, Google Ads/Analytics or any tag.
+   The only event allowed out is "glp_callback_requested", with no parameters.
+   The call back goes to DM Pro as a GLP-1 lead, with the consent text, time and source stored. */
+function track(ev){if(ev!=='glp_callback_requested')return;/* real site: analytics event, no health data */}
+const GQ={cond:[['dm','Type 2 diabetes'],['pre','Prediabetes (borderline sugar)'],['bp','High BP'],['lip','High cholesterol or triglycerides'],['osa','Sleep apnoea (loud snoring with pauses in breathing), diagnosed by a doctor'],['cvd','Heart attack, stent, bypass or stroke'],['liver','Fatty liver'],['ckd','Kidney disease'],['pcos','PCOS']],
+ safe:[['panc','I have had pancreatitis'],['mtc','Medullary thyroid cancer (MTC) or MEN2, in me or my family'],['preg','Pregnant, breastfeeding or planning a pregnancy'],['eye','Serious diabetic eye disease, or laser treatment for it'],['gut','Severe acid reflux, a slow stomach, bowel disease, or past weight-loss surgery']]};
+const GCLIN=['Online consultation','Calicut','Kondotty','Areekode','Chemmad','Tirur','Edappal','Punnayurkulam','Padinjarangadi','Kanjirathani'];
+let G={step:1,sex:'',age:'',h:'',w:'',cond:[],safe:[],none1:false,none2:false};
+const gEl=()=>document.getElementById('gchk');
+const bmiOf=()=>{const h=+G.h/100,w=+G.w;return h>0&&w>0?w/(h*h):0};
+function gOpts(name,list,sel,noneKey,noneLabel){return `<div class="opts">${list.map(([k,t])=>`<label class="opt"><input type="checkbox" name="${name}" value="${k}"${sel.includes(k)?' checked':''}>${t}</label>`).join('')}<label class="opt"><input type="checkbox" name="${name}" value="none"${G[noneKey]?' checked':''}>${noneLabel}</label></div>`}
+function gErr(id,msg){return `<div class="err" id="${id}" style="display:${msg?'block':'none'}">${msg||''}</div>`}
+function gRender(errs={}){const el=gEl();if(!el)return;
+ if(G.step===1){const b=bmiOf();
+  el.innerHTML=`<p class="prog">Step 1 of 3</p><h3>About you</h3>
+  <fieldset><legend>Sex</legend><div class="row2" style="margin-top:0">${['Female','Male'].map(s=>`<label class="opt"><input type="radio" name="gsex" value="${s}"${G.sex===s?' checked':''}>${s}</label>`).join('')}</div>${gErr('gsex-e',errs.sex)}</fieldset>
+  <div class="row2 r3"><div><label class="f" for="gage">Age (years)</label><input id="gage" type="number" inputmode="numeric" min="1" max="110" value="${G.age}"${errs.age?' class="bad-in"':''}>${gErr('gage-e',errs.age)}</div>
+  <div><label class="f" for="gh">Height (cm)</label><input id="gh" type="number" inputmode="decimal" min="100" max="230" value="${G.h}"${errs.h?' class="bad-in"':''}>${gErr('gh-e',errs.h)}</div>
+  <div><label class="f" for="gw">Weight (kg)</label><input id="gw" type="number" inputmode="decimal" min="25" max="300" value="${G.w}"${errs.w?' class="bad-in"':''}>${gErr('gw-e',errs.w)}</div></div>
+  <div class="bmi" id="gbmi">${b?`<b>${b.toFixed(1)}</b><span>Your BMI. Doctors usually look at 30 or more, or 27 or more with a health condition. Type 2 diabetes is checked separately.</span>`:'<span>Your BMI shows here as you type.</span>'}</div>
+  <div class="navb"><button type="button" class="btn btn-pri" data-g="next">Next: your health</button></div>`;
+  ['gage','gh','gw'].forEach(id=>document.getElementById(id).addEventListener('input',e=>{const k={gage:'age',gh:'h',gw:'w'}[id];G[k]=e.target.value;const b=bmiOf();document.getElementById('gbmi').innerHTML=b?`<b>${b.toFixed(1)}</b><span>Your BMI. Doctors usually look at 30 or more, or 27 or more with a health condition. Type 2 diabetes is checked separately.</span>`:'<span>Your BMI shows here as you type.</span>'}));
+  el.querySelectorAll('input[name=gsex]').forEach(r=>r.addEventListener('change',e=>{G.sex=e.target.value}));
+ }else if(G.step===2){
+  el.innerHTML=`<p class="prog">Step 2 of 3</p><h3>Your health</h3><p class="muted" style="margin:0">Tick any that a doctor has told you about. Leave out anything you are not sure of.</p>
+  <fieldset><legend class="sr">Health conditions</legend>${gOpts('gcond',GQ.cond,G.cond,'none1','None of these')}${gErr('gcond-e',errs.cond)}</fieldset>
+  <div class="navb"><button type="button" class="btn btn-pri" data-g="next">Next: safety</button><button type="button" class="btn btn-line" data-g="back">Back</button></div>`;
+  gBindChecks('gcond','cond','none1');
+ }else if(G.step===3){
+  const list=G.sex==='Male'?GQ.safe.filter(x=>x[0]!=='preg'):GQ.safe;
+  el.innerHTML=`<p class="prog">Step 3 of 3</p><h3>Safety</h3><p class="muted" style="margin:0">Tick any that apply. These decide whether the medicine is safe for you.</p>
+  <fieldset><legend class="sr">Safety questions</legend>${gOpts('gsafe',list,G.safe,'none2','None of these apply to me')}${gErr('gsafe-e',errs.safe)}</fieldset>
+  <div class="navb"><button type="button" class="btn btn-pri" data-g="next">See my result</button><button type="button" class="btn btn-line" data-g="back">Back</button></div>`;
+  gBindChecks('gsafe','safe','none2');
+ }else{gResult()}
+ const first=el.querySelector('.err[style*="block"]');if(first){const f=first.parentElement.querySelector('input');if(f)f.focus();window.scrollTo({top:first.getBoundingClientRect().top+scrollY-160})}}
+function gBindChecks(name,key,noneKey){gEl().querySelectorAll(`input[name=${name}]`).forEach(c=>c.addEventListener('change',e=>{
+ if(e.target.value==='none'){G[noneKey]=e.target.checked;if(e.target.checked){G[key]=[];gEl().querySelectorAll(`input[name=${name}]`).forEach(x=>{if(x.value!=='none')x.checked=false})}}
+ else{const v=e.target.value;G[key]=e.target.checked?[...new Set([...G[key],v])]:G[key].filter(x=>x!==v);if(e.target.checked){G[noneKey]=false;const n=gEl().querySelector(`input[name=${name}][value=none]`);if(n)n.checked=false}}}))}
+function gNext(){const e={};
+ if(G.step===1){if(!G.sex)e.sex='Choose one, so we ask the right safety questions.';
+  const a=+G.age,h=+G.h,w=+G.w;
+  if(!G.age||a<1||a>110)e.age='Enter your age in years, for example 48.';
+  if(!G.h||h<100||h>230)e.h='Enter your height in centimetres, for example 160.';
+  if(!G.w||w<25||w>300)e.w='Enter your weight in kilograms, for example 82.';if(G.sex==='Male')G.safe=G.safe.filter(x=>x!=='preg')}
+ if(G.step===2&&!G.cond.length&&!G.none1)e.cond='Tick at least one, or "None of these".';
+ if(G.step===3&&!G.safe.length&&!G.none2)e.safe='Tick at least one, or "None of these apply to me".';
+ if(Object.keys(e).length)return gRender(e);
+ G.step++;gRender();gTop()}
+function gTop(){window.scrollTo({top:gEl().getBoundingClientRect().top+scrollY-96})}
+function gOutcome(){const b=bmiOf();if(+G.age<18)return 'young';if(G.safe.length)return 'doc';if(G.cond.includes('dm')||b>=30||(b>=27&&G.cond.length))return 'may';return 'not'}
+function gResult(){const o=gOutcome(),b=bmiOf().toFixed(1);
+ const call=`<a class="btn btn-line" href="tel:+917994884799"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call 799 4884 799</a>`;
+ const cbBtn=`<button type="button" class="btn btn-pri" data-g="cb">Ask for a call back</button>`;
+ const step1=`<a class="btn btn-book" href="https://wa.me/919292025379?text=Hi%2C%20I%20want%20to%20book%20the%20Metabolic%20Health%20Check%20%28%E2%82%B91%2C799%29%20and%20ask%20about%20the%20GLP-1%20care%20programme." rel="noopener">Book Step 1 · ₹1,799</a>`;
+ const regular=`<a class="btn btn-book" href="https://wa.me/919292025379?text=Hi%2C%20I%20want%20to%20book%20the%20Metabolic%20Health%20Check%20%28%E2%82%B91%2C799%29." rel="noopener">Book the Metabolic Health Check · ₹1,799</a>`;
+ let h='';
+ if(o==='may')h=`<div class="res may"><h3>You may meet the first checks.</h3><p style="margin:0">Your BMI is ${b}. A specialist decides after your tests. Your next steps:</p><ol><li>Metabolic Health Check, ₹1,799, with a doctor</li><li>Detailed tests and scans, ₹3,499, if the doctor says you may qualify</li><li>The year-long GLP-1 care programme, ₹19,999, if the specialist decides to start</li></ol><p class="fine" style="margin-top:10px">Your specialist may ask you to start with diet and exercise with our team before any medicine.</p></div><div class="navb">${step1}${cbBtn}${call}</div>`;
+ else if(o==='doc')h=`<div class="res doc"><h3>A doctor needs to look at this first.</h3><p style="margin:0">Something you ticked can make a GLP-1 medicine unsafe. There are other proven ways to treat your sugar, BP and weight, and a doctor can tell you which suit you. Ask for a call back and we will explain your options.</p></div><div class="navb">${cbBtn}${regular}${call}</div>`;
+ else if(o==='young')h=`<div class="res not"><h3>This programme is for adults.</h3><p style="margin:0">It is only for people aged 18 or over. Our doctors can still help with sugar and weight in younger people. Call us to talk it through.</p></div><div class="navb">${call}${cbBtn}</div>`;
+ else h=`<div class="res not"><h3>This programme isn't the right fit on these numbers.</h3><p style="margin:0">There are other proven ways to treat your sugar, BP and weight that may suit you better: medicines your doctor chooses, a Kerala meal plan, exercise, and regular checks. Our regular diabetes and weight care covers all of this.</p></div><div class="navb">${regular}${cbBtn}${call}</div>`;
+ gEl().innerHTML=`<p class="prog">Your result</p>${h}<div id="gcb"></div><p class="fine" style="margin-top:18px">This is a first check, not a diagnosis or a prescription. <button type="button" class="linkbtn" data-g="restart">Start again</button></p>`}
+function gCallback(errs={},vals={}){const c=document.getElementById('gcb');if(!c)return;
+ const opts=GCLIN.map(t=>`<option${vals.clinic===t?' selected':''}>${t}</option>`).join('');
+ c.innerHTML=`<form class="cb" id="gcbf" novalidate><h3 style="margin:0 0 4px">Ask for a call back</h3><p class="muted" style="margin:0 0 14px">Our care team will call to explain the programme and answer your questions.</p>
+ <div class="row2"><div><label class="f" for="cbn">Your name</label><input id="cbn" type="text" autocomplete="name" value="${vals.n||''}"${errs.n?' class="bad-in"':''}>${gErr('cbn-e',errs.n)}</div>
+ <div><label class="f" for="cbp">Phone number</label><input id="cbp" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile" value="${vals.p||''}"${errs.p?' class="bad-in"':''}>${gErr('cbp-e',errs.p)}</div>
+ <div><label class="f" for="cbt">Best time to call</label><select id="cbt">${['Morning, 9 am – 12 pm','Afternoon, 12 – 4 pm','Evening, 4 – 6:30 pm'].map(x=>`<option${vals.t===x?' selected':''}>${x}</option>`).join('')}</select></div>
+ <div><label class="f" for="cbc">Nearest clinic</label><select id="cbc">${opts}</select></div></div>
+ <div class="opts" style="margin-top:16px"><label class="opt"><input type="checkbox" id="cbk"${vals.k?' checked':''}>I agree that SugarCARE can call me about the GLP-1 care programme and keep my name and number for this. I can withdraw this any time.</label>${gErr('cbk-e',errs.k)}
+ <label class="opt"><input type="checkbox" id="cba"${vals.a?' checked':''}>Also share my answers to this check with the care team, so they are ready for the call. (Optional)</label></div>
+ <button class="btn btn-pri" style="margin-top:16px">Ask for a call back</button></form>`;
+ document.getElementById('gcbf').addEventListener('submit',ev=>{ev.preventDefault();
+  const $=id=>document.getElementById(id);const v={n:$('cbn').value.trim(),p:$('cbp').value.replace(/\D/g,''),t:$('cbt').value,clinic:$('cbc').value,k:$('cbk').checked,a:$('cba').checked},e={};
+  if(!v.n)e.n='Add your name so we know who to ask for.';
+  if(!/^(91)?[6-9]\d{9}$/.test(v.p))e.p='Enter a 10-digit mobile number, for example 98470 12345.';
+  if(!v.k)e.k='Tick this so we are allowed to call you.';
+  if(Object.keys(e).length){gCallback(e,v);const f=document.querySelector('#gcbf .bad-in')||document.getElementById('cbk');f.focus();return}
+  track('glp_callback_requested');
+  c.innerHTML=`<div class="okmsg">Thanks, ${v.n.replace(/[<>&"]/g,'')}. We will call ${v.t.split(',')[0].toLowerCase()} on the number you gave.<br><span style="font-weight:400">Demo: nothing was sent. On the real site this reaches our care team in DM Pro as a GLP-1 lead, with your consent and its time saved${v.a?', plus your answers':''}.</span></div>`;
+  c.querySelector('.okmsg').setAttribute('tabindex','-1');c.querySelector('.okmsg').focus()});
+ c.querySelector('#cbn').focus()}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g&&gEl()&&gEl().contains(g)){const a=g.dataset.g;
+  if(a==='next')gNext();else if(a==='back'){G.step--;gRender()}else if(a==='cb')gCallback();else if(a==='restart'){G={step:1,sex:'',age:'',h:'',w:'',cond:[],safe:[],none1:false,none2:false};gRender();gTop()}}
+ const go=e.target.closest('[data-go]');if(go){document.getElementById(go.dataset.go).scrollIntoView()}});
+gRender();
+</script></body></html>

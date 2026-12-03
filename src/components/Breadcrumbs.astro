@@ -1,0 +1,24 @@
+---
+// Breadcrumbs (demo .crumb): Home › Section › Page. Last item is the current page (not a link).
+// Pair with breadcrumbList() from src/lib/jsonld.ts on the page.
+interface Props {
+  items: { name: string; path?: string }[];
+}
+const { items } = Astro.props;
+---
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    {items.map((i, n) => (
+      <li>
+        {n < items.length - 1 && i.path ? <a href={i.path}>{i.name}</a> : <span aria-current="page">{i.name}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style is:global>
+  .crumbs ol { display: flex; flex-wrap: wrap; align-items: center; list-style: none; margin: 0 0 6px; padding: 0; font-size: 14px; color: var(--sc-muted); }
+  .crumbs li { display: inline-flex; align-items: center; }
+  .crumbs li + li::before { content: '›'; margin: 0 8px; color: var(--sc-faint); }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--brand-fg); }
+</style>

@@ -1,0 +1,8 @@
+Key screens: phase-1, light mode, Chromium (Playwright).
+
+header-390.png — open / at 390 px, header bar only
+footer-390.png — same page, footer only (the floating WhatsApp button is fixed, so it can show over the footer as on a real phone)
+menu-open-390.png — open / at 390 px, TAP the menu button (top right)
+header-1440.png — open / at 1440 px, header bar only
+footer-1440.png — same page, footer only (the floating WhatsApp button is fixed, so it can show over the footer as on a real phone)
+gallery-top-1440.png — open /components.html at 1440 px (gallery build), first screen

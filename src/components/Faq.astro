@@ -1,0 +1,29 @@
+---
+// FAQ (demo): native <details>/<summary> — works with keyboard and screen readers, no script.
+// Pair with faqPage() from src/lib/jsonld.ts on the page for the FAQPage JSON-LD.
+interface Props {
+  items: { q: string; a: string }[];
+}
+const { items } = Astro.props;
+---
+<div class="faq">
+  {items.map((i) => (
+    <details>
+      <summary>{i.q}</summary>
+      <p>{i.a}</p>
+    </details>
+  ))}
+</div>
+
+<style is:global>
+  .faq details { border-bottom: 1px solid var(--sc-border); }
+  .faq summary {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    min-height: 44px; padding: 16px 0;
+    font-size: 18px; font-weight: 700; cursor: pointer; list-style: none;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: '+'; color: var(--brand-fg); font-size: 24px; line-height: 1; flex: none; }
+  .faq details[open] summary::after { content: '–'; }
+  .faq details p { margin: 0 0 18px; color: var(--sc-muted); }
+</style>

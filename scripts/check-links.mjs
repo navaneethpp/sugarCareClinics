@@ -100,12 +100,31 @@ export async function checkDist(distDir) {
           internal++;
           let ok = false;
           for (const c of distCandidates(p)) if (await exists(path.join(distDir, c))) { ok = true; break; }
-          if (!ok) broken.push({ page: pagePath, tag, href: v });
+          if (!ok) broken.push({ page: pagePath, tag, href: v, path: p });
         }
       }
     }
   }
   return { pages: files.length, internal, external, broken };
+}
+
+/** tests/pending-links.txt → set of site paths (one per line; # comments; query/fragment dropped). */
+export function parsePending(text) {
+  const out = new Set();
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/#.*$/, '').trim();
+    if (!line) continue;
+    out.add(line.replace(/[?#].*$/, ''));
+  }
+  return out;
+}
+
+/** Broken links whose path is pending are reported only; the rest fail the check. */
+export function splitBroken(broken, pending) {
+  return {
+    pending: broken.filter((b) => pending.has(b.path)),
+    failing: broken.filter((b) => !pending.has(b.path)),
+  };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -117,10 +136,20 @@ if (isMain) {
     process.exit(1);
   }
   const r = await checkDist(distDir);
+  // pages linked to but not built yet (Phase 5 requires this file to be empty)
+  const pendingFile = path.join(root, 'tests/pending-links.txt');
+  const pendingSet = (await exists(pendingFile)) ? parsePending(await readFile(pendingFile, 'utf8')) : new Set();
+  const { pending, failing } = splitBroken(r.broken, pendingSet);
   console.log(`link check: ${r.pages} pages, ${r.internal} internal links checked, ${r.external} external links not fetched`);
-  if (r.broken.length) {
-    for (const b of r.broken) console.error(`  BROKEN  ${b.page}  <${b.tag}> ${b.href}`);
-    console.error(`link check FAILED: ${r.broken.length} broken internal link(s)`);
+  if (pending.length) {
+    const paths = [...new Set(pending.map((b) => b.path))].sort();
+    console.log(`link check: ${paths.length} pending page(s) from tests/pending-links.txt not built yet (${pending.length} links): ${paths.join(' ')}`);
+  }
+  const unused = [...pendingSet].filter((p) => !r.broken.some((b) => b.path === p)).sort();
+  if (unused.length) console.log(`link check: listed as pending but not linked or already built (tidy the list): ${unused.join(' ')}`);
+  if (failing.length) {
+    for (const b of failing) console.error(`  BROKEN  ${b.page}  <${b.tag}> ${b.href}`);
+    console.error(`link check FAILED: ${failing.length} broken internal link(s) not in tests/pending-links.txt`);
     process.exit(1);
   }
   console.log('link check passed: 0 broken');

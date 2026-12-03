@@ -1,0 +1,10 @@
+{
+  "slug": "sample-news",
+  "outlet": "Sample News",
+  "date": "2026-10",
+  "kind": "Article",
+  "summary": "Made-up news item for tests.",
+  "url": "https://news.example.test/article",
+  "source": "Test fixture — made-up data",
+  "checkedOn": "2026-12-02"
+}
