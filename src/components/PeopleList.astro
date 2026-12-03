@@ -1,0 +1,64 @@
+---
+// Body of /doctors.html and /dietitians.html (demo P['doctors'] / P['dietitians']).
+// Cards only for people with consent. Nobody with consent → the "coming soon" line, never an empty grid.
+// PREVIEW_ALL_PEOPLE=1 (dist-preview/, local review only) shows every card.
+import Breadcrumbs from './Breadcrumbs.astro';
+import DoctorCard from './DoctorCard.astro';
+import Icon from './Icon.astro';
+import BookEnd from './BookEnd.astro';
+import { site } from '../data/site';
+import { people as words } from '../data/copy';
+import { formatPhone, telHref } from '../lib/format';
+import { PREVIEW_ALL_PEOPLE, getClinics, withProfile } from '../lib/content';
+import type { Doctor, Dietitian } from '../lib/schemas';
+
+interface Props {
+  kind: 'doctors' | 'dietitians';
+  list: (Doctor | Dietitian)[];
+  crumbs: { name: string; path: string }[];
+}
+const { kind, list, crumbs } = Astro.props;
+const w = words[kind];
+const shown = withProfile(list);
+const clinics = await getClinics();
+const placesOf = (slug: string) => clinics.filter((c) => c[kind].includes(slug)).map((c) => (c.type === 'online' ? 'Online' : c.town));
+const call = formatPhone(site.call.digits, site.call.groups);
+const [before, after] = w.empty(call).split(call);
+---
+<section class="blk">
+  <div class="wrap">
+    <Breadcrumbs items={crumbs} />
+    <hr class="sc-rule-short" />
+    <h1 class="page-h1">{w.title}</h1>
+    <p class="muted big">{w.lead}</p>
+    {shown.length > 0 ? (
+      <>
+        <ul class="people-grid" role="list">
+          {shown.map((p) => (
+            <li><DoctorCard person={p} clinics={placesOf(p.slug)} kind={kind === 'doctors' ? 'doctor' : 'dietitian'} headingLevel="h2" preview={PREVIEW_ALL_PEOPLE} /></li>
+          ))}
+        </ul>
+        <p class="fine">{w.help(call)}</p>
+      </>
+    ) : (
+      <div class="people-empty">
+        <p class="big">{before}<span class="nowrap">{call}</span>{after}</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="/clinics.html">Find your nearest clinic</a>
+          <a class="btn btn-secondary" href={telHref(site.call.digits)}><Icon name="phone" />Call {call}</a>
+        </div>
+      </div>
+    )}
+    <p class="people-other"><a href={w.other.href}>{w.other.label}</a></p>
+  </div>
+</section>
+<BookEnd />
+
+<style>
+  .people-grid { list-style: none; margin: 28px 0 16px; padding: 0; display: grid; gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 900px) { .people-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .people-empty { margin: 28px 0 8px; padding: 24px; border: 1px solid var(--sc-border); border-radius: var(--r-lg); background: var(--surface-2); max-width: 720px; }
+  .people-empty p { margin: 0 0 16px; }
+  .people-other { margin: 20px 0 0; }
+  .people-other a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-fg); font-weight: 700; }
+</style>

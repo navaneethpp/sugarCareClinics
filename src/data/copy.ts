@@ -151,3 +151,31 @@ export const clinicsIntro = {
   title: 'Find your nearest clinic',
   lead: 'A SugarCARE clinic is close to home. Call, WhatsApp or get directions — our team books the visit for you.',
 };
+
+/** demo P['doctors'], P['dietitians'] and the profile template. The phone number is passed in (never typed here). */
+export const people = {
+  doctors: {
+    title: 'Our doctors',
+    lead: 'Every SugarCARE doctor, the clinics they see patients at, and how to book.',
+    /** new words (Phase 2 prompt): shown while no doctor has consent */
+    empty: (call: string) => `Our doctors’ profiles are coming soon. Call ${call} to book with a doctor near you.`,
+    help: (call: string) => `Need help choosing? Call ${call}.`,
+    other: { href: '/dietitians.html', label: 'Meet our dietitians' },
+    sectionTitle: 'Conditions cared for',
+    section: 'Diabetes and prediabetes, high BP, cholesterol, weight, fatty liver, kidney health, thyroid and PCOS — with tests, complication checks and medicines delivered home.',
+    fine: 'Information on this page is factual and comes from our clinic records. We do not publish ratings or patient testimonials for doctors.',
+  },
+  dietitians: {
+    title: 'Our dietitians',
+    lead: 'Our dietitians build food plans around the Kerala meals you already eat, check your meal photos on WhatsApp, and work with your doctor on every visit.',
+    /** new words: shown while no dietitian has consent */
+    empty: (call: string) => `Our dietitians’ profiles are coming soon. Call ${call} to book a diet consultation.`,
+    help: (call: string) => `Need help choosing? Call ${call}.`,
+    other: { href: '/doctors.html', label: 'Meet our doctors' },
+    sectionTitle: 'Helps with',
+    section: 'Diet for diabetes and prediabetes, weight care, cholesterol, fatty liver, PCOS and kidney-friendly eating, always alongside your doctor’s plan.',
+    fine: 'Information on this page is factual and comes from our clinic records. We do not publish ratings or testimonials.',
+  },
+  /** red bar on every profile built with PREVIEW_ALL_PEOPLE=1 for someone without consent */
+  previewBar: 'Preview — not published (no consent yet)',
+};

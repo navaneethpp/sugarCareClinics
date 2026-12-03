@@ -7,9 +7,7 @@
 /blog.html
 /contact.html
 /cookies.html
-/dietitians.html
 /disclaimer.html
-/doctors.html
 /grievance.html
 /in-the-news.html
 /metabolic-check.html

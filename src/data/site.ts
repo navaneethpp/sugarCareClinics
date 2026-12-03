@@ -40,4 +40,5 @@ export const waText = {
   bookVisitAt: (town: string) => `Hi, I want to book a visit at SugarCARE ${town}.`,
   bookOnline: 'Hi, I want to book an online consultation.',
   bookWithDoctor: (name: string) => `Hi, I want to book a visit with ${name} at SugarCARE.`,
+  bookWithDietitian: (name: string) => `Hi, I want to book a diet consultation with ${name} at SugarCARE.`,
 } as const;

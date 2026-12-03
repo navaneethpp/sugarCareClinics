@@ -1,0 +1,13 @@
+---
+// /doctors.html — doctor cards only for consent=true; until then the "coming soon" line (src/data/copy.ts).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PeopleList from '../components/PeopleList.astro';
+import { site } from '../data/site';
+import { breadcrumbList } from '../lib/jsonld';
+import { getDoctors } from '../lib/content';
+
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Doctors', path: '/doctors.html' }];
+---
+<BaseLayout title="Our doctors" description="SugarCARE doctors for diabetes, BP, cholesterol and weight in Kerala and online: where they see patients and how to book a visit." jsonLd={[breadcrumbList(crumbs, site)]}>
+  <PeopleList kind="doctors" list={await getDoctors()} crumbs={crumbs} />
+</BaseLayout>
