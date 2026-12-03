@@ -1,0 +1,15 @@
+{
+  "slug": "kanjirathani",
+  "name": "Kanjirathani",
+  "town": "Kanjirathani",
+  "type": "clinic",
+  "address": "Peekay’s Clinic",
+  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=SugarCARE%20Clinics%20Kanjirathani",
+  "doctors": [],
+  "dietitians": [],
+  "ownPage": false,
+  "order": 9,
+  "source": "demo-v16 (30 Nov 2026)",
+  "checkedOn": "2026-12-03",
+  "verified": false
+}

@@ -1,0 +1,13 @@
+{
+  "slug": "tirur",
+  "name": "Tirur",
+  "town": "Tirur",
+  "type": "clinic",
+  "address": "",
+  "doctors": [],
+  "dietitians": [],
+  "order": 5,
+  "source": "demo-v16 (30 Nov 2026)",
+  "checkedOn": "2026-12-03",
+  "verified": false
+}

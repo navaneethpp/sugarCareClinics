@@ -1,0 +1,16 @@
+{
+  "slug": "chemmad",
+  "name": "Chemmad",
+  "town": "Chemmad",
+  "type": "clinic",
+  "address": "Al Rayhan Eye Hospital, Bypass Road, near Taluk Hospital",
+  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=SugarCARE%20Clinics%20Chemmad",
+  "doctors": [
+    "sameena-mn"
+  ],
+  "dietitians": [],
+  "order": 4,
+  "source": "demo-v16 (30 Nov 2026)",
+  "checkedOn": "2026-12-03",
+  "verified": false
+}

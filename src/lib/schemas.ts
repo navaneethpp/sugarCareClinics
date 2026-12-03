@@ -67,6 +67,8 @@ export const clinicSchema = z
     dietitians: uniqueSlugs.default([]),
     /** false = card on the clinics list but no page of its own (e.g. an address the live site no longer has) */
     ownPage: z.boolean().default(true),
+    /** position in lists (demo order); lower first */
+    order: z.number().int().nonnegative().default(999),
     ...provenance,
   })
   .strict()
@@ -90,6 +92,8 @@ const personFields = {
   about: z.string().trim().default(''),
   /** page and card are shown ONLY when true (written consent on file) */
   consent: z.boolean().default(false),
+  /** position in lists (demo order); lower first */
+  order: z.number().int().nonnegative().default(999),
   ...provenance,
 };
 export const doctorSchema = z.object(personFields).strict();
