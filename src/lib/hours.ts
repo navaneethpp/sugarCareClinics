@@ -1,5 +1,5 @@
 // Opening hours → words. Times in data are 24 h "HH:MM"; the site shows "9 am – 1 pm".
-// The day is worked out in India time (Asia/Kolkata), never the build server's clock.
+// "Open now" (in India time) lives in open-now.ts.
 
 export type Day = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 export type Slot = { open: string; close: string };
@@ -15,15 +15,4 @@ export function formatTime(hhmm: string): string {
 
 export function formatSlots(slots: Slot[]): string {
   return slots.map((s) => `${formatTime(s.open)} – ${formatTime(s.close)}`).join(', ');
-}
-
-export function todayLine(hours: Week | undefined, day: Day): string {
-  const slots = hours?.[day] ?? [];
-  return slots.length ? `Open today ${formatSlots(slots)}` : 'Closed today';
-}
-
-const SHORT: Record<string, Day> = { Mon: 'mon', Tue: 'tue', Wed: 'wed', Thu: 'thu', Fri: 'fri', Sat: 'sat', Sun: 'sun' };
-export function dayInKerala(now: Date = new Date()): Day {
-  const wd = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Kolkata' }).format(now);
-  return SHORT[wd];
 }
