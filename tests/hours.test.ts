@@ -1,7 +1,9 @@
-// Opening-hours helpers for the clinic card (node:test).
+// Doctor timings → a clinic's consultation hours (node:test).
+// Breaks it catches: overlapping doctors' timings shown twice or out of order; a gap between doctors hidden;
+// a week summary that groups days with different timings.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatTime, formatSlots } from '../src/lib/hours.ts';
+import { consultationWeek, formatSlots, formatTime, summariseWeek } from '../src/lib/hours.ts';
 
 test('formatTime: 12-hour clock, minutes only when needed', () => {
   assert.equal(formatTime('09:00'), '9 am');
@@ -11,7 +13,35 @@ test('formatTime: 12-hour clock, minutes only when needed', () => {
   assert.equal(formatTime('00:15'), '12:15 am');
 });
 
-test('formatSlots: one or more slots, en dash between open and close', () => {
-  assert.equal(formatSlots([{ open: '09:00', close: '13:00' }]), '9 am – 1 pm');
-  assert.equal(formatSlots([{ open: '09:00', close: '13:00' }, { open: '15:00', close: '18:30' }]), '9 am – 1 pm, 3 pm – 6:30 pm');
+const s = (open: string, close: string) => ({ open, close });
+
+test('consultationWeek: merges doctors per day, in time order; overlapping or touching slots join, gaps stay', () => {
+  const w = consultationWeek({
+    a: { mon: [s('10:00', '14:00'), s('15:00', '19:00')], tue: [s('09:30', '11:00')] },
+    b: { mon: [s('09:00', '13:00'), s('15:00', '19:00')], tue: [s('11:30', '18:00')], wed: [s('09:00', '15:00')] },
+    c: { wed: [s('15:00', '18:00')] },
+  });
+  assert.deepEqual(w.mon, [s('09:00', '14:00'), s('15:00', '19:00')]);
+  assert.deepEqual(w.tue, [s('09:30', '11:00'), s('11:30', '18:00')]);
+  assert.deepEqual(w.wed, [s('09:00', '18:00')]);
+  assert.deepEqual(w.sun, []);
+});
+
+test('consultationWeek: no timings → undefined (nothing shown, never "No consultation" every day)', () => {
+  assert.equal(consultationWeek({}), undefined);
+  assert.equal(consultationWeek(undefined), undefined);
+});
+
+test('summariseWeek: consecutive days with the same timings are grouped', () => {
+  const tt = [s('10:30', '12:00'), s('14:30', '16:30')];
+  assert.equal(
+    summariseWeek({ mon: tt, tue: tt, wed: tt, thu: tt, fri: [s('14:30', '16:30')], sat: [s('10:00', '13:00')], sun: [] }),
+    'Mon–Thu 10:30 am – 12 noon, 2:30 – 4:30 pm; Fri 2:30 – 4:30 pm; Sat 10 am – 1 pm',
+  );
+  assert.equal(summariseWeek({ tue: [s('15:00', '19:00')], thu: [s('15:00', '19:00')], sat: [s('15:00', '19:00')] }), 'Tue, Thu, Sat 3 – 7 pm');
+});
+
+test('formatSlots: one am/pm when both ends share it; noon spelled out', () => {
+  assert.equal(formatSlots([s('09:00', '13:00'), s('15:00', '18:30')]), '9 am – 1 pm, 3 – 6:30 pm');
+  assert.equal(formatSlots([s('10:30', '12:00'), s('12:00', '13:00')]), '10:30 am – 12 noon, 12 noon – 1 pm');
 });

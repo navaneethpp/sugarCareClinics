@@ -3,15 +3,44 @@
   "name": "Punnayurkulam",
   "town": "Punnayurkulam",
   "type": "clinic",
-  "address": "Family Lab, opposite Santhi Hospital",
-  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=SugarCARE%20Clinics%20Punnayurkulam",
+  "address": "ഫാമിലി ലാബ്, ശാന്തി ഹോസ്പിറ്റലിന് എതിർവശം, പുന്നയൂർക്കുളം",
+  "mapsUrl": "https://maps.app.goo.gl/yZ8GqbNhaSM75fD47",
+  "mapsVerified": false,
   "doctors": [
-    "krishnendu-uk",
-    "mimitha-am"
+    "krishnendu-uk"
   ],
-  "dietitians": [],
+  "doctorHours": {
+    "krishnendu-uk": {
+      "mon": [],
+      "tue": [
+        {
+          "open": "15:00",
+          "close": "19:00"
+        }
+      ],
+      "wed": [],
+      "thu": [
+        {
+          "open": "15:00",
+          "close": "19:00"
+        }
+      ],
+      "fri": [],
+      "sat": [
+        {
+          "open": "15:00",
+          "close": "19:00"
+        }
+      ],
+      "sun": []
+    }
+  },
+  "dietitians": [
+    "neethu"
+  ],
   "order": 7,
-  "source": "demo-v16 (30 Nov 2026)",
+  "source": "Clinics and Doctor Details sheet (3 Dec 2026)",
   "checkedOn": "2026-12-03",
-  "verified": false
+  "verified": true,
+  "confirm": []
 }

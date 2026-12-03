@@ -21,7 +21,8 @@ interface CompanyFacts {
 }
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
-const hasHours = (c: Clinic) => !!c.hours && DAYS.some((d) => (c.hours?.[d] ?? []).length > 0);
+/** doctor timings known for at least one day (shown as the clinic's consultation hours) */
+const hasTimings = (c: Clinic) => Object.values(c.doctorHours ?? {}).some((w) => DAYS.some((d) => (w[d] ?? []).length > 0));
 
 /** the mode Vite loads .env files for: `astro dev` = development, build/preview = production, unless --mode is given */
 export function astroMode(argv: readonly string[]): string {
@@ -47,10 +48,13 @@ export function goLiveProblems(
     if (c.type === 'clinic') {
       if (!c.address) out.push(`${at}: address is empty`);
       if (!c.mapsUrl) out.push(`${at}: map link is empty`);
-      if (!hasHours(c)) out.push(`${at}: opening hours are empty`);
+      else if (!c.mapsVerified) out.push(`${at}: map link not verified (tap it)`);
+      // clinic OPENING hours are not shown (not known), so they do not block go-live; consultation hours are shown
+      if (!hasTimings(c)) out.push(`${at}: consultation hours are empty`);
     } else if (!c.tagline) {
       out.push(`${at}: tagline is empty`);
     }
+    for (const note of c.confirm ?? []) out.push(`${at}: to confirm — ${note}`);
   }
   const people = (list: (Doctor | Dietitian)[], kind: 'doctors' | 'dietitians') => {
     for (const p of list.filter((x) => x.consent)) {
@@ -58,6 +62,7 @@ export function goLiveProblems(
       if (!p.verified) out.push(`${at}: not verified`);
       if (!p.qualifications) out.push(`${at}: qualifications is empty`);
       if (kind === 'doctors' && !p.registrationNo) out.push(`${at}: registration no. is empty`);
+      for (const note of p.confirm ?? []) out.push(`${at}: to confirm — ${note}`);
     }
   };
   people(data.doctors, 'doctors');

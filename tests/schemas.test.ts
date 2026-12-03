@@ -49,13 +49,16 @@ test('verified defaults to false on every entry and every price', () => {
   assert.equal(r.data.packages[0].separatePrice?.verified, false);
 });
 
-test('hours, address and map link may be unknown (left out) — unknown is not "closed"', () => {
-  const dir = brokenCopy((d) => patchJson(d, 'clinics/sample-town.json', (o) => { delete o.hours; o.address = ''; delete o.mapsUrl; }));
+test('timings, address and map link may be unknown (left out) — unknown is not "closed"', () => {
+  const dir = brokenCopy((d) => patchJson(d, 'clinics/sample-town.json', (o) => { delete o.doctorHours; o.address = ''; delete o.mapsUrl; }));
   try {
     const r = validateData(loadDir(dir));
     assert.deepEqual(r.errors, []);
     const c = r.data.clinics.find((x) => x.slug === 'sample-town')!;
-    assert.equal(c.hours, undefined);
+    assert.deepEqual(c.doctorHours, {});
+    assert.equal(c.openingHours, undefined);
+    assert.equal(c.mapsVerified, false);
+    assert.deepEqual(c.confirm, []);
     assert.equal(c.ownPage, true);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -81,8 +84,8 @@ const CASES: [string, (d: string) => void, RegExp][] = [
   ['unknown dietitian slug in a clinic', (d) => patchJson(d, 'clinics/sample-town.json', (o) => o.dietitians.push('nobody')), /unknown dietitian "nobody"/],
   ['online consultation with a street address', (d) => patchJson(d, 'clinics/online.json', (o) => (o.address = '1 Sample Road')), /address/],
   ['bad slug', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.slug = 'Sample Town')), /slug/],
-  ['bad opening time', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.hours.mon[0].open = '9am')), /hours/],
-  ['close before open', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.hours.tue[0] = { open: '13:00', close: '09:00' })), /hours/],
+  ['bad opening time', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.doctorHours['sample-name'].mon[0].open = '9am')), /hours/],
+  ['close before open', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.doctorHours['sample-name'].tue[0] = { open: '13:00', close: '09:00' })), /hours/],
   ['consent not a boolean', (d) => patchJson(d, 'doctors/sample-name.json', (o) => (o.consent = 'yes')), /consent/],
   ['unknown field (typo)', (d) => patchJson(d, 'doctors/sample-name.json', (o) => (o.qualification = 'MBBS')), /qualification/],
   ['news link not https', (d) => patchJson(d, 'news/sample-news.json', (o) => (o.url = 'http://news.example.test/a')), /url/],
@@ -97,7 +100,10 @@ const CASES: [string, (d: string) => void, RegExp][] = [
     rmSync(path.join(d, 'clinics/sample-town.json'));
   }, /reserved/],
   ['same doctor twice in a clinic', (d) => patchJson(d, 'clinics/sample-town.json', (o) => o.doctors.push('sample-name')), /doctors/],
-  ['overlapping hours on one day', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.hours.mon = [{ open: '09:00', close: '13:00' }, { open: '12:00', close: '15:00' }])), /hours/],
+  ['overlapping hours on one day', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.doctorHours['sample-name'].mon = [{ open: '09:00', close: '13:00' }, { open: '12:00', close: '15:00' }])), /hours/],
+  ['timings for a doctor not listed at the clinic', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.doctorHours.nobody = { mon: [] })), /timings for "nobody", who is not listed at this clinic/],
+  ['bad clinic opening time', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.openingHours = { mon: [{ open: '9am', close: '13:00' }] })), /hours/],
+  ['empty CONFIRM note', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.confirm = [''])), /confirm/],
 ];
 
 for (const [name, edit, expected] of CASES) {

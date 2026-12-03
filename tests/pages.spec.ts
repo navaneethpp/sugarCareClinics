@@ -19,6 +19,7 @@ function builtFiles(dir = DIST): string[] {
 }
 const pages = () => builtFiles().filter((f) => f.endsWith('.html'));
 const BOOKING_TEL = 'tel:+917994884799';
+const hasTimings = (c: { doctorHours?: Record<string, unknown> }) => Object.keys(c.doctorHours ?? {}).length > 0;
 const decode = (s: string) => s.replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
 
 test.describe('clinics: name, address and phone come from one entry', () => {
@@ -41,7 +42,7 @@ test.describe('clinics: name, address and phone come from one entry', () => {
     for (const c of clinics.filter((x) => x.ownPage !== false)) {
       await page.goto(`/${c.slug}.html`);
       await expect(page.locator('h1'), c.slug).toHaveText(c.type === 'online' ? c.name : `SugarCARE ${c.town}`);
-      if (c.type === 'clinic' && c.address) await expect(page.locator('.cp-addr'), c.slug).toHaveText(`${c.address}, ${c.town}`);
+      if (c.type === 'clinic' && c.address) await expect(page.locator('.cp-addr'), c.slug).toHaveText(c.address); // no English town added to a Malayalam address
       await expect(page.locator('.cp-call'), c.slug).toHaveAttribute('href', c.phone ? `tel:+91${c.phone}` : BOOKING_TEL);
       const wa = await page.locator('.cp-wa').getAttribute('href');
       expect(decodeURIComponent(wa!), c.slug).toBe(
@@ -51,13 +52,96 @@ test.describe('clinics: name, address and phone come from one entry', () => {
     }
   });
 
-  test('unknown hours never read "Closed": clinic pages and cards say to call for timings', async ({ page }) => {
+  test('unknown timings never read "Closed": cards and pages without doctor timings say to call', async ({ page }) => {
     await page.goto('/clinics.html');
-    for (const c of clinics.filter((x) => !x.hours)) await expect(page.locator(`#clinic-${c.slug}`), c.slug).not.toContainText('Closed');
-    await page.goto('/calicut.html');
+    for (const c of clinics.filter((x) => !hasTimings(x))) await expect(page.locator(`#clinic-${c.slug}`), c.slug).not.toContainText('Closed');
+    await page.goto('/online-consultation.html');
     await expect(page.locator('.cp-timings')).toHaveText('Timings: call 799 4884 799');
-    await expect(page.locator('.cp-addr')).toHaveText('Call 799 4884 799 and our team will tell you how to reach the clinic.');
     await expect(page.locator('main')).not.toContainText('Closed');
+  });
+
+  test('addresses: Malayalam exactly as in the data, lang="ml", Noto Sans Malayalam (self-hosted, loaded); English town as heading', async ({ page }) => {
+    const ml = clinics.filter((c) => /[\u0D00-\u0D7F]/.test(c.address ?? ''));
+    expect(ml.length).toBe(8);
+    const check = async (loc: ReturnType<typeof page.locator>, c: (typeof clinics)[number]) => {
+      await expect(loc, c.slug).toHaveText(c.address);
+      await expect(loc, c.slug).toHaveAttribute('lang', 'ml');
+      const st = await loc.evaluate((el) => { const cs = getComputedStyle(el); return { font: cs.fontFamily, lh: parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) }; });
+      expect(st.font, c.slug).toContain('Noto Sans Malayalam');
+      expect(st.lh, c.slug).toBeGreaterThanOrEqual(1.6);
+    };
+    await page.goto('/clinics.html');
+    for (const c of ml) {
+      await check(page.locator(`#clinic-${c.slug} .cc-addr`), c);
+      await expect(page.locator(`#clinic-${c.slug} .cc-name`), c.slug).toHaveText(c.name); // English town name
+    }
+    expect(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('16px "Noto Sans Malayalam"', 'അ'); })).toBe(true);
+    for (const c of ml) {
+      await page.goto(`/${c.slug}.html`);
+      await check(page.locator('.cp-addr'), c);
+    }
+    // an English address (Kanjirathani, demo) is not marked as Malayalam
+    await page.goto('/clinics.html');
+    await expect(page.locator('#clinic-kanjirathani .cc-addr')).not.toHaveAttribute('lang', 'ml');
+  });
+
+  test('consultation hours (doctor timings, no names) — never called opening hours; call line shown apart', async ({ page }) => {
+    for (const c of clinics.filter((x) => x.ownPage !== false && hasTimings(x))) {
+      await page.goto(`/${c.slug}.html`);
+      const main = page.locator('main');
+      await expect(main.locator('h2', { hasText: /^Consultation hours$/ }), c.slug).toHaveCount(1);
+      await expect(main, c.slug).not.toContainText(/Opening hours|Open now|Opens at|Closed/);
+      await expect(page.locator('.cp-week > div'), c.slug).toHaveCount(7);
+      await expect(page.locator('.cp-week'), c.slug).toContainText('SundayNo consultation');
+      await expect(page.locator('.cp-callline'), c.slug).toHaveText('Call line: 8 am – 8 pm, all 7 days');
+      const n = c.doctors.length;
+      await expect(page.locator('.cp-docs'), c.slug).toHaveText(`${n === 1 ? 'One doctor sees' : `${n} doctors see`} patients here at the consultation hours above. Doctor profiles are coming soon.`);
+    }
+    const row = async (slug: string, day: string, text: string) => {
+      await page.goto(`/${slug}.html`);
+      await expect(page.locator('.cp-week > div', { hasText: day })).toHaveText(`${day}${text}`);
+    };
+    await row('kondotty', 'Monday', '9:30 – 11 am, 11:30 am – 6 pm'); // two doctors, gap kept
+    await row('calicut', 'Saturday', '9 am – 6 pm'); // 9–3 and 3–6 join
+    await row('padinjarangadi', 'Tuesday', '9 am – 2 pm, 3 – 7 pm'); // two doctors overlap
+    await row('chemmad', 'Friday', '2:30 – 4:30 pm');
+    await row('punnayurkulam', 'Monday', 'No consultation');
+  });
+
+  test('clinic cards with timings: consultation wording, never opening hours / open / closed', async ({ page }) => {
+    await page.goto('/clinics.html');
+    for (const c of clinics.filter(hasTimings)) {
+      const card = page.locator(`#clinic-${c.slug}`);
+      await expect(card.locator('.cc-week summary'), c.slug).toHaveText('See all consultation hours');
+      await expect(card, c.slug).not.toContainText(/Opening hours|Open now|Opens at|Closed/);
+      await expect(card.locator('.cc-today'), c.slug).toHaveText(/^(Consultation now, until .+|Next consultation: .+|No consultation today\. Next consultation: .+)$/);
+    }
+  });
+
+  test('the live line on a clinic page uses India time: consultation now / next / none today', async ({ page }) => {
+    const at = async (iso: string, text: string) => {
+      await page.clock.setFixedTime(new Date(iso));
+      await page.goto('/kondotty.html');
+      await expect(page.locator('.cp-hours .cc-today')).toHaveText(text);
+    };
+    await at('2026-12-07T10:00:00+05:30', 'Consultation now, until 11 am');
+    await at('2026-12-07T11:10:00+05:30', 'Next consultation: today 11:30 am');
+    await at('2026-12-07T19:00:00+05:30', 'Next consultation: Tuesday 9:30 am');
+    await at('2026-12-06T11:00:00+05:30', 'No consultation today. Next consultation: Monday 9:30 am');
+  });
+
+  test('no phone number on any page except 799 4884 799 (call) and 92920 25379 (WhatsApp) — no staff numbers', () => {
+    const bad: string[] = [];
+    for (const f of pages()) {
+      const raw = decode(html(f)).replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script(?! type="application\/ld\+json")[\s\S]*?<\/script>/g, '');
+      // what a person reads or taps: text (incl. JSON-LD) and link targets — not SVG path data
+      const h = `${raw.replace(/<[^>]+>/g, ' ')} ${[...raw.matchAll(/href="([^"]*)"/g)].map((m) => m[1]).join(' ')}`;
+      for (const m of h.matchAll(/(?<![\d.,])(?:\+?91[\s-]?)?([6-9](?:[\s-]?\d){9})(?![\d,])/g)) {
+        const digits = m[1].replace(/\D/g, '');
+        if (digits !== '7994884799' && digits !== '9292025379') bad.push(`${f}: ${m[0]}`);
+      }
+    }
+    expect(bad).toEqual([]);
   });
 });
 
@@ -80,9 +164,9 @@ test.describe('JSON-LD on clinic pages', () => {
         if (c.address) expect(mc.address.streetAddress).toBe(c.address);
         else expect(mc.address.streetAddress).toBeUndefined();
       } else expect(mc.address).toBeUndefined();
+      expect(mc.openingHoursSpecification, `${c.slug}: consultation hours are not opening hours`).toBeUndefined();
       if (c.mapsUrl) expect(mc.hasMap).toBe(c.mapsUrl);
       else expect(mc.hasMap).toBeUndefined();
-      expect(mc.openingHoursSpecification).toBeUndefined(); // no hours in data yet
       expect(blocks.some((b) => b['@type'] === 'BreadcrumbList'), c.slug).toBe(true);
     }
   });
@@ -108,8 +192,8 @@ test.describe('consent gate (normal build)', () => {
     }
   });
 
-  test('clinic pages say "Doctor days: call 799 4884 799" instead of names', () => {
-    for (const c of clinics.filter((x) => x.ownPage !== false)) expect(html(`${c.slug}.html`).replace(/<[^>]+>/g, ''), c.slug).toContain('Doctor days: call 799 4884 799');
+  test('a clinic page without doctor timings says "Doctor days: call 799 4884 799" instead of names', () => {
+    for (const c of clinics.filter((x) => x.ownPage !== false && !hasTimings(x))) expect(html(`${c.slug}.html`).replace(/<[^>]+>/g, ''), c.slug).toContain('Doctor days: call 799 4884 799');
   });
 });
 

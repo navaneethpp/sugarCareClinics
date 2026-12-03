@@ -27,8 +27,9 @@ test('PUBLIC_SITE_LIVE=true with unverified demo data: the build FAILS and print
   try {
     assert.notEqual(r.status, 0, 'live build should fail');
     assert.match(r.text, /go-live check FAILED/);
-    assert.match(r.text, /clinics\/calicut: address is empty/);
-    assert.match(r.text, /clinics\/kondotty: not verified/);
+    assert.match(r.text, /clinics\/kondotty: map link not verified \(tap it\)/);
+    assert.match(r.text, /clinics\/chemmad: to confirm — Dr Sameena, Mon–Thu: morning ends at 12 noon\?/);
+    assert.match(r.text, /clinics\/kanjirathani: not verified/);
     assert.match(r.text, /packages\/metabolic-health-check: price not verified/);
     assert.match(r.text, /claims: not approved — "Remission and Early Management Programme"/);
     assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');

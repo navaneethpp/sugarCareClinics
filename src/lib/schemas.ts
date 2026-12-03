@@ -28,6 +28,8 @@ const provenance = {
   source: z.string().trim().min(3, 'source: say where this fact came from'),
   checkedOn: isoDate,
   verified: z.boolean().default(false),
+  /** items still to CONFIRM even when the entry is verified (each one blocks go-live while shown) */
+  confirm: z.array(z.string().trim().min(1, 'confirm: empty note')).default([]),
 };
 /** a price: whole rupees + its own verified flag */
 export const priceField = z.object({ rupees: price, verified: z.boolean().default(false) }).strict();
@@ -59,11 +61,16 @@ export const clinicSchema = z
     address: z.string().trim().default(''),
     /** left out = not known yet ("Get directions" hidden); required before go-live */
     mapsUrl: httpsUrl.optional(),
+    /** true only after someone has tapped the map link and checked it lands on this clinic */
+    mapsVerified: z.boolean().default(false),
     /** clinic's own number if it has one; otherwise the booking line is used */
     phone: phone.optional(),
-    /** left out = not known yet (never shown as "Closed"); required before go-live */
-    hours: week.optional(),
+    /** clinic OPENING hours — not known yet (the sheet gives doctor timings only); not shown on pages */
+    openingHours: week.optional(),
     doctors: uniqueSlugs.default([]),
+    /** doctor timings at this clinic: doctor slug → week. Shown merged as "Consultation hours", without names
+     *  unless that doctor has consent. Empty = not known (pages then say "Timings: call …", never "Closed"). */
+    doctorHours: z.record(slug, week.partial()).default({}),
     dietitians: uniqueSlugs.default([]),
     /** false = card on the clinics list but no page of its own (e.g. an address the live site no longer has) */
     ownPage: z.boolean().default(true),
@@ -226,6 +233,7 @@ export function validateData(raw: RawData) {
   for (const c of data.clinics) {
     for (const s of c.doctors) if (!doctorSlugs.has(s)) errors.push(`clinics/${c.slug}: unknown doctor "${s}"`);
     for (const s of c.dietitians) if (!dietitianSlugs.has(s)) errors.push(`clinics/${c.slug}: unknown dietitian "${s}"`);
+    for (const s of Object.keys(c.doctorHours)) if (!c.doctors.includes(s)) errors.push(`clinics/${c.slug}: timings for "${s}", who is not listed at this clinic`);
   }
   return { errors, data };
 }

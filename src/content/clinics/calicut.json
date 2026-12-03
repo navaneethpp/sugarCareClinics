@@ -3,14 +3,99 @@
   "name": "Calicut",
   "town": "Calicut",
   "type": "clinic",
-  "address": "",
+  "address": "രാജീവ് നഗർ, കെ.പി. ചന്ദ്രൻ റോഡ്, മലബാർ ഹിൽസ് വില്ലയ്ക്ക് എതിർവശം, തിരുത്തിയാട്, കോഴിക്കോട്",
+  "mapsUrl": "https://maps.app.goo.gl/8wCcYa5gE4P5jjqf8",
+  "mapsVerified": false,
   "doctors": [
     "liminu-p",
     "neelima-p"
   ],
-  "dietitians": [],
+  "doctorHours": {
+    "liminu-p": {
+      "mon": [
+        {
+          "open": "09:00",
+          "close": "15:00"
+        }
+      ],
+      "tue": [
+        {
+          "open": "09:00",
+          "close": "15:00"
+        }
+      ],
+      "wed": [
+        {
+          "open": "09:00",
+          "close": "15:00"
+        }
+      ],
+      "thu": [
+        {
+          "open": "09:00",
+          "close": "15:00"
+        }
+      ],
+      "fri": [
+        {
+          "open": "09:00",
+          "close": "15:00"
+        }
+      ],
+      "sat": [
+        {
+          "open": "09:00",
+          "close": "15:00"
+        }
+      ],
+      "sun": []
+    },
+    "neelima-p": {
+      "mon": [
+        {
+          "open": "15:00",
+          "close": "18:00"
+        }
+      ],
+      "tue": [
+        {
+          "open": "15:00",
+          "close": "18:00"
+        }
+      ],
+      "wed": [
+        {
+          "open": "15:00",
+          "close": "18:00"
+        }
+      ],
+      "thu": [
+        {
+          "open": "15:00",
+          "close": "18:00"
+        }
+      ],
+      "fri": [
+        {
+          "open": "15:00",
+          "close": "18:00"
+        }
+      ],
+      "sat": [
+        {
+          "open": "15:00",
+          "close": "18:00"
+        }
+      ],
+      "sun": []
+    }
+  },
+  "dietitians": [
+    "mithilaj"
+  ],
   "order": 1,
-  "source": "demo-v16 (30 Nov 2026)",
+  "source": "Clinics and Doctor Details sheet (3 Dec 2026)",
   "checkedOn": "2026-12-03",
-  "verified": false
+  "verified": true,
+  "confirm": []
 }

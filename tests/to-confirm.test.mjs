@@ -15,7 +15,9 @@ test('lists every unverified and every empty field, with who can confirm it', ()
   assert.match(md, /### Clinic: Sample Clinic \(sample-town\)/);
   assert.match(md, /\| Address \| 1 Sample Road, Sample Town \| unverified \| Google profile \/ DM Pro \|/);
   assert.match(md, /### Clinic: Online consultation \(online\)/);
-  assert.match(md, /\| Opening hours \| — \| empty \| Google profile \/ DM Pro \|/); // online fixture: all days empty = not known
+  assert.match(md, /\| Clinic opening hours \| unknown \(the sheet gives doctor timings only\) \| empty \| Jithin \|/);
+  assert.match(md, /\| Consultation hours \(doctor timings\) \| Mon 9 am – 1 pm, 3 – 6:30 pm; Tue 9 am – 1 pm \| unverified \| DM Pro \|/);
+  assert.match(md, /\| Map link \(Get directions\) \| https:\/\/maps\.example\.test\/sample-clinic \| unverified — tap it \| Jithin \|/);
   assert.match(md, /### Doctor: Dr\. Sample Name \(sample-name\)/);
   assert.match(md, /\| Registration no\. \| — \| empty \| DM Pro \|/);
   assert.match(md, /\| Clinics \| Online consultation, Sample Clinic \| unverified \| DM Pro \|/);
@@ -36,7 +38,7 @@ test('a verified entry with a verified price drops out of the list', () => {
 
 test('the summary counts unverified and empty facts per entry', () => {
   const md = toConfirmMarkdown(data);
-  assert.match(md, /\| Clinic: Sample Clinic \| \d+ \| \d+ \|/);
+  assert.match(md, /\| Clinic: Sample Clinic \| \d+ \| \d+ \| \d+ \|/);
 });
 
 test('same data → same output (no dates or times in the file)', () => {
@@ -47,4 +49,22 @@ test('company facts: unverified call-line hours get a row (who: Jithin)', async 
   const { siteRows } = await import('../scripts/to-confirm.mjs');
   const rows = siteRows({ cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievanceOfficer: 'X', callHours: { text: '9 am to 5 pm', verified: false } });
   assert.deepEqual(rows.map((r) => [r.field, r.value, r.status, r.who]), [['Call-line hours', '9 am to 5 pm', 'unverified', 'Jithin']]);
+});
+
+test('a verified clinic still lists its untapped map link and every CONFIRM note', () => {
+  const d = structuredClone(data);
+  const c = d.clinics.find((x) => x.slug === 'sample-town');
+  c.verified = true;
+  c.confirm = ['Mon morning ends at 12 noon? (made-up note)'];
+  const rows = toConfirmRows(d).filter((r) => r.section.includes('sample-town')).map((r) => [r.field, r.status]);
+  assert.deepEqual(rows, [
+    ['Map link (Get directions)', 'unverified — tap it'],
+    ['Clinic opening hours', 'empty'],
+    ['To confirm', 'confirm'],
+  ]);
+});
+
+test('company facts: verified call-line hours drop out', async () => {
+  const { siteRows } = await import('../scripts/to-confirm.mjs');
+  assert.deepEqual(siteRows({ cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievanceOfficer: 'X', callHours: { text: '8 am – 8 pm, all 7 days', verified: true } }), []);
 });

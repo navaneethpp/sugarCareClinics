@@ -85,6 +85,13 @@ test('doctor profiles carry a Physician block with real values only; dietitians 
   }
 });
 
+test('a doctor profile shows the timings at each clinic, from the clinic entries (sheet)', async ({ page }) => {
+  await page.goto('/doctors/krishnendu-uk.html');
+  await expect(page.locator('.pp-facts')).toContainText('Punnayurkulam: Tue, Thu, Sat 3 – 7 pm · Padinjarangadi: Mon, Wed, Fri 9 am – 1 pm, 3 – 7 pm; Tue, Thu, Sat 9 am – 1 pm'); // clinics in site order, as "Sees patients at"
+  await page.goto('/doctors/ajmal.html');
+  await expect(page.locator('.pp-facts')).toContainText('Kondotty: Mon–Sat 9:30 – 11 am');
+});
+
 test('WhatsApp on a doctor profile names the doctor', async ({ page }) => {
   const d = doctors.find((x) => x.slug === 'rakesh-kr')!;
   await page.goto(`/doctors/${d.slug}.html`);

@@ -1,11 +1,12 @@
 ---
-// Clinic card (demo .cc): pin + name (links to the clinic page), address, "Open now" line, doctors, then
+// Clinic card (demo .cc): pin + name (links to the clinic page), address (Malayalam as written, lang="ml"),
+// "Consultation now" line + consultation hours (doctor timings, no names), consented doctors, then
 // Call · Chat on WhatsApp · Get directions. Online consultation: video icon, no directions.
-// "Open now" is worked out in the visitor's browser in India time (src/lib/open-now.ts); pass `now`
-// (ISO time) to fix it (gallery/tests). Hours unknown → "call for timings", never "Closed".
+// The live line is worked out in the visitor's browser in India time (src/lib/open-now.ts); pass `now`
+// (ISO time) to fix it (gallery/tests). Timings unknown → "call for timings", never "Closed".
 import Icon from './Icon.astro';
 import { site, waText } from '../data/site';
-import { formatPhone, telHref, waHref } from '../lib/format';
+import { formatPhone, isMalayalam, telHref, waHref } from '../lib/format';
 import { formatSlots, type Day, type Week } from '../lib/hours';
 import OpenNow from './OpenNow.astro';
 
@@ -48,7 +49,7 @@ const hasAnyHours = DAY_NAMES.some(([d]) => (clinic.hours?.[d] ?? []).length > 0
       <><Icon name={online ? 'video' : 'pin'} />{clinic.name}</>
     )}
   </H>
-  {(clinic.address || (online && clinic.tagline)) && <p class="cc-addr">{clinic.address || clinic.tagline}</p>}
+  {(clinic.address || (online && clinic.tagline)) && <p class="cc-addr" lang={isMalayalam(clinic.address) ? 'ml' : undefined}>{clinic.address || clinic.tagline}</p>}
   {hasAnyHours ? (
     <OpenNow hours={clinic.hours} now={now} />
   ) : (
@@ -56,10 +57,10 @@ const hasAnyHours = DAY_NAMES.some(([d]) => (clinic.hours?.[d] ?? []).length > 0
   )}
   {hasAnyHours && (
     <details class="cc-week">
-      <summary>See all opening hours</summary>
+      <summary>See all consultation hours</summary>
       <dl>
         {DAY_NAMES.map(([d, n]) => (
-          <div><dt>{n}</dt><dd>{(clinic.hours?.[d] ?? []).length ? formatSlots(clinic.hours![d]!) : 'Closed'}</dd></div>
+          <div><dt>{n}</dt><dd>{(clinic.hours?.[d] ?? []).length ? formatSlots(clinic.hours![d]!) : 'No consultation'}</dd></div>
         ))}
       </dl>
     </details>

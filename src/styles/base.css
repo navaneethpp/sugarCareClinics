@@ -143,3 +143,6 @@ color: var(--sc-ink); font-size: 20px; font-weight: 800; text-decoration: none;
     scroll-behavior: auto !important;
   }
 }
+
+/* Malayalam text (clinic addresses, lang="ml"): Noto Sans Malayalam, taller lines for its loops (design system) */
+:lang(ml) { font-family: var(--font-ml); line-height: 1.7; }

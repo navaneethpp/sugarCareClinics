@@ -2,6 +2,9 @@
 
 const TEN_DIGITS = /^[1-9]\d{9}$/;
 
+/** text in Malayalam script → mark it lang="ml" (Noto Sans Malayalam). Addresses are shown as written, never translated. */
+export const isMalayalam = (t?: string): boolean => !!t && /[\u0D00-\u0D7F]/.test(t);
+
 function assertPhone(digits: string): void {
   if (typeof digits !== 'string' || !TEN_DIGITS.test(digits)) {
     throw new Error(`phone must be 10 digits, digits only (no +91, spaces or leading 0): "${digits}"`);

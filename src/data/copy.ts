@@ -147,6 +147,10 @@ export const hero = {
 };
 
 /** demo #home-clinics */
+/** clinic page, Doctors row, when timings are known but no doctor has consent yet (names are never shown) */
+export const clinicDoctorsNoNames = (n: number) =>
+  `${n === 1 ? 'One doctor sees' : `${n} doctors see`} patients here at the consultation hours above. Doctor profiles are coming soon.`;
+
 export const clinicsIntro = {
   title: 'Find your nearest clinic',
   lead: 'A SugarCARE clinic is close to home. Call, WhatsApp or get directions — our team books the visit for you.',

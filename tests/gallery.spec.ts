@@ -48,9 +48,9 @@ test('section heading: eyebrow, h2 and the 44px orange short rule', async ({ pag
   expect(rule).toEqual({ w: 44, declared: '2.5px solid var(--sc-orange)', colour: 'rgb(232, 106, 26)', style: 'solid' });
 });
 
-test('clinic card: "Open now" line, three actions; closed day; unknown hours say "call", never "Closed"', async ({ page }) => {
+test('clinic card: "Consultation now" line, three actions; no-consultation day; unknown timings say "call", never "Closed"', async ({ page }) => {
   const open = page.locator('#g-clinic [data-state="open"] .clinic-card');
-  await expect(open.locator('.cc-today')).toHaveText('Open now until 1 pm');
+  await expect(open.locator('.cc-today')).toHaveText('Consultation now, until 1 pm');
   await expect(open.locator('.cc-name a')).toHaveAttribute('href', '/sample-town.html');
   await expect(open.locator('a', { hasText: 'Call' })).toHaveAttribute('href', 'tel:+917994884799');
   await expect(open.locator('a', { hasText: 'Chat on WhatsApp' })).toHaveAttribute(
@@ -59,7 +59,7 @@ test('clinic card: "Open now" line, three actions; closed day; unknown hours say
   await expect(dir).toHaveAttribute('target', '_blank');
   await expect(dir).toHaveAttribute('rel', /noopener/);
   const closed = page.locator('#g-clinic [data-state="closed"] .clinic-card');
-  await expect(closed.locator('.cc-today')).toHaveText('Closed today. Opens tomorrow at 10 am'); // Wednesday; sample opens Thu 10 am
+  await expect(closed.locator('.cc-today')).toHaveText('No consultation today. Next consultation: Thursday 10 am'); // Wednesday; sample opens Thu 10 am
   const unknown = page.locator('#g-clinic [data-state="unknown"] .clinic-card');
   await expect(unknown.locator('.cc-today')).toHaveCount(0);
   await expect(unknown.locator('.cc-timings')).toHaveText('Timings and doctor days: call 799 4884 799');
@@ -71,11 +71,11 @@ test('clinic card: "Open now" line, three actions; closed day; unknown hours say
 
 // "Open now" script in the browser with a pinned clock (Asia/Kolkata). Sample hours: Mon 9–1 and 3–6:30, Tue 9–1, Thu 10–12, Sat 9–12.
 for (const [label, at, expected] of [
-  ['a weekday morning (Mon 10:15)', '2026-12-07T10:15:00+05:30', 'Open now until 1 pm'],
-  ['before opening (Mon 7:30)', '2026-12-07T07:30:00+05:30', 'Opens at 9 am today'],
-  ['after closing (Mon 8 pm)', '2026-12-07T20:00:00+05:30', 'Closed for today. Opens tomorrow at 9 am'],
-  ['a Sunday', '2026-12-06T11:00:00+05:30', 'Closed today. Opens tomorrow at 9 am'],
-  ['a visitor in London at 8 pm Sunday (= 1:30 am Monday in India)', '2026-12-06T20:00:00Z', 'Opens at 9 am today'],
+  ['a weekday morning (Mon 10:15)', '2026-12-07T10:15:00+05:30', 'Consultation now, until 1 pm'],
+  ['before opening (Mon 7:30)', '2026-12-07T07:30:00+05:30', 'Next consultation: today 9 am'],
+  ['after closing (Mon 8 pm)', '2026-12-07T20:00:00+05:30', 'Next consultation: Tuesday 9 am'],
+  ['a Sunday', '2026-12-06T11:00:00+05:30', 'No consultation today. Next consultation: Monday 9 am'],
+  ['a visitor in London at 8 pm Sunday (= 1:30 am Monday in India)', '2026-12-06T20:00:00Z', 'Next consultation: today 9 am'],
 ] as const) {
   test(`"Open now" script with a pinned clock: ${label}`, async ({ page }) => {
     await page.clock.setFixedTime(new Date(at));
@@ -91,8 +91,8 @@ test('without JavaScript the weekly hours still show (and no stale "Open now" li
   const card = page.locator('#g-clinic [data-state="live"] .clinic-card');
   await expect(card.locator('.cc-today')).toBeHidden();
   await card.locator('.cc-week summary').click();
-  await expect(card.locator('.cc-week dl')).toContainText('Monday9 am – 1 pm, 3 pm – 6:30 pm');
-  await expect(card.locator('.cc-week dl')).toContainText('SundayClosed');
+  await expect(card.locator('.cc-week dl')).toContainText('Monday9 am – 1 pm, 3 – 6:30 pm');
+  await expect(card.locator('.cc-week dl')).toContainText('SundayNo consultation');
   await ctx.close();
 });
 

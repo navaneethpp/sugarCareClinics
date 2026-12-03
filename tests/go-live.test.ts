@@ -18,6 +18,7 @@ function allGood() {
   for (const p of d.programmes) p.pricePerMonth.verified = true;
   for (const p of d.packages) { p.price.verified = true; if (p.separatePrice) p.separatePrice.verified = true; }
   d.clinics.find((c) => c.type === 'online')!.tagline = 'Video consultation';
+  for (const c of d.clinics) c.mapsVerified = true;
   return d;
 }
 
@@ -38,15 +39,15 @@ test('unverified facts are listed: clinic, programme price, package price, news'
   assert.match(p, /news\/sample-news: not verified/);
 });
 
-test('required public fields: clinic address, map link, hours; online tagline; company facts', () => {
+test('required public fields: clinic address, map link, consultation hours; online tagline; company facts', () => {
   const d = allGood();
   const c = d.clinics.find((x) => x.slug === 'sample-town')!;
-  c.address = ''; delete c.mapsUrl; delete c.hours;
+  c.address = ''; delete c.mapsUrl; c.doctorHours = {};
   d.clinics.find((x) => x.type === 'online')!.tagline = '';
   const p = goLiveProblems(d, { ...fullSite, cin: '' }).join('\n');
   assert.match(p, /clinics\/sample-town: address is empty/);
   assert.match(p, /clinics\/sample-town: map link is empty/);
-  assert.match(p, /clinics\/sample-town: opening hours are empty/);
+  assert.match(p, /clinics\/sample-town: consultation hours are empty/);
   assert.match(p, /clinics\/online: tagline is empty/);
   assert.match(p, /site: CIN is empty/);
 });
@@ -91,4 +92,29 @@ test('astroMode: the mode Vite reads .env files for, including a custom --mode',
   assert.equal(astroMode(['node', 'astro', 'dev']), 'development');
   assert.equal(astroMode(['node', 'astro', 'build', '--mode', 'staging']), 'staging');
   assert.equal(astroMode(['node', 'astro', 'build', '--mode=staging']), 'staging');
+});
+
+test('clinic opening hours are not shown, so they do not block go-live (the sheet gives doctor timings only)', () => {
+  const d = allGood();
+  assert.equal(d.clinics.find((x) => x.slug === 'sample-town')!.openingHours, undefined);
+  assert.deepEqual(goLiveProblems(d, fullSite), []);
+});
+
+test('map links must be tapped and confirmed; every CONFIRM note blocks go-live', () => {
+  const d = allGood();
+  const c = d.clinics.find((x) => x.slug === 'sample-town')!;
+  c.mapsVerified = false;
+  c.confirm = ['Mon morning ends at 12 noon? (made-up note)'];
+  assert.deepEqual(goLiveProblems(d, fullSite), [
+    'clinics/sample-town: map link not verified (tap it)',
+    'clinics/sample-town: to confirm — Mon morning ends at 12 noon? (made-up note)',
+  ]);
+});
+
+test('a CONFIRM note on a person counts only when that person is shown (consent)', () => {
+  const d = allGood();
+  d.doctors[0].confirm = ['full name (made-up note)'];
+  assert.deepEqual(goLiveProblems(d, fullSite), []);
+  d.doctors[0].consent = true; d.doctors[0].registrationNo = 'X'; d.doctors[0].qualifications = 'X';
+  assert.deepEqual(goLiveProblems(d, fullSite), ['doctors/sample-name: to confirm — full name (made-up note)']);
 });

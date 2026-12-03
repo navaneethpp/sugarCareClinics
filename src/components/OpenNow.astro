@@ -1,5 +1,5 @@
 ---
-// "Open now" line (src/lib/open-now.ts) in India time. Hidden until the script fills it from the visitor's
+// "Consultation now / Next consultation" line (src/lib/open-now.ts) in India time — doctor timings, not opening hours. Hidden until the script fills it from the visitor's
 // clock; pass `now` (ISO) to render a fixed line (gallery/tests). Renders nothing when hours are unknown.
 import Icon from './Icon.astro';
 import { openStatus } from '../lib/open-now';
@@ -16,7 +16,7 @@ const fixed = now ? openStatus(hours, new Date(now)) : null;
 ))}
 
 <script>
-  // "Open now" in India time, from the visitor's clock (the page is built once).
+  // consultation line in India time, from the visitor's clock (the page is built once).
   import { openStatus } from '../lib/open-now';
   document.querySelectorAll<HTMLElement>('.cc-today[data-week]').forEach((el) => {
     const line = openStatus(JSON.parse(el.dataset.week || '{}'), new Date());

@@ -3,18 +3,135 @@
   "name": "Padinjarangadi",
   "town": "Padinjarangadi",
   "type": "clinic",
-  "address": "Parakkulam Road",
-  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=SugarCARE%20Clinics%20Padinjarangadi",
+  "address": "പ്രിവെന്റിഫൈ ഹോസ്പിറ്റൽ, പറക്കുളം റോഡ്, പടിഞ്ഞാറങ്ങാടി",
+  "mapsUrl": "https://maps.app.goo.gl/eR3ud6WDGNMQBs6n8",
+  "mapsVerified": false,
   "doctors": [
-    "rakesh-kr",
     "ajay-biju",
     "krishnendu-uk"
   ],
+  "doctorHours": {
+    "ajay-biju": {
+      "mon": [
+        {
+          "open": "10:00",
+          "close": "14:00"
+        },
+        {
+          "open": "15:00",
+          "close": "19:00"
+        }
+      ],
+      "tue": [
+        {
+          "open": "10:00",
+          "close": "14:00"
+        },
+        {
+          "open": "15:00",
+          "close": "19:00"
+        }
+      ],
+      "wed": [
+        {
+          "open": "10:00",
+          "close": "14:00"
+        },
+        {
+          "open": "15:00",
+          "close": "19:00"
+        }
+      ],
+      "thu": [
+        {
+          "open": "10:00",
+          "close": "14:00"
+        },
+        {
+          "open": "15:00",
+          "close": "19:00"
+        }
+      ],
+      "fri": [
+        {
+          "open": "10:00",
+          "close": "14:00"
+        },
+        {
+          "open": "15:00",
+          "close": "19:00"
+        }
+      ],
+      "sat": [
+        {
+          "open": "10:00",
+          "close": "14:00"
+        },
+        {
+          "open": "15:00",
+          "close": "19:00"
+        }
+      ],
+      "sun": []
+    },
+    "krishnendu-uk": {
+      "mon": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "15:00",
+          "close": "19:00"
+        }
+      ],
+      "tue": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        }
+      ],
+      "wed": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "15:00",
+          "close": "19:00"
+        }
+      ],
+      "thu": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        }
+      ],
+      "fri": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        },
+        {
+          "open": "15:00",
+          "close": "19:00"
+        }
+      ],
+      "sat": [
+        {
+          "open": "09:00",
+          "close": "13:00"
+        }
+      ],
+      "sun": []
+    }
+  },
   "dietitians": [
     "anjana-sakthidharan"
   ],
   "order": 8,
-  "source": "demo-v16 (30 Nov 2026)",
+  "source": "Clinics and Doctor Details sheet (3 Dec 2026)",
   "checkedOn": "2026-12-03",
-  "verified": false
+  "verified": true,
+  "confirm": []
 }

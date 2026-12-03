@@ -1,4 +1,4 @@
-// "Open now" line for a clinic, in India time (Asia/Kolkata, UTC+5:30, no daylight saving).
+// "Consultation now" line for a clinic (doctor timings), in India time (Asia/Kolkata, UTC+5:30, no daylight saving).
 // Runs in the visitor's browser (the site is built once, so the build day would be wrong) and in tests
 // with a pinned clock. Hours unknown (nothing in data) → null: the page then shows no line, never "Closed".
 import { formatTime, type Day, type Week } from './hours.ts';
@@ -21,16 +21,16 @@ export function openStatus(hours: Week | undefined, now: Date): string | null {
   const slots = hours[today] ?? [];
 
   const current = slots.find((s) => minutes(s.open) <= nowMin && nowMin < minutes(s.close));
-  if (current) return `Open now until ${formatTime(current.close)}`;
+  if (current) return `Consultation now, until ${formatTime(current.close)}`;
   const later = slots.find((s) => minutes(s.open) > nowMin);
-  if (later) return `Opens at ${formatTime(later.open)} today`;
+  if (later) return `Next consultation: today ${formatTime(later.open)}`;
 
   for (let i = 1; i <= 7; i++) {
     const d = ORDER[(dayIndex + i) % 7];
     const first = (hours[d] ?? [])[0];
     if (!first) continue;
-    const when = i === 1 ? 'tomorrow' : NAMES[d];
-    return `${slots.length ? 'Closed for today' : 'Closed today'}. Opens ${when} at ${formatTime(first.open)}`;
+    const next = `Next consultation: ${NAMES[d]} ${formatTime(first.open)}`;
+    return slots.length ? next : `No consultation today. ${next}`;
   }
   return null;
 }

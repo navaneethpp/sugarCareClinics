@@ -2,6 +2,7 @@
 // One doctor / dietitian profile (demo P['doctor-…'] / P['dietitian-…']). Built ONLY for consent=true, or for
 // everyone with PREVIEW_ALL_PEOPLE=1 (dist-preview/, never live: the go-live guard refuses it).
 // Facts are shown only when filled in src/content — no blanks, no "to add" text.
+import { summariseWeek } from '../lib/hours';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import Icon from './Icon.astro';
@@ -34,6 +35,8 @@ const facts: [string, string][] = [
   ['Qualifications', p.qualifications],
   ['Registration no.', isDoctor ? p.registrationNo : ''],
   ['Days', p.days],
+  // timings from the clinic entries (sheet), per clinic
+  ['Timings', at.filter((c) => c.doctorHours?.[p.slug]).map((c) => `${place(c)}: ${summariseWeek(c.doctorHours[p.slug])}`).join(' · ')],
   ['Languages', p.languages.join(', ')],
 ].filter(([, v]) => v) as [string, string][];
 const bookable = at.filter((c) => c.ownPage !== false);

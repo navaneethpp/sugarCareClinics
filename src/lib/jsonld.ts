@@ -82,7 +82,8 @@ interface ClinicFacts {
   address?: string;
   mapsUrl?: string;
   phone?: string;
-  hours?: Partial<Record<Day, { open: string; close: string }[]>>;
+  /** clinic opening hours (not doctors' consultation hours) */
+  openingHours?: Partial<Record<Day, { open: string; close: string }[]>>;
 }
 
 /** The ONE public name of a clinic, used by its page h1 and its MedicalClinic block (NAP: same name everywhere):
@@ -92,7 +93,8 @@ export function clinicDisplayName(c: { name: string; town: string; type?: string
 }
 
 export function medicalClinic(c: ClinicFacts, site: SiteFacts): Json {
-  const hours = Object.entries(c.hours ?? {}).flatMap(([d, slots]) =>
+  // clinic OPENING hours only — doctors' consultation hours are not opening hours (none known yet → left out)
+  const hours = Object.entries(c.openingHours ?? {}).flatMap(([d, slots]) =>
     (slots ?? []).map((s) => ({
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: `https://schema.org/${DAYS[d as Day]}`,

@@ -11,20 +11,20 @@ import Steps from '../components/Steps.astro';
 import CheckBox from '../components/CheckBox.astro';
 import Faq from '../components/Faq.astro';
 import BookEnd from '../components/BookEnd.astro';
-import { site, waText } from '../data/site';
-import { tests, check, care, clinicsIntro } from '../data/copy';
+import { site, waText, callLine } from '../data/site';
+import { tests, check, care, clinicsIntro, clinicDoctorsNoNames } from '../data/copy';
 import { faqs } from '../data/faq';
-import { formatPhone, telHref, waHref } from '../lib/format';
+import { formatPhone, isMalayalam, telHref, waHref } from '../lib/format';
 import { formatSlots } from '../lib/hours';
 import { breadcrumbList, clinicDisplayName, faqPage, medicalClinic } from '../lib/jsonld';
-import { getClinics, getDoctors, getPackage } from '../lib/content';
+import { getClinics, getDoctors, getPackage, type ClinicView } from '../lib/content';
 import type { Clinic } from '../lib/schemas';
 import type { Day } from '../lib/hours';
 
 export async function getStaticPaths() {
   return (await getClinics()).filter((c) => c.ownPage).map((clinic) => ({ params: { clinic: clinic.slug }, props: { clinic } }));
 }
-const { clinic } = Astro.props as { clinic: Clinic };
+const { clinic } = Astro.props as { clinic: ClinicView };
 const online = clinic.type === 'online';
 const doctors = (await getDoctors()).filter((d) => clinic.doctors.includes(d.slug) && d.consent);
 const pkg = await getPackage('metabolic-health-check');
@@ -65,19 +65,19 @@ const description = online
             <Icon name="pin" size={24} />
             <div><h2 class="cp-k">Address</h2>
               {clinic.address
-                ? <p class="cp-addr">{clinic.address}, {clinic.town}</p>
+                ? <p class="cp-addr" lang={isMalayalam(clinic.address) ? 'ml' : undefined}>{clinic.address}</p>
                 : <p class="cp-addr">Call <span class="nowrap">{bookingCall}</span> and our team will tell you how to reach the clinic.</p>}
             </div>
           </li>
         )}
-        <li>
+        <li class="cp-hours">
           <Icon name="clock" size={24} />
-          <div><h2 class="cp-k">Opening hours</h2>
+          <div><h2 class="cp-k">Consultation hours</h2>
             {hasHours ? (
               <>
                 <OpenNow hours={clinic.hours} />
                 <dl class="cp-week">
-                  {DAYS.map(([d, n]) => <div><dt>{n}</dt><dd>{(clinic.hours?.[d] ?? []).length ? formatSlots(clinic.hours![d]!) : 'Closed'}</dd></div>)}
+                  {DAYS.map(([d, n]) => <div><dt>{n}</dt><dd>{(clinic.hours?.[d] ?? []).length ? formatSlots(clinic.hours![d]!) : 'No consultation'}</dd></div>)}
                 </dl>
               </>
             ) : (
@@ -90,11 +90,21 @@ const description = online
           <div><h2 class="cp-k">Doctors</h2>
             {doctors.length ? (
               <p class="cp-docs">{doctors.map((d, i) => <>{i > 0 && ', '}<a href={`/doctors/${d.slug}.html`}>{d.name}</a></>)}</p>
+            ) : hasHours ? (
+              <p class="cp-docs">{clinicDoctorsNoNames(clinic.doctors.length)}</p>
             ) : (
               <p class="cp-docs">Doctor days: call <span class="nowrap">{bookingCall}</span></p>
             )}
           </div>
         </li>
+        {callLine && (
+          <li>
+            <Icon name="phone" size={24} />
+            <div><h2 class="cp-k">Call to book</h2>
+              <p class="cp-callline">{callLine}</p>
+            </div>
+          </li>
+        )}
       </ul>
     </div>
   </section>
@@ -145,7 +155,8 @@ const description = online
 <style>
   .cp-acts { margin-top: 22px; }
   .cp-facts { display: grid; gap: 12px; margin: 32px 0 0; padding: 0; list-style: none; }
-  @media (min-width: 900px) { .cp-facts { grid-template-columns: repeat(3, 1fr); } }
+  /* address · consultation hours · doctors · call line: 2 × 2 on wide screens (no card alone on a row) */
+  @media (min-width: 900px) { .cp-facts { grid-template-columns: repeat(2, 1fr); } }
   .cp-facts li { display: flex; gap: 14px; align-items: flex-start; padding: 20px; border: 1px solid var(--sc-border); border-radius: var(--r-xl); background: var(--surface-2); }
   .cp-facts li > :global(.ico) { color: var(--brand-fg); margin-top: 2px; }
   .cp-k { margin: 0 0 4px; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-faint); }

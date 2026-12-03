@@ -256,7 +256,14 @@ test.describe('switches and placeholders (built HTML)', () => {
       const html = readFileSync(path.join(DIST, file), 'utf8');
       expect(html, file).not.toMatch(/Check your report/i);
       expect(html, file).not.toMatch(/report-check/i);
-      expect(html, file).not.toMatch(/മല|data-lang|class="lang"/);
+      // the language toggle ("മലയാളം") — Malayalam clinic ADDRESSES (lang="ml", Jithin 3 Dec) are allowed
+      expect(html, file).not.toMatch(/മലയാളം|data-lang|class="lang"|hreflang="ml"/);
+      // Malayalam switch OFF: Malayalam script only in a clinic address — the card/page address (lang="ml") and
+      // the JSON-LD streetAddress; any other Malayalam (a draft paragraph, a JSON-LD name) fails
+      const rest = html
+        .replace(/<p class="c[cp]-addr"[^>]*lang="ml"[^>]*>[^<]*<\/p>/g, '')
+        .replace(/"streetAddress":"[^"]*"/g, '');
+      expect(rest.match(/.{0,30}[\u0D00-\u0D7F]+.{0,30}/)?.[0] ?? null, file).toBeNull();
       expect(html, file).not.toMatch(/GLP-1 care|glp1-care/i);
       expect(html, file).not.toMatch(/Cookie settings|cookies\.html#settings/i);
     }
