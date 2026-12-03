@@ -10,6 +10,13 @@ Branch `phase-2-pages` from main `ccc99d0`. Plan: `docs/reports/PHASE_2_PLAN.md`
 | 2.2 Clinics | done | 1d394af |
 | 2.3 Doctors + dietitians | done | af60c4a |
 | 2.4 Programmes, check, treat, weight | done | 796a151 |
-| 2.5 Home | done | (this commit) — plus fix commit for the sideways check |
-| 2.6 Clean-ups | todo | |
-| Tests, break-once, UX, shots, review, report | todo | |
+| 2.5 Home | done | 39e70f0 (+ bd842c7 sideways-check fix) |
+| 2.6 Clean-ups (pending links, footer shots) | done | 179b682, b6e3474 |
+| Tests + break-once (4/4) | done | 179b682 |
+| UX pass (B16 call hours) | done | b3a4071 |
+| Screenshots | done | 0e4a8cc |
+| Fresh clone `npm ci && npm test` | done, exit 0 | — |
+| Independent review + fixes | done | 3883c21 |
+| Report | done | docs/reports/PHASE_2_REPORT.md (docs: phase 2 report) |
+
+**Phase 2 finished. Waiting for Jithin: push / merge are his call. Do not start Phase 3.**

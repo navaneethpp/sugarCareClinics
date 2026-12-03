@@ -1,0 +1,241 @@
+# SugarCARE website v1 — Phase 2 report (pages)
+
+Branch `phase-2-pages` from main `ccc99d0`. **Local commits only — not pushed, not merged.** Site stays hidden
+(`PUBLIC_SITE_LIVE` false; every page noindex). Date: 3 Dec 2026.
+
+## Skills
+`Skills:` loaded — incremental-implementation, systematic-debugging, test-driven-development,
+verification-before-completion, git-workflow-and-versioning, dmpro-build-safety (§5–6), requesting-code-review,
+frontend-ui-engineering, sugarcare-design, sugarcare-ux-checks, design:accessibility-review, design:ux-copy,
+design:design-critique, playwright-cli, planning-and-task-breakdown. **Missing:** none.
+dmpro-build-safety's "screenshots on an orphan `shots/` branch" rule was overridden by CLAUDE.md and the prompt
+(`docs/shots/phase-2/`, own commit); the set is ~10 MB.
+
+## Environment
+| Check | Result |
+|---|---|
+| Branch | `phase-2-pages` from main `ccc99d0` |
+| Ports | 4321 in use by Navaneeth's own `astro dev` (this repo) — left alone; this phase used 4322 only |
+| Disk | ~8 GB free (97% used) — full-page 390 shots taken at scale 1 to keep files small |
+| Secrets | none seen |
+| Live site | not touched |
+
+## Commits (phase-2-pages)
+| sha | message |
+|---|---|
+| f2f0f88 | docs: phase 2 plan and progress file |
+| 3bf5e27 | fix: no tap highlight; Book a visit goes to the clinics page first |
+| 312081d | feat: "Open now" line in India time, worked out in the browser |
+| ad8c145 | feat: data schema — verified flags, price objects, packages, unknown hours |
+| e9a6d37 | feat: clinics, doctors, dietitians, programmes and check from demo v16 (unverified) |
+| 8a76bcb | feat: docs/data-to-confirm.md written on every build |
+| c0fed95 | feat: go-live guard — a live build fails on unverified or missing facts |
+| 1d394af | feat: clinics list and one page per clinic |
+| af60c4a | feat: doctors and dietitians pages, profiles only with consent |
+| 796a151 | feat: programmes, pricing, metabolic check, what we treat, weight care |
+| bd842c7 | fix: sideways-scroll check could not fail on phones; chat row widened the page |
+| 39e70f0 | feat: home page from the demo's sections, in the demo's order |
+| 179b682 | test: tap-only walks, banned words, banned images, live clinic addresses |
+| b3a4071 | fix: say when the call line is answered (UX B16: 8 pm, Sunday) |
+| b6e3474 | chore: screenshot script shoots the Phase 2 pages and key screens |
+| 0e4a8cc | docs: phase 2 screenshots |
+| 3883c21 | fix: review findings — claims block go-live, one clinic name, online tagline |
+| (next) | docs: phase 2 report |
+
+No tag (the prompt asks for none before Jithin's OK).
+
+## Pages built (19 in dist/, all noindex)
+| Address | Title |
+|---|---|
+| `/` | SugarCARE Clinics — diabetes, BP and weight care in Kerala |
+| `/clinics.html` | Clinics |
+| `/online-consultation.html` | Online consultation |
+| `/calicut.html` `/kondotty.html` `/areekode.html` `/chemmad.html` `/tirur.html` `/edappal.html` `/punnayurkulam.html` `/padinjarangadi.html` | Diabetes clinic in {town} |
+| `/doctors.html` | Our doctors (coming-soon line: nobody has consent) |
+| `/dietitians.html` | Our dietitians (coming-soon line) |
+| `/programmes.html` | Programmes |
+| `/pricing.html` | Pricing |
+| `/metabolic-check.html` | Metabolic Health Check |
+| `/what-we-treat.html` | What we treat |
+| `/weight-care.html` | Weight care |
+| `/404.html` | (Phase 1) |
+
+Preview build only (`PREVIEW_ALL_PEOPLE=1` → `dist-preview/`, never live — the go-live guard refuses it):
+`/doctors/<slug>.html` × 10 and `/dietitians/<slug>.html` × 3, each with a red "Preview — not published (no consent
+yet)" bar and noindex.
+
+**URL map:** 11 of 14 live "keep" addresses built (Phase 1: 1 of 14). Every live clinic address is built, checked
+strictly. Not built yet: `/about.html`, `/our-team.html`, `/stories.html` (not in Phase 2 scope). Kanjirathani stays
+"keep-404" (card only).
+
+## Tests
+`npm test` (unit → build → Playwright both sizes → link check + noindex → gallery → people preview), after the
+review fixes (3883c21): **exit 0 in 3 min 36 s** on this laptop.
+
+| Check | Expected | Actual |
+|---|---|---|
+| Unit tests (node:test) | all pass | 101 / 101 |
+| Playwright, normal build, 390 + 1440 | all pass | 182 passed, 0 failed (71 skipped = dist-only checks run once, at 390) |
+| Gallery build | all pass | 36 passed |
+| People preview build (`npm run test:people`) | all pass | 14 passed |
+| Link check | 0 broken | 0 broken (16 pending pages listed in tests/pending-links.txt) |
+| noindex while not live | every page | 19 / 19 |
+| Walk 1 (tap only): Home → Book a visit → Clinics → Kondotty "Chat on WhatsApp" | wa.me/919292025379 "…visit at SugarCARE Kondotty." | ✅ 390 + 1440 |
+| Walk 2: Home → Clinics (nav) → Calicut → Call | tel:+917994884799 | ✅ 390 + 1440 |
+| Walk 3: Home → Programmes → Metabolic Health Check → Book | WhatsApp with check price | ✅ 390 + 1440 |
+| Walk 4: every non-pending header/footer link | 200 + one h1 | ✅ 9 / 9, both sizes |
+| Consent gate | no profile, card or name of anyone without consent in dist/ | ✅ |
+| Go-live guard | live build fails with a list | ✅ "go-live check FAILED — 87 problem(s)" (40 facts + 47 claims not approved), exit 1, no pages written |
+| Open now (pinned clock: weekday, Sunday, before opening, after closing; London visitor) + no-JS weekly hours | correct IST text; hours readable without JS | ✅ (gallery sample clinic — real clinics have no hours yet, so they say "Timings: call 799 4884 799", never "Closed") |
+| Image hashes | demo banner, both food photos, 3 demo doctor photos not in dist/ | ✅ |
+| Banned words (text, alt, meta, JSON-LD, file names) | none | ✅ |
+| JSON-LD | MedicalClinic real values only, no empty values, no ratings | ✅ |
+| Third-party requests | none on any page | ✅ (every page, both sizes) |
+| axe / 14 px / 44 px / sideways scroll | 0 serious-critical; every page both sizes | ✅ |
+| NAP | list card = clinic page = data entry | ✅ |
+| Prices only from data | no phone or ₹ typed in pages/components/copy | ✅ source scan |
+| Claims list not stale | every listed sentence still on a page | ✅ 47 / 47 |
+| "remission" only inside a listed claim | no other use on any page | ✅ |
+| Clinic name: h1 = MedicalClinic name | same on every clinic page | ✅ |
+| **Break 1** NAP: clinic page Call uses another number | NAP test fails | ✅ failed: expected `tel:+917994884799`, got `tel:+919292025379` |
+| **Break 2** consent: clinic page lists doctors without the consent filter | consent tests fail | ✅ failed: "areekode.html names Dr. Ameena O K" + "Doctor days" line missing. (First attempt put a card in a branch that never renders and the test stayed green — redone as the real mistake) |
+| **Break 3** "Results guaranteed." added to the programmes lead | banned-words test fails | ✅ failed on index.html and programmes.html |
+| **Break 4** `PUBLIC_SITE_LIVE=true` build (temp folder) | build fails | ✅ exit 1, "go-live check FAILED — 39 problem(s)" (40 after the call-hours fix) |
+
+| **Break 5** (review fix) claims not passed to the guard in astro.config.mjs | live-build test fails | ✅ failed: no "claims: not approved — "Remission and Early Management Programme"" line |
+
+All breaks were put back, suite green again.
+
+**Fresh clone** of `phase-2-pages` at `0e4a8cc` (before the review fixes) into a temp folder, `npm ci && npm test`: **exit 0 in 3 min 4 s**
+(309 packages; unit 99/99, Playwright 180 passed / 67 skipped, links 0 broken, noindex 19/19, gallery 36, people 12).
+
+## Demo differences (and why)
+1. Hero photo left out — demo banner has AI faces. Text hero with a marked slot for a real clinic photo.
+2. "Check your report free" button, report teaser — report-check switch OFF.
+3. "60,000+ patients in Kerala" trust line left out — patient count with no source.
+4. "Modern medicine, backed by evidence" box left out — its warning text uses "cure".
+5. Kerala plate section left out — demo food photos banned, colours outside the tokens.
+6. "Meet your care team" rail left out; doctors/dietitians pages show the coming-soon line — no consent yet.
+7. Why we started, In the news, blog strip, videos (home and Metabolic Health Check), backers — out of Phase 2 scope.
+8. Every GLP-1 link and box (incl. "Next step for some people" on the check page) — switch OFF.
+9. WhatsApp chats: doctor names → "your doctor", meal photo removed, Malayalam chat removed; note "Example chats
+   with made-up names." added.
+10. Weight care "Price: to add" left out (no price).
+11. Pricing: consultation fee line left out (blank in the demo); Metabolic Health Check line added so every price
+    is on one page.
+12. Profiles show a fact row only when it is filled (demo shows blank placeholders); Rakesh's videos and articles
+    list left out; dietitians get no Physician JSON-LD; Book buttons go to each clinic the person sees patients at.
+13. Online consultation lives at `/online-consultation.html` — `/online-consult.html` is the live terms page.
+14. Kanjirathani: card on the clinics list only (live page is 404).
+15. Doctors page: "Details come from our clinic system (DM Pro)" dropped (internal).
+16. Programmes, what we treat and weight care are the demo's home sections as pages, with links between them
+    ("See all prices", "See what we treat", "See the programmes").
+
+## UX pass (sugarcare-ux-checks) — son booking for his father, 390 + 1440
+- [3] All pages › call line — at 8 pm or Sunday "Call us to book" sent him to a line that may be closed (B16) →
+  **fixed**: "Call us to book — 9 am to 6:30 pm" from the demo, as an unverified fact in `src/data/site.ts`; guard
+  and to-confirm list cover it (b3a4071). WhatsApp is next to it on every page.
+- [3] Home at 390 › whole page 1087 px wide — chat row's screen-reader labels escaped the scroll row; the old
+  sideways check could not fail on phones → **fixed** (bd842c7), check now runs on every page.
+- [2] Clinic cards › timings line split the number from its words → **fixed** (number kept on one line).
+- [2] Metabolic Health Check at 390 › price box and Book come after the full test list (demo order), ~2½ screens
+  down; the price is in the lead line → not changed (keeps the demo order); suggest moving the box above the list on
+  phones — Jithin to decide.
+- [2] Home at 390 › 10 clinic cards before "What we treat" (~17,000 px page) → kept as the demo; option: show 3 and
+  "See all clinics".
+- [1] Profile at 390 › four stacked buttons when a doctor works at two clinics — fine, noted.
+- Passed: B1 (buttons name the clinic for screen readers: "Call to book at Kondotty"), B2 (every page ends with Book /
+  Call / WhatsApp, tested), B6 (no address → "Call … and our team will tell you how to reach the clinic"; no hours →
+  "Timings: call …"; no consent → coming-soon line), B12 (static pages, Back never loses anything), B24 (his real
+  questions — "can someone come home for the blood test", "can I book for my father", "what does it cost", "which
+  doctor on Thursday" — each has an FAQ answer, the pricing page, or a WhatsApp / call path), B26 (diff list above).
+- `Checked:` A walkthrough, B1, B2, B6, B12, B16 (8 pm, Sunday), B24, B26, C1–C10 sweep. Skipped: B25/B27 (no forms
+  or date pickers on the site), B7–B11, B13–B23, B28 (no records, roles or statuses).
+
+## Design critique + accessibility (screenshots, axe)
+- Hierarchy reads right: one h1, orange 2.5 px short rule at each section start, one strong purple button per
+  block, white-dominant; orange only in the rule and the logo (tested in built CSS).
+- Accessibility: axe 0 serious/critical on all 19 pages × 2 sizes; text ≥ 14 px and taps ≥ 44 px checked on every
+  page; skip link, focus ring 2 px purple, tap highlight off; chat row is a labelled, focusable region; WhatsApp and
+  directions buttons carry accessible names that contain their visible label. Not done: a real screen-reader run
+  (VoiceOver/NVDA) and 200 % zoom by hand.
+
+## New words (not in the demo)
+"Our doctors’ profiles are coming soon. Call 799 4884 799 to book with a doctor near you." (from the prompt) ·
+"Our dietitians’ profiles are coming soon. Call 799 4884 799 to book a diet consultation." · "Find your nearest
+clinic" as a button · "Choose your clinic" · "Not sure which clinic is nearest?" + "Call us or chat on WhatsApp. Tell
+us your town and our team books the visit for you." · "Book a visit in {town}" · "Book an online consultation" ·
+"Book at {town}" · "Timings: call …" · "Timings and doctor days: call …" · "Doctor days: call …" · "Call … and our team
+will tell you how to reach the clinic." · "See all opening hours" · "Open now until …" / "Opens at … today" / "Closed
+today. Opens …" · "Preview — not published (no consent yet)" · "See all prices" · "See what we treat" · "See the
+programmes" · "See the Metabolic Health Check" · "Book the Metabolic Health Check" · "Call to book the check" ·
+"Example chats with made-up names." · "Metabolic Health Check prices as on …".
+
+## Data to confirm (`docs/data-to-confirm.md`, rewritten on every build)
+- Clinics (10): names, addresses, map links, doctors seen there — unverified; **opening hours empty for all**;
+  Calicut and Tirur have no address; Kanjirathani own page = decide.
+- Doctors (10), dietitians (3): all consent **no**; qualifications only for Dr. Rakesh (MBBS, MD); registration
+  numbers, days, languages, photos empty.
+- Prices (4 programmes + Metabolic Health Check ₹1,799 / ₹3,999): unverified, "Most chosen" tag unverified.
+- Company facts: CIN, GSTIN, registered office, pharmacy drug licence, grievance officer empty; call-line hours
+  unverified.
+- Who can confirm: Google profile / DM Pro (addresses, hours, maps), DM Pro (people, doctor–clinic links), Jithin
+  (prices, names, consent, company facts).
+
+## Claims to review (`docs/claims-to-review.md`: Dr. Rakesh for health claims, Jithin for business terms)
+47 rows, each `approved: false` — **a live build fails until every row is approved**. 41 health claims, word for word from the demo, each with the pages it is on — outcome claims ("catches problems early,
+when they are easiest to manage", "Lipid tests and treatment to protect your heart", "What we aim for: more energy,
+better sleep…"), test explanations, weight-care lines, FAQ answers, the hero, and two flags: the programme name
+**"Remission and Early Management Programme"** (remission wording) and the **"Most chosen"** tag (needs numbers). 6 business terms for Jithin: "No contract. Cancel any month. Pay at the clinic.",
+"include applicable taxes", home sample pickup (2 lines), medicine delivery in Kerala, "Pay on delivery".
+
+## Independent review (read-only sub-agent that did not write the code)
+Clean: no invented facts (every value traced to a demo line), consent gate, guard coverage, banned words,
+images, JSON-LD, Open now in India time, brand / 14 px / 44 px, no third-party requests.
+
+| # | Finding | Sev | Done |
+|---|---|---|---|
+| 1 | "Remission" programme name on 3 pages, nothing stops it going live | Medium | **Fixed** — claims gate (below) + test: "remission" only inside a listed claim. Name kept until Dr. Rakesh / Jithin decide |
+| 2 | Guard ignored health claims and business terms | Medium | **Fixed** — `approved` flag per claim, live build fails on any unapproved one; 6 business terms added |
+| 3 | Clinic name differs: card "Calicut", h1 "SugarCARE Calicut", JSON-LD "Calicut" | Low–med | **Fixed** h1 = JSON-LD (one helper, tested). Card heading stays the demo's town name. Exact Google profile names → question 10 |
+| 4 | Online card dropped the demo tagline; a test asserted nothing | Low | **Fixed** — "Video consultation from anywhere" on the card; real assertion |
+| 5 | `astro build --mode staging` with `.env.staging` could skip the guard | Low | **Fixed** — config reads the same mode as Vite (`astroMode`, unit-tested) |
+| 6 | Consent test missed "Dr. Ajay" / first names | Low | **Fixed** — bare first names checked (0 hits today) |
+| 7a | Banned-image check is exact hash only (a resized banner would pass) | Low | Not changed — noted; only the logo is an image in dist/ today |
+| 7b | Preview build's sitemap listed the 13 profiles | Low | **Fixed** — filtered, tested |
+| 7c | `docs/data-to-confirm.md` rewritten on every build | Low | Not changed — by design; the content only changes with the data (no dates) |
+| 7d | all-pages list read from dist/ at load time | Low | Checked: not a bug — the fresh clone (no dist/) still ran all 38 page tests, so Playwright builds first |
+| 8a | A clinic's own phone would always show as 5-5 | Low | Not changed — no clinic has its own phone yet; fix when one arrives |
+| 8b | `.eyebrow` 12 px (Phase 1, gallery only) | Low | Not changed — not used in dist/; allowed for eyebrow labels by the design system |
+
+## Assumptions
+- Demo v16 facts are used as given and marked unverified; nothing outside the demo was added.
+- Unknown opening hours ≠ closed: pages say "Timings: call 799 4884 799".
+- Map links are Google Maps searches for "SugarCARE Clinics {town}", only where the demo gives an address.
+- Call-line hours "9 am to 6:30 pm" come from the demo hero line (unverified).
+- The online consultation is a "clinic" entry with no address, at `/online-consultation.html`.
+- Programmes are listed cheapest first (demo order); the hero "from ₹300" is the cheapest programme.
+- The people preview build is for local review only; nothing in it is published.
+
+## NOT done
+- No push, no merge, no tag (waiting for Jithin).
+- Pages still pending (legal pages, about, our story, contact, news, blog, sitemap, online-consult terms):
+  16 lines in `tests/pending-links.txt`.
+- Malayalam, GLP-1, report check, cookie settings — switches stay OFF, nothing built.
+- No real opening hours, no doctor consent, no clinic photo — so no "Open now" on real clinics and no doctor cards.
+- Real screen-reader test and 200 % zoom by hand; Lighthouse not re-run this phase.
+- Fresh-clone run was before the review fixes (3883c21); the full suite was re-run after them in this checkout.
+- `/security-review` skipped: no backend, no forms, no secrets, no user data.
+
+## Questions for Jithin
+1. Kanjirathani: card only (live page 404) — keep that, give it a page, or remove the card?
+2. Programme name "Remission and Early Management Programme" — keep (Dr. Rakesh to confirm) or rename?
+3. "Most chosen" tag on Diabetes Control — keep (with numbers behind it) or remove?
+4. Call-line hours 9 am – 6:30 pm, every day? (Sunday?)
+5. Opening hours per clinic and Calicut / Tirur addresses — who sends them (Google profile or DM Pro)?
+6. `/our-team.html` and `/stories.html` are live "keep" addresses — build them, or 301 to doctors / blog?
+7. Metabolic Health Check on phones: move the price box above the test list?
+8. Home on phones: all 10 clinic cards (as the demo), or 3 + "See all clinics"?
+9. Exact Google Business Profile name per clinic (for search): "SugarCARE Kondotty" or "SugarCARE Clinics Kondotty"?
+10. Who signs off the claims list rows (Dr. Rakesh: health; Jithin: business terms)?
+11. OK to push `phase-2-pages` and open it for review? (Not merged.)
