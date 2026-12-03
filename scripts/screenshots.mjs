@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Light-mode screenshots at 390 and 1440 → docs/shots/<build>/{390-light,1440-light,key}/
-// Usage:  INCLUDE_GALLERY=1 npm run build && INCLUDE_GALLERY=1 node scripts/screenshots.mjs phase-1
+// Usage:  npm run build && node scripts/screenshots.mjs phase-2
+//         PREVIEW_ALL_PEOPLE=1 npm run build && PREVIEW_ALL_PEOPLE=1 node scripts/screenshots.mjs phase-2
+//           (serves dist-preview/ and shoots ONLY key/doctor-profile-preview-390.png — never published)
 // With INCLUDE_GALLERY=1 it serves dist-gallery/ and also shoots the component gallery.
+// Full-page 390 shots use scale 1 (the home page is ~17,000 px tall); key shots use scale 2.
 // Starts and stops its own preview on port 4322 (STOPs if the port is busy).
 
 import { spawn } from 'node:child_process';
@@ -15,6 +18,7 @@ const PORT = 4322;
 const BASE = `http://localhost:${PORT}`;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const GALLERY = process.env.INCLUDE_GALLERY === '1';
+const PEOPLE_PREVIEW = process.env.PREVIEW_ALL_PEOPLE === '1';
 const build = process.argv[2];
 if (!build || !/^[a-z0-9-]+$/.test(build)) {
   console.error('usage: node scripts/screenshots.mjs <build-name>');
@@ -22,13 +26,33 @@ if (!build || !/^[a-z0-9-]+$/.test(build)) {
 }
 
 const SIZES = [
-  { dir: '390-light', tag: '390', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+  { dir: '390-light', tag: '390', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 },
   { dir: '1440-light', tag: '1440', viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 },
 ];
 const PAGES = [
-  { file: '01-home.png', url: '/', status: 200, what: 'Home page (placeholder) — header, footer, floating WhatsApp' },
-  { file: '02-404.png', url: '/this-page-does-not-exist.html', status: 404, what: '404 page (unknown address)' },
-  ...(GALLERY ? [{ file: '03-gallery.png', url: '/components.html', status: 200, what: 'Component gallery (sample data, built only with INCLUDE_GALLERY=1)' }] : []),
+  { file: '01-home.png', url: '/', status: 200, what: 'Home — demo sections in order' },
+  { file: '02-clinics.png', url: '/clinics.html', status: 200, what: 'Clinics list (Online first) — header Book a visit / nav Clinics' },
+  { file: '03-kondotty.png', url: '/kondotty.html', status: 200, what: 'A clinic with an address (Kondotty) — tap its name on Clinics' },
+  { file: '04-calicut.png', url: '/calicut.html', status: 200, what: 'A clinic with no address yet (Calicut): "call and our team will tell you how to reach"' },
+  { file: '05-online-consultation.png', url: '/online-consultation.html', status: 200, what: 'Online consultation page' },
+  { file: '06-doctors.png', url: '/doctors.html', status: 200, what: 'Our doctors — nobody has consent yet: coming-soon line' },
+  { file: '07-dietitians.png', url: '/dietitians.html', status: 200, what: 'Our dietitians — coming-soon line' },
+  { file: '08-programmes.png', url: '/programmes.html', status: 200, what: 'Programmes — nav Programmes' },
+  { file: '09-pricing.png', url: '/pricing.html', status: 200, what: 'Pricing — footer Pricing' },
+  { file: '10-metabolic-check.png', url: '/metabolic-check.html', status: 200, what: 'Metabolic Health Check — "See how it works" / footer' },
+  { file: '11-what-we-treat.png', url: '/what-we-treat.html', status: 200, what: 'What we treat — nav What we treat' },
+  { file: '12-weight-care.png', url: '/weight-care.html', status: 200, what: 'Weight care — nav Weight care' },
+  { file: '13-404.png', url: '/this-page-does-not-exist.html', status: 404, what: '404 page (unknown address)' },
+  ...(GALLERY ? [{ file: '14-gallery.png', url: '/components.html', status: 200, what: 'Component gallery (sample data, built only with INCLUDE_GALLERY=1)' }] : []),
+];
+/** key screens (scale 2): [file, url, size tag, what]; 'top' = first screen only */
+const KEY = [
+  ['home-top-390.png', '/', '390', 'home, first screen'],
+  ['home-top-1440.png', '/', '1440', 'home, first screen'],
+  ['clinics-390.png', '/clinics.html', '390', 'clinics list, first screen'],
+  ['clinic-kondotty-390.png', '/kondotty.html', '390', 'one clinic page, first screen'],
+  ['clinic-kondotty-1440.png', '/kondotty.html', '1440', 'one clinic page, first screen'],
+  ['metabolic-check-390.png', '/metabolic-check.html', '390', 'Metabolic Health Check, first screen'],
 ];
 
 const portInUse = (port) =>
@@ -54,9 +78,22 @@ try {
   browser = await chromium.launch();
   const keyDir = path.join(ROOT, 'docs/shots', build, 'key');
   await mkdir(keyDir, { recursive: true });
-  const keySteps = [`Key screens: ${build}, light mode, Chromium (Playwright).`, ''];
+  const keySteps = [`Key screens: ${build}, light mode, Chromium (Playwright), scale 2.`, ''];
 
-  for (const size of SIZES) {
+  if (PEOPLE_PREVIEW) {
+    // local review build only: one doctor profile with its red "Preview — not published" bar
+    const ctx = await browser.newContext({ ...SIZES[0], deviceScaleFactor: 2, colorScheme: 'light' });
+    const page = await ctx.newPage();
+    const res = await page.goto(`${BASE}/doctors/rakesh-kr.html`);
+    if (res?.status() !== 200) throw new Error(`profile preview answered ${res?.status()}`);
+    await page.waitForLoadState('networkidle');
+    await page.screenshot({ path: path.join(keyDir, 'doctor-profile-preview-390.png'), fullPage: true });
+    console.log('key/doctor-profile-preview-390.png');
+    await ctx.close();
+    process.exitCode = 0;
+  }
+
+  for (const size of PEOPLE_PREVIEW ? [] : SIZES) {
     const outDir = path.join(ROOT, 'docs/shots', build, size.dir);
     await mkdir(outDir, { recursive: true });
     const ctx = await browser.newContext({ ...size, colorScheme: 'light' });
@@ -67,26 +104,36 @@ try {
       if (res?.status() !== s.status) throw new Error(`${s.url} answered ${res?.status()}, expected ${s.status}`);
       await page.waitForLoadState('networkidle');
       await page.screenshot({ path: path.join(outDir, s.file), fullPage: true });
-      steps.push(`${n + 1}. Open ${s.url} (typed URL: the pages linked from the header are not built until Phase 2) → HTTP ${res?.status()} → ${s.file}: ${s.what}`);
+      steps.push(`${n + 1}. Open ${s.url} → HTTP ${res?.status()} → ${s.file}: ${s.what}`);
       console.log(`${size.dir}/${s.file}  ${s.url}  HTTP ${res?.status()}`);
     }
+    steps.push('', 'Each page is also reached by TAPPING only (first page the only typed URL) in tests/walks.spec.ts.');
     await writeFile(path.join(outDir, 'steps.txt'), steps.join('\n') + '\n');
 
-    // key screens
-    await page.goto(`${BASE}/`);
-    await page.waitForLoadState('networkidle');
-    await page.locator('header.site-header').screenshot({ path: path.join(keyDir, `header-${size.tag}.png`) });
+    const keyCtx = await browser.newContext({ ...size, deviceScaleFactor: 2, colorScheme: 'light' });
+    const keyPage = await keyCtx.newPage();
+    // key screens (scale 2): header, footer (re-take), phone menu
+    await keyPage.goto(`${BASE}/`);
+    await keyPage.waitForLoadState('networkidle');
+    await keyPage.locator('header.site-header').screenshot({ path: path.join(keyDir, `header-${size.tag}.png`) });
     keySteps.push(`header-${size.tag}.png — open / at ${size.viewport.width} px, header bar only`);
-    await page.locator('footer.site-footer').screenshot({ path: path.join(keyDir, `footer-${size.tag}.png`) });
+    await keyPage.locator('footer.site-footer').screenshot({ path: path.join(keyDir, `footer-${size.tag}.png`) });
     keySteps.push(`footer-${size.tag}.png — same page, footer only (the floating WhatsApp button is fixed, so it can show over the footer as on a real phone)`);
     if (size.isMobile) {
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await page.locator('button.menu-btn').tap();
-      await page.locator('#menu-panel').waitFor({ state: 'visible' });
-      await page.screenshot({ path: path.join(keyDir, 'menu-open-390.png') });
+      await keyPage.evaluate(() => window.scrollTo(0, 0));
+      await keyPage.locator('button.menu-btn').tap();
+      await keyPage.locator('#menu-panel').waitFor({ state: 'visible' });
+      await keyPage.screenshot({ path: path.join(keyDir, 'menu-open-390.png') });
       keySteps.push('menu-open-390.png — open / at 390 px, TAP the menu button (top right)');
-      await page.keyboard.press('Escape');
+      await keyPage.keyboard.press('Escape');
     }
+    for (const [file, url, tag, what] of KEY.filter((k) => k[2] === size.tag)) {
+      await keyPage.goto(BASE + url);
+      await keyPage.waitForLoadState('networkidle');
+      await keyPage.screenshot({ path: path.join(keyDir, file) });
+      keySteps.push(`${file} — open ${url} at ${size.viewport.width} px: ${what}`);
+    }
+    await keyCtx.close();
     if (GALLERY && !size.isMobile) {
       await page.goto(`${BASE}/components.html`);
       await page.waitForLoadState('networkidle');
@@ -95,7 +142,7 @@ try {
     }
     await ctx.close();
   }
-  await writeFile(path.join(keyDir, 'steps.txt'), keySteps.join('\n') + '\n');
+  if (!PEOPLE_PREVIEW) await writeFile(path.join(keyDir, 'steps.txt'), keySteps.join('\n') + '\n');
 } finally {
   await browser?.close();
   preview.kill('SIGTERM');
