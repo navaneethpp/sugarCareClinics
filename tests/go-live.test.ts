@@ -9,7 +9,7 @@ import { loadDir, validateData } from '../src/lib/schemas.ts';
 import { goLiveProblems } from '../src/lib/go-live.ts';
 
 const fixture = () => structuredClone(validateData(loadDir(path.join(import.meta.dirname, 'fixtures/valid'))).data);
-const fullSite = { cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievanceOfficer: 'X' };
+const fullSite = { cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievanceOfficer: 'X', callHours: { text: '9 am to 5 pm', verified: true } };
 
 /** everything verified and filled */
 function allGood() {
@@ -67,4 +67,10 @@ test('people: only consented (shown) people count; they need verification, quali
 
 test('PREVIEW_ALL_PEOPLE is never allowed in a live build', () => {
   assert.match(goLiveProblems(allGood(), fullSite, { previewAllPeople: true }).join('\n'), /PREVIEW_ALL_PEOPLE/);
+});
+
+test('call-line hours: shown on the site, so they must be verified (or left empty → not shown, no problem)', () => {
+  const d = allGood();
+  assert.match(goLiveProblems(d, { ...fullSite, callHours: { text: '9 am to 5 pm', verified: false } }).join('\n'), /site: call-line hours not verified/);
+  assert.deepEqual(goLiveProblems(d, { ...fullSite, callHours: { text: '', verified: false } }), []);
 });

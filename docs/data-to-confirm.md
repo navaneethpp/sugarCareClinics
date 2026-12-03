@@ -36,7 +36,7 @@ A live build (`PUBLIC_SITE_LIVE=true`) fails until every shown fact is verified 
 | Price: Diabetes Control Programme | 3 | 0 |
 | Price: Complication Protection Programme | 2 | 0 |
 | Price: Metabolic Health Check | 3 | 0 |
-| Company facts | 0 | 5 |
+| Company facts | 1 | 5 |
 
 ## Details
 
@@ -391,3 +391,4 @@ A live build (`PUBLIC_SITE_LIVE=true`) fails until every shown fact is verified 
 | Registered office | — | empty | Jithin |
 | Pharmacy drug licence | — | empty | Jithin |
 | Grievance officer | — | empty | Jithin |
+| Call-line hours | 9 am to 6:30 pm | unverified | Jithin |

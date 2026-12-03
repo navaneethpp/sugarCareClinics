@@ -14,7 +14,7 @@ import WeightBlock from '../components/WeightBlock.astro';
 import ProgrammeCards from '../components/ProgrammeCards.astro';
 import Faq from '../components/Faq.astro';
 import BookEnd from '../components/BookEnd.astro';
-import { site } from '../data/site';
+import { site, callUsToBook } from '../data/site';
 import { hero, clinicsIntro, treat, check, care, chats, tests, plans } from '../data/copy';
 import { faqs } from '../data/faq';
 import { formatPhone, telHref } from '../lib/format';
@@ -41,7 +41,7 @@ const doctorsAt = (slugs: string[]) => doctors.filter((d) => slugs.includes(d.sl
       <div class="cta-row">
         <a class="btn btn-primary" href="/clinics.html">Book a visit</a>
       </div>
-      <a class="callline" href={telHref(site.call.digits)}><Icon name="phone" size={24} /><span>{callText}<small>Call us to book</small></span></a>
+      <a class="callline" href={telHref(site.call.digits)}><Icon name="phone" size={24} /><span>{callText}<small>{callUsToBook}</small></span></a>
       <ul class="trust" role="list">
         <li><Icon name="users" size={20} />Doctor-led</li>
         <li><Icon name="shield-check" size={20} />Evidence-based modern medicine</li>

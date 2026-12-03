@@ -42,3 +42,9 @@ test('the summary counts unverified and empty facts per entry', () => {
 test('same data → same output (no dates or times in the file)', () => {
   assert.equal(toConfirmMarkdown(data), toConfirmMarkdown(structuredClone(data)));
 });
+
+test('company facts: unverified call-line hours get a row (who: Jithin)', async () => {
+  const { siteRows } = await import('../scripts/to-confirm.mjs');
+  const rows = siteRows({ cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievanceOfficer: 'X', callHours: { text: '9 am to 5 pm', verified: false } });
+  assert.deepEqual(rows.map((r) => [r.field, r.value, r.status, r.who]), [['Call-line hours', '9 am to 5 pm', 'unverified', 'Jithin']]);
+});

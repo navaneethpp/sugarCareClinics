@@ -17,6 +17,7 @@ interface CompanyFacts {
   registeredOffice: string;
   pharmacyLicence: string;
   grievanceOfficer: string;
+  callHours: { text: string; verified: boolean };
 }
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -58,7 +59,8 @@ export function goLiveProblems(data: GoLiveData, site: CompanyFacts, opts: { pre
   }
   for (const n of data.news) if (!n.verified) out.push(`news/${n.slug}: not verified`);
 
-  const company: [keyof CompanyFacts, string][] = [['cin', 'CIN'], ['gstin', 'GSTIN'], ['registeredOffice', 'registered office'], ['pharmacyLicence', 'pharmacy drug licence'], ['grievanceOfficer', 'grievance officer']];
+  const company: [Exclude<keyof CompanyFacts, 'callHours'>, string][] = [['cin', 'CIN'], ['gstin', 'GSTIN'], ['registeredOffice', 'registered office'], ['pharmacyLicence', 'pharmacy drug licence'], ['grievanceOfficer', 'grievance officer']];
   for (const [k, label] of company) if (!site[k]) out.push(`site: ${label} is empty`);
+  if (site.callHours.text && !site.callHours.verified) out.push('site: call-line hours not verified');
   return out;
 }

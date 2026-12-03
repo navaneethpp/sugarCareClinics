@@ -74,7 +74,10 @@ export function toConfirmRows(data) {
 /** Company facts (src/data/site.ts) that are still empty. */
 export function siteRows(site) {
   const fields = [['cin', 'CIN'], ['gstin', 'GSTIN'], ['registeredOffice', 'Registered office'], ['pharmacyLicence', 'Pharmacy drug licence'], ['grievanceOfficer', 'Grievance officer']];
-  return fields.filter(([k]) => !site?.[k]).map(([, label]) => ({ section: 'Company facts (src/data/site.ts)', field: label, value: '—', status: 'empty', who: WHO.jithin }));
+  const section = 'Company facts (src/data/site.ts)';
+  const rows = fields.filter(([k]) => !site?.[k]).map(([, label]) => ({ section, field: label, value: '—', status: 'empty', who: WHO.jithin }));
+  if (site?.callHours?.text && !site.callHours.verified) rows.push({ section, field: 'Call-line hours', value: site.callHours.text, status: 'unverified', who: WHO.jithin });
+  return rows;
 }
 
 export function toConfirmMarkdown(data, site) {

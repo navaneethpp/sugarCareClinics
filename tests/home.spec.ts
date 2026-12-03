@@ -61,3 +61,10 @@ test('axe 0 serious/critical; text ≥14px; taps ≥44px', async ({ page }) => {
   expect(await seriousAxe(page)).toEqual([]);
   expect(await tooSmall(page)).toEqual([]);
 });
+
+test('call line says when it is answered (B16: 8 pm / Sunday), hours from src/data/site.ts', async ({ page }) => {
+  const { site } = await import('../src/data/site');
+  const note = site.callHours.text ? `Call us to book — ${site.callHours.text}` : 'Call us to book';
+  await expect(page.locator('.hero .callline small')).toHaveText(note);
+  await expect(page.locator('.book-end .callline small')).toHaveText(note);
+});

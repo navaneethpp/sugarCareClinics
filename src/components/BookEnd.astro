@@ -2,7 +2,7 @@
 // Last section of a page (B2: the next step is on the same screen): Book a visit · WhatsApp · Call.
 // Default Book a visit → clinics page. On a clinic page, pass that clinic's WhatsApp link and label.
 import Icon from './Icon.astro';
-import { site } from '../data/site';
+import { site, callUsToBook } from '../data/site';
 import { clinicsIntro } from '../data/copy';
 import { formatPhone, telHref } from '../lib/format';
 interface Props {
@@ -17,7 +17,7 @@ const {
   lead = clinicsIntro.lead,
   primary = { label: 'Choose your clinic', href: '/clinics.html' },
   secondary,
-  callNote = 'Call us to book',
+  callNote = callUsToBook,
 } = Astro.props;
 const callText = formatPhone(site.call.digits, site.call.groups);
 const ext = (h: string) => /^https?:/.test(h);
