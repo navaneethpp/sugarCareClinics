@@ -1,0 +1,47 @@
+---
+// Tile grid (demo .tiles / .tile): icon in a lavender square, h3, text, optional fine print.
+// A tile with href is one link. `two` = two columns on wide screens (demo .tiles.two = 4 across from 900px).
+import Icon from './Icon.astro';
+import type { Tile } from '../data/copy';
+interface Props { items: Tile[]; wide?: boolean; level?: 'h2' | 'h3' }
+const { items, wide = false, level = 'h3' } = Astro.props;
+const H = level;
+---
+<ul class:list={['tiles', wide && 'tiles-wide']} role="list">
+  {items.map((t) => (
+    <li>
+      {t.href ? (
+        <a class="tile tile-link" href={t.href}>
+          <span class="tile-ic"><Icon name={t.icon} size={24} /></span>
+          <H class="tile-h">{t.title}<Icon name="chevron-right" size={18} class="tile-go" /></H>
+          <p>{t.text}</p>
+          {t.fine && <p class="fine">{t.fine}</p>}
+        </a>
+      ) : (
+        <div class="tile">
+          <span class="tile-ic"><Icon name={t.icon} size={24} /></span>
+          <H class="tile-h">{t.title}</H>
+          <p>{t.text}</p>
+          {t.fine && <p class="fine">{t.fine}</p>}
+        </div>
+      )}
+    </li>
+  ))}
+</ul>
+<style is:global>
+  .tiles { display: grid; gap: 14px; grid-template-columns: 1fr; margin: 28px 0 0; padding: 0; list-style: none; }
+  @media (min-width: 600px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 900px) { .tiles-wide { grid-template-columns: repeat(4, 1fr); } }
+  .tile {
+    display: block; height: 100%;
+    padding: 22px; border: 1px solid var(--sc-border); border-radius: var(--r-xl);
+    background: var(--surface-2); color: var(--sc-ink); text-decoration: none;
+  }
+  .tile p { margin: 0 0 6px; color: var(--sc-muted); font-size: 16px; }
+  .tile p.fine { color: var(--sc-faint); font-size: 14px; }
+  .tile .tile-ic { margin-bottom: 14px; }
+  .tile-h { display: flex; align-items: center; gap: 4px; margin: 0 0 6px; font-size: 19px; }
+  .tile-go { color: var(--brand-fg); }
+  .tile-link:hover { border-color: var(--brand-fg); }
+  .tile-link:hover .tile-h { text-decoration: underline; }
+</style>

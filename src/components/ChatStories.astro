@@ -1,0 +1,47 @@
+---
+// Example WhatsApp chats (demo #home-how): a row of phone-sized cards that scrolls sideways.
+// Static HTML (no script): the row is a focusable region, so arrow keys scroll it.
+import { chats } from '../data/copy';
+interface Props { level?: 'h2' | 'h3' }
+const { level = 'h3' } = Astro.props;
+const H = level;
+---
+<div class="chats" tabindex="0" role="region" aria-label="Example chats — scroll sideways for more">
+  {chats.list.map((c) => (
+    <figure class="chat">
+      <div class="chat-bar"><span class="chat-dot" aria-hidden="true">SC</span><div><H class="chat-who">{c.who}</H><small>SugarCARE Clinics</small></div></div>
+      <div class="chat-body">
+        {c.msgs.map((m) =>
+          m.btns ? (
+            <p class="chat-btns">{m.btns.map((b) => <span>{b}</span>)}</p>
+          ) : (
+            <p class:list={['msg', m.me && 'msg-me']}>
+              <span class="sr-only">{m.me ? 'Patient: ' : 'SugarCARE: '}</span>
+              {m.doc ? <span class="msg-doc">{m.doc}</span> : m.t}
+              {m.time && <time>{m.time}</time>}
+            </p>
+          ),
+        )}
+      </div>
+      <figcaption>{c.cap}</figcaption>
+    </figure>
+  ))}
+</div>
+<p class="fine chats-note">{chats.fine}</p>
+<style is:global>
+  .chats { display: flex; gap: 16px; margin-top: 28px; padding: 4px 4px 12px; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: var(--r-xl); }
+  .chat { flex: 0 0 min(300px, 82%); margin: 0; scroll-snap-align: start; display: flex; flex-direction: column; }
+  .chat-bar { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--sc-purple); color: var(--on-fill); }
+  .chat-bar small { display: block; font-size: 14px; opacity: 0.9; }
+  .chat-who { margin: 0; color: var(--on-fill); font-size: 15px; font-weight: 700; }
+  .chat-dot { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--surface-2); color: var(--brand-fg); font-weight: 800; font-size: 14px; flex: none; }
+  .chat-body { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 14px; min-height: 280px; border: 1px solid var(--sc-border); border-top: 0; border-radius: 0 0 var(--r-xl) var(--r-xl); background: var(--surface-1); }
+  .msg { align-self: flex-start; max-width: 85%; margin: 0; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: var(--surface-2); border: 1px solid var(--sc-border); font-size: 15px; line-height: 1.45; }
+  .msg-me { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--tint-brand); border-color: var(--edge-brand); }
+  .msg time { display: block; margin-top: 2px; text-align: right; color: var(--sc-faint); font-size: 14px; }
+  .msg-doc { font-weight: 700; }
+  .chat-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+  .chat-btns span { padding: 6px 12px; border: 1px solid var(--edge-brand); border-radius: var(--r-pill); color: var(--brand-fg); font-size: 14px; font-weight: 700; background: var(--surface-2); }
+  .chat figcaption { margin-top: 10px; font-weight: 700; font-size: 16px; }
+  .chats-note { margin: 8px 0 0; }
+</style>

@@ -7,7 +7,7 @@ import Icon from './Icon.astro';
 import { site, waText } from '../data/site';
 import { formatPhone, telHref, waHref } from '../lib/format';
 import { formatSlots, type Day, type Week } from '../lib/hours';
-import { openStatus } from '../lib/open-now';
+import OpenNow from './OpenNow.astro';
 
 interface Props {
   clinic: {
@@ -37,7 +37,6 @@ const wa = waHref(site.whatsapp.digits, online ? waText.bookOnline : waText.book
 const shown = doctors.filter((d) => d.consent);
 const DAY_NAMES: [Day, string][] = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']];
 const hasAnyHours = DAY_NAMES.some(([d]) => (clinic.hours?.[d] ?? []).length > 0);
-const fixed = now ? openStatus(clinic.hours, new Date(now)) : null;
 ---
 <article class:list={['clinic-card', online && 'clinic-card-online']} id={`clinic-${clinic.slug}`}>
   <H class="cc-name">
@@ -49,13 +48,9 @@ const fixed = now ? openStatus(clinic.hours, new Date(now)) : null;
   </H>
   {clinic.address && <p class="cc-addr">{clinic.address}</p>}
   {hasAnyHours ? (
-    now ? (
-      <p class="cc-today"><Icon name="clock" /><span>{fixed}</span></p>
-    ) : (
-      <p class="cc-today" data-week={JSON.stringify(clinic.hours)} hidden><Icon name="clock" /><span></span></p>
-    )
+    <OpenNow hours={clinic.hours} now={now} />
   ) : (
-    <p class="cc-timings"><Icon name="clock" />{shown.length ? 'Timings' : 'Timings and doctor days'}: call {callText}</p>
+    <p class="cc-timings"><Icon name="clock" />{shown.length ? 'Timings' : 'Timings and doctor days'}: call <span class="nowrap">{callText}</span></p>
   )}
   {hasAnyHours && (
     <details class="cc-week">
@@ -81,17 +76,7 @@ const fixed = now ? openStatus(clinic.hours, new Date(now)) : null;
   </div>
 </article>
 
-<script>
-  // "Open now" in India time, from the visitor's clock (the page is built once).
-  import { openStatus } from '../lib/open-now';
-  document.querySelectorAll<HTMLElement>('.cc-today[data-week]').forEach((el) => {
-    const line = openStatus(JSON.parse(el.dataset.week || '{}'), new Date());
-    const span = el.querySelector('span');
-    if (!line || !span) return;
-    span.textContent = line;
-    el.hidden = false;
-  });
-</script>
+
 
 <style is:global>
   .clinic-card {
@@ -109,9 +94,6 @@ const fixed = now ? openStatus(clinic.hours, new Date(now)) : null;
   .cc-name a:hover { text-decoration: underline; }
   .cc-name .ico { color: var(--brand-fg); }
   .cc-addr { margin: 0; color: var(--sc-muted); font-size: 15px; }
-  .cc-today { display: flex; gap: 8px; align-items: center; margin: 2px 0 0; font-size: 15px; font-weight: 700; }
-  .cc-today .ico { width: 18px; height: 18px; color: var(--brand-fg); }
-  .cc-today[hidden] { display: none; }
   .cc-timings { display: flex; gap: 8px; align-items: center; margin: 2px 0 0; font-size: 15px; color: var(--sc-muted); }
   .cc-timings .ico { width: 18px; height: 18px; color: var(--brand-fg); }
   .cc-week summary {

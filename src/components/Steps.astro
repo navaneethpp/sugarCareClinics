@@ -1,0 +1,26 @@
+---
+// Numbered timeline (demo ol.tl): step number, h3, text.
+interface Props { steps: { title: string; text: string }[]; level?: 'h2' | 'h3' }
+const { steps, level = 'h3' } = Astro.props;
+const H = level;
+---
+<ol class="steps">
+  {steps.map((s) => (
+    <li><H>{s.title}</H><p>{s.text}</p></li>
+  ))}
+</ol>
+<style is:global>
+  .steps { counter-reset: step; display: grid; gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }
+  @media (min-width: 900px) { .steps { grid-template-columns: repeat(4, 1fr); } }
+  .steps li {
+    counter-increment: step; position: relative;
+    padding: 22px; border: 1px solid var(--sc-border); border-radius: var(--r-xl); background: var(--surface-2);
+  }
+  .steps li::before {
+    content: counter(step); display: inline-grid; place-items: center;
+    width: 36px; height: 36px; margin-bottom: 12px; border-radius: 50%;
+    background: var(--sc-purple); color: var(--on-fill); font-weight: 800; font-size: 16px;
+  }
+  .steps h3 { margin: 0 0 6px; font-size: 19px; }
+  .steps p { margin: 0; color: var(--sc-muted); font-size: 16px; }
+</style>

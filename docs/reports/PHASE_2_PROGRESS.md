@@ -4,10 +4,10 @@ Branch `phase-2-pages` from main `ccc99d0`. Plan: `docs/reports/PHASE_2_PLAN.md`
 
 | Task | Status | Commit |
 |---|---|---|
-| 0 Plan + progress | done | (this commit) |
-| 2.0 Carry-overs | todo | |
-| 2.1 Data, to-confirm, go-live guard | todo | |
-| 2.2 Clinics | todo | |
+| 0 Plan + progress | done | f2f0f88 |
+| 2.0 Carry-overs | done | 3bf5e27, 312081d |
+| 2.1 Data, to-confirm, go-live guard | done | ad8c145, e9a6d37, 8a76bcb, c0fed95 |
+| 2.2 Clinics | done | (this commit: clinics list, 9 clinic pages, shared components) |
 | 2.3 Doctors + dietitians | todo | |
 | 2.4 Programmes, check, treat, weight | todo | |
 | 2.5 Home | todo | |

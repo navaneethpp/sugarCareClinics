@@ -1,0 +1,36 @@
+---
+// /clinics.html — every clinic from src/content/clinics in the demo's order (Online first).
+// "Book a visit" in the header lands here: the family picks a clinic, and its WhatsApp message names the town.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ClinicCard from '../components/ClinicCard.astro';
+import BookEnd from '../components/BookEnd.astro';
+import { site } from '../data/site';
+import { clinicsIntro } from '../data/copy';
+import { breadcrumbList } from '../lib/jsonld';
+import { waHref } from '../lib/format';
+import { getClinics, getDoctors } from '../lib/content';
+
+const clinics = await getClinics();
+const doctors = await getDoctors();
+const doctorsAt = (slugs: string[]) => doctors.filter((d) => slugs.includes(d.slug));
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Clinics', path: '/clinics.html' }];
+---
+<BaseLayout
+  title="Clinics"
+  description="SugarCARE clinics in Kerala and online consultation: where each clinic is, how to book by call or WhatsApp, and directions."
+  jsonLd={[breadcrumbList(crumbs, site)]}
+>
+  <section class="blk">
+    <div class="wrap">
+      <Breadcrumbs items={crumbs} />
+      <hr class="sc-rule-short" />
+      <h1 class="page-h1">{clinicsIntro.title}</h1>
+      <p class="muted big">{clinicsIntro.lead}</p>
+      <ul class="clinic-grid" role="list">
+        {clinics.map((c) => <li><ClinicCard clinic={c} doctors={doctorsAt(c.doctors)} headingLevel="h2" /></li>)}
+      </ul>
+    </div>
+  </section>
+  <BookEnd title="Not sure which clinic is nearest?" lead="Call us or chat on WhatsApp. Tell us your town and our team books the visit for you." primary={{ label: 'Chat on WhatsApp', href: waHref(site.whatsapp.digits), icon: 'whatsapp' }} callNote="Call us to book" />
+</BaseLayout>

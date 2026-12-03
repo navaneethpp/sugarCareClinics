@@ -1,0 +1,44 @@
+---
+// Weight care block (demo #home-weight): heading + lead + actions on one side, the five points on the other.
+// GLP-1 link stays out (flag OFF); the demo's "Price: to add" stays out (no price yet).
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { weight } from '../data/copy';
+import { formatPhone, telHref, waHref } from '../lib/format';
+interface Props { level?: 'h1' | 'h2' }
+const { level = 'h2' } = Astro.props;
+const H = level;
+const sub = level === 'h1' ? 'h2' : 'h3';
+const S = sub;
+const callText = formatPhone(site.call.digits, site.call.groups);
+---
+<div class="wl">
+  <div>
+    <hr class="sc-rule-short" />
+    <H>{weight.title}</H>
+    <p class="muted big">{weight.lead}</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href={waHref(site.whatsapp.digits, weight.waText)} rel="noopener"><Icon name="whatsapp" />Book a weight check</a>
+      <a class="btn btn-secondary" href="/metabolic-check.html">Start with the metabolic check</a>
+    </div>
+    <a class="callline" href={telHref(site.call.digits)}><Icon name="phone" size={24} /><span>{callText}<small>Call to book a weight check</small></span></a>
+    <p class="fine wl-fine">{weight.fine}</p>
+  </div>
+  <ul class="pts" role="list">
+    {weight.points.map((p) => (
+      <li><span class="tile-ic"><Icon name={p.icon} size={24} /></span><div><S class="pts-h">{p.title}</S><p>{p.text}</p></div></li>
+    ))}
+  </ul>
+</div>
+<style is:global>
+  .wl { display: grid; gap: 28px; }
+  @media (min-width: 900px) { .wl { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .wl .cta-row { display: grid; gap: 10px; margin-top: 22px; }
+  @media (min-width: 600px) { .wl .cta-row { display: flex; flex-wrap: wrap; } }
+  .wl-fine { margin-top: 16px; }
+  .pts { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .pts li { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border: 1px solid var(--sc-border); border-radius: var(--r-xl); background: var(--surface-2); }
+  .pts .tile-ic { margin: 0; flex: none; }
+  .pts-h { margin: 0 0 2px; font-size: 18px; }
+  .pts p { margin: 0; color: var(--sc-muted); font-size: 16px; }
+</style>

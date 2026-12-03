@@ -1,0 +1,158 @@
+---
+// One page per clinic at its live address (/calicut.html …) + /online-consultation.html.
+// Name, address, phone and hours come from the clinic's ONE entry in src/content/clinics, the same entry the
+// clinics list uses — so list and page can never differ (tested). Doctors: only those with consent are named.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import OpenNow from '../components/OpenNow.astro';
+import Tiles from '../components/Tiles.astro';
+import Steps from '../components/Steps.astro';
+import CheckBox from '../components/CheckBox.astro';
+import Faq from '../components/Faq.astro';
+import BookEnd from '../components/BookEnd.astro';
+import { site, waText } from '../data/site';
+import { tests, check, care, clinicsIntro } from '../data/copy';
+import { faqs } from '../data/faq';
+import { formatPhone, telHref, waHref } from '../lib/format';
+import { formatSlots } from '../lib/hours';
+import { breadcrumbList, faqPage, medicalClinic } from '../lib/jsonld';
+import { getClinics, getDoctors, getPackage } from '../lib/content';
+import type { Clinic } from '../lib/schemas';
+import type { Day } from '../lib/hours';
+
+export async function getStaticPaths() {
+  return (await getClinics()).filter((c) => c.ownPage).map((clinic) => ({ params: { clinic: clinic.slug }, props: { clinic } }));
+}
+const { clinic } = Astro.props as { clinic: Clinic };
+const online = clinic.type === 'online';
+const doctors = (await getDoctors()).filter((d) => clinic.doctors.includes(d.slug) && d.consent);
+const pkg = await getPackage('metabolic-health-check');
+const phoneDigits = clinic.phone || site.call.digits;
+const callText = formatPhone(phoneDigits, clinic.phone ? [5, 5] : site.call.groups);
+const bookingCall = formatPhone(site.call.digits, site.call.groups);
+const wa = waHref(site.whatsapp.digits, online ? waText.bookOnline : waText.bookVisitAt(clinic.town));
+const h1 = online ? clinic.name : `SugarCARE ${clinic.town}`;
+const DAYS: [Day, string][] = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']];
+const hasHours = DAYS.some(([d]) => (clinic.hours?.[d] ?? []).length > 0);
+const f = faqs({ check: pkg.price.rupees });
+const questions = [f.parents, f.homeSample, f.medicines, f.treatOnly, f.checkWhat];
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Clinics', path: '/clinics.html' }, { name: clinic.name, path: `/${clinic.slug}.html` }];
+const title = online ? 'Online consultation' : `Diabetes clinic in ${clinic.town}`;
+const description = online
+  ? `Online consultation with a SugarCARE doctor by video, from anywhere. Call ${bookingCall} or chat on WhatsApp to book.`
+  : `SugarCARE ${clinic.town}: doctor-led care for diabetes, BP, cholesterol and weight close to home. Call ${bookingCall} or chat on WhatsApp to book a visit.`;
+---
+<BaseLayout title={title} description={description} jsonLd={[medicalClinic(clinic, site), breadcrumbList(crumbs, site), faqPage(questions)]}>
+  <section class="blk clinic-page" data-clinic={clinic.slug}>
+    <div class="wrap">
+      <Breadcrumbs items={crumbs} />
+      <hr class="sc-rule-short" />
+      <h1 class="page-h1 cp-name">{h1}</h1>
+      <p class="muted big">{online ? `${clinic.tagline}. ${f.parents.a.replace(/^Yes\. /, '')}` : clinicsIntro.lead}</p>
+
+      <div class="cta-row cp-acts">
+        <a class="btn btn-primary cp-call" href={telHref(phoneDigits)}><Icon name="phone" />Call {callText}</a>
+        <a class="btn btn-secondary cp-wa" href={wa} rel="noopener"><Icon name="whatsapp" />Chat on WhatsApp</a>
+        {!online && clinic.mapsUrl && (
+          <a class="btn btn-secondary cp-maps" href={clinic.mapsUrl} target="_blank" rel="noopener"><Icon name="directions" />Get directions<span class="sr-only"> (opens in a new tab)</span></a>
+        )}
+      </div>
+
+      <ul class="cp-facts" role="list">
+        {!online && (
+          <li>
+            <Icon name="pin" size={24} />
+            <div><h2 class="cp-k">Address</h2>
+              {clinic.address
+                ? <p class="cp-addr">{clinic.address}, {clinic.town}</p>
+                : <p class="cp-addr">Call <span class="nowrap">{bookingCall}</span> and our team will tell you how to reach the clinic.</p>}
+            </div>
+          </li>
+        )}
+        <li>
+          <Icon name="clock" size={24} />
+          <div><h2 class="cp-k">Opening hours</h2>
+            {hasHours ? (
+              <>
+                <OpenNow hours={clinic.hours} />
+                <dl class="cp-week">
+                  {DAYS.map(([d, n]) => <div><dt>{n}</dt><dd>{(clinic.hours?.[d] ?? []).length ? formatSlots(clinic.hours![d]!) : 'Closed'}</dd></div>)}
+                </dl>
+              </>
+            ) : (
+              <p class="cp-timings">Timings: call <span class="nowrap">{bookingCall}</span></p>
+            )}
+          </div>
+        </li>
+        <li>
+          <Icon name="user" size={24} />
+          <div><h2 class="cp-k">Doctors</h2>
+            {doctors.length ? (
+              <p class="cp-docs">{doctors.map((d, i) => <>{i > 0 && ', '}<a href={`/doctors/${d.slug}.html`}>{d.name}</a></>)}</p>
+            ) : (
+              <p class="cp-docs">Doctor days: call <span class="nowrap">{bookingCall}</span></p>
+            )}
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="blk blk-lav">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2>{tests.title}</h2>
+      <p class="muted big">{tests.lead}</p>
+      <Tiles items={tests.tiles} wide />
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2>{check.homeTitle}</h2>
+      <p class="muted big">{check.homeLead}</p>
+      <CheckBox pkg={pkg} howLink />
+    </div>
+  </section>
+
+  <section class="blk blk-lav">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2>{care.title}</h2>
+      <p class="muted big">{care.lead}</p>
+      <Steps steps={care.steps} />
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="wrap narrow">
+      <hr class="sc-rule-short" />
+      <h2>Questions</h2>
+      <Faq items={questions} />
+    </div>
+  </section>
+
+  <BookEnd
+    title={online ? 'Book an online consultation' : `Book a visit in ${clinic.town}`}
+    lead={clinicsIntro.lead}
+    primary={{ label: 'Chat on WhatsApp', href: wa, icon: 'whatsapp' }}
+    secondary={!online && clinic.mapsUrl ? { label: 'Get directions', href: clinic.mapsUrl, external: true } : undefined}
+  />
+</BaseLayout>
+
+<style>
+  .cp-acts { margin-top: 22px; }
+  .cp-facts { display: grid; gap: 12px; margin: 32px 0 0; padding: 0; list-style: none; }
+  @media (min-width: 900px) { .cp-facts { grid-template-columns: repeat(3, 1fr); } }
+  .cp-facts li { display: flex; gap: 14px; align-items: flex-start; padding: 20px; border: 1px solid var(--sc-border); border-radius: var(--r-xl); background: var(--surface-2); }
+  .cp-facts li > :global(.ico) { color: var(--brand-fg); margin-top: 2px; }
+  .cp-k { margin: 0 0 4px; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-faint); }
+  .cp-facts p { margin: 0; font-size: 16px; }
+  .cp-docs a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+  .cp-week { display: grid; gap: 2px; margin: 8px 0 0; font-size: 15px; }
+  .cp-week div { display: grid; grid-template-columns: 100px 1fr; gap: 8px; }
+  .cp-week dt { color: var(--sc-muted); }
+  .cp-week dd { margin: 0; font-variant-numeric: tabular-nums; }
+</style>

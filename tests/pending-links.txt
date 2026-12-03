@@ -5,7 +5,6 @@
 /accessibility.html
 /ai-use.html
 /blog.html
-/clinics.html
 /contact.html
 /cookies.html
 /dietitians.html

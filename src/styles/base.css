@@ -85,11 +85,37 @@ main:focus { outline: none; }
   border: 0;
 }
 
+/* phone numbers never break across lines */
+.nowrap { white-space: nowrap; }
+
 /* ---- layout ---- */
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 20px; }
+.wrap.narrow { max-width: 860px; }
 .blk { padding: 88px 0; }
 .blk-lav { background: var(--lav); }
 @media (max-width: 600px) { .blk { padding: 64px 0; } }
+
+/* ---- page heading: inner pages use a smaller h1 than home (demo: clamp(34px, 5vw, 56px)) ---- */
+.page-h1 { font-size: clamp(34px, 5vw, 56px); }
+/* clinic cards grid (demo .clin2) */
+.clinic-grid { display: grid; gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }
+@media (min-width: 700px) { .clinic-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .clinic-grid { grid-template-columns: repeat(3, 1fr); } }
+.clinic-grid > li > .clinic-card { height: 100%; }
+
+/* ---- shared bits used by several components ---- */
+/* icon in a lavender square (demo .ib) */
+.tile-ic { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-md); background: var(--lav); color: var(--brand-fg); }
+/* button row + "call line" (demo .cta / .callline) */
+.cta-row { display: grid; gap: 10px; }
+@media (min-width: 600px) { .cta-row { display: flex; flex-wrap: wrap; } }
+.callline {
+display: inline-flex; align-items: center; gap: 10px;
+min-height: 44px; margin-top: 16px;
+color: var(--sc-ink); font-size: 20px; font-weight: 800; text-decoration: none;
+}
+.callline .ico { color: var(--brand-fg); }
+.callline small { display: block; font-size: 14px; font-weight: 600; color: var(--sc-muted); }
 
 /* ---- signature rule + wordmark: the ONLY places orange is allowed ---- */
 .sc-rule { border: 0; border-top: 2.5px solid var(--sc-orange); margin: 20px 0; }

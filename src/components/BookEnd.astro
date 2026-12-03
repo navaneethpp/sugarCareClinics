@@ -1,0 +1,38 @@
+---
+// Last section of a page (B2: the next step is on the same screen): Book a visit · WhatsApp · Call.
+// Default Book a visit → clinics page. On a clinic page, pass that clinic's WhatsApp link and label.
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { clinicsIntro } from '../data/copy';
+import { formatPhone, telHref } from '../lib/format';
+interface Props {
+  title?: string;
+  lead?: string;
+  primary?: { label: string; href: string; icon?: 'whatsapp' | 'phone' };
+  secondary?: { label: string; href: string; external?: boolean };
+  callNote?: string;
+}
+const {
+  title = 'Book a visit',
+  lead = clinicsIntro.lead,
+  primary = { label: 'Choose your clinic', href: '/clinics.html' },
+  secondary,
+  callNote = 'Call us to book',
+} = Astro.props;
+const callText = formatPhone(site.call.digits, site.call.groups);
+const ext = (h: string) => /^https?:/.test(h);
+---
+<section class="blk blk-lav book-end" aria-labelledby="book-end-h">
+  <div class="wrap">
+    <hr class="sc-rule-short" />
+    <h2 id="book-end-h">{title}</h2>
+    <p class="muted big">{lead}</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href={primary.href} rel={ext(primary.href) ? 'noopener' : undefined}>{primary.icon && <Icon name={primary.icon} />}{primary.label}</a>
+      {secondary && (
+        <a class="btn btn-secondary" href={secondary.href} target={secondary.external ? '_blank' : undefined} rel={ext(secondary.href) ? 'noopener' : undefined}>{secondary.label}{secondary.external && <span class="sr-only"> (opens in a new tab)</span>}</a>
+      )}
+    </div>
+    <a class="callline" href={telHref(site.call.digits)}><Icon name="phone" size={24} /><span>{callText}<small>{callNote}</small></span></a>
+  </div>
+</section>
