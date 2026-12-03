@@ -142,7 +142,7 @@ test('every link/button ≥44×44, text ≥14px; axe 0 serious/critical', async 
 });
 
 test('no sideways scroll', async ({ page }) => {
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
 test('gallery build CSS (all components): no gradients, orange only in rule and wordmark', () => {

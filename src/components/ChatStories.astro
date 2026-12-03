@@ -29,7 +29,9 @@ const H = level;
 </div>
 <p class="fine chats-note">{chats.fine}</p>
 <style is:global>
-  .chats { display: flex; gap: 16px; margin-top: 28px; padding: 4px 4px 12px; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: var(--r-xl); }
+  /* position: relative keeps the .sr-only labels (position: absolute) inside the scroll row — without it they
+     sit at their far-right spot in the row and widen the whole page on phones */
+  .chats { position: relative; display: flex; gap: 16px; margin-top: 28px; padding: 4px 4px 12px; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: var(--r-xl); }
   .chat { flex: 0 0 min(300px, 82%); margin: 0; scroll-snap-align: start; display: flex; flex-direction: column; }
   .chat-bar { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: var(--r-xl) var(--r-xl) 0 0; background: var(--sc-purple); color: var(--on-fill); }
   .chat-bar small { display: block; font-size: 14px; opacity: 0.9; }
