@@ -1,0 +1,120 @@
+#!/usr/bin/env node
+// Writes docs/data-to-confirm.md: every clinic / doctor / dietitian / price field that is still unverified
+// or empty, and who can confirm it. Runs on every build (data-check integration in astro.config.mjs) and on
+// its own: node scripts/to-confirm.mjs. Output has no dates, so it only changes when the data changes.
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadDir, validateData } from '../src/lib/schemas.ts';
+import { formatPrice } from '../src/lib/format.ts';
+
+const WHO = { google: 'Google profile / DM Pro', dmpro: 'DM Pro', jithin: 'Jithin' };
+const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const hasHours = (h) => !!h && DAYS.some((d) => (h[d] ?? []).length > 0);
+const show = (v) => (v === '' || v == null || (Array.isArray(v) && !v.length) ? '—' : Array.isArray(v) ? v.join(', ') : String(v));
+
+/** One row per field that still needs someone: { section, field, value, status, who }. */
+export function toConfirmRows(data) {
+  const rows = [];
+  const add = (section, entryVerified, field, value, who, opts = {}) => {
+    const empty = opts.empty ?? (value === '' || value == null || (Array.isArray(value) && value.length === 0));
+    const verified = opts.verified ?? entryVerified;
+    if (!empty && verified) return;
+    rows.push({ section, field, value: opts.shown ?? show(value), status: empty ? 'empty' : 'unverified', who });
+  };
+  const clinicName = new Map(data.clinics.map((c) => [c.slug, c.name]));
+  const clinicsOf = (kind, slug) => data.clinics.filter((c) => c[kind].includes(slug)).map((c) => clinicName.get(c.slug));
+
+  for (const c of [...data.clinics].sort((a, b) => a.order - b.order)) {
+    const s = `Clinic: ${c.name} (${c.slug})`;
+    add(s, c.verified, 'Name', c.name, WHO.jithin);
+    if (c.type === 'clinic') {
+      add(s, c.verified, 'Address', c.address, WHO.google);
+      add(s, c.verified, 'Map link (Get directions)', c.mapsUrl ?? '', WHO.google);
+    } else {
+      add(s, c.verified, 'Line shown instead of an address', c.tagline, WHO.jithin);
+    }
+    add(s, c.verified, 'Opening hours', hasHours(c.hours) ? 'in data' : '', WHO.google, { empty: !hasHours(c.hours) });
+    add(s, c.verified, 'Doctors seen here', c.doctors, WHO.dmpro);
+    add(s, c.verified, 'Dietitians here', c.dietitians, WHO.dmpro);
+    if (!c.ownPage) rows.push({ section: s, field: 'Own page', value: 'none (card only)', status: 'decide', who: WHO.jithin });
+  }
+  const people = (list, kind, label) => {
+    for (const p of [...list].sort((a, b) => a.order - b.order)) {
+      const s = `${label}: ${p.name} (${p.slug})`;
+      add(s, p.verified, 'Name', p.name, WHO.dmpro);
+      add(s, p.verified, 'Role', p.role, WHO.dmpro);
+      add(s, p.verified, 'Qualifications', p.qualifications, WHO.dmpro);
+      add(s, p.verified, 'Registration no.', p.registrationNo, WHO.dmpro);
+      add(s, p.verified, 'Clinics', clinicsOf(kind, p.slug), WHO.dmpro);
+      add(s, p.verified, 'Days', p.days, WHO.dmpro);
+      add(s, p.verified, 'Languages', p.languages, WHO.dmpro);
+      add(s, p.verified, 'About', p.about ? 'in data' : '', WHO.jithin);
+      add(s, p.verified, 'Photo', p.photo ?? '', WHO.jithin);
+      add(s, p.verified, 'Consent (card and page)', p.consent ? 'yes' : '', WHO.jithin, { shown: p.consent ? 'yes' : 'no' });
+    }
+  };
+  people(data.doctors, 'doctors', 'Doctor');
+  people(data.dietitians, 'dietitians', 'Dietitian');
+  for (const p of [...data.programmes].sort((a, b) => a.pricePerMonth.rupees - b.pricePerMonth.rupees)) {
+    const s = `Price: ${p.name} (${p.slug})`;
+    add(s, p.verified, 'Price a month', formatPrice(p.pricePerMonth.rupees), WHO.jithin, { verified: p.verified && p.pricePerMonth.verified });
+    add(s, p.verified, 'Recommended length (months)', p.recommendedMonths ?? '', WHO.jithin);
+    if (p.badge) add(s, p.verified, 'Tag on the card', p.badge, WHO.jithin);
+  }
+  for (const p of data.packages) {
+    const s = `Price: ${p.name} (${p.slug})`;
+    add(s, p.verified, 'Price', formatPrice(p.price.rupees), WHO.jithin, { verified: p.verified && p.price.verified });
+    if (p.separatePrice) add(s, p.verified, 'Price if booked test by test', formatPrice(p.separatePrice.rupees), WHO.jithin, { verified: p.verified && p.separatePrice.verified });
+    add(s, p.verified, 'Prices as on', p.pricesAsOn, WHO.jithin);
+  }
+  return rows;
+}
+
+/** Company facts (src/data/site.ts) that are still empty. */
+export function siteRows(site) {
+  const fields = [['cin', 'CIN'], ['gstin', 'GSTIN'], ['registeredOffice', 'Registered office'], ['pharmacyLicence', 'Pharmacy drug licence'], ['grievanceOfficer', 'Grievance officer']];
+  return fields.filter(([k]) => !site?.[k]).map(([, label]) => ({ section: 'Company facts (src/data/site.ts)', field: label, value: '—', status: 'empty', who: WHO.jithin }));
+}
+
+export function toConfirmMarkdown(data, site) {
+  const rows = [...toConfirmRows(data), ...(site ? siteRows(site) : [])];
+  const sections = [...new Set(rows.map((r) => r.section))];
+  const out = [
+    '# Data to confirm',
+    '',
+    'Generated by `scripts/to-confirm.mjs` on every build — do not edit by hand. Each row is a fact that is still',
+    '**unverified** (copied from the demo, not yet checked) or **empty** (not known: the page shows nothing for it).',
+    'A live build (`PUBLIC_SITE_LIVE=true`) fails until every shown fact is verified and every required field is filled.',
+    '',
+    '## Summary',
+    '',
+    '| Entry | Unverified | Empty |',
+    '|---|---|---|',
+    ...sections.map((s) => {
+      const r = rows.filter((x) => x.section === s);
+      return `| ${s.replace(/ \([^)]*\)$/, '')} | ${r.filter((x) => x.status === 'unverified').length} | ${r.filter((x) => x.status === 'empty').length} |`;
+    }),
+    '',
+    '## Details',
+  ];
+  for (const s of sections) {
+    out.push('', `### ${s}`, '', '| Field | Now | Status | Who can confirm |', '|---|---|---|---|');
+    for (const r of rows.filter((x) => x.section === s)) out.push(`| ${r.field} | ${r.value.replace(/\|/g, '\\|')} | ${r.status} | ${r.who} |`);
+  }
+  return out.join('\n') + '\n';
+}
+
+/** Write docs/data-to-confirm.md from src/content (+ company facts). Returns the file path. */
+export function writeToConfirm(root, site) {
+  const { data } = validateData(loadDir(path.join(root, 'src/content')));
+  const file = path.join(root, 'docs/data-to-confirm.md');
+  writeFileSync(file, toConfirmMarkdown(data, site));
+  return file;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const { site } = await import('../src/data/site.ts');
+  console.log(`wrote ${path.relative(root, writeToConfirm(root, site))}`);
+}

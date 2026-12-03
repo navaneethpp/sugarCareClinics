@@ -3,6 +3,8 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { loadEnv } from 'vite';
 import { loadDir, validateData } from './src/lib/schemas.ts';
+import { site as siteFacts } from './src/data/site.ts';
+import { writeToConfirm } from './scripts/to-confirm.mjs';
 
 // Go-live switch PUBLIC_SITE_LIVE is read in src/lib/site-live.ts (default: not live).
 // Printed on every build so nobody ships indexable pages by accident (e.g. from a stray .env file).
@@ -34,6 +36,8 @@ const dataCheck = {
       const { errors, data } = validateData(loadDir('./src/content'));
       if (errors.length) throw new Error(`data check FAILED:\n  ${errors.join('\n  ')}`);
       logger.info(`data check passed: ${Object.entries(data).map(([k, v]) => `${k} ${v.length}`).join(', ')}`);
+      // docs/data-to-confirm.md: every unverified / empty fact and who can confirm it (no dates: changes only with the data)
+      writeToConfirm(process.cwd(), siteFacts);
     },
   },
 };
