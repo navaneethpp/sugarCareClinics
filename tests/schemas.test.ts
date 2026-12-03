@@ -37,6 +37,31 @@ test('consent defaults to false when left out', () => {
   assert.equal(r.data.dietitians[0].consent, false);
 });
 
+// Phase 2: every entry and every price carries verified (default false) — the go-live guard reads it.
+test('verified defaults to false on every entry and every price', () => {
+  const r = validateData(loadDir(VALID));
+  for (const name of ['clinics', 'doctors', 'dietitians', 'programmes', 'packages', 'news'] as const) {
+    assert.ok(r.data[name].length > 0, `${name}: fixture has an entry`);
+    for (const e of r.data[name]) assert.equal((e as any).verified, false, `${name}/${(e as any).slug}`);
+  }
+  assert.equal(r.data.programmes[0].pricePerMonth.verified, false);
+  assert.equal(r.data.packages[0].price.verified, false);
+  assert.equal(r.data.packages[0].separatePrice?.verified, false);
+});
+
+test('hours, address and map link may be unknown (left out) — unknown is not "closed"', () => {
+  const dir = brokenCopy((d) => patchJson(d, 'clinics/sample-town.json', (o) => { delete o.hours; o.address = ''; delete o.mapsUrl; }));
+  try {
+    const r = validateData(loadDir(dir));
+    assert.deepEqual(r.errors, []);
+    const c = r.data.clinics.find((x) => x.slug === 'sample-town')!;
+    assert.equal(c.hours, undefined);
+    assert.equal(c.ownPage, true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 const CASES: [string, (d: string) => void, RegExp][] = [
   ['missing required field (clinic name)', (d) => patchJson(d, 'clinics/sample-town.json', (o) => delete o.name), /clinics\/sample-town\.json.*name/],
   ['missing source', (d) => patchJson(d, 'doctors/sample-name.json', (o) => delete o.source), /doctors\/sample-name\.json.*source/],
@@ -44,12 +69,17 @@ const CASES: [string, (d: string) => void, RegExp][] = [
   ['bad phone (spaces)', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.phone = '799 4884 799')), /phone/],
   ['bad phone (9 digits)', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.phone = '799488479')), /phone/],
   ['bad phone (+91)', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.phone = '+917994884799')), /phone/],
-  ['non-integer price', (d) => patchJson(d, 'programmes/sample-programme.json', (o) => (o.pricePerMonth = 1799.5)), /pricePerMonth/],
-  ['price as text', (d) => patchJson(d, 'programmes/sample-programme.json', (o) => (o.pricePerMonth = '₹1,799')), /pricePerMonth/],
+  ['non-integer price', (d) => patchJson(d, 'programmes/sample-programme.json', (o) => (o.pricePerMonth.rupees = 1799.5)), /pricePerMonth/],
+  ['price as text', (d) => patchJson(d, 'programmes/sample-programme.json', (o) => (o.pricePerMonth.rupees = '₹1,799')), /pricePerMonth/],
+  ['price as a bare number (no verified flag)', (d) => patchJson(d, 'programmes/sample-programme.json', (o) => (o.pricePerMonth = 1799)), /pricePerMonth/],
+  ['package price verified not a boolean', (d) => patchJson(d, 'packages/sample-check.json', (o) => (o.price.verified = 'yes')), /price\.verified/],
+  ['entry verified not a boolean', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.verified = 'no')), /verified/],
+  ['package without its prices-as-on date', (d) => patchJson(d, 'packages/sample-check.json', (o) => delete o.pricesAsOn), /pricesAsOn/],
+  ['unknown doctor slug in a clinic (packages folder present)', (d) => patchJson(d, 'clinics/sample-town.json', (o) => o.doctors.push('ghost')), /unknown doctor "ghost"/],
   ['duplicate slug', (d) => writeFileSync(path.join(d, 'clinics/copy.json'), readFileSync(path.join(d, 'clinics/sample-town.json'))), /duplicate slug "sample-town"/],
   ['unknown doctor slug in a clinic', (d) => patchJson(d, 'clinics/sample-town.json', (o) => o.doctors.push('nobody')), /unknown doctor "nobody"/],
   ['unknown dietitian slug in a clinic', (d) => patchJson(d, 'clinics/sample-town.json', (o) => o.dietitians.push('nobody')), /unknown dietitian "nobody"/],
-  ['clinic without address', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.address = '')), /address/],
+  ['online consultation with a street address', (d) => patchJson(d, 'clinics/online.json', (o) => (o.address = '1 Sample Road')), /address/],
   ['bad slug', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.slug = 'Sample Town')), /slug/],
   ['bad opening time', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.hours.mon[0].open = '9am')), /hours/],
   ['close before open', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.hours.tue[0] = { open: '13:00', close: '09:00' })), /hours/],

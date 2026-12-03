@@ -1,0 +1,9 @@
+{
+  "slug": "sample-check",
+  "name": "Sample Check",
+  "price": { "rupees": 999 },
+  "separatePrice": { "rupees": 1999 },
+  "pricesAsOn": "2026-12-01",
+  "source": "Test fixture — made-up data",
+  "checkedOn": "2026-12-02"
+}

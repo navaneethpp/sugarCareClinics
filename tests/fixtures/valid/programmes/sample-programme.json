@@ -1,9 +1,12 @@
 {
   "slug": "sample-programme",
   "name": "Sample Programme",
-  "pricePerMonth": 1799,
+  "pricePerMonth": {
+    "rupees": 1799
+  },
   "recommendedMonths": 6,
   "summary": "Made-up programme for tests.",
   "source": "Test fixture — made-up data",
-  "checkedOn": "2026-12-02"
+  "checkedOn": "2026-12-02",
+  "fullName": "Sample Programme (full name)"
 }

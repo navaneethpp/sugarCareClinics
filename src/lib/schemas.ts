@@ -22,11 +22,15 @@ const isoDate = z
   .refine((s) => realDate(...(s.split('-').map(Number) as [number, number, number])), 'date: not a real date');
 const text = z.string().trim().min(1, 'required');
 const httpsUrl = z.url().refine((u) => u.startsWith('https://'), 'url: must start with https://');
-/** where the fact came from, and when someone last checked it */
+/** where the fact came from, when someone last checked it, and whether it was checked against DM Pro /
+ *  the Google profile (false until someone has). The go-live guard refuses a live build with unverified facts. */
 const provenance = {
   source: z.string().trim().min(3, 'source: say where this fact came from'),
   checkedOn: isoDate,
+  verified: z.boolean().default(false),
 };
+/** a price: whole rupees + its own verified flag */
+export const priceField = z.object({ rupees: price, verified: z.boolean().default(false) }).strict();
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'hours: time as HH:MM (24 h)');
 const slot = z.object({ open: time, close: time }).strict().refine((s) => s.open < s.close, 'hours: close must be after open');
@@ -49,19 +53,25 @@ export const clinicSchema = z
     town: text,
     /** online consultation is a clinic with type "online" */
     type: z.enum(['clinic', 'online']).default('clinic'),
+    /** for online consultation: the line shown instead of an address ("Video consultation from anywhere") */
+    tagline: z.string().trim().default(''),
+    /** empty = not known yet (the page then shows no address); required before go-live */
     address: z.string().trim().default(''),
+    /** left out = not known yet ("Get directions" hidden); required before go-live */
     mapsUrl: httpsUrl.optional(),
     /** clinic's own number if it has one; otherwise the booking line is used */
     phone: phone.optional(),
-    hours: week,
+    /** left out = not known yet (never shown as "Closed"); required before go-live */
+    hours: week.optional(),
     doctors: uniqueSlugs.default([]),
     dietitians: uniqueSlugs.default([]),
+    /** false = card on the clinics list but no page of its own (e.g. an address the live site no longer has) */
+    ownPage: z.boolean().default(true),
     ...provenance,
   })
   .strict()
   .superRefine((c, ctx) => {
-    if (c.type === 'clinic' && !c.address) ctx.addIssue({ code: 'custom', path: ['address'], message: 'address: required for a clinic' });
-    if (c.type === 'clinic' && !c.mapsUrl) ctx.addIssue({ code: 'custom', path: ['mapsUrl'], message: 'mapsUrl: required for a clinic' });
+    if (c.type === 'online' && c.address) ctx.addIssue({ code: 'custom', path: ['address'], message: 'address: online consultation has no street address (use tagline)' });
   });
 
 const personFields = {
@@ -74,6 +84,10 @@ const personFields = {
   // our own site path only: no "//other-host", no ".."
   photo: z.string().regex(/^\/(?!\/)(?!.*\.\.)[\w/.-]+\.(jpe?g|png|webp|avif)$/i, 'photo: site path to a .jpg/.png/.webp/.avif on this site').optional(),
   languages: z.array(text).default([]),
+  /** days and times they see patients, e.g. "Mon, Thu 10 am – 1 pm" (empty = not known) */
+  days: z.string().trim().default(''),
+  /** short "about" text (from the demo / approved by Dr. Rakesh); empty = not shown */
+  about: z.string().trim().default(''),
   /** page and card are shown ONLY when true (written consent on file) */
   consent: z.boolean().default(false),
   ...provenance,
@@ -84,10 +98,29 @@ export const dietitianSchema = z.object(personFields).strict();
 export const programmeSchema = z
   .object({
     slug,
+    /** card heading, e.g. "Diabetes Control Programme" */
     name: text,
-    pricePerMonth: price,
+    /** name on the pricing page, e.g. "Diabetes Remission and Early Management Programme" */
+    fullName: text,
+    pricePerMonth: priceField,
     recommendedMonths: z.number().int().positive().optional(),
     summary: text,
+    /** small tag on the card (demo: "Most chosen") — a claim: listed for review */
+    badge: z.string().trim().optional(),
+    ...provenance,
+  })
+  .strict();
+
+/** one-off packages, e.g. the Metabolic Health Check */
+export const packageSchema = z
+  .object({
+    slug,
+    name: text,
+    price: priceField,
+    /** what the same tests and consultation cost when booked one by one */
+    separatePrice: priceField.optional(),
+    /** "Prices as on …" line */
+    pricesAsOn: isoDate,
     ...provenance,
   })
   .strict();
@@ -114,6 +147,7 @@ export const SCHEMAS = {
   doctors: doctorSchema,
   dietitians: dietitianSchema,
   programmes: programmeSchema,
+  packages: packageSchema,
   news: newsSchema,
 } as const;
 export type CollectionName = keyof typeof SCHEMAS;
@@ -122,6 +156,7 @@ export type Doctor = z.infer<typeof doctorSchema>;
 export type Dietitian = z.infer<typeof dietitianSchema>;
 export type Programme = z.infer<typeof programmeSchema>;
 export type News = z.infer<typeof newsSchema>;
+export type Package = z.infer<typeof packageSchema>;
 
 type RawEntry = { file: string; data: unknown };
 export type RawData = Record<CollectionName, RawEntry[]>;
@@ -157,7 +192,7 @@ export const RESERVED_SLUGS = new Set([
 /** Field rules + slug = file name + unique slugs + reserved names + references that must exist. */
 export function validateData(raw: RawData) {
   const errors: string[] = [];
-  const data = { clinics: [] as Clinic[], doctors: [] as Doctor[], dietitians: [] as Dietitian[], programmes: [] as Programme[], news: [] as News[] };
+  const data = { clinics: [] as Clinic[], doctors: [] as Doctor[], dietitians: [] as Dietitian[], programmes: [] as Programme[], packages: [] as Package[], news: [] as News[] };
   for (const name of Object.keys(SCHEMAS) as CollectionName[]) {
     const seen = new Map<string, string>();
     for (const { file, data: d } of raw[name]) {
