@@ -37,6 +37,24 @@ const TRUST = [
   { url: '/about.html', h1: 'About us', title: 'About us | SugarCARE Clinics' },
 ];
 
+/** digits in `scope` that are not 60,000+, the two phone numbers, dates, the call hours or the demo's news wording;
+ *  "40,000" / "three clinics" only inside the dated news note */
+async function numbersOutsideAllowList(scope: import('@playwright/test').Locator): Promise<string[]> {
+  const text = (await scope.innerText()).replace(/\s+/g, ' ');
+  const note = (await scope.locator('.news-note').allInnerTexts()).join(' ').replace(/\s+/g, ' ');
+  let rest = note ? text.split(note).join(' ') : text;
+  const out: string[] = [];
+  if (/40,000|three clinics/i.test(rest)) out.push('February 2026 figure outside the dated note');
+  const ALLOWED = [
+    /60,000\+/g, /799 4884 799/g, /92920 25379/g,
+    /\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\b/g, /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\b/g,
+    /\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/g,
+    /tier-[23]/g, /₹2 crore/g, /HbA1c/g, new RegExp(site.callHours.text, 'g'),
+  ];
+  for (const re of ALLOWED) rest = rest.replace(re, ' ');
+  return [...out, ...(rest.match(/.{0,30}\d.{0,30}/g) ?? [])];
+}
+
 for (const p of TRUST) {
   test.describe(p.url, () => {
     test.beforeEach(async ({ page }) => { await page.goto(p.url); });
@@ -53,19 +71,7 @@ for (const p of TRUST) {
       await expect(end.locator('a[href="/clinics.html"]').first()).toBeVisible();
     });
     test('numbers: only 60,000+, the two phone numbers and dates; February 2026 figures only inside the dated note', async ({ page }) => {
-      const text = (await page.locator('main').innerText()).replace(/\s+/g, ' ');
-      const note = (await page.locator('main .news-note').allInnerTexts()).join(' ').replace(/\s+/g, ' ');
-      let rest = text;
-      for (const n of note ? [note] : []) rest = rest.split(n).join(' ');
-      expect(rest).not.toMatch(/40,000|three clinics/i);
-      const ALLOWED = [
-        /60,000\+/g, /799 4884 799/g, /92920 25379/g,
-        /\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\b/g, /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\b/g,
-        /\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/g,
-        /tier-[23]/g, /₹2 crore/g, /HbA1c/g, new RegExp(site.callHours.text, 'g'),
-      ];
-      for (const re of ALLOWED) rest = rest.replace(re, ' ');
-      expect(rest.match(/.{0,30}\d.{0,30}/g) ?? []).toEqual([]);
+      expect(await numbersOutsideAllowList(page.locator('main'))).toEqual([]);
     });
   });
 }
@@ -283,4 +289,32 @@ test('sitemap.html lists exactly the pages in sitemap.xml', async ({ page }) => 
   expect(fromHtml).toEqual(fromXml);
   expect(fromXml).toContain('/sitemap.html');
   await endsWithContactStrip(page);
+});
+
+// ---------- 3.5: home strips ----------
+test('home: news strip (the 6 demo items, note, all-news link) then the blog strip (care-team heading, both posts)', async ({ page }) => {
+  await page.goto('/');
+  const newsSec = page.locator('main section', { has: page.locator('h2', { hasText: /^In the news$/ }) });
+  await checkCards(page, featured, 'h3');
+  await expect(newsSec.locator('.news-note')).toHaveCount(1);
+  await expect(newsSec.locator('a[href="/in-the-news.html"]')).toHaveText('See all news coverage');
+  expect(await numbersOutsideAllowList(newsSec)).toEqual([]);
+  const blogSec = page.locator('main section', { has: page.locator('h2', { hasText: 'From the SugarCARE care team' }) });
+  await expect(blogSec.locator('.post-card')).toHaveCount(posts.length);
+  await expect(blogSec.locator('.post-card h3')).toHaveText(posts.map((p) => p.title));
+  await expect(blogSec.locator('a[href="/blog.html"]')).toHaveText('See all articles');
+  await expect(blogSec.locator('img')).toHaveCount(0);
+  expect(await numbersOutsideAllowList(blogSec)).toEqual([]);
+});
+
+test('url-map: /about.html is built; /our-team.html and /stories.html are parked (not built)', async () => {
+  const { parseCsv } = await import('../scripts/lib/html-utils.mjs');
+  const rows: Record<string, string>[] = parseCsv(readFileSync(path.join(ROOT, 'docs/url-map.csv'), 'utf8'));
+  const row = (p: string) => rows.find((r) => r.path === p)!;
+  expect(row('/about.html').proposed_action).toBe('keep');
+  expect(readFileSync(path.join(DIST, 'about.html'), 'utf8')).toContain('<h1');
+  for (const p of ['/our-team.html', '/stories.html']) {
+    expect(row(p).proposed_action, p).toBe('parked');
+    expect(builtHtml(), p).not.toContain(p.slice(1));
+  }
 });

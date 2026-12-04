@@ -4,7 +4,8 @@ import path from 'node:path';
 import { tooSmall, seriousAxe } from './helpers/checks';
 
 // Home (Task 2.5): the demo's home sections in the demo's order, using only what exists. Left out: hero photo
-// (AI faces), report-check, evidence box, Kerala plate, care-team rail, why-we-started, news, blog, videos.
+// (AI faces), report-check, evidence box, Kerala plate, care-team rail, why-we-started, videos.
+// Phase 3 adds the news strip and the blog strip in the demo's place (after the programmes, before Questions).
 test.skip(process.env.PREVIEW_ALL_PEOPLE === '1', 'normal build only');
 
 const ROOT = process.cwd();
@@ -39,6 +40,8 @@ test('sections in the demo order, nothing left out by mistake, nothing extra', a
     'Tests, treatment and medicines — all in one place.',
     'Weight care led by your doctor, not a diet chart.',
     'Simple monthly programmes',
+    'In the news',
+    'From the SugarCARE care team',
     'Questions',
     'Book a visit',
   ]);
@@ -46,7 +49,7 @@ test('sections in the demo order, nothing left out by mistake, nothing extra', a
 
 test('sections that are left out are not on the page', async ({ page }) => {
   const main = page.locator('main');
-  for (const t of ['In the news', 'Watch our doctors', 'From our doctors and dietitians', 'Check your report', 'Got a sugar report', 'Why we started', 'Meet your care team', 'Modern medicine, backed by evidence', 'plate it smarter', 'Backed by'])
+  for (const t of ['Watch our doctors', 'From our doctors and dietitians', 'Check your report', 'Got a sugar report', 'Why we started', 'Meet your care team', 'Modern medicine, backed by evidence', 'plate it smarter', 'Backed by'])
     await expect(main, t).not.toContainText(t);
 });
 

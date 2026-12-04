@@ -1,0 +1,26 @@
+---
+// Home blog strip (demo "From our doctors and dietitians"). The heading names doctors and dietitians only once
+// every post is signed off with a consented reviewer (src/lib/blog.ts); until then "From the SugarCARE care team".
+import PostCard from './PostCard.astro';
+import { getPosts, getDoctors, getDietitians } from '../lib/content';
+import { blogHeading } from '../lib/blog';
+
+const posts = await getPosts();
+const people = [...(await getDoctors()), ...(await getDietitians())];
+---
+{posts.length > 0 && (
+  <section class="blk blk-lav" aria-labelledby="blog-strip-h">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2 id="blog-strip-h">{blogHeading(posts, people)}</h2>
+      <ul class="posts-grid" role="list">
+        {posts.map((p) => <li><PostCard post={p} /></li>)}
+      </ul>
+      <div class="cta-row blog-strip-cta"><a class="btn btn-secondary" href="/blog.html">See all articles</a></div>
+    </div>
+  </section>
+)}
+
+<style>
+  .blog-strip-cta { margin-top: 24px; }
+</style>
