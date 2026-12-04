@@ -46,7 +46,7 @@ export const legalText: Record<string, Section[]> = {
     { h2: 'Who sees it', blocks: [{ p: 'Only our care team and service providers who work for us (for example hosting, WhatsApp messaging, labs, delivery), under contract. We do not sell your data. Health details are never used for ads.' }] },
     { h2: 'How long we keep it', blocks: [{ p: 'As long as needed for your care and as the law requires.' }] },
     { h2: 'Your rights', blocks: [
-      { p: 'You can ask to see, correct or delete your data, withdraw consent, and name someone to act for you. Withdrawing is as easy as giving consent: reply “DELETE” on WhatsApp or write to our Grievance officer. You can also complain to the Data Protection Board of India.' },
+      { p: 'You can ask to see, correct or delete your data, withdraw consent, and name someone to act for you. Withdrawing is as easy as giving consent: reply “DELETE” on WhatsApp, or tell us on a call. You can also complain to the Data Protection Board of India.' },
       { links: [{ label: 'Grievance officer', href: '/grievance.html' }] },
     ] },
     { h2: 'Security', blocks: [{ p: 'We use access controls, encryption and logs, and keep logs for at least one year.' }] },
