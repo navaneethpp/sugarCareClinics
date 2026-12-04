@@ -1,5 +1,6 @@
 ---
-// Metabolic Health Check box (demo .pkgwrap): the tests on the left, the price box on the right.
+// Metabolic Health Check box (demo .pkgwrap): the tests on the left, the price box on the right; below 900 px the
+// price box comes FIRST (demo .buy order:-1), so Book on WhatsApp is on the first screen of a phone.
 // Price, test-by-test price and WhatsApp text come from src/content/packages — never typed here.
 import Icon from './Icon.astro';
 import { site } from '../data/site';
@@ -47,6 +48,7 @@ const callText = formatPhone(site.call.digits, site.call.groups);
   @media (min-width: 600px) { .pkg-list li { grid-template-columns: 130px 1fr; gap: 12px; } }
   .pkg-list strong { font-size: 16px; }
   .pkg-list span { color: var(--sc-muted); font-size: 16px; }
+  @media (max-width: 899px) { .pkg-buy { order: -1; } }
   .pkg-buy { padding: 24px; border: 1px solid var(--edge-brand); border-radius: var(--r-xl); background: var(--lav); }
   .pkg-name { margin: 0; color: var(--sc-faint); font-size: 14px; font-weight: 700; }
   .pkg-price { margin: 4px 0 0; font-size: 44px; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
@@ -55,4 +57,11 @@ const callText = formatPhone(site.call.digits, site.call.groups);
   .pkg-inc li { display: flex; gap: 8px; align-items: flex-start; }
   .pkg-inc .ico { margin-top: 3px; color: var(--brand-fg); }
   .pkg-acts { display: grid; gap: 10px; }
+  /* phones: a tighter price box, so Book on WhatsApp is on the first screen above the action bar at 360 × 780
+     (follow-up, 4 Dec 2026) — ticks at 15 px (house minimum 14) fit on one line each */
+  @media (max-width: 600px) {
+    .pkg { margin-top: 20px; }
+    .pkg-buy { padding: 20px; }
+    .pkg-inc { gap: 6px; margin: 14px 0 16px; font-size: 15px; }
+  }
 </style>
