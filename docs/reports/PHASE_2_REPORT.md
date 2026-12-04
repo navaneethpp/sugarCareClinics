@@ -531,3 +531,85 @@ Calicut show the Malayalam sheet address and "Consultation hours"; doctor previe
    choice is a smaller button or a bottom bar.
 4. Full names for the 10 people (still a warning) and Dt. Shabna / Dt. Mariyam duplicates.
 5. May I add `npm run test:people` (people preview + button sweep on profiles) to the CLAUDE.md commands table?
+
+## Update 4 Dec 2026 (afternoon) — Jithin's answers (10:42): phone action bar + phone check
+
+Commits: `ecd0f59` feat: phone action bar, phone layout fixes, Chemmad Saturday confirmed · `4ebcc6c` docs: phase-2
+screenshots · (this) docs report. Branch pushed (`git push origin phase-2-pages`). Not merged.
+
+Skills: test-driven-development, verification-before-completion, systematic-debugging, requesting-code-review,
+git-workflow-and-versioning, dmpro-build-safety (5–6), sugarcare-ux-checks, sugarcare-design, frontend-ui-engineering,
+playwright-cli — loaded earlier in this session. Missing: none.
+
+### Answers applied
+| # | Item | Done |
+|---|---|---|
+| 1 | Kanjirathani address + map link stay | Unchanged; still a go-live blocker ("not verified", "map link not verified"), tested |
+| 2 | Chemmad Saturday afternoon 2:30 – 4:30 pm correct | `verified: true`, CONFIRM removed; tests now expect no Chemmad line in the live-build check |
+| 3 | CLAUDE.md | Left alone |
+| 4A | Phone action bar | ≤ 768 px: fixed bar "Call 799 4884 799" (purple) + "WhatsApp" (green), equal halves, 56 px, iPhone safe area (`viewport-fit=cover`), footer room = bar height (`--ab-h`, tested equal), hidden while the menu is open, numbers from `site.ts`. The floating button and its step-aside logic run on desktop (> 768 px) only |
+| 4B | Phone check, every page, 360 / 375 / 390 / 414 / 430 + 390 landscape | Issue list: `docs/reports/PHASE_2_MOBILE.md`. Fixed: gap above the breadcrumb, phone / landscape H1 size, ragged clinic card buttons, footer Legal half-width; plus (review) 320 px header, bar label at 360, profile facts at 320, safe area for the float and the menu. Left for Jithin: 2 [2]s + 3 [1]s (below) |
+
+### Tests
+`npm test`: **exit 0** — unit 138/138, Playwright 255 passed / 148 skipped, links 0 broken (864 internal),
+noindex 19/19, gallery 36, people preview (profiles: preview, float, bar, phone sweep) 88 passed. Time not measured.
+
+New: `tests/action-bar.spec.ts` and `tests/mobile.spec.ts` (both also run on the 20 profile pages in `test:people`).
+Before the CSS fixes, `mobile.spec.ts` failed 4 tests (gap 56 px on home, H1 42 px on 404, ragged card buttons at 375,
+footer Legal); the sideways sweep passed on all 19 pages at all 6 sizes.
+
+| Break once (scratch worktree, real tree fingerprinted before/after: same hash) | Expected | Actual |
+|---|---|---|
+| Bar covering a link: footer ends with a link + phone room removed | bar spec fails | ✅ 19 failed (control, link kept with room: 22 passed) |
+| Phone room removed alone | — | 22 passed: the copyright text under the last link already gives room; so the break above adds a final link |
+| Sideways scroll at 360 only (H1 400 px wide below 371 px) | sweep fails at 360 | ✅ 19 failed, all @360 |
+| Header Call keeps its word at 320 | sweep fails at 320 | ✅ 19 failed |
+| First block top padding back to 64 px | gap test fails | ✅ |
+| Phone H1 back to 42 px / landscape H1 hero size | H1 test fails | ✅ / ✅ |
+| Clinic card buttons ragged (flex) | card test fails | ✅ |
+| Get directions not full width | card test fails | ✅ at 540 (first run passed: none of the 6 sizes has the two-column card; 540 added) |
+| Footer Legal in half a column | footer test fails | ✅ |
+| Bar stays over the open menu | menu test fails | ✅ |
+| No `viewport-fit=cover` | bar test fails | ✅ (first try hit a comment; redone on the meta tag) |
+| `--ab-h` out of step (bar 60 px) | bar test fails | ✅ |
+| Bar label on 2 lines at 360 (8 px padding) | bar test fails "one line @360" | ✅ (first version of the check counted the span's boxes and could not see wrapping; fixed to count by height) |
+| Profile facts at 320 | sweep fails | the 5 failures before the fix |
+
+An existing guard (`pages.spec.ts`, no phone number typed in a component) caught the number in a CSS comment I wrote; comment reworded.
+
+### Live build now (temp folder only)
+Exit 1, no pages written. **66 problems**: 47 claims · 11 price items · 5 company facts · Kanjirathani 2 (not verified,
+map link) · Online consultation 1. Chemmad gone. Name WARNING: 10 people (unchanged).
+
+### data-to-confirm.md
+188 rows (unverified 24, empty 150, to confirm 12, to decide 1, notes 1).
+
+### Independent review (read-only sub-agent)
+No critical findings. 4 important, 8 minor; all handled in `docs/reports/PHASE_2_MOBILE.md` ("Independent review").
+Important: bar label had no room below 360 (→ wraps inside 56 px; one line from 360 after a 4 px padding fix);
+`viewport-fit=cover` side effects in landscape (→ safe-area offsets for the float and the phone menu, not testable in
+Chromium); `--ab-h` not tied to the real bar height (→ tested); measurements before the web font loaded (→ wait for fonts).
+
+### Screenshots
+`docs/shots/phase-2/` re-taken (commit `4ebcc6c`): 13 pages × 2 sizes, `key/` (390 + 1440, new `page-end-390.png`), new
+`key-360/` (home, clinics, Kondotty, Metabolic Health Check). Checked by eye: bar at the bottom on every phone shot,
+gone with the menu open, below the last line at the page end. In stitched full-page 390 shots the fixed bar shows once,
+at the bottom of the first screen (capture artefact, noted in the README).
+
+### Assumptions
+- 768 px is a phone (bar); 769 px and up is desktop (float) — including a phone turned sideways (844 px).
+- "Nothing interactive under the bar after scrolling to the end" = at the end position; mid-page the bar covers
+  whatever scrolls under it, as any bottom bar does (the page can always be scrolled further).
+- Below 360 the bar label may wrap to two lines (Jithin's widths start at 360).
+- Clinic card grid changed up to 900 px (phones, tablets, landscape); desktop cards unchanged.
+
+### NOT done
+- No merge (Jithin's call). CLAUDE.md not edited. Fresh-clone check not re-run (not asked).
+
+### Questions for Jithin
+1. Phone on its side (844 px wide) gets the floating button, which can sit over text. Use the bottom bar on short
+   screens too (one CSS line)?
+2. Home page on a phone is about 25 screens; the 9 clinic cards are about 9 of them. Show a short clinic list on home
+   (full cards stay on /clinics)?
+3. Desktop clinic cards: use the same even button grid as phones?
+4. Kanjirathani address + map link, and full names for the 10 people — still open (go-live).
