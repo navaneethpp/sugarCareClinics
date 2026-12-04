@@ -334,6 +334,30 @@ test.describe('clinic pages (follow-up 4 Dec): lead line, one clock icon, cards 
     }
   });
 
+  test('1440: hours in the right column, the other facts stacked on the left with no empty space between them', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop-1440', 'two columns from 900 px');
+    for (const c of clinics.filter((x) => x.ownPage !== false)) {
+      await page.goto(`/${c.slug}.html`);
+      await page.waitForLoadState('networkidle');
+      const lay = await page.locator('.cp-facts').evaluate((ul) => {
+        const gap = parseFloat(getComputedStyle(ul).rowGap);
+        const lis = [...ul.children].map((li) => ({ hours: li.classList.contains('cp-hours'), r: li.getBoundingClientRect() }));
+        const hours = lis.find((l) => l.hours)!.r;
+        const left = lis.filter((l) => !l.hours).map((l) => l.r);
+        return {
+          gap,
+          hoursRight: left.every((r) => hours.left > r.right),
+          hoursTop: Math.round(hours.top - ul.getBoundingClientRect().top),
+          // the space between one left card and the next is exactly the row gap
+          gaps: left.slice(1).map((r, i) => Math.round(r.top - left[i].bottom)),
+        };
+      });
+      expect(lay.hoursRight, c.slug).toBe(true);
+      expect(lay.hoursTop, c.slug).toBe(0);
+      for (const g of lay.gaps) expect(g, `${c.slug}: ${lay.gaps.join('/')}`).toBe(lay.gap);
+    }
+  });
+
   test('gap between the header and the breadcrumb equals the one on /clinics.html (360, 390, landscape, 1440)', async ({ page }) => {
     const gap = () => page.evaluate(() => Math.round(document.querySelector('main nav')!.getBoundingClientRect().top - document.querySelector('header.site-header')!.getBoundingClientRect().bottom));
     for (const [w, h] of [[360, 780], [390, 844], [844, 390], [1440, 900]]) {
