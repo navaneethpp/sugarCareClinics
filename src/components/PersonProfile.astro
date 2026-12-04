@@ -31,14 +31,20 @@ const crumbs = [
   { name: isDoctor ? 'Doctors' : 'Dietitians', path: `/${kind}.html` },
   { name: p.name, path: `/${kind}/${p.slug}.html` },
 ];
-const facts: [string, string][] = [
+// timings: one line per place, from the clinic entries (sheet). A place with no timings for this
+// person (e.g. online consultation) says to call — never a time that is not in the data (follow-up, 4 Dec 2026)
+// Places with timings first (site order), then the ones to call.
+const timed = at.filter((c) => c.doctorHours?.[p.slug]);
+const timings = timed.length
+  ? [...timed.map((c) => `${place(c)}: ${summariseWeek(c.doctorHours[p.slug])}`), ...at.filter((c) => !c.doctorHours?.[p.slug]).map((c) => `${place(c)}: call ${call}`)]
+  : [];
+const facts: [string, string | string[]][] = ([
   ['Qualifications', p.qualifications],
   ['Registration no.', isDoctor ? p.registrationNo : ''],
   ['Days', p.days],
-  // timings from the clinic entries (sheet), per clinic
-  ['Timings', at.filter((c) => c.doctorHours?.[p.slug]).map((c) => `${place(c)}: ${summariseWeek(c.doctorHours[p.slug])}`).join(' · ')],
+  ['Timings', timings],
   ['Languages', p.languages.join(', ')],
-].filter(([, v]) => v) as [string, string][];
+] as [string, string | string[]][]).filter(([, v]) => v.length > 0);
 const bookable = at.filter((c) => c.ownPage !== false);
 const description = `${p.name}, ${p.role} at SugarCARE Clinics${at.length ? ` — ${at.map(place).join(', ')}` : ''}. How to book${isDoctor ? ' a visit' : ' a diet consultation'}.`;
 const jsonLd = [...(isDoctor ? [physician(p, site)] : []), breadcrumbList(crumbs, site)];
@@ -59,7 +65,7 @@ const jsonLd = [...(isDoctor ? [physician(p, site)] : []), breadcrumbList(crumbs
         </div>
       </div>
       <dl class="pp-facts">
-        {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{Array.isArray(v) ? <ul class="pp-timings" role="list">{v.map((l) => <li>{l}</li>)}</ul> : v}</dd></div>)}
         {at.length > 0 && (
           <div><dt>Sees patients at</dt><dd>{at.map((c, i) => <>{i > 0 && ' · '}{c.ownPage !== false ? <a href={`/${c.slug}.html`}>{place(c)}</a> : place(c)}</>)}</dd></div>
         )}
@@ -92,6 +98,7 @@ const jsonLd = [...(isDoctor ? [physician(p, site)] : []), breadcrumbList(crumbs
   .pp-facts > div { display: grid; grid-template-columns: minmax(120px, 180px) 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--sc-border); }
   .pp-facts dt { color: var(--sc-faint); font-size: 14px; font-weight: 700; }
   .pp-facts dd { margin: 0; }
+  .pp-timings { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
   /* very narrow phones (320 px): the label goes above its value, so a clinic name never runs off the screen */
   @media (max-width: 359px) { .pp-facts > div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
   .pp-facts a { color: var(--brand-fg); font-weight: 700; display: inline-flex; align-items: center; min-height: 44px; margin: -12px 0; }

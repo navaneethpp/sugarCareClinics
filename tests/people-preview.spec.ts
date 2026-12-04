@@ -85,11 +85,20 @@ test('doctor profiles carry a Physician block with real values only; dietitians 
   }
 });
 
-test('a doctor profile shows the timings at each clinic, from the clinic entries (sheet)', async ({ page }) => {
+test('a doctor profile shows the timings at each clinic, one line per place, from the clinic entries (sheet)', async ({ page }) => {
+  const lines = () => page.locator('.pp-facts .pp-timings > li');
   await page.goto('/doctors/krishnendu-uk.html');
-  await expect(page.locator('.pp-facts')).toContainText('Punnayurkulam: Tue, Thu, Sat 3 – 7 pm · Padinjarangadi: Mon, Wed, Fri 9 am – 1 pm, 3 – 7 pm; Tue, Thu, Sat 9 am – 1 pm'); // clinics in site order, as "Sees patients at"
+  // clinics in site order, as "Sees patients at"; online consultation has no timings → call
+  await expect(lines()).toHaveText(['Punnayurkulam: Tue, Thu, Sat 3 – 7 pm', 'Padinjarangadi: Mon, Wed, Fri 9 am – 1 pm, 3 – 7 pm; Tue, Thu, Sat 9 am – 1 pm', 'Online consultation: call 799 4884 799']);
   await page.goto('/doctors/ajmal.html');
-  await expect(page.locator('.pp-facts')).toContainText('Kondotty: Mon–Sat 9:30 – 11 am');
+  await expect(lines()).toHaveText(['Kondotty: Mon–Sat 9:30 – 11 am']);
+});
+
+test('Dr. Rakesh (follow-up 4 Dec): Timings = Padinjarangadi Mon–Fri 4 – 6 pm and online by call — no other times', async ({ page }) => {
+  await page.goto('/doctors/rakesh-kr.html');
+  await expect(page.locator('.pp-facts .pp-timings > li')).toHaveText(['Padinjarangadi: Mon–Fri 4 – 6 pm', 'Online consultation: call 799 4884 799']);
+  const dd = page.locator('.pp-facts div', { has: page.locator('dt', { hasText: /^Timings$/ }) }).locator('dd');
+  await expect(dd).toHaveText('Padinjarangadi: Mon–Fri 4 – 6 pmOnline consultation: call 799 4884 799');
 });
 
 test('WhatsApp on a doctor profile names the doctor', async ({ page }) => {
