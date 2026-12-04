@@ -11,8 +11,8 @@ export interface LegalPage {
   legalReviewed: boolean;
 }
 
-/** demo label on every draft page ("Draft — for lawyer review"), shown in an amber notice with the word DRAFT */
-export const draftNotice = 'Draft — for lawyer review. This page may change.';
+/** demo label on every draft page ("Draft — for lawyer review"): the notice's own label says Draft, so the text does not repeat it */
+export const draftNotice = 'For lawyer review. This page may change.';
 
 export const legalPages: LegalPage[] = [
   { slug: 'terms', title: 'Terms of use', description: 'Terms for using the SugarCARE Clinics website and WhatsApp services, run by HomoRx Healthtech Private Limited. Draft for lawyer review.', lastUpdated: '2026-12-04', legalReviewed: false },

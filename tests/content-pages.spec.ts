@@ -122,6 +122,11 @@ test('our story: demo sections in order, 6-item news strip, PedalStart only, no 
   // every card has a heading with words (an empty fact hides its card, never leaves a blank heading)
   for (const t of await main.locator('.story-card h3').allTextContents()) expect(t.trim()).not.toBe('');
   await expect(main.locator('#team')).toHaveCount(0);
+  // PedalStart card: the new-tab icon sits beside the domain (it once wrapped onto its own line)
+  const dom = await main.locator('#backers .bk-domain').boundingBox();
+  const ico = await main.locator('#backers .bk-link .ico').boundingBox();
+  expect(Math.abs(dom!.y + dom!.height / 2 - (ico!.y + ico!.height / 2))).toBeLessThan(6);
+  expect(ico!.x).toBeGreaterThan(dom!.x + dom!.width - 1);
   await expect(main.locator('.preview-bar')).toHaveCount(0);
   await checkCards(page, featured, 'h3');
   expect(featured.map((n) => n.outlet)).toEqual(['Digital Health News', 'Entrepreneur India', 'Entrackr', 'BioSpectrum India', 'Indian Startup News', 'StartupTalky']);
@@ -224,7 +229,7 @@ for (const l of LEGAL) {
     const draft = main.locator('.notice.legal-draft');
     await expect(draft).toHaveAttribute('role', 'note');
     await expect(draft.locator('.notice-label')).toHaveText('Draft');
-    await expect(draft).toContainText('for lawyer review');
+    await expect(draft).toContainText('For lawyer review. This page may change.'); // the label says Draft; the text does not repeat it
     await expect(main).toContainText('Last updated 4 December 2026');
     const text = await main.innerText();
     expect(text).not.toMatch(PLACEHOLDER);

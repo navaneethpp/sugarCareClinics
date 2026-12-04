@@ -111,10 +111,11 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
   .bk { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 120px; }
   .bk strong { font-size: 18px; }
   .bk-logo { align-items: center; background: #fff; padding: 0; }
-  .bk-link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 120px; padding: 22px; color: var(--sc-muted); text-decoration: none; border-radius: inherit; }
-  .bk-link img { max-height: 44px; width: auto; max-width: 100%; }
-  .bk-link :global(.ico) { display: none; }
-  .bk-domain { font-size: 14px; text-decoration: underline; }
+  /* the <a> comes from ExternalLink (no scope attribute here), so these rules are :global under .bk-logo:
+     logo on the first row, then the domain with the new-tab icon beside it */
+  .bk-logo :global(.bk-link) { display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; align-items: center; gap: 8px 6px; width: 100%; min-height: 120px; padding: 22px; color: var(--brand-fg); text-decoration: none; border-radius: inherit; }
+  .bk-logo :global(.bk-link img) { grid-column: 1 / -1; justify-self: center; max-height: 44px; width: auto; max-width: 100%; }
+  .bk-domain { font-size: 14px; font-weight: 700; text-decoration: underline; }
   .preview-bar { margin: 0 0 20px; padding: 12px 20px; text-align: center; font-weight: 800; font-size: 15px; color: var(--sc-danger-fg); background: var(--sc-danger-bg); border: 1px solid var(--sc-danger-edge); border-radius: var(--r-md); }
   .fine { margin-top: 14px; }
 </style>
