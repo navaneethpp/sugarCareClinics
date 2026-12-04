@@ -26,3 +26,4 @@ docs/lighthouse/*.json
 # crawler STOP notes (never committed)
 docs/url-map-STOPPED.md
 dist-gallery/
+dist-preview/

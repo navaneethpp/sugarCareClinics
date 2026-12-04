@@ -38,11 +38,11 @@ test('assertNoEmptyOrRatings rejects rating/review fields anywhere', () => {
   assert.throws(() => assertNoEmptyOrRatings({ '@type': 'X', nested: { reviewRating: 1 } }), /rating|review/i);
 });
 
-test('medicalClinic: only filled fields; hours become openingHoursSpecification', () => {
+test('medicalClinic: only filled fields; clinic OPENING hours become openingHoursSpecification', () => {
   const c = medicalClinic({
     name: 'Sample Clinic', town: 'Sample Town', slug: 'sample-town', type: 'clinic',
-    address: '1 Sample Road', mapsUrl: 'https://maps.example.test/x', phone: '',
-    hours: { mon: [{ open: '09:00', close: '13:00' }], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] },
+    address: '1 Sample Road', mapsUrl: 'https://maps.app.goo.gl/MadeUpSample', phone: '',
+    openingHours: { mon: [{ open: '09:00', close: '13:00' }], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] },
   }, SITE);
   assert.equal(c['@type'], 'MedicalClinic');
   assert.equal(c.url, 'https://sugarcareclinics.com/sample-town.html');
@@ -50,6 +50,15 @@ test('medicalClinic: only filled fields; hours become openingHoursSpecification'
   assert.equal(c.telephone, '+91-7994884799'); // falls back to the booking line
   assert.deepEqual(c.openingHoursSpecification, [{ '@type': 'OpeningHoursSpecification', dayOfWeek: 'https://schema.org/Monday', opens: '09:00', closes: '13:00' }]);
   assert.equal('hasMap' in c, true);
+});
+
+test('medicalClinic: doctor consultation hours are NOT opening hours — no openingHoursSpecification from them', () => {
+  const c = medicalClinic({
+    name: 'Sample Clinic', town: 'Sample Town', slug: 'sample-town', type: 'clinic', address: '1 Sample Road',
+    hours: { mon: [{ open: '09:00', close: '13:00' }] },
+    doctorHours: { 'sample-name': { mon: [{ open: '09:00', close: '13:00' }] } },
+  } as any, SITE);
+  assert.equal('openingHoursSpecification' in c, false);
 });
 
 test('physician, faqPage, article, breadcrumbList have @context and @type', () => {

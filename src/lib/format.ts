@@ -2,6 +2,12 @@
 
 const TEN_DIGITS = /^[1-9]\d{9}$/;
 
+/** Map links that open the PLACE (allow-list): a Google Maps short link (maps.app.goo.gl/…) or a /maps/place/ link.
+ *  Anything else — the demo's Google search (still stored for Kanjirathani until Phase 6), ?q=, /dir/, http, empty —
+ *  is not a place: no Directions button and no JSON-LD hasMap. */
+export const PLACE_MAP_URL = /^https:\/\/(maps\.app\.goo\.gl\/[A-Za-z0-9_-]+|(www\.)?google\.[a-z]{2,3}(\.[a-z]{2})?\/maps\/place\/[^?#\s]+)$/;
+export const placeMapUrl = (url?: string): string => (url && PLACE_MAP_URL.test(url) ? url : '');
+
 function assertPhone(digits: string): void {
   if (typeof digits !== 'string' || !TEN_DIGITS.test(digits)) {
     throw new Error(`phone must be 10 digits, digits only (no +91, spaces or leading 0): "${digits}"`);
@@ -42,4 +48,20 @@ const INR = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 export function formatPrice(rupees: number): string {
   if (!Number.isInteger(rupees) || rupees < 0) throw new Error(`price must be whole rupees (integer ≥ 0): ${rupees}`);
   return `₹${INR.format(rupees)}`;
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "2026-11-28" → "28 November 2026". Read from the string itself, so no time zone can shift the day. */
+export function formatDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  const month = m ? Number(m[2]) : 0;
+  const day = m ? Number(m[3]) : 0;
+  if (!m || month < 1 || month > 12 || day < 1 || day > 31) throw new Error(`date must be YYYY-MM-DD: ${iso}`);
+  return `${day} ${MONTHS[month - 1]} ${m[1]}`;
+}
+
+/** 6 → "6 months", 12 → "1 year", 24 → "2 years" (whole years only, as the demo writes them). */
+export function formatMonths(months: number): string {
+  if (months % 12 === 0) return `${months / 12} year${months > 12 ? 's' : ''}`;
+  return `${months} month${months === 1 ? '' : 's'}`;
 }

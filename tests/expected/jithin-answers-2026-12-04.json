@@ -1,0 +1,108 @@
+{
+ "source": "Jithin, 4 Dec 2026 (09:40)",
+ "kanjirathani": {
+  "consultationHours": {
+   "mon": [
+    {
+     "open": "09:00",
+     "close": "18:00"
+    }
+   ],
+   "tue": [
+    {
+     "open": "09:00",
+     "close": "18:00"
+    }
+   ],
+   "wed": [
+    {
+     "open": "09:00",
+     "close": "18:00"
+    }
+   ],
+   "thu": [
+    {
+     "open": "09:00",
+     "close": "18:00"
+    }
+   ],
+   "fri": [
+    {
+     "open": "09:00",
+     "close": "18:00"
+    }
+   ],
+   "sat": [
+    {
+     "open": "09:00",
+     "close": "18:00"
+    }
+   ],
+   "sun": []
+  },
+  "source": "Jithin, 4 Dec 2026"
+ },
+ "chemmad": {
+  "sameena-mn": {
+   "mon": [
+    {
+     "open": "10:00",
+     "close": "12:30"
+    },
+    {
+     "open": "14:30",
+     "close": "16:30"
+    }
+   ],
+   "tue": [
+    {
+     "open": "10:00",
+     "close": "12:30"
+    },
+    {
+     "open": "14:30",
+     "close": "16:30"
+    }
+   ],
+   "wed": [
+    {
+     "open": "10:00",
+     "close": "12:30"
+    },
+    {
+     "open": "14:30",
+     "close": "16:30"
+    }
+   ],
+   "thu": [
+    {
+     "open": "10:00",
+     "close": "12:30"
+    },
+    {
+     "open": "14:30",
+     "close": "16:30"
+    }
+   ],
+   "fri": [
+    {
+     "open": "14:30",
+     "close": "16:30"
+    }
+   ],
+   "sat": [
+    {
+     "open": "10:00",
+     "close": "13:00"
+    },
+    {
+     "open": "14:30",
+     "close": "16:30"
+    }
+   ],
+   "sun": []
+  },
+  "source": "Clinics and Doctor Details sheet (3 Dec 2026); Dr Sameena's timings: Jithin, 4 Dec 2026",
+  "satConfirm": "Dr Sameena, Saturday afternoon 2:30 – 4:30 pm: Jithin's words list \"2.30–4.30 Mon–Sat\" and \"10.00–01.00 on Saturday\" — read as Saturday having both; is the afternoon right?"
+ }
+}

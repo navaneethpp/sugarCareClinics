@@ -1,14 +1,148 @@
 ---
+// Home — the demo's home sections in the demo's order, using only what exists (see docs/reports/PHASE_2_PLAN.md).
+// Left out: hero photo (demo banner has AI faces), "Check your report" button and teaser (switch OFF), the
+// "60,000+ patients" line (no source), evidence box, Kerala plate, care-team rail (no consent), why we started,
+// in the news, blog strip, videos, backers.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../data/site';
-import { organization } from '../lib/jsonld';
----
+import Icon from '../components/Icon.astro';
+import ClinicCard from '../components/ClinicCard.astro';
+import Tiles from '../components/Tiles.astro';
+import CheckBox from '../components/CheckBox.astro';
+import Steps from '../components/Steps.astro';
+import ChatStories from '../components/ChatStories.astro';
+import WeightBlock from '../components/WeightBlock.astro';
+import ProgrammeCards from '../components/ProgrammeCards.astro';
+import Faq from '../components/Faq.astro';
+import BookEnd from '../components/BookEnd.astro';
+import { site, callUsToBook } from '../data/site';
+import { hero, clinicsIntro, treat, check, care, chats, tests, plans } from '../data/copy';
+import { faqs } from '../data/faq';
+import { formatPhone, telHref } from '../lib/format';
+import { organization, faqPage } from '../lib/jsonld';
+import { getClinics, getProgrammes, getPackage } from '../lib/content';
 
-<BaseLayout description={site.homeDescription} jsonLd={[organization(site)]}>
-  <section class="blk">
-    <div class="wrap">
+const clinics = await getClinics();
+const programmes = await getProgrammes();
+const pkg = await getPackage('metabolic-health-check');
+const f = faqs({ check: pkg.price.rupees, checkSeparate: pkg.separatePrice?.rupees });
+// demo home FAQ, in the demo's order
+const questions = [f.treatOnly, f.herbal, f.checkWhat, f.notSure, f.complications, f.homeSample, f.weightDiet, f.cancel, f.kind, f.parents, f.medicines];
+const callText = formatPhone(site.call.digits, site.call.groups);
+---
+<BaseLayout description={site.homeDescription} jsonLd={[organization(site), faqPage(questions)]}>
+  <section class="hero">
+    <!-- PHOTO SLOT: a real, consented photo of a SugarCARE clinic goes here (Jithin to supply). Never the demo banner, never a stock or AI face. -->
+    <div class="wrap hero-in">
       <hr class="sc-rule-short" />
-      <h1>SugarCARE Clinics — new website, under construction</h1>
+      <h1 class="page-h1">{hero.title}</h1>
+      <p class="lead muted big">{hero.lead(programmes[0].pricePerMonth.rupees)}</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/clinics.html">Book a visit</a>
+      </div>
+      <a class="callline" href={telHref(site.call.digits)}><Icon name="phone" size={24} /><span>{callText}<small>{callUsToBook}</small></span></a>
+      <ul class="trust" role="list">
+        <li><Icon name="users" size={20} />Doctor-led</li>
+        <li><Icon name="shield-check" size={20} />Evidence-based modern medicine</li>
+      </ul>
     </div>
   </section>
+
+  <section class="blk" id="home-clinics">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2>{clinicsIntro.title}</h2>
+      <p class="muted big">{clinicsIntro.lead}</p>
+      <ul class="clinic-grid" role="list">
+        {clinics.map((c) => <li><ClinicCard clinic={c} headingLevel="h3" /></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="blk blk-lav" id="home-treat">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2>{treat.title}</h2>
+      <p class="muted big">{treat.lead}</p>
+      <Tiles items={treat.tiles} />
+      <p class="fine">{treat.fine}</p>
+      <p class="more"><a href="/what-we-treat.html">See what we treat</a></p>
+    </div>
+  </section>
+
+  <section class="blk" id="home-check">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2>{check.homeTitle}</h2>
+      <p class="muted big">{check.homeLead}</p>
+      <CheckBox pkg={pkg} howLink />
+    </div>
+  </section>
+
+  <section class="blk blk-lav" id="home-care">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2>{care.title}</h2>
+      <p class="muted big">{care.lead}</p>
+      <Steps steps={care.steps} />
+    </div>
+  </section>
+
+  <section class="blk" id="home-how">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2>{chats.title}</h2>
+      <p class="muted big">{chats.lead}</p>
+      <ChatStories />
+    </div>
+  </section>
+
+  <section class="blk blk-lav" id="home-tests">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2>{tests.title}</h2>
+      <p class="muted big">{tests.lead}</p>
+      <Tiles items={tests.tiles} wide />
+    </div>
+  </section>
+
+  <section class="blk" id="home-weight">
+    <div class="wrap">
+      <WeightBlock />
+    </div>
+  </section>
+
+  <section class="blk blk-lav" id="home-plans">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2>{plans.title}</h2>
+      <p class="muted big">{plans.lead}</p>
+      <ProgrammeCards programmes={programmes} />
+      <a class="callline" href={telHref(site.call.digits)}><Icon name="phone" size={24} /><span>{callText}<small>{plans.callNote}</small></span></a>
+      <p class="more"><a href="/programmes.html">See the programmes</a></p>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="wrap narrow">
+      <hr class="sc-rule-short" />
+      <h2>Questions</h2>
+      <Faq items={questions} />
+    </div>
+  </section>
+
+  <BookEnd />
 </BaseLayout>
+
+<style>
+  .hero { padding: 56px 0 40px; border-bottom: 1px solid var(--sc-border); }
+  @media (max-width: 600px), (max-height: 500px) and (max-width: 950px) { .hero { padding-top: 24px; } }
+  .hero-in { max-width: 860px; margin-left: 0; margin-right: auto; }
+  @media (min-width: 1100px) { .hero-in { margin-left: calc((100% - var(--wrap)) / 2); } }
+  .hero .lead { margin-top: 12px; }
+  .hero .cta-row { margin-top: 24px; }
+  .trust { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 20px 0 0; padding: 0; list-style: none; color: var(--sc-muted); font-size: 15px; font-weight: 600; }
+  .trust li { display: inline-flex; align-items: center; gap: 8px; }
+  .trust :global(svg) { color: var(--brand-fg); }
+  .more { margin: 12px 0 0; }
+  .more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-fg); font-weight: 700; }
+</style>

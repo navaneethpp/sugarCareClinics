@@ -1,0 +1,57 @@
+---
+// /metabolic-check.html — demo #metabolic-check view. Price, test-by-test price and "prices as on" from
+// src/content/packages. Left out: the GLP-1 "next step" box (switch OFF) and the videos (Phase 2 scope).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CheckBox from '../components/CheckBox.astro';
+import Steps from '../components/Steps.astro';
+import Faq from '../components/Faq.astro';
+import BookEnd from '../components/BookEnd.astro';
+import { site } from '../data/site';
+import { check } from '../data/copy';
+import { faqs } from '../data/faq';
+import { formatDate, waHref } from '../lib/format';
+import { breadcrumbList, faqPage } from '../lib/jsonld';
+import { getPackage } from '../lib/content';
+
+const pkg = await getPackage('metabolic-health-check');
+const f = faqs({ check: pkg.price.rupees, checkSeparate: pkg.separatePrice?.rupees });
+const questions = [f.whoFor, ...('whyPrice' in f ? [f.whyPrice] : []), f.herbalShort];
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Metabolic Health Check', path: '/metabolic-check.html' }];
+---
+<BaseLayout title="Metabolic Health Check" description={check.pageLead(pkg.price.rupees)} jsonLd={[breadcrumbList(crumbs, site), faqPage(questions)]}>
+  <section class="blk">
+    <div class="wrap">
+      <Breadcrumbs items={crumbs} />
+      <hr class="sc-rule-short" />
+      <h1 class="page-h1">{pkg.name}</h1>
+      <p class="muted big">{check.pageLead(pkg.price.rupees)}</p>
+      <CheckBox pkg={pkg} level="h2" />
+    </div>
+  </section>
+
+  <section class="blk blk-lav">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2>How it works</h2>
+      <Steps steps={check.steps} />
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="wrap narrow">
+      <hr class="sc-rule-short" />
+      <h2>Questions</h2>
+      <Faq items={questions} />
+      <p class="fine">Prices as on {formatDate(pkg.pricesAsOn)}.</p>
+      <p class="back-home"><a href="/">Back to home</a></p>
+    </div>
+  </section>
+
+  <BookEnd title="Book the Metabolic Health Check" lead={check.steps[0].text} primary={{ label: 'Book on WhatsApp', href: waHref(site.whatsapp.digits, check.waText(pkg.price.rupees)), icon: 'whatsapp' }} callNote="Call to book the check" />
+</BaseLayout>
+
+<style>
+  .back-home { margin: 0; }
+  .back-home a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-fg); font-weight: 700; }
+</style>

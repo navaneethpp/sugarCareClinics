@@ -1,0 +1,53 @@
+---
+// /what-we-treat.html — demo #home-treat and #home-tests as a page.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Tiles from '../components/Tiles.astro';
+import Faq from '../components/Faq.astro';
+import BookEnd from '../components/BookEnd.astro';
+import { site } from '../data/site';
+import { treat, tests } from '../data/copy';
+import { faqs } from '../data/faq';
+import { breadcrumbList, faqPage } from '../lib/jsonld';
+import { getPackage } from '../lib/content';
+
+const pkg = await getPackage('metabolic-health-check');
+const f = faqs({ check: pkg.price.rupees, checkSeparate: pkg.separatePrice?.rupees });
+const questions = [f.treatOnly, f.notSure, f.complications, f.herbal];
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'What we treat', path: '/what-we-treat.html' }];
+---
+<BaseLayout
+  title="What we treat"
+  description="Diabetes and prediabetes, high BP, cholesterol, weight, fatty liver, kidney health, thyroid and PCOS — checked and treated together by one SugarCARE team."
+  jsonLd={[breadcrumbList(crumbs, site), faqPage(questions)]}
+>
+  <section class="blk">
+    <div class="wrap">
+      <Breadcrumbs items={crumbs} />
+      <hr class="sc-rule-short" />
+      <h1 class="page-h1">{treat.title}</h1>
+      <p class="muted big">{treat.lead}</p>
+      <Tiles items={treat.tiles} level="h2" />
+      <p class="fine">{treat.fine}</p>
+    </div>
+  </section>
+
+  <section class="blk blk-lav">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2>{tests.title}</h2>
+      <p class="muted big">{tests.lead}</p>
+      <Tiles items={tests.tiles} wide />
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="wrap narrow">
+      <hr class="sc-rule-short" />
+      <h2>Questions</h2>
+      <Faq items={questions} />
+    </div>
+  </section>
+
+  <BookEnd />
+</BaseLayout>

@@ -1,0 +1,11 @@
+---
+// /doctors/<slug>.html — built only for consent=true (or everyone with PREVIEW_ALL_PEOPLE=1, local review only).
+import PersonProfile from '../../components/PersonProfile.astro';
+import { getDoctors, withProfile } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return withProfile(await getDoctors()).map((person) => ({ params: { slug: person.slug }, props: { person } }));
+}
+const { person } = Astro.props;
+---
+<PersonProfile kind="doctors" person={person} />

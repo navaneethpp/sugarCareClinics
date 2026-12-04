@@ -2,15 +2,16 @@
 // Header copied from the demo (v16): logo · nav · [EN/മല] · Call · Book a visit.
 // Phone (< 1040px): the nav moves into a menu panel opened by a 44px menu button.
 import Icon from './Icon.astro';
-import { site, waText } from '../data/site';
+import { site } from '../data/site';
 import { flags } from '../data/flags';
 import { headerNav, visible } from '../data/nav';
-import { formatPhone, telHref, waHref } from '../lib/format';
+import { formatPhone, telHref } from '../lib/format';
 
 const nav = visible(headerNav);
 const callText = formatPhone(site.call.digits, site.call.groups);
 const callHref = telHref(site.call.digits);
-const bookHref = waHref(site.whatsapp.digits, waText.bookVisit);
+// Book a visit → the clinics page first: the family picks a clinic, and that clinic's WhatsApp message names the town
+const bookHref = '/clinics.html';
 const current = Astro.url.pathname;
 const isCurrent = (href: string) => current === href || current === href.replace(/\.html$/, '');
 ---
@@ -36,7 +37,7 @@ const isCurrent = (href: string) => current === href || current === href.replace
         <span class="hcall-num">{callText}</span>
         <span class="hcall-word" aria-hidden="true">Call</span>
       </a>
-      <a class="btn btn-primary btn-sm btn-book" href={bookHref} rel="noopener" aria-label="Book a visit on WhatsApp"><Icon name="whatsapp" />Book a visit</a>
+      <a class="btn btn-primary btn-sm btn-book" href={bookHref} aria-current={isCurrent(bookHref) ? 'page' : undefined}>Book a visit</a>
       <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-panel">
         <Icon name="menu" size={24} />
         <span class="sr-only">Menu</span>
@@ -62,7 +63,7 @@ const isCurrent = (href: string) => current === href || current === href.replace
       ))}
     </nav>
     <div class="menu-actions">
-      <a class="btn btn-primary menu-book" href={bookHref} rel="noopener" aria-label="Book a visit on WhatsApp"><Icon name="whatsapp" />Book a visit</a>
+      <a class="btn btn-primary menu-book" href={bookHref}>Book a visit</a>
       <a class="btn btn-secondary" href={callHref}><Icon name="phone" />Call {callText}</a>
     </div>
   </dialog>
@@ -153,8 +154,8 @@ const isCurrent = (href: string) => current === href || current === href.replace
     position: sticky;
     top: 0;
     z-index: 40;
-    background: var(--glass-solid);
-    backdrop-filter: blur(10px);
+    /* solid white: a see-through header turned grey over the dark footer (follow-up, 4 Dec 2026) */
+    background: var(--sc-surface);
     border-bottom: 1px solid var(--sc-border);
   }
   .hd { display: flex; align-items: center; gap: 12px; height: var(--header-h); }
@@ -221,6 +222,11 @@ const isCurrent = (href: string) => current === href || current === href.replace
     .hd { padding: 0 14px; }
     .hcall { padding: 0 12px; gap: 6px; }
   }
+  /* very narrow phones (320 px, or large display size): Call becomes a round icon button so the 44 px logo still fits */
+  @media (max-width: 359px) {
+    .hcall { width: 44px; padding: 0; border-radius: 50%; }
+    .hcall-word { display: none; }
+  }
   @media (min-width: 1040px) {
     .main-nav { display: flex; }
     .hd-actions { margin-left: 8px; }
@@ -231,7 +237,7 @@ const isCurrent = (href: string) => current === href || current === href.replace
   .menu-panel {
     width: 100%; max-width: 100%;
     height: 100dvh; max-height: 100dvh;
-    margin: 0; padding: 0 20px 32px;
+    margin: 0; padding: 0 max(20px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
     border: 0;
     background: var(--sc-surface);
     color: var(--sc-ink);
@@ -242,7 +248,8 @@ const isCurrent = (href: string) => current === href || current === href.replace
     display: flex; align-items: center; justify-content: space-between;
     height: var(--header-h);
     border-bottom: 1px solid var(--sc-border);
-    margin: 0 -20px 8px; padding: 0 20px;
+    margin: 0 calc(-1 * max(20px, env(safe-area-inset-right))) 8px calc(-1 * max(20px, env(safe-area-inset-left)));
+    padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
   }
   .menu-close {
     display: inline-grid; place-items: center;

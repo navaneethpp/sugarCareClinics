@@ -8,6 +8,7 @@ import SectionHeading from '../components/SectionHeading.astro';
 import Card from '../components/Card.astro';
 import Chip from '../components/Chip.astro';
 import ClinicCard from '../components/ClinicCard.astro';
+import OpenNow from '../components/OpenNow.astro';
 import DoctorCard from '../components/DoctorCard.astro';
 import Faq from '../components/Faq.astro';
 import NewsCard from '../components/NewsCard.astro';
@@ -20,15 +21,10 @@ const week = {
   tue: [{ open: '09:00', close: '13:00' }],
   wed: [], thu: [{ open: '10:00', close: '12:00' }], fri: [], sat: [{ open: '09:00', close: '12:00' }], sun: [],
 };
-const empty = { mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] };
 const sampleClinic = {
   slug: 'sample-town', name: 'Sample Clinic', town: 'Sample Town', type: 'clinic' as const,
-  address: '1 Sample Road, Sample Town', mapsUrl: 'https://maps.example.test/sample-clinic', hours: week,
+  address: '1 Sample Road, Sample Town', mapsUrl: 'https://maps.app.goo.gl/MadeUpSampleClinic',
 };
-const doctorsHere = [
-  { name: 'Dr. Sample Name', slug: 'sample-name', consent: true },
-  { name: 'Dr. Hidden Sample', slug: 'hidden-sample', consent: false },
-];
 const doctor = { slug: 'sample-name', name: 'Dr. Sample Name', role: 'Physician', qualifications: 'MBBS', consent: true };
 ---
 <BaseLayout title="Components" description="Component gallery for the SugarCARE website build — sample data only, never published." noindex>
@@ -83,10 +79,20 @@ const doctor = { slug: 'sample-name', name: 'Dr. Sample Name', role: 'Physician'
       <section id="g-clinic" class="g-sec">
         <h2 class="g-h">Clinic card</h2>
         <div class="g-grid">
-          <div data-state="open"><ClinicCard clinic={sampleClinic} doctors={doctorsHere} today="mon" /></div>
-          <div data-state="closed"><ClinicCard clinic={{ ...sampleClinic, slug: 'sample-closed', name: 'Sample Clinic (no hours)', hours: empty }} today="wed" /></div>
-          <div data-state="online"><ClinicCard clinic={{ slug: 'online', name: 'Online consultation', town: 'Online', type: 'online', address: 'Video consultation from anywhere', hours: empty }} /></div>
-          <div data-state="live"><ClinicCard clinic={{ ...sampleClinic, slug: 'sample-live', name: 'Sample Clinic (today, live)' }} /></div>
+          <div data-state="maps"><ClinicCard clinic={sampleClinic} /></div>
+          <div data-state="no-map"><ClinicCard clinic={{ ...sampleClinic, slug: 'sample-no-map', name: 'Sample Clinic (no address or map yet)', address: '', mapsUrl: undefined }} /></div>
+          <div data-state="search-link"><ClinicCard clinic={{ ...sampleClinic, slug: 'sample-search', name: 'Sample Clinic (search link only)', mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Sample%20Clinic' }} /></div>
+          <div data-state="online"><ClinicCard clinic={{ slug: 'online', name: 'Online consultation', town: 'Online', type: 'online', tagline: 'Video consultation from anywhere' }} /></div>
+        </div>
+      </section>
+
+      <section id="g-open" class="g-sec">
+        <h2 class="g-h">Consultation line (clinic pages)</h2>
+        <div class="g-grid">
+          <div data-state="open"><OpenNow hours={week} now="2026-12-07T10:15:00+05:30" /></div>
+          <div data-state="closed"><OpenNow hours={week} now="2026-12-09T10:00:00+05:30" /></div>
+          <div data-state="unknown"><OpenNow hours={undefined} /><p class="fine">Timings unknown: no line (the page says "Timings: call …").</p></div>
+          <div data-state="live"><OpenNow hours={week} /></div>
         </div>
       </section>
 

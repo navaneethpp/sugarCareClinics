@@ -1,0 +1,33 @@
+---
+// Programme cards (demo .rail #plans): name, price a month, recommended length, summary, Book this programme.
+// Prices from src/content/programmes. "Book this programme" → clinics page (as the demo: → clinic list).
+import { plans } from '../data/copy';
+import { formatPrice } from '../lib/format';
+import type { Programme } from '../lib/schemas';
+interface Props { programmes: Programme[]; level?: 'h2' | 'h3' }
+const { programmes, level = 'h3' } = Astro.props;
+const H = level;
+---
+<ul class="plans" role="list">
+  {programmes.map((p) => (
+    <li class:list={['plan', p.badge && 'plan-star']}>
+      {p.badge && <span class="plan-tag">{p.badge}</span>}
+      <H class="plan-h">{p.name}</H>
+      <p class="plan-price">{formatPrice(p.pricePerMonth.rupees)}<small> / month</small></p>
+      <p class="plan-text">{p.recommendedMonths && `${plans.recommended(p.recommendedMonths)} `}{p.summary}</p>
+      <a class:list={['btn', p.badge ? 'btn-primary' : 'btn-secondary']} href="/clinics.html">{plans.book}<span class="sr-only">: {p.name}</span></a>
+    </li>
+  ))}
+</ul>
+<style is:global>
+  .plans { display: grid; gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }
+  @media (min-width: 600px) { .plans { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .plans { grid-template-columns: repeat(4, 1fr); } }
+  .plan { display: flex; flex-direction: column; gap: 8px; padding: 24px; border: 1px solid var(--sc-border); border-radius: var(--r-xl); background: var(--surface-2); }
+  .plan-star { border: 2px solid var(--brand-fg); }
+  .plan-tag { align-self: flex-start; padding: 4px 12px; border-radius: var(--r-pill); background: var(--lav); color: var(--brand-fg); font-size: 14px; font-weight: 700; }
+  .plan-h { margin: 0; font-size: 20px; }
+  .plan-price { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
+  .plan-price small { font-size: 16px; font-weight: 600; color: var(--sc-muted); }
+  .plan-text { flex: 1; margin: 0 0 8px; color: var(--sc-muted); font-size: 16px; }
+</style>

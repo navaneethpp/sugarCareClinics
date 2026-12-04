@@ -1,0 +1,66 @@
+{
+  "slug": "tirur",
+  "name": "Tirur",
+  "town": "Tirur",
+  "type": "clinic",
+  "address": "",
+  "addressSource": "",
+  "addressVerified": false,
+  "addressMl": "റൈഹാൻ ഐ ഹോസ്പിറ്റൽ, തിരൂർ റെയിൽവേ, ഫയർ സ്റ്റേഷനുകൾക്ക് സമീപം, ഫയർ ഫോഴ്സ് റോഡ്, തിരൂർ",
+  "mapsUrl": "https://maps.app.goo.gl/twD4pz2k57YHWBBC9",
+  "mapsVerified": true,
+  "doctors": [
+    "fiyas-jasim-pk"
+  ],
+  "doctorHours": {
+    "fiyas-jasim-pk": {
+      "mon": [
+        {
+          "open": "14:30",
+          "close": "16:30"
+        }
+      ],
+      "tue": [
+        {
+          "open": "14:30",
+          "close": "16:30"
+        }
+      ],
+      "wed": [
+        {
+          "open": "14:30",
+          "close": "16:30"
+        }
+      ],
+      "thu": [
+        {
+          "open": "14:30",
+          "close": "16:30"
+        }
+      ],
+      "fri": [
+        {
+          "open": "14:30",
+          "close": "16:30"
+        }
+      ],
+      "sat": [
+        {
+          "open": "14:30",
+          "close": "16:30"
+        }
+      ],
+      "sun": []
+    }
+  },
+  "dietitians": [
+    "maryam-husna"
+  ],
+  "order": 5,
+  "source": "Clinics and Doctor Details sheet (3 Dec 2026)",
+  "checkedOn": "2026-12-03",
+  "verified": true,
+  "confirm": [
+    "English address missing"
+  ]
+}

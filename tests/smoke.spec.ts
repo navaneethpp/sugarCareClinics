@@ -34,7 +34,7 @@ test.describe('home page', () => {
     const res = await page.goto('/');
     expect(res?.status()).toBe(200);
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('h1')).toContainText('under construction');
+    await expect(page.locator('h1')).toHaveText('Diabetes, BP and weight, cared for together.');
     expect(problems).toEqual([]);
   });
 
@@ -63,11 +63,9 @@ test.describe('home page', () => {
 
   test('has no sideways scroll', async ({ page }) => {
     await page.goto('/');
-    const { scrollWidth, innerWidth } = await page.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-    }));
-    expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+    // compare with the set viewport: on an emulated phone window.innerWidth grows to fit overflowing content
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(page.viewportSize()!.width);
   });
 
   test('axe: 0 serious or critical issues', async ({ page }) => {
@@ -92,7 +90,7 @@ test.describe('404 page', () => {
 
   test('has no sideways scroll', async ({ page }) => {
     await page.goto('/this-page-does-not-exist.html');
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const overflow = (await page.evaluate(() => document.documentElement.scrollWidth)) - page.viewportSize()!.width;
     expect(overflow).toBeLessThanOrEqual(0);
   });
 });

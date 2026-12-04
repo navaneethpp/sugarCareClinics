@@ -1,0 +1,634 @@
+{
+ "source": "Clinics and Doctor Details sheet (3 Dec 2026)",
+ "clinics": {
+  "chemmad": {
+   "address": "അൽ റൈഹാൻ ഐ ഹോസ്പിറ്റൽ, താലൂക്ക് ആശുപത്രിക്ക് സമീപം, ബൈപാസ് റോഡ്, ചെമ്മാട്, തിരൂരങ്ങാടി.",
+   "maps": "https://maps.app.goo.gl/nvjMSK5U3C3H7VpJ7",
+   "doctorHours": {
+    "sameena-mn": {
+     "mon": [
+      {
+       "open": "10:30",
+       "close": "12:00"
+      },
+      {
+       "open": "14:30",
+       "close": "16:30"
+      }
+     ],
+     "tue": [
+      {
+       "open": "10:30",
+       "close": "12:00"
+      },
+      {
+       "open": "14:30",
+       "close": "16:30"
+      }
+     ],
+     "wed": [
+      {
+       "open": "10:30",
+       "close": "12:00"
+      },
+      {
+       "open": "14:30",
+       "close": "16:30"
+      }
+     ],
+     "thu": [
+      {
+       "open": "10:30",
+       "close": "12:00"
+      },
+      {
+       "open": "14:30",
+       "close": "16:30"
+      }
+     ],
+     "fri": [
+      {
+       "open": "14:30",
+       "close": "16:30"
+      }
+     ],
+     "sat": [
+      {
+       "open": "10:00",
+       "close": "13:00"
+      }
+     ],
+     "sun": []
+    }
+   },
+   "dietitians": [
+    "fathima-sabna",
+    "fathima-dilsha"
+   ],
+   "confirm": [
+    "Dr Sameena, Mon–Thu: morning ends at 12 noon? (the sheet says \"12.00 am\")",
+    "Dr Sameena: the sheet notes \"THURSDAY (10-12), FRIDAY (2-5)\" under changes — not used; which timings are right?"
+   ]
+  },
+  "areekode": {
+   "address": "അൽ റൈഹാൻ ഐ ഹോസ്പിറ്റൽ, മുക്കം റോഡ്, താഴത്തങ്ങാടി, പെട്രോൾ പമ്പിന് എതിർവശം",
+   "maps": "https://maps.app.goo.gl/7gqjpaSEjYtRyUoW9",
+   "doctorHours": {
+    "ameena-ok": {
+     "mon": [
+      {
+       "open": "10:00",
+       "close": "15:00"
+      }
+     ],
+     "tue": [
+      {
+       "open": "10:00",
+       "close": "15:00"
+      }
+     ],
+     "wed": [
+      {
+       "open": "10:00",
+       "close": "15:00"
+      }
+     ],
+     "thu": [
+      {
+       "open": "10:00",
+       "close": "15:00"
+      }
+     ],
+     "fri": [
+      {
+       "open": "10:00",
+       "close": "15:00"
+      }
+     ],
+     "sat": [
+      {
+       "open": "10:00",
+       "close": "15:00"
+      }
+     ],
+     "sun": []
+    }
+   },
+   "dietitians": [
+    "shahida"
+   ],
+   "confirm": []
+  },
+  "kondotty": {
+   "address": "അൽ റൈഹാൻ ഐ ഹോസ്പിറ്റൽ, റിലീഫ് ഹോസ്പിറ്റലിന് സമീപം",
+   "maps": "https://maps.app.goo.gl/uWGz5YpoVFoQKjW98",
+   "doctorHours": {
+    "ajmal": {
+     "mon": [
+      {
+       "open": "09:30",
+       "close": "11:00"
+      }
+     ],
+     "tue": [
+      {
+       "open": "09:30",
+       "close": "11:00"
+      }
+     ],
+     "wed": [
+      {
+       "open": "09:30",
+       "close": "11:00"
+      }
+     ],
+     "thu": [
+      {
+       "open": "09:30",
+       "close": "11:00"
+      }
+     ],
+     "fri": [
+      {
+       "open": "09:30",
+       "close": "11:00"
+      }
+     ],
+     "sat": [
+      {
+       "open": "09:30",
+       "close": "11:00"
+      }
+     ],
+     "sun": []
+    },
+    "mufeeda": {
+     "mon": [
+      {
+       "open": "11:30",
+       "close": "18:00"
+      }
+     ],
+     "tue": [
+      {
+       "open": "11:30",
+       "close": "18:00"
+      }
+     ],
+     "wed": [
+      {
+       "open": "11:30",
+       "close": "18:00"
+      }
+     ],
+     "thu": [
+      {
+       "open": "11:30",
+       "close": "18:00"
+      }
+     ],
+     "fri": [
+      {
+       "open": "11:30",
+       "close": "18:00"
+      }
+     ],
+     "sat": [
+      {
+       "open": "11:30",
+       "close": "18:00"
+      }
+     ],
+     "sun": []
+    }
+   },
+   "dietitians": [
+    "henna",
+    "gopika"
+   ],
+   "confirm": []
+  },
+  "padinjarangadi": {
+   "address": "പ്രിവെന്റിഫൈ ഹോസ്പിറ്റൽ, പറക്കുളം റോഡ്, പടിഞ്ഞാറങ്ങാടി",
+   "maps": "https://maps.app.goo.gl/eR3ud6WDGNMQBs6n8",
+   "doctorHours": {
+    "ajay-biju": {
+     "mon": [
+      {
+       "open": "10:00",
+       "close": "14:00"
+      },
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "tue": [
+      {
+       "open": "10:00",
+       "close": "14:00"
+      },
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "wed": [
+      {
+       "open": "10:00",
+       "close": "14:00"
+      },
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "thu": [
+      {
+       "open": "10:00",
+       "close": "14:00"
+      },
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "fri": [
+      {
+       "open": "10:00",
+       "close": "14:00"
+      },
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "sat": [
+      {
+       "open": "10:00",
+       "close": "14:00"
+      },
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "sun": []
+    },
+    "krishnendu-uk": {
+     "mon": [
+      {
+       "open": "09:00",
+       "close": "13:00"
+      },
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "tue": [
+      {
+       "open": "09:00",
+       "close": "13:00"
+      }
+     ],
+     "wed": [
+      {
+       "open": "09:00",
+       "close": "13:00"
+      },
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "thu": [
+      {
+       "open": "09:00",
+       "close": "13:00"
+      }
+     ],
+     "fri": [
+      {
+       "open": "09:00",
+       "close": "13:00"
+      },
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "sat": [
+      {
+       "open": "09:00",
+       "close": "13:00"
+      }
+     ],
+     "sun": []
+    }
+   },
+   "dietitians": [
+    "anjana-sakthidharan"
+   ],
+   "confirm": []
+  },
+  "edappal": {
+   "address": "പ്രിവെന്റിഫൈ ഹോസ്പിറ്റൽ, ന്യൂ എച്ച്.പി. പെട്രോൾ പമ്പിന് എതിർവശം, പട്ടാമ്പി റോഡ്, എടപ്പാൾ",
+   "maps": "https://maps.app.goo.gl/WwazYmP4P1wWJhvW7",
+   "doctorHours": {
+    "mimitha-am": {
+     "mon": [
+      {
+       "open": "09:00",
+       "close": "13:00"
+      },
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "tue": [
+      {
+       "open": "09:00",
+       "close": "13:00"
+      },
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "wed": [
+      {
+       "open": "09:00",
+       "close": "13:00"
+      },
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "thu": [
+      {
+       "open": "09:00",
+       "close": "13:00"
+      },
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "fri": [
+      {
+       "open": "09:00",
+       "close": "13:00"
+      },
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "sat": [
+      {
+       "open": "09:00",
+       "close": "13:00"
+      },
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "sun": []
+    }
+   },
+   "dietitians": [
+    "shehala"
+   ],
+   "confirm": []
+  },
+  "punnayurkulam": {
+   "address": "ഫാമിലി ലാബ്, ശാന്തി ഹോസ്പിറ്റലിന് എതിർവശം, പുന്നയൂർക്കുളം",
+   "maps": "https://maps.app.goo.gl/yZ8GqbNhaSM75fD47",
+   "doctorHours": {
+    "krishnendu-uk": {
+     "mon": [],
+     "tue": [
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "wed": [],
+     "thu": [
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "fri": [],
+     "sat": [
+      {
+       "open": "15:00",
+       "close": "19:00"
+      }
+     ],
+     "sun": []
+    }
+   },
+   "dietitians": [
+    "neethu"
+   ],
+   "confirm": []
+  },
+  "tirur": {
+   "address": "റൈഹാൻ ഐ ഹോസ്പിറ്റൽ, തിരൂർ റെയിൽവേ, ഫയർ സ്റ്റേഷനുകൾക്ക് സമീപം, ഫയർ ഫോഴ്സ് റോഡ്, തിരൂർ",
+   "maps": "https://maps.app.goo.gl/WkAcrHQjh6xAqGw5A",
+   "doctorHours": {
+    "fiyas-jasim-pk": {
+     "mon": [
+      {
+       "open": "14:30",
+       "close": "16:30"
+      }
+     ],
+     "tue": [
+      {
+       "open": "14:30",
+       "close": "16:30"
+      }
+     ],
+     "wed": [
+      {
+       "open": "14:30",
+       "close": "16:30"
+      }
+     ],
+     "thu": [
+      {
+       "open": "14:30",
+       "close": "16:30"
+      }
+     ],
+     "fri": [
+      {
+       "open": "14:30",
+       "close": "16:30"
+      }
+     ],
+     "sat": [
+      {
+       "open": "14:30",
+       "close": "16:30"
+      }
+     ],
+     "sun": []
+    }
+   },
+   "dietitians": [
+    "maryam-husna"
+   ],
+   "confirm": []
+  },
+  "calicut": {
+   "address": "രാജീവ് നഗർ, കെ.പി. ചന്ദ്രൻ റോഡ്, മലബാർ ഹിൽസ് വില്ലയ്ക്ക് എതിർവശം, തിരുത്തിയാട്, കോഴിക്കോട്",
+   "maps": "https://maps.app.goo.gl/8wCcYa5gE4P5jjqf8",
+   "doctorHours": {
+    "liminu-p": {
+     "mon": [
+      {
+       "open": "09:00",
+       "close": "15:00"
+      }
+     ],
+     "tue": [
+      {
+       "open": "09:00",
+       "close": "15:00"
+      }
+     ],
+     "wed": [
+      {
+       "open": "09:00",
+       "close": "15:00"
+      }
+     ],
+     "thu": [
+      {
+       "open": "09:00",
+       "close": "15:00"
+      }
+     ],
+     "fri": [
+      {
+       "open": "09:00",
+       "close": "15:00"
+      }
+     ],
+     "sat": [
+      {
+       "open": "09:00",
+       "close": "15:00"
+      }
+     ],
+     "sun": []
+    },
+    "neelima-p": {
+     "mon": [
+      {
+       "open": "15:00",
+       "close": "18:00"
+      }
+     ],
+     "tue": [
+      {
+       "open": "15:00",
+       "close": "18:00"
+      }
+     ],
+     "wed": [
+      {
+       "open": "15:00",
+       "close": "18:00"
+      }
+     ],
+     "thu": [
+      {
+       "open": "15:00",
+       "close": "18:00"
+      }
+     ],
+     "fri": [
+      {
+       "open": "15:00",
+       "close": "18:00"
+      }
+     ],
+     "sat": [
+      {
+       "open": "15:00",
+       "close": "18:00"
+      }
+     ],
+     "sun": []
+    }
+   },
+   "dietitians": [
+    "mithilaj"
+   ],
+   "confirm": []
+  }
+ },
+ "doctors": {
+  "sameena-mn": {
+   "sheetName": "Dr Sameena",
+   "qualifications": "MBBS, DNB, CPCDM"
+  },
+  "ameena-ok": {
+   "sheetName": "Dr Ameena",
+   "qualifications": "MBBS, DNB, DFID"
+  },
+  "ajmal": {
+   "sheetName": "Dr Ajmal",
+   "qualifications": ""
+  },
+  "mufeeda": {
+   "sheetName": "Dr Mufeeda",
+   "qualifications": ""
+  },
+  "ajay-biju": {
+   "sheetName": "Dr Ajay Biju",
+   "qualifications": "MBBS, CPCDM"
+  },
+  "krishnendu-uk": {
+   "sheetName": "Dr Krishnendu",
+   "qualifications": "MBBS, CPCDM"
+  },
+  "mimitha-am": {
+   "sheetName": "Dr Mimitha",
+   "qualifications": "MBBS, MD"
+  },
+  "fiyas-jasim-pk": {
+   "sheetName": "Dr Fiyas Jasim",
+   "qualifications": "MBBS, DNB, FM C-DIAB (RSSDI)"
+  },
+  "liminu-p": {
+   "sheetName": "Dr Liminu",
+   "qualifications": ""
+  },
+  "neelima-p": {
+   "sheetName": "Dr Neelima",
+   "qualifications": ""
+  }
+ },
+ "dietitians": {
+  "fathima-sabna": "Dt. Fathima Sabna",
+  "fathima-dilsha": "Dt. Fathima Dilsha",
+  "shahida": "Dt. Shahida",
+  "henna": "Dt. Henna",
+  "gopika": "Dt. Gopika",
+  "anjana-sakthidharan": "Dt. Anjana",
+  "shehala": "Dt. Shehala",
+  "neethu": "Dt. Neethu",
+  "maryam-husna": "Dt. Maryam Husna",
+  "mithilaj": "Dt. Mithilaj"
+ }
+}

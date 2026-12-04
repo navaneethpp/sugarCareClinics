@@ -1,0 +1,64 @@
+---
+// /programmes.html — demo #home-plans as a page: the four programmes from src/content/programmes (cheapest first).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import ProgrammeCards from '../components/ProgrammeCards.astro';
+import CheckBox from '../components/CheckBox.astro';
+import Faq from '../components/Faq.astro';
+import BookEnd from '../components/BookEnd.astro';
+import { site } from '../data/site';
+import { plans, check } from '../data/copy';
+import { faqs } from '../data/faq';
+import { formatPhone, formatPrice, telHref } from '../lib/format';
+import { breadcrumbList, faqPage } from '../lib/jsonld';
+import { getProgrammes, getPackage } from '../lib/content';
+
+const programmes = await getProgrammes();
+const pkg = await getPackage('metabolic-health-check');
+const f = faqs({ check: pkg.price.rupees, checkSeparate: pkg.separatePrice?.rupees });
+const questions = [f.cancel, f.kind, f.notSure];
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Programmes', path: '/programmes.html' }];
+const callText = formatPhone(site.call.digits, site.call.groups);
+const from = formatPrice(programmes[0].pricePerMonth.rupees);
+---
+<BaseLayout
+  title="Programmes"
+  description={`SugarCARE monthly programmes for diabetes, BP and weight — doctor visits, labs, diet plan and a WhatsApp coordinator, from ${from} a month. No contract.`}
+  jsonLd={[breadcrumbList(crumbs, site), faqPage(questions)]}
+>
+  <section class="blk">
+    <div class="wrap">
+      <Breadcrumbs items={crumbs} />
+      <hr class="sc-rule-short" />
+      <h1 class="page-h1">{plans.title}</h1>
+      <p class="muted big">{plans.lead}</p>
+      <ProgrammeCards programmes={programmes} level="h2" />
+      <a class="callline" href={telHref(site.call.digits)}><Icon name="phone" size={24} /><span>{callText}<small>{plans.callNote}</small></span></a>
+      <p class="see-prices"><a href="/pricing.html">See all prices</a></p>
+    </div>
+  </section>
+
+  <section class="blk blk-lav">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2>{check.homeTitle}</h2>
+      <p class="muted big">{check.homeLead}</p>
+      <CheckBox pkg={pkg} howLink />
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="wrap narrow">
+      <hr class="sc-rule-short" />
+      <h2>Questions</h2>
+      <Faq items={questions} />
+    </div>
+  </section>
+
+  <BookEnd />
+</BaseLayout>
+
+<style>
+  .see-prices a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-fg); font-weight: 700; }
+</style>

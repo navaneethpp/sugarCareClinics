@@ -1,5 +1,12 @@
 ---
-// Floating WhatsApp button — copied from the demo: bottom-right pill, round on phones.
+// Floating WhatsApp button — copied from the demo: bottom-right pill. Desktop only (> 768 px): phones have the
+// bottom action bar instead (ActionBar.astro), so nothing here runs or shows on phones.
+// It never sits over a button, a link or text (Jithin, 4 Dec 2026; text: follow-up, 4 Dec — also on a phone held
+// sideways, 844 × 390, which keeps the float): while any link / button / field or any line of text is under its spot
+// it steps aside (invisible and click-through at once, fades back when the spot is clear). Stepped aside it stays in the
+// keyboard order and shows when it gets focus. The footer's bottom room (Footer.astro) means it always shows at the
+// end of a page (tests/float.spec.ts). Without JavaScript it does not step aside: it can sit over a link mid-page,
+// never at the end of the page.
 import { site } from '../data/site';
 import { waHref } from '../lib/format';
 ---
@@ -8,11 +15,71 @@ import { waHref } from '../lib/format';
   <span class="wa-label" aria-hidden="true">Chat on WhatsApp</span>
 </a>
 
+<script>
+  const fab = document.querySelector<HTMLElement>('a.wa-float');
+  const desktop = matchMedia('not (max-width: 768px)');
+  if (fab) {
+    const SEL = 'a[href], button, summary, [role="button"], input, select, textarea';
+    const GAP = 6; // keep a little air around the button too
+    let queued = false;
+    const overlaps = (r: DOMRect, f: DOMRect) =>
+      r.width > 0 && r.height > 0 && r.right > f.left - GAP && r.left < f.right + GAP && r.bottom > f.top - GAP && r.top < f.bottom + GAP;
+    // Safari before 17.4 has no checkVisibility: fall back to the computed visibility
+    const seen = (el: HTMLElement) =>
+      el.checkVisibility ? el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) : getComputedStyle(el).visibility !== 'hidden';
+    // any line of text under the spot: the parent's box first (cheap), then the text's own line boxes (a Range).
+    // A parent with no box (display: contents) goes straight to the Range. Text only for screen readers (.sr-only,
+    // the skip link) is not seen, so it never moves the button. Measured: ~1 ms a check on the home page at 1440
+    // (max 2.2 ms), at most once a frame, desktop only (4 Dec 2026).
+    const range = document.createRange();
+    const textUnder = (f: DOMRect) => {
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const el = n.parentElement;
+        if (!el || fab.contains(el) || !n.textContent || !n.textContent.trim()) continue;
+        const box = el.getBoundingClientRect();
+        if ((box.width > 0 || box.height > 0) && !overlaps(box, f)) continue;
+        if (el.closest('.sr-only, .skip-link')) continue;
+        // checkVisibility() is false for an element with no box: ask the nearest ancestor that has one
+        let shown: HTMLElement | null = el;
+        while (shown && getComputedStyle(shown).display === 'contents') shown = shown.parentElement;
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) if (overlaps(r, f) && shown && seen(shown)) return true;
+      }
+      return false;
+    };
+    const check = () => {
+      queued = false;
+      if (!desktop.matches) return; // phones: hidden, the action bar is used
+      // never pull the button away from someone who is using it with the keyboard
+      if (document.activeElement === fab) { fab.classList.remove('wa-away'); return; }
+      const f = fab.getBoundingClientRect(); // still laid out while hidden (visibility), so the spot is known
+      let under = false;
+      for (const el of document.querySelectorAll<HTMLElement>(SEL)) {
+        if (el === fab || fab.contains(el)) continue;
+        // cheap box test first; the visibility check only for the few boxes near the button
+        for (const r of el.getClientRects()) if (overlaps(r, f) && seen(el)) { under = true; break; }
+        if (under) break;
+      }
+      if (!under) under = textUnder(f);
+      fab.classList.toggle('wa-away', under);
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    desktop.addEventListener('change', queue);
+    document.addEventListener('toggle', queue, true); // FAQ / "See all consultation hours" open and close
+    fab.addEventListener('focusout', queue); // after keyboard focus leaves, step aside again if needed
+    new ResizeObserver(queue).observe(document.body);
+    queue();
+  }
+</script>
+
 <style>
   .wa-float {
     position: fixed;
-    right: 18px;
-    bottom: 18px;
+    right: calc(18px + env(safe-area-inset-right));
+    bottom: calc(18px + env(safe-area-inset-bottom));
     z-index: 60;
     display: flex;
     align-items: center;
@@ -25,11 +92,15 @@ import { waHref } from '../lib/format';
     font-weight: 800;
     text-decoration: none;
     box-shadow: var(--sh-3);
+    transition: opacity 0.15s ease;
   }
+  /* stepping aside is instant (never over a link even for a frame); coming back fades in. Invisible and
+     click-through, but still focusable: with keyboard focus it shows */
+  .wa-float.wa-away { opacity: 0; pointer-events: none; transition: none; }
+  .wa-float.wa-away:focus-visible, .wa-float.wa-away:focus { opacity: 1; pointer-events: auto; }
+  @media (prefers-reduced-motion: reduce) { .wa-float { transition: none; } }
   .wa-float svg { width: 30px; height: 30px; fill: currentColor; }
   .wa-label { font-size: 15px; }
-  @media (max-width: 600px) {
-    .wa-float { width: 60px; padding: 0; justify-content: center; }
-    .wa-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  }
+  /* phones: the bottom action bar replaces it */
+  @media (max-width: 768px) { .wa-float { display: none; } }
 </style>

@@ -1,0 +1,16 @@
+{
+  "slug": "fiyas-jasim-pk",
+  "name": "Dr. Fiyas Jasim P K",
+  "role": "Physician",
+  "qualifications": "MBBS, DNB, FM C-DIAB (RSSDI)",
+  "about": "Dr. Fiyas Jasim P K sees patients at SugarCARE, working with a dietitian and a care coordinator who stays in touch on WhatsApp between visits.",
+  "consent": false,
+  "order": 9,
+  "source": "Clinics and Doctor Details sheet (3 Dec 2026)",
+  "checkedOn": "2026-12-03",
+  "verified": true,
+  "nameCheck": "full name: the sheet says \"Dr Fiyas Jasim\", the demo \"Dr. Fiyas Jasim P K\"",
+  "confirm": [
+    "role \"Physician\" and the about text are from the demo, not the sheet"
+  ]
+}

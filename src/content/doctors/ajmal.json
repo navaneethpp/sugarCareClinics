@@ -1,0 +1,15 @@
+{
+  "slug": "ajmal",
+  "name": "Dr. Ajmal",
+  "role": "Physician",
+  "qualifications": "",
+  "about": "Dr. Ajmal sees patients at SugarCARE Kondotty, working with a dietitian and a care coordinator who stays in touch on WhatsApp between visits.",
+  "consent": false,
+  "order": 5,
+  "source": "Clinics and Doctor Details sheet (3 Dec 2026)",
+  "checkedOn": "2026-12-03",
+  "verified": true,
+  "confirm": [
+    "role \"Physician\" and the about text are from the demo, not the sheet"
+  ]
+}

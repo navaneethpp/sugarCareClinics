@@ -1,0 +1,13 @@
+---
+// /dietitians.html — dietitian cards only for consent=true; until then the "coming soon" line (src/data/copy.ts).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PeopleList from '../components/PeopleList.astro';
+import { site } from '../data/site';
+import { breadcrumbList } from '../lib/jsonld';
+import { getDietitians } from '../lib/content';
+
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Dietitians', path: '/dietitians.html' }];
+---
+<BaseLayout title="Our dietitians" description="SugarCARE dietitians plan food around the Kerala meals you already eat and work with your doctor. How to book a diet consultation." jsonLd={[breadcrumbList(crumbs, site)]}>
+  <PeopleList kind="dietitians" list={await getDietitians()} crumbs={crumbs} />
+</BaseLayout>

@@ -3,11 +3,15 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { loadEnv } from 'vite';
 import { loadDir, validateData } from './src/lib/schemas.ts';
+import { site as siteFacts } from './src/data/site.ts';
+import { writeToConfirm } from './scripts/to-confirm.mjs';
+import { goLiveProblems, goLiveWarnings, astroMode } from './src/lib/go-live.ts';
+import { CLAIMS } from './scripts/claims-to-review.mjs';
 
 // Go-live switch PUBLIC_SITE_LIVE is read in src/lib/site-live.ts (default: not live).
 // Printed on every build so nobody ships indexable pages by accident (e.g. from a stray .env file).
-// same mode Vite uses: `astro dev` = development, everything else (build, preview) = production
-const mode = process.argv.includes('dev') ? 'development' : 'production';
+// same mode Vite uses: `astro dev` = development, build/preview = production, or a custom --mode (reads .env.<mode>)
+const mode = astroMode(process.argv);
 const env = loadEnv(mode, process.cwd(), 'PUBLIC_');
 const live = (process.env.PUBLIC_SITE_LIVE ?? env.PUBLIC_SITE_LIVE) === 'true';
 console.log(live
@@ -34,13 +38,30 @@ const dataCheck = {
       const { errors, data } = validateData(loadDir('./src/content'));
       if (errors.length) throw new Error(`data check FAILED:\n  ${errors.join('\n  ')}`);
       logger.info(`data check passed: ${Object.entries(data).map(([k, v]) => `${k} ${v.length}`).join(', ')}`);
+      // docs/data-to-confirm.md: every unverified / empty fact and who can confirm it (no dates: changes only with the data)
+      writeToConfirm(process.cwd(), siteFacts);
+      // go-live guard: a live build must not show an unchecked fact or leave a required field empty
+      if (live) {
+        // warning first (never fails the build): full names still unconfirmed (Jithin, 3 Dec 2026)
+        const warnings = goLiveWarnings(data);
+        if (warnings.length) logger.warn(`go-live WARNING — ${warnings.length} people's full names are not confirmed (see docs/data-to-confirm.md):\n  ${warnings.join('\n  ')}`);
+        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, claims: CLAIMS });
+        if (problems.length) throw new Error(`go-live check FAILED — ${problems.length} problem(s) (see docs/data-to-confirm.md):\n  ${problems.join('\n  ')}`);
+        logger.info('go-live check passed');
+      }
     },
   },
 };
 if (GALLERY) console.log('[site] INCLUDE_GALLERY=1 — building the component gallery into dist-gallery/');
+// Local review of doctor/dietitian profiles WITHOUT consent: PREVIEW_ALL_PEOPLE=1 builds every profile, with a
+// red "Preview — not published" bar and noindex, into dist-preview/ — never dist/. Read in src/lib/people.ts.
+const PREVIEW = process.env.PREVIEW_ALL_PEOPLE === '1';
+if (PREVIEW) console.log('[site] PREVIEW_ALL_PEOPLE=1 — every profile, with a preview bar, into dist-preview/ (local review only)');
+// SC_OUT_DIR: tests build into a temp folder (go-live guard test) so they never touch dist/
+const OUT_DIR = process.env.SC_OUT_DIR || (GALLERY ? './dist-gallery' : PREVIEW ? './dist-preview' : './dist');
 
 export default defineConfig({
-  outDir: GALLERY ? './dist-gallery' : './dist',
+  outDir: OUT_DIR,
   site: 'https://sugarcareclinics.com',
   output: 'static',
   trailingSlash: 'never',
@@ -56,7 +77,8 @@ export default defineConfig({
     ...(GALLERY ? [gallery] : []),
     sitemap({
       // never list the error page in the sitemap
-      filter: (page) => !/\/404(\.html)?$/.test(page) && !/\/components(\.html)?$/.test(page),
+      // and never a profile in the preview build (people without consent)
+      filter: (page) => !/\/404(\.html)?$/.test(page) && !/\/components(\.html)?$/.test(page) && !(PREVIEW && /\/(doctors|dietitians)\//.test(page)),
       // build.format 'file' serves pages as name.html (the live addresses); list them that way
       serialize: (item) => {
         const u = new URL(item.url);

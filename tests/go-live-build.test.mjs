@@ -1,0 +1,60 @@
+// Go-live guard on a REAL build (node:test, ~20 s). Builds into a temp folder (SC_OUT_DIR), never dist/.
+// Breaks it catches: the guard not wired into astro build; a live build with demo (unverified) data
+// finishing; the guard firing on normal hidden builds.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const ASTRO = path.join(ROOT, 'node_modules/.bin/astro');
+
+function build(env) {
+  const out = mkdtempSync(path.join(tmpdir(), 'sc-golive-'));
+  const r = spawnSync(ASTRO, ['build'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', ...env, SC_OUT_DIR: out },
+    timeout: 120_000,
+  });
+  return { ...r, out, text: `${r.stdout}\n${r.stderr}` };
+}
+
+test('PUBLIC_SITE_LIVE=true with unverified demo data: the build FAILS and prints the list', () => {
+  const r = build({ PUBLIC_SITE_LIVE: 'true' });
+  try {
+    assert.notEqual(r.status, 0, 'live build should fail');
+    assert.match(r.text, /go-live check FAILED/);
+    assert.match(r.text, /clinics\/kanjirathani: not verified/);
+    assert.doesNotMatch(r.text, /clinics\/kanjirathani: to confirm/);
+    // Saturday afternoon confirmed (Jithin, 4 Dec 10:42): Chemmad's only problem is the demo English address
+    assert.doesNotMatch(r.text, /clinics\/chemmad: (?!address not verified \(demo-v16 \(30 Nov 2026\)\))/);
+    // follow-up 4 Dec: English addresses from the demo are not verified; Kondotty sheet vs demo; Calicut/Tirur empty
+    assert.match(r.text, /clinics\/chemmad: address not verified \(demo-v16 \(30 Nov 2026\)\)/);
+    assert.match(r.text, /clinics\/kondotty: to confirm — address: sheet says 'near Relief Hospital', demo says 'Bypass Road'/);
+    assert.match(r.text, /clinics\/calicut: address is empty/);
+    assert.match(r.text, /clinics\/tirur: to confirm — English address missing/);
+    assert.match(r.text, /clinics\/kanjirathani: map link is a search, not a place/); // the demo search link: Jithin gives the place link (Phase 6)
+    // names: a warning printed before the failure list, never one of the problems
+    assert.match(r.text, /go-live WARNING — 10 people's full names are not confirmed/);
+    assert.match(r.text, /doctors\/sameena-mn: Dr\. Sameena M N — full name/);
+    assert.doesNotMatch(r.text, /to confirm — full name/);
+    assert.match(r.text, /packages\/metabolic-health-check: price not verified/);
+    assert.match(r.text, /claims: not approved — "Remission and Early Management Programme"/);
+    assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');
+  } finally {
+    rmSync(r.out, { recursive: true, force: true });
+  }
+});
+
+test('normal (hidden) build passes', () => {
+  const r = build({});
+  try {
+    assert.equal(r.status, 0, r.text.slice(-2000));
+    assert.equal(existsSync(path.join(r.out, 'index.html')), true);
+  } finally {
+    rmSync(r.out, { recursive: true, force: true });
+  }
+});

@@ -16,6 +16,9 @@ export const site = {
 
   /** booking / enquiries line — shown 3-4-3 as in the demo */
   call: { digits: '7994884799', groups: [3, 4, 3] as const },
+  /** when the call line (799) is answered — every day, Sunday too (Jithin, 3 Dec 2026). Clinics are closed on
+   *  Sunday; the call line is not. Shown apart from each clinic's consultation hours. Empty text = not shown. */
+  callHours: { text: '8 am – 8 pm, all 7 days', verified: true },
   /** WhatsApp line — shown 5-5 as in the demo */
   whatsapp: { digits: '9292025379', groups: [5, 5] as const },
   email: 'marketing@sugarcareclinics.com',
@@ -35,10 +38,15 @@ export const site = {
   grievanceOfficer: '',
 } as const;
 
+/** "Call line: 8 am – 8 pm, all 7 days" — the booking line's own hours (not a clinic's). Empty when not known. */
+export const callLine = site.callHours.text ? `Call line: ${site.callHours.text}` : '';
+/** "Call us to book. Call line: 8 am – 8 pm, all 7 days"; without hours just "Call us to book". */
+export const callUsToBook = callLine ? `Call us to book. ${callLine}` : 'Call us to book';
+
 /** Prefilled WhatsApp messages, worded as in the demo. */
 export const waText = {
-  bookVisit: 'Hi, I want to book a visit at SugarCARE.',
   bookVisitAt: (town: string) => `Hi, I want to book a visit at SugarCARE ${town}.`,
   bookOnline: 'Hi, I want to book an online consultation.',
   bookWithDoctor: (name: string) => `Hi, I want to book a visit with ${name} at SugarCARE.`,
+  bookWithDietitian: (name: string) => `Hi, I want to book a diet consultation with ${name} at SugarCARE.`,
 } as const;

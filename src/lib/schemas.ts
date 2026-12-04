@@ -22,11 +22,19 @@ const isoDate = z
   .refine((s) => realDate(...(s.split('-').map(Number) as [number, number, number])), 'date: not a real date');
 const text = z.string().trim().min(1, 'required');
 const httpsUrl = z.url().refine((u) => u.startsWith('https://'), 'url: must start with https://');
-/** where the fact came from, and when someone last checked it */
+/** where the fact came from, when someone last checked it, and whether it was checked against DM Pro /
+ *  the Google profile (false until someone has). The go-live guard refuses a live build with unverified facts. */
 const provenance = {
   source: z.string().trim().min(3, 'source: say where this fact came from'),
   checkedOn: isoDate,
+  verified: z.boolean().default(false),
+  /** items still to CONFIRM even when the entry is verified (each one blocks go-live while shown) */
+  confirm: z.array(z.string().trim().min(1, 'confirm: empty note')).default([]),
+  /** remarks on data that IS verified (e.g. "Jithin to confirm the exact time") — listed, never block go-live */
+  notes: z.array(z.string().trim().min(1, 'notes: empty note')).default([]),
 };
+/** a price: whole rupees + its own verified flag */
+export const priceField = z.object({ rupees: price, verified: z.boolean().default(false) }).strict();
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'hours: time as HH:MM (24 h)');
 const slot = z.object({ open: time, close: time }).strict().refine((s) => s.open < s.close, 'hours: close must be after open');
@@ -49,19 +57,44 @@ export const clinicSchema = z
     town: text,
     /** online consultation is a clinic with type "online" */
     type: z.enum(['clinic', 'online']).default('clinic'),
-    address: z.string().trim().default(''),
+    /** for online consultation: the line shown instead of an address ("Video consultation from anywhere") */
+    tagline: z.string().trim().default(''),
+    /** English address, shown on the card and the clinic page; empty = not known yet (nothing shown); required
+     *  before go-live. English only: Malayalam never reaches an English page (follow-up, 4 Dec 2026) */
+    address: z.string().trim().default('').refine((a) => !/[\u0D00-\u0D7F]/.test(a), 'address: English only (Malayalam goes in addressMl)'),
+    /** where the English address came from when it is not from the entry's own source (e.g. "demo-v16 (30 Nov 2026)") */
+    addressSource: z.string().trim().default(''),
+    /** false = the English address is not checked yet (blocks go-live) even if the rest of the entry is verified */
+    addressVerified: z.boolean().default(true),
+    /** the address in Malayalam as given (sheet); NOT shown while the Malayalam switch is OFF */
+    addressMl: z.string().trim().default('').refine((a) => !a || /[\u0D00-\u0D7F]/.test(a), 'addressMl: Malayalam only'),
+    /** left out = not known yet ("Get directions" hidden); required before go-live */
     mapsUrl: httpsUrl.optional(),
+    /** true only after someone has tapped the map link and checked it lands on this clinic */
+    mapsVerified: z.boolean().default(false),
     /** clinic's own number if it has one; otherwise the booking line is used */
     phone: phone.optional(),
-    hours: week,
+    /** clinic OPENING hours — not known yet (the sheet gives doctor timings only); not shown on pages */
+    openingHours: week.optional(),
     doctors: uniqueSlugs.default([]),
+    /** doctor timings at this clinic: doctor slug → week. Shown merged as "Consultation hours", without names
+     *  unless that doctor has consent. Empty = not known (pages then say "Timings: call …", never "Closed"). */
+    doctorHours: z.record(slug, week.partial()).default({}),
+    /** consultation hours given for the clinic as a whole (no doctor listed there, e.g. Kanjirathani); merged
+     *  with doctorHours into the "Consultation hours" shown */
+    consultationHours: week.partial().optional(),
+    /** those clinic-level hours were checked (Jithin) even though the rest of the entry is still demo data */
+    hoursVerified: z.boolean().default(false),
     dietitians: uniqueSlugs.default([]),
+    /** false = card on the clinics list but no page of its own (e.g. an address the live site no longer has) */
+    ownPage: z.boolean().default(true),
+    /** position in lists (demo order); lower first */
+    order: z.number().int().nonnegative().default(999),
     ...provenance,
   })
   .strict()
   .superRefine((c, ctx) => {
-    if (c.type === 'clinic' && !c.address) ctx.addIssue({ code: 'custom', path: ['address'], message: 'address: required for a clinic' });
-    if (c.type === 'clinic' && !c.mapsUrl) ctx.addIssue({ code: 'custom', path: ['mapsUrl'], message: 'mapsUrl: required for a clinic' });
+    if (c.type === 'online' && c.address) ctx.addIssue({ code: 'custom', path: ['address'], message: 'address: online consultation has no street address (use tagline)' });
   });
 
 const personFields = {
@@ -74,8 +107,17 @@ const personFields = {
   // our own site path only: no "//other-host", no ".."
   photo: z.string().regex(/^\/(?!\/)(?!.*\.\.)[\w/.-]+\.(jpe?g|png|webp|avif)$/i, 'photo: site path to a .jpg/.png/.webp/.avif on this site').optional(),
   languages: z.array(text).default([]),
+  /** days and times they see patients, e.g. "Mon, Thu 10 am – 1 pm" (empty = not known) */
+  days: z.string().trim().default(''),
+  /** short "about" text (from the demo / approved by Dr. Rakesh); empty = not shown */
+  about: z.string().trim().default(''),
+  /** why the FULL NAME is not confirmed yet (e.g. sheet vs demo); empty = confirmed. A live build prints a
+   *  warning listing these (Jithin, 3 Dec 2026: keep the names we have, warn before go-live) — never a failure */
+  nameCheck: z.string().trim().default(''),
   /** page and card are shown ONLY when true (written consent on file) */
   consent: z.boolean().default(false),
+  /** position in lists (demo order); lower first */
+  order: z.number().int().nonnegative().default(999),
   ...provenance,
 };
 export const doctorSchema = z.object(personFields).strict();
@@ -84,10 +126,29 @@ export const dietitianSchema = z.object(personFields).strict();
 export const programmeSchema = z
   .object({
     slug,
+    /** card heading, e.g. "Diabetes Control Programme" */
     name: text,
-    pricePerMonth: price,
+    /** name on the pricing page, e.g. "Diabetes Remission and Early Management Programme" */
+    fullName: text,
+    pricePerMonth: priceField,
     recommendedMonths: z.number().int().positive().optional(),
     summary: text,
+    /** small tag on the card (demo: "Most chosen") — a claim: listed for review */
+    badge: z.string().trim().optional(),
+    ...provenance,
+  })
+  .strict();
+
+/** one-off packages, e.g. the Metabolic Health Check */
+export const packageSchema = z
+  .object({
+    slug,
+    name: text,
+    price: priceField,
+    /** what the same tests and consultation cost when booked one by one */
+    separatePrice: priceField.optional(),
+    /** "Prices as on …" line */
+    pricesAsOn: isoDate,
     ...provenance,
   })
   .strict();
@@ -114,6 +175,7 @@ export const SCHEMAS = {
   doctors: doctorSchema,
   dietitians: dietitianSchema,
   programmes: programmeSchema,
+  packages: packageSchema,
   news: newsSchema,
 } as const;
 export type CollectionName = keyof typeof SCHEMAS;
@@ -122,6 +184,7 @@ export type Doctor = z.infer<typeof doctorSchema>;
 export type Dietitian = z.infer<typeof dietitianSchema>;
 export type Programme = z.infer<typeof programmeSchema>;
 export type News = z.infer<typeof newsSchema>;
+export type Package = z.infer<typeof packageSchema>;
 
 type RawEntry = { file: string; data: unknown };
 export type RawData = Record<CollectionName, RawEntry[]>;
@@ -157,7 +220,7 @@ export const RESERVED_SLUGS = new Set([
 /** Field rules + slug = file name + unique slugs + reserved names + references that must exist. */
 export function validateData(raw: RawData) {
   const errors: string[] = [];
-  const data = { clinics: [] as Clinic[], doctors: [] as Doctor[], dietitians: [] as Dietitian[], programmes: [] as Programme[], news: [] as News[] };
+  const data = { clinics: [] as Clinic[], doctors: [] as Doctor[], dietitians: [] as Dietitian[], programmes: [] as Programme[], packages: [] as Package[], news: [] as News[] };
   for (const name of Object.keys(SCHEMAS) as CollectionName[]) {
     const seen = new Map<string, string>();
     for (const { file, data: d } of raw[name]) {
@@ -187,6 +250,7 @@ export function validateData(raw: RawData) {
   for (const c of data.clinics) {
     for (const s of c.doctors) if (!doctorSlugs.has(s)) errors.push(`clinics/${c.slug}: unknown doctor "${s}"`);
     for (const s of c.dietitians) if (!dietitianSlugs.has(s)) errors.push(`clinics/${c.slug}: unknown dietitian "${s}"`);
+    for (const s of Object.keys(c.doctorHours)) if (!c.doctors.includes(s)) errors.push(`clinics/${c.slug}: timings for "${s}", who is not listed at this clinic`);
   }
   return { errors, data };
 }

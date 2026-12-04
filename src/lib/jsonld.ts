@@ -2,6 +2,8 @@
 // Never ratings or reviews (no AggregateRating, review, reviewRating) — assertNoEmptyOrRatings guards it.
 // Pure functions: facts are passed in (from src/data), nothing is invented here.
 
+import { placeMapUrl } from './format.ts';
+
 type Json = Record<string, any>;
 
 interface SiteFacts {
@@ -82,11 +84,19 @@ interface ClinicFacts {
   address?: string;
   mapsUrl?: string;
   phone?: string;
-  hours?: Partial<Record<Day, { open: string; close: string }[]>>;
+  /** clinic opening hours (not doctors' consultation hours) */
+  openingHours?: Partial<Record<Day, { open: string; close: string }[]>>;
+}
+
+/** The ONE public name of a clinic, used by its page h1 and its MedicalClinic block (NAP: same name everywhere):
+ *  "SugarCARE Kondotty"; the online service keeps its own name. Exact Google profile names: to confirm. */
+export function clinicDisplayName(c: { name: string; town: string; type?: string }): string {
+  return c.type === 'online' ? c.name : `SugarCARE ${c.town}`;
 }
 
 export function medicalClinic(c: ClinicFacts, site: SiteFacts): Json {
-  const hours = Object.entries(c.hours ?? {}).flatMap(([d, slots]) =>
+  // clinic OPENING hours only — doctors' consultation hours are not opening hours (none known yet → left out)
+  const hours = Object.entries(c.openingHours ?? {}).flatMap(([d, slots]) =>
     (slots ?? []).map((s) => ({
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: `https://schema.org/${DAYS[d as Day]}`,
@@ -97,7 +107,7 @@ export function medicalClinic(c: ClinicFacts, site: SiteFacts): Json {
   return clean({
     '@context': CONTEXT,
     '@type': 'MedicalClinic',
-    name: c.name,
+    name: clinicDisplayName(c),
     url: abs(site, `/${c.slug}.html`),
     telephone: phone(c.phone || site.call.digits),
     address: c.type === 'online' ? undefined : {
@@ -107,7 +117,7 @@ export function medicalClinic(c: ClinicFacts, site: SiteFacts): Json {
       addressRegion: 'Kerala',
       addressCountry: 'IN',
     },
-    hasMap: c.mapsUrl,
+    hasMap: placeMapUrl(c.mapsUrl) || undefined, // never a search link
     openingHoursSpecification: hours,
     parentOrganization: { '@type': 'MedicalOrganization', name: site.brand },
   });

@@ -44,7 +44,7 @@ const columns = footerColumns.map((c) => ({ ...c, links: visible(c.links) }));
         </div>
       </div>
       {columns.map((col) => (
-        <div>
+        <div class:list={[col.title === 'Legal' && 'fcol-legal']}>
           <h2 class="fhead">{col.title}</h2>
           <ul role="list">
             {col.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
@@ -65,19 +65,23 @@ const columns = footerColumns.map((c) => ({ ...c, links: visible(c.links) }));
   .site-footer {
     background: var(--sc-ink);
     color: var(--toast-fg);
-    padding: 56px 0 120px; /* bottom room so the floating WhatsApp button never covers a link */
+    padding: 56px 0 120px; /* bottom room so the floating WhatsApp button (desktop) never covers a link */
     font-size: 15px;
     --f-muted: color-mix(in srgb, var(--toast-fg) 74%, var(--sc-ink));
     --f-line: color-mix(in srgb, var(--toast-fg) 16%, var(--sc-ink));
   }
+  /* phones: bottom room = the action bar (+ the phone's safe area), so the last link always scrolls clear of it */
+  @media (max-width: 768px) { .site-footer { padding-bottom: calc(40px + var(--ab-h) + env(safe-area-inset-bottom)); } }
   .site-footer a { color: var(--toast-fg); text-decoration: none; }
   .site-footer a:hover { text-decoration: underline; }
   .site-footer :focus-visible { outline-color: var(--toast-fg); }
   .fgrid { display: grid; gap: 32px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .brandcol { grid-column: 1 / -1; }
+  /* phones: Legal sits alone on its row — give it the full width so its long links do not wrap in half a column */
+  .fcol-legal { grid-column: 1 / -1; }
   @media (min-width: 900px) {
     .fgrid { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; }
-    .brandcol { grid-column: auto; }
+    .brandcol, .fcol-legal { grid-column: auto; }
   }
   .logo-tile { display: inline-block; background: var(--paper-bg); border-radius: var(--r-sm); padding: 6px 10px; }
   .logo { height: 44px; width: auto; }

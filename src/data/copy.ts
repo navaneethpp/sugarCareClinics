@@ -1,0 +1,198 @@
+// Page words copied from the demo (design-source/demo-v16/index.html), reused by home and the sub-pages.
+// Prices are NEVER typed here: anything with a price is a function that takes it from src/content.
+// Health claims on these lines are listed in docs/claims-to-review.md for Dr. Rakesh — don't rewrite them here.
+import type { IconName } from '../components/Icon.astro';
+import { formatPrice, formatMonths } from '../lib/format.ts';
+
+export interface Tile { icon: IconName; title: string; text: string; fine?: string; href?: string }
+
+/** demo #home-treat */
+export const treat = {
+  title: 'Diabetes is rarely just about sugar.',
+  lead: 'High sugar, BP, cholesterol and extra weight feed each other and, over time, strain the heart and kidneys. Doctors call this cardio-kidney-metabolic (CKM) health. So one team checks and treats them together — and catches problems early, when they are easiest to manage.',
+  tiles: [
+    { icon: 'drop', title: 'Diabetes and prediabetes', text: 'From early warning signs to long-standing diabetes.' },
+    { icon: 'heart-pulse', title: 'High BP', text: 'Checked at every visit and treated with your sugar plan.' },
+    { icon: 'cholesterol', title: 'Cholesterol', text: 'Lipid tests and treatment to protect your heart.' },
+    { icon: 'scale', title: 'Weight', text: 'Doctor-led weight care, not a diet chart.', href: '/weight-care.html' },
+    { icon: 'liver', title: 'Fatty liver', text: 'Often found with diabetes and extra weight; watched with simple tests.' },
+    { icon: 'kidney', title: 'Kidney health', text: 'Urine and blood tests that catch kidney changes early.' },
+    { icon: 'thyroid', title: 'Thyroid', text: 'Tested and treated alongside your other conditions.' },
+    { icon: 'pcos', title: 'PCOS', text: 'Hormone, sugar and weight care for women with PCOS.' },
+  ] satisfies Tile[],
+  fine: 'If you need a specialist, your doctor refers you and keeps your plan in one place.',
+};
+
+/** demo #home-tests */
+export const tests = {
+  title: 'Tests, treatment and medicines — all in one place.',
+  lead: 'No running between a lab, a pharmacy and different clinics. We find out what is going on, treat it, and watch for complications early.',
+  tiles: [
+    { icon: 'flask', title: 'Tests to find out', text: 'HbA1c, sugar, cholesterol, thyroid, kidney and liver tests — so we know exactly what we are treating.' },
+    { icon: 'shield-check', title: 'Complications checked early', text: 'Regular checks of kidneys, feet, nerves, eyes and heart, and problems treated in your plan.' },
+    { icon: 'home', title: 'Samples picked up from home', text: 'Our team collects your blood sample at home. Results come to you on WhatsApp.', fine: 'In selected areas.' },
+    { icon: 'truck', title: 'Medicines delivered home', text: 'Your prescribed medicines from our licensed pharmacy, delivered before they run out.' },
+  ] satisfies Tile[],
+};
+
+/** demo #home-care */
+export const care = {
+  title: 'Not one visit. Care that continues.',
+  lead: 'In many towns, care is one visit and a prescription. With SugarCARE, the same team stays with you between visits too.',
+  steps: [
+    { title: 'First visit', text: 'A full check by your doctor, tests to find out what is going on, and a plan made for you.' },
+    { title: 'Your plan starts', text: 'Your dietitian builds a food plan around Kerala meals. Your coordinator checks in on WhatsApp.' },
+    { title: 'Between visits', text: 'Readings and meal photos on WhatsApp, follow-up visits, and medicines delivered before they run out.' },
+    { title: 'Every 3 months', text: 'Repeat tests and complication checks. Your doctor adjusts the plan.' },
+  ],
+};
+
+/** demo #home-check and the Metabolic Health Check page */
+export const check = {
+  homeTitle: 'Test first. Know where you stand.',
+  homeLead: 'One check shows how your sugar, heart, liver, kidneys, nerves and leg blood flow are doing — explained by a doctor. Then you decide what is next.',
+  pageLead: (price: number) => `Sugar, heart, liver, kidneys, nerves and leg blood flow — checked together and explained by a doctor. ${formatPrice(price)}, doctor consultation included.`,
+  groups: [
+    {
+      title: 'Blood and urine sample — at home or at the clinic',
+      tests: [
+        ['HbA1c', 'Your average sugar over the last 3 months'],
+        ['Lipids', 'Cholesterol and triglycerides — your heart risk'],
+        ['LFT', 'Liver health, including signs of fatty liver'],
+        ['Creatinine', 'How well your kidneys filter'],
+        ['UACR', 'Early signs of kidney damage (urine test)'],
+      ],
+    },
+    {
+      title: 'At your clinic visit',
+      tests: [
+        ['ABI', 'Blood flow in your legs — a painless BP check at ankle and arm'],
+        ['Nerve check', 'Feeling in your feet, to catch nerve damage early'],
+        ['Doctor', 'Goes through every result with you and answers your questions'],
+      ],
+    },
+  ],
+  separate: (price: number) => `${formatPrice(price)} if booked test by test`,
+  includes: ['Doctor consultation included', 'Come fasting for 8–10 hours — water is fine', 'No obligation to join a programme'],
+  /** WhatsApp text, as in the demo */
+  waText: (price: number) => `Hi, I want to book the Metabolic Health Check (${formatPrice(price)}).`,
+  steps: [
+    { title: 'Book on WhatsApp', text: 'Tap the button. Our team confirms a day and time with you.' },
+    { title: 'Give your samples', text: 'Blood and urine, at home or at the clinic. Come fasting for 8–10 hours — water is fine.' },
+    { title: 'Clinic visit', text: 'ABI and nerve checks, then your doctor goes through every result with you.' },
+    { title: 'You decide', text: 'Get a clear picture and a suggested next step. There is no obligation to join a programme.' },
+  ],
+};
+
+/** demo #home-weight */
+export const weight = {
+  title: 'Weight care led by your doctor, not a diet chart.',
+  lead: 'Weight is a medical condition, not a lack of willpower. Your SugarCARE doctor finds out why, builds a plan with your dietitian, and stays with you month after month.',
+  waText: 'Hi, I want to book a weight check at SugarCARE.',
+  points: [
+    { icon: 'flask', title: 'Check first', text: 'A doctor’s assessment and tests — sugar, BP, thyroid, liver, kidneys.' },
+    { icon: 'plate', title: 'A plan around your food', text: 'Kerala meals you already eat, not a crash diet.' },
+    { icon: 'shield-check', title: 'With or without medicines', text: 'If medicines could help, your doctor decides and watches how you do.' },
+    { icon: 'users', title: 'The same team every month', text: 'Reviews and WhatsApp check-ins, with your plan adjusted as you go.' },
+    { icon: 'check', title: 'Health beyond the scale', text: 'What we aim for: more energy, better sleep, steadier sugar and BP, easier joints.' },
+  ] satisfies Omit<Tile, 'href'>[],
+  fine: 'Individual results may vary. Medicines are prescribed only after a doctor’s assessment.',
+};
+
+/** demo #home-plans */
+export const plans = {
+  title: 'Simple monthly programmes',
+  lead: 'No contract. Cancel any month. Pay at the clinic.',
+  recommended: (months: number) => `Recommended for ${formatMonths(months)}.`,
+  book: 'Book this programme',
+  callNote: 'Not sure which programme? Call us',
+};
+
+/** demo #home-how — example chats with made-up names. Changed from the demo: no meal photo (licence not
+ *  confirmed), no doctor names (no consent yet), and the Malayalam-reply chat left out (Malayalam switch OFF). */
+export const chats = {
+  title: 'Your care team, in your WhatsApp.',
+  lead: 'Between visits, your coordinator and dietitian are one message away. Swipe to see a week with SugarCARE.',
+  fine: 'Example chats with made-up names.',
+  list: [
+    { cap: 'Share your readings', who: 'Anjali · your coordinator', msgs: [
+      { t: 'Good morning! What was your fasting sugar today?', time: '7:30' },
+      { me: true, t: '128', time: '7:42' },
+      { t: 'Thank you, noted. Your doctor will see it before Thursday’s visit.', time: '7:43' },
+    ] },
+    { cap: 'Send your reports', who: 'Anjali · your coordinator', msgs: [
+      { me: true, doc: 'HbA1c_report.pdf', time: '5:02' },
+      { me: true, t: 'Got my test results', time: '5:02' },
+      { t: 'Thank you. Saved to your file. Your doctor will review it and we’ll message you by this evening.', time: '5:10' },
+    ] },
+    { cap: 'Tests without leaving home', who: 'SugarCARE Lab', msgs: [
+      { t: 'Your 3-month tests are due. Shall we collect the blood sample from home?', time: '9:00' },
+      { btns: ['Collect from home', 'I’ll come to the clinic'] },
+      { me: true, t: 'Collect from home', time: '9:06' },
+      { t: 'Booked for tomorrow, 7–8 am. Please fast overnight — water is fine. Results will come here on WhatsApp.', time: '9:07' },
+    ] },
+    { cap: 'Medicines at your door', who: 'SugarCARE Pharmacy', msgs: [
+      { t: 'Your medicines run out in 5 days. Shall we deliver them home?', time: '10:00' },
+      { btns: ['Yes, deliver', 'I’ll collect at the clinic'] },
+      { me: true, t: 'Yes, deliver', time: '10:04' },
+      { t: 'Done. Arriving Friday. Pay on delivery.', time: '10:05' },
+    ] },
+  ] as { cap: string; who: string; msgs: { me?: boolean; t?: string; doc?: string; btns?: string[]; time?: string }[] }[],
+};
+
+/** demo hero */
+export const hero = {
+  title: 'Diabetes, BP and weight, cared for together.',
+  lead: (fromPrice: number) => `Diabetes rarely comes alone. Your doctor checks sugar, heart, kidneys and weight together, and your care team stays with you month after month — in your own town, from ${formatPrice(fromPrice)} a month.`,
+};
+
+/** demo #home-clinics */
+/** clinic page, Doctors row, when timings are known but no doctor has consent yet (names are never shown).
+ *  Zero doctors listed (hours given for the clinic itself) → '' and the page says "call" instead. */
+export const clinicDoctorsNoNames = (n: number) =>
+  n < 1 ? '' : `${n === 1 ? 'One doctor sees' : `${n} doctors see`} patients here at the consultation hours above. Doctor profiles are coming soon.`;
+
+export const clinicsIntro = {
+  title: 'Find your nearest clinic',
+  lead: 'A SugarCARE clinic is close to home. Call, WhatsApp or get directions — our team books the visit for you.',
+};
+/** lead line under the H1 of each clinic page (Jithin's follow-up, 4 Dec 2026) */
+export const clinicLead = (town: string) => `Doctor-led diabetes, BP and weight care in ${town}. Call or WhatsApp — our team books the visit for you.`;
+
+/** demo P['doctors'], P['dietitians'] and the profile template. The phone number is passed in (never typed here). */
+export const people = {
+  doctors: {
+    title: 'Our doctors',
+    lead: 'Every SugarCARE doctor, the clinics they see patients at, and how to book.',
+    /** new words (Phase 2 prompt): shown while no doctor has consent */
+    empty: (call: string) => `Our doctors’ profiles are coming soon. Call ${call} to book with a doctor near you.`,
+    help: (call: string) => `Need help choosing? Call ${call}.`,
+    other: { href: '/dietitians.html', label: 'Meet our dietitians' },
+    sectionTitle: 'Conditions cared for',
+    section: 'Diabetes and prediabetes, high BP, cholesterol, weight, fatty liver, kidney health, thyroid and PCOS — with tests, complication checks and medicines delivered home.',
+    fine: 'Information on this page is factual and comes from our clinic records. We do not publish ratings or patient testimonials for doctors.',
+  },
+  dietitians: {
+    title: 'Our dietitians',
+    lead: 'Our dietitians build food plans around the Kerala meals you already eat, check your meal photos on WhatsApp, and work with your doctor on every visit.',
+    /** new words: shown while no dietitian has consent */
+    empty: (call: string) => `Our dietitians’ profiles are coming soon. Call ${call} to book a diet consultation.`,
+    help: (call: string) => `Need help choosing? Call ${call}.`,
+    other: { href: '/doctors.html', label: 'Meet our doctors' },
+    sectionTitle: 'Helps with',
+    section: 'Diet for diabetes and prediabetes, weight care, cholesterol, fatty liver, PCOS and kidney-friendly eating, always alongside your doctor’s plan.',
+    fine: 'Information on this page is factual and comes from our clinic records. We do not publish ratings or testimonials.',
+  },
+  /** red bar on every profile built with PREVIEW_ALL_PEOPLE=1 for someone without consent */
+  previewBar: 'Preview — not published (no consent yet)',
+};
+
+/** demo P['pricing']. The consultation fee line is left out (blank in the demo — on the to-confirm list).
+ *  Changed from the demo: the Metabolic Health Check line is added, so every price on the site is on this page. */
+export const pricing = {
+  title: 'Pricing',
+  intro: 'All prices are in Indian rupees and include applicable taxes unless stated. Programmes are billed monthly, with no contract.',
+  programme: (fullName: string, price: number, months?: number) => `${fullName} — ${formatPrice(price)} a month${months ? ` (recommended ${formatMonths(months)})` : ''}`,
+  package: (name: string, price: number, separate?: number) => `${name} — ${formatPrice(price)}${separate ? ` (${formatPrice(separate)} if booked test by test)` : ''}`,
+  extras: 'Lab tests and medicines are charged separately at the prices shown at the clinic.',
+};

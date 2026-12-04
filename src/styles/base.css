@@ -10,11 +10,14 @@
   --on-fill: var(--toast-fg); /* white text on a --sc-purple fill (token value #FFFFFF) */
   --wrap: 1200px;
   --header-h: 64px;
+  --ab-h: 73px; /* phone action bar: 56px buttons + 2 × 8px padding + 1px top border (ActionBar.astro) */
 }
 
 /* ---- reset ---- */
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 12px); }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-top: calc(var(--header-h) + 12px); }
+/* phones: keyboard focus and anchors scroll clear of the bottom action bar */
+@media (max-width: 768px) { html { scroll-padding-bottom: calc(var(--ab-h) + env(safe-area-inset-bottom) + 12px); } }
 body {
   margin: 0;
   background: var(--sc-surface);
@@ -30,7 +33,10 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; margin: 0; }
 
 /* ---- type (demo sizes; brand letter-spacing) ---- */
 h1, h2, h3, h4 { margin: 0 0 14px; line-height: 1.06; letter-spacing: -0.015em; text-wrap: balance; color: var(--sc-ink); }
-h1 { font-size: clamp(42px, 6.6vw, 72px); font-weight: 800; }
+/* phones: down to 34px (was 42px, which pushed long titles such as Weight care to the screen edge — phone check 4 Dec) */
+h1 { font-size: clamp(34px, 6.6vw, 72px); font-weight: 800; }
+/* phones on their side (short screen): page-title size, not hero size */
+@media (max-height: 500px) and (max-width: 950px) { h1 { font-size: clamp(34px, 5vw, 56px); } }
 h2 { font-size: clamp(32px, 4.4vw, 52px); font-weight: 800; }
 h3 { font-size: 20px; font-weight: 700; line-height: 1.25; }
 h4 { font-size: 17px; font-weight: 700; line-height: 1.3; }
@@ -48,7 +54,9 @@ p { margin: 0 0 14px; max-width: 60ch; }
   color: var(--brand-fg);
 }
 
-/* ---- links + focus ---- */
+/* ---- links + focus ----
+   No browser tap highlight (the grey/blue flash on phones); keyboard focus keeps the 2px purple ring. */
+a, button, summary, [role='button'] { -webkit-tap-highlight-color: transparent; }
 a { color: var(--brand-fg); text-underline-offset: 0.18em; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--brand-fg); outline-offset: 2px; }
@@ -83,11 +91,39 @@ main:focus { outline: none; }
   border: 0;
 }
 
+/* phone numbers never break across lines */
+.nowrap { white-space: nowrap; }
+
 /* ---- layout ---- */
-.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 20px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
+.wrap.narrow { max-width: 860px; }
 .blk { padding: 88px 0; }
 .blk-lav { background: var(--lav); }
 @media (max-width: 600px) { .blk { padding: 64px 0; } }
+/* phones and phones on their side: the first block starts close under the header (no big empty gap above the breadcrumb) */
+@media (max-width: 600px), (max-height: 500px) and (max-width: 950px) { main > .blk:first-child { padding-top: 24px; } }
+
+/* ---- page heading: inner pages use a smaller h1 than home (demo: clamp(34px, 5vw, 56px)) ---- */
+.page-h1 { font-size: clamp(34px, 5vw, 56px); }
+/* clinic cards grid (demo .clin2) */
+/* demo .clin2 (14 px gap), with a 360 px column minimum instead of the demo's 300: every card is then at least 360 px
+   wide, so the action-row icons show at every width from 400 px (Jithin, 4 Dec). 1440: still 3 columns. */
+.clinic-grid { display: grid; gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
+.clinic-grid > li > .clinic-card { height: 100%; }
+
+/* ---- shared bits used by several components ---- */
+/* icon in a lavender square (demo .ib) */
+.tile-ic { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-md); background: var(--lav); color: var(--brand-fg); }
+/* button row + "call line" (demo .cta / .callline) */
+.cta-row { display: grid; gap: 10px; }
+@media (min-width: 600px) { .cta-row { display: flex; flex-wrap: wrap; } }
+.callline {
+display: inline-flex; align-items: center; gap: 10px;
+min-height: 44px; margin-top: 16px;
+color: var(--sc-ink); font-size: 20px; font-weight: 800; text-decoration: none;
+}
+.callline .ico { color: var(--brand-fg); }
+.callline small { display: block; font-size: 14px; font-weight: 600; color: var(--sc-muted); }
 
 /* ---- signature rule + wordmark: the ONLY places orange is allowed ---- */
 .sc-rule { border: 0; border-top: 2.5px solid var(--sc-orange); margin: 20px 0; }
@@ -115,3 +151,7 @@ main:focus { outline: none; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Malayalam text (lang="ml" — the Malayalam pages, behind the malayalam flag; English pages show none): Noto Sans
+   Malayalam, taller lines for its loops (design system) */
+:lang(ml) { font-family: var(--font-ml); line-height: 1.7; }

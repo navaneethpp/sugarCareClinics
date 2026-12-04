@@ -1,0 +1,14 @@
+{
+  "slug": "diabetes-prevention",
+  "name": "Diabetes Prevention Programme",
+  "fullName": "Diabetes Prevention Programme",
+  "pricePerMonth": {
+    "rupees": 300,
+    "verified": false
+  },
+  "recommendedMonths": 6,
+  "summary": "Doctor visits, labs, diet plan and a WhatsApp coordinator — more included as you go up.",
+  "source": "demo-v16 (30 Nov 2026)",
+  "checkedOn": "2026-12-03",
+  "verified": false
+}

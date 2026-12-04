@@ -1,11 +1,16 @@
 ---
-// Clinic card (demo .cc): pin + name, address, today's hours, doctors, then
-// Call · Chat on WhatsApp · Get directions. Online consultation: video icon, no directions.
-// "Today" is worked out in the visitor's browser in India time; pass `today` to fix it (gallery/tests).
+// Clinic card = the demo's #home-clinics card (demo-v16 .cc / clinicList(); Jithin's follow-up, 4 Dec 2026).
+// ONE card on home and on /clinics.html. Top to bottom: icon (video for online, pin for a clinic) + name (links to
+// its page), the address (only if filled; online: its tagline), "Timings and doctor days: call …", the action row.
+// No hours or "open now" on the card (the demo has none) — they stay on each clinic page.
+// Action row: Call (filled) · WhatsApp · Directions (only for a real place link — never the demo's Google search)
+// or, for online, Video (WhatsApp with the online message). Equal columns in ONE row at every width:
+// grid repeat(N, minmax(0, 1fr)) so a label can't stretch its column. Icons only when the card is at least 360 px
+// wide (= a 400 px phone; the grid keeps every card ≥ 360 px from there up): below that, labels only (Jithin, 4 Dec).
+// The Call button always books through the central call line (site.call); numbers and messages come from site.ts.
 import Icon from './Icon.astro';
 import { site, waText } from '../data/site';
-import { telHref, waHref } from '../lib/format';
-import { todayLine, formatSlots, type Day, type Week } from '../lib/hours';
+import { formatPhone, placeMapUrl, telHref, waHref } from '../lib/format';
 
 interface Props {
   clinic: {
@@ -14,99 +19,98 @@ interface Props {
     town: string;
     type?: 'clinic' | 'online';
     address?: string;
+    /** online consultation: the line shown instead of an address (demo: "Video consultation from anywhere") */
+    tagline?: string;
     mapsUrl?: string;
-    phone?: string;
-    hours?: Week;
+    ownPage?: boolean;
   };
-  /** doctors seen at this clinic; only those with consent are shown */
-  doctors?: { name: string; slug: string; consent: boolean }[];
-  today?: Day;
   headingLevel?: 'h2' | 'h3';
 }
-const { clinic, doctors = [], today, headingLevel = 'h3' } = Astro.props;
+const { clinic, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
 const online = clinic.type === 'online';
-const call = telHref(clinic.phone || site.call.digits);
+const page = clinic.ownPage === false ? null : `/${clinic.slug}.html`;
+// the card always books through the central call line (site.call), like its timings line
+const call = telHref(site.call.digits);
+const bookingCall = formatPhone(site.call.digits, site.call.groups);
 const wa = waHref(site.whatsapp.digits, online ? waText.bookOnline : waText.bookVisitAt(clinic.town));
-const shown = doctors.filter((d) => d.consent);
-const DAY_NAMES: [Day, string][] = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']];
-const lines = Object.fromEntries(DAY_NAMES.map(([d]) => [d, todayLine(clinic.hours, d)]));
-const hasAnyHours = DAY_NAMES.some(([d]) => (clinic.hours?.[d] ?? []).length > 0);
+const maps = online ? '' : placeMapUrl(clinic.mapsUrl);
+const line = online ? clinic.tagline : clinic.address;
+const n = online || maps ? 3 : 2;
 ---
 <article class:list={['clinic-card', online && 'clinic-card-online']} id={`clinic-${clinic.slug}`}>
-  <H class="cc-name"><Icon name={online ? 'video' : 'pin'} />{clinic.name}</H>
-  {clinic.address && <p class="cc-addr">{clinic.address}</p>}
-  {!online && (
-    today ? (
-      <p class="cc-today"><Icon name="clock" />{lines[today]}</p>
+  <H class="cc-name">
+    {page ? (
+      <a href={page}><Icon name={online ? 'video' : 'pin'} />{clinic.name}</a>
     ) : (
-      <p class="cc-today" data-hours={JSON.stringify(lines)} hidden><Icon name="clock" /><span>{lines.mon}</span></p>
-    )
-  )}
-  {!online && hasAnyHours && (
-    <details class="cc-week">
-      <summary>See all opening hours</summary>
-      <dl>
-        {DAY_NAMES.map(([d, n]) => (
-          <div><dt>{n}</dt><dd>{(clinic.hours?.[d] ?? []).length ? formatSlots(clinic.hours![d]!) : 'Closed'}</dd></div>
-        ))}
-      </dl>
-    </details>
-  )}
-  {shown.length > 0 && (
-    <p class="cc-docs">
-      {shown.map((d, i) => <>{i > 0 && ', '}<a href={`/doctors/${d.slug}.html`}>{d.name}</a></>)}
-    </p>
-  )}
-  <div class="cc-acts">
-    <a class="btn btn-primary btn-sm" href={call} aria-label={`Call to book at ${clinic.name}`}><Icon name="phone" />Call</a>
-    <a class="btn btn-secondary btn-sm" href={wa} rel="noopener" aria-label={`Chat on WhatsApp to book at ${clinic.name}`}><Icon name="whatsapp" />Chat on WhatsApp</a>
-    {!online && clinic.mapsUrl && (
-      <a class="btn btn-secondary btn-sm" href={clinic.mapsUrl} target="_blank" rel="noopener" aria-label={`Get directions to ${clinic.name} (opens in a new tab)`}><Icon name="directions" />Get directions</a>
+      <><Icon name={online ? 'video' : 'pin'} />{clinic.name}</>
+    )}
+  </H>
+  {line && <p class="cc-addr">{line}</p>}
+  <p class="cc-timings">Timings and doctor days: call <span class="nowrap">{bookingCall}</span></p>
+  <div class="cc-acts" style={`--n:${n}`}>
+    <a class="cc-p" href={call} aria-label={`Call to book at SugarCARE ${clinic.name}`}><Icon name="phone" /><span class="cc-label">Call</span></a>
+    <a href={wa} rel="noopener" aria-label={`WhatsApp — SugarCARE ${clinic.name}`}><Icon name="whatsapp" /><span class="cc-label">WhatsApp</span></a>
+    {online && (
+      <a href={wa} rel="noopener" aria-label={`Video consultation on WhatsApp — SugarCARE ${clinic.name}`}><Icon name="video" /><span class="cc-label">Video</span></a>
+    )}
+    {maps && (
+      <a href={maps} target="_blank" rel="noopener" aria-label={`Directions to SugarCARE ${clinic.name}`}><Icon name="directions" /><span class="cc-label">Directions</span></a>
     )}
   </div>
 </article>
 
-<script>
-  // Fill "Today …" in India time (the page is built once; the day must come from the visitor's clock).
-  const day = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-  const parts = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'Asia/Kolkata' }).format(new Date());
-  const today = day[['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts)];
-  document.querySelectorAll<HTMLElement>('.cc-today[data-hours]').forEach((el) => {
-    const lines = JSON.parse(el.dataset.hours || '{}');
-    const span = el.querySelector('span');
-    if (span && lines[today]) span.textContent = lines[today];
-    el.hidden = false;
-  });
-</script>
-
 <style is:global>
+  /* demo .cc */
   .clinic-card {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 18px 18px 16px;
+    padding: 18px 18px 14px;
     background: var(--surface-2);
     border: 1px solid var(--sc-border);
-    border-radius: var(--r-xl);
+    border-radius: 22px;
   }
   .clinic-card-online { background: var(--lav); }
-  .cc-name { display: flex; gap: 10px; align-items: center; margin: 0; font-size: 19px; }
+  /* 44 px name row on every card, with or without a page link (Kanjirathani), so cards line up */
+  .cc-name { display: flex; gap: 10px; align-items: center; min-height: 44px; margin: 0; font-size: 19px; }
+  .cc-name a { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; color: var(--sc-ink); text-decoration: underline; text-decoration-color: var(--sc-border); text-underline-offset: 4px; }
+  .cc-name a:hover { text-decoration-color: currentColor; }
   .cc-name .ico { color: var(--brand-fg); }
   .cc-addr { margin: 0; color: var(--sc-muted); font-size: 15px; }
-  .cc-today { display: flex; gap: 8px; align-items: center; margin: 2px 0 0; font-size: 15px; font-weight: 700; }
-  .cc-today .ico { width: 18px; height: 18px; color: var(--brand-fg); }
-  .cc-today[hidden] { display: none; }
-  .cc-week summary {
-    display: inline-flex; align-items: center; min-height: 44px;
-    color: var(--brand-fg); font-size: 15px; font-weight: 700; cursor: pointer;
+  .cc-timings { margin: 0; color: var(--sc-muted); font-size: 14px; }
+  /* demo .cc .acts: equal columns in one row; minmax(0, 1fr) so content can't stretch a column */
+  /* margin-top auto: in a row of cards (1440) the buttons line up at the bottom, also beside a card with no address */
+  .cc-acts { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; margin-top: auto; padding-top: 8px; }
+  .cc-acts a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0;
+    border: 1.5px solid var(--sc-border);
+    border-radius: 12px;
+    color: var(--brand-fg);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
   }
-  .cc-week dl { margin: 0 0 6px; display: grid; gap: 2px; font-size: 15px; }
-  .cc-week dl div { display: grid; grid-template-columns: 110px 1fr; gap: 8px; }
-  .cc-week dt { color: var(--sc-muted); }
-  .cc-week dd { margin: 0; font-variant-numeric: tabular-nums; }
-  .cc-docs { margin: 0; font-size: 15px; color: var(--sc-muted); }
-  .cc-docs a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
-  .cc-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-  .cc-acts .btn { flex: 1 1 auto; border-radius: var(--r-md); }
+  .cc-acts a:hover { border-color: var(--brand-fg); }
+  .cc-acts a.cc-p { background: var(--sc-purple); border-color: var(--sc-purple); color: var(--on-fill); }
+  .cc-acts a.cc-p:focus-visible { outline-offset: 3px; }
+  .cc-label { display: block; min-width: 0; overflow: hidden; }
+  /* labels only on narrow cards (phones under 400 px); the demo's icons from a 360 px card up — a container query
+     measures the card's CONTENT box: 360 − 2 × 1 border − 2 × 18 padding = 322 px (the room 3 icons + labels need) */
+  .cc-acts .ico { display: none; }
+  @container (min-width: 322px) { .cc-acts .ico { display: block; } }
+  /* under 360 px: a little more room (Jithin, 4 Dec) — label stays 14 px, buttons stay 44 px */
+  @media (max-width: 359px) {
+    .clinic-card { padding-left: 14px; padding-right: 14px; }
+    .cc-acts { gap: 6px; }
+  }
 </style>

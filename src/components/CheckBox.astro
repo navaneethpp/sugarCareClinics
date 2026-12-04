@@ -1,0 +1,67 @@
+---
+// Metabolic Health Check box (demo .pkgwrap): the tests on the left, the price box on the right; below 900 px the
+// price box comes FIRST (demo .buy order:-1), so Book on WhatsApp is on the first screen of a phone.
+// Price, test-by-test price and WhatsApp text come from src/content/packages — never typed here.
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { check } from '../data/copy';
+import { formatPrice, formatPhone, telHref, waHref } from '../lib/format';
+import type { Package } from '../lib/schemas';
+interface Props { pkg: Package; howLink?: boolean; level?: 'h2' | 'h3' }
+const { pkg, howLink = false, level = 'h3' } = Astro.props;
+const H = level;
+const callText = formatPhone(site.call.digits, site.call.groups);
+---
+<div class="pkg">
+  <div class="pkg-tests">
+    {check.groups.map((g) => (
+      <>
+        <H class="pkg-grp">{g.title}</H>
+        <ul class="pkg-list" role="list">
+          {g.tests.map(([name, what]) => <li><strong>{name}</strong><span>{what}</span></li>)}
+        </ul>
+      </>
+    ))}
+  </div>
+  <div class="pkg-buy">
+    <p class="pkg-name">{pkg.name}</p>
+    <p class="pkg-price">{formatPrice(pkg.price.rupees)}</p>
+    {pkg.separatePrice && <p class="pkg-was">{check.separate(pkg.separatePrice.rupees)}</p>}
+    <ul class="pkg-inc" role="list">
+      {check.includes.map((i) => <li><Icon name="check" size={18} />{i}</li>)}
+    </ul>
+    <div class="pkg-acts">
+      <a class="btn btn-primary pkg-book" href={waHref(site.whatsapp.digits, check.waText(pkg.price.rupees))} rel="noopener"><Icon name="whatsapp" />Book on WhatsApp</a>
+      <a class="btn btn-secondary" href={telHref(site.call.digits)}><Icon name="phone" />Call {callText}</a>
+      {howLink && <a class="btn btn-secondary" href="/metabolic-check.html">See how it works</a>}
+    </div>
+  </div>
+</div>
+<style is:global>
+  .pkg { display: grid; gap: 20px; margin-top: 28px; }
+  @media (min-width: 900px) { .pkg { grid-template-columns: 1.5fr 1fr; align-items: start; } }
+  .pkg-tests { padding: 22px; border: 1px solid var(--sc-border); border-radius: var(--r-xl); background: var(--surface-2); }
+  .pkg-grp { margin: 0 0 10px; font-size: 17px; }
+  .pkg-grp:not(:first-child) { margin-top: 22px; }
+  .pkg-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+  .pkg-list li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--sc-border); }
+  @media (min-width: 600px) { .pkg-list li { grid-template-columns: 130px 1fr; gap: 12px; } }
+  .pkg-list strong { font-size: 16px; }
+  .pkg-list span { color: var(--sc-muted); font-size: 16px; }
+  @media (max-width: 899px) { .pkg-buy { order: -1; } }
+  .pkg-buy { padding: 24px; border: 1px solid var(--edge-brand); border-radius: var(--r-xl); background: var(--lav); }
+  .pkg-name { margin: 0; color: var(--sc-faint); font-size: 14px; font-weight: 700; }
+  .pkg-price { margin: 4px 0 0; font-size: 44px; font-weight: 800; line-height: 1.1; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
+  .pkg-was { margin: 4px 0 0; color: var(--sc-muted); font-size: 15px; }
+  .pkg-inc { display: grid; gap: 8px; margin: 18px 0 20px; padding: 0; list-style: none; font-size: 16px; }
+  .pkg-inc li { display: flex; gap: 8px; align-items: flex-start; }
+  .pkg-inc .ico { margin-top: 3px; color: var(--brand-fg); }
+  .pkg-acts { display: grid; gap: 10px; }
+  /* phones: a tighter price box, so Book on WhatsApp is on the first screen above the action bar at 360 × 780
+     (follow-up, 4 Dec 2026) — ticks at 15 px (house minimum 14) fit on one line each */
+  @media (max-width: 600px) {
+    .pkg { margin-top: 20px; }
+    .pkg-buy { padding: 20px; }
+    .pkg-inc { gap: 6px; margin: 14px 0 16px; font-size: 15px; }
+  }
+</style>

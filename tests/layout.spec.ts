@@ -69,10 +69,11 @@ test.describe('layout', () => {
     expect(h).toBeGreaterThanOrEqual(44);
     await expect(page.locator('header a.hcall')).toHaveAttribute('href', 'tel:+917994884799');
     const book = page.locator('a.btn-book').first();
-    await expect(book).toHaveAttribute('href', /^https:\/\/wa\.me\/919292025379\?text=/);
+    await expect(book).toHaveAttribute('href', '/clinics.html');
   });
 
-  test('floating WhatsApp does not cover the last footer links', async ({ page }) => {
+  test('floating WhatsApp does not cover the last footer links (desktop; phones: tests/action-bar.spec.ts)', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop-1440', 'phones have the action bar instead');
     await open(page, '/');
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const wa = await page.locator('a.wa-float').boundingBox();
@@ -145,10 +146,9 @@ test.describe('menu (phone)', () => {
     await expect(page.locator('#menu-panel')).toBeHidden();
   });
 
-  test('after a menu link that does not leave the page (WhatsApp app), the menu still closes cleanly', async ({ page }) => {
-    // wa.me answered with 204 inside the test: the page stays, as when Android hands the link to the WhatsApp app.
-    // Nothing is sent to wa.me.
-    await page.route('https://wa.me/**', (r) => r.fulfill({ status: 204, body: '' }));
+  test('after a menu link that does not leave the page (e.g. a link handed to an app), the menu still closes cleanly', async ({ page }) => {
+    // The link target answers 204 inside the test: the page stays, as when Android hands a link to an app.
+    await page.route('**/clinics.html', (r) => r.fulfill({ status: 204, body: '' }));
     await open(page, '/');
     await page.locator('button.menu-btn').tap();
     await page.locator('#menu-panel a.menu-book').tap();
@@ -192,13 +192,27 @@ test.describe('menu (phone)', () => {
     await expect(page.locator('#menu-panel')).toBeVisible();
   });
 
-  test('Book a visit says it opens WhatsApp (icon + accessible name)', async ({ page }) => {
+  test('Book a visit goes to the clinics page first (Phase 2: pick a clinic, then its WhatsApp names the town)', async ({ page }) => {
     await open(page, '/');
     await page.locator('button.menu-btn').tap();
     const book = page.locator('#menu-panel a.menu-book');
     await expect(book).toBeVisible();
-    await expect(book.locator('svg')).toHaveCount(1);
-    await expect(book).toHaveAccessibleName('Book a visit on WhatsApp');
+    await expect(book).toHaveAttribute('href', '/clinics.html');
+    await expect(book).toHaveAccessibleName('Book a visit');
+  });
+
+  test('no grey/blue tap highlight on the menu buttons; keyboard focus still shows the 2px purple ring', async ({ page }) => {
+    await open(page, '/');
+    const btn = page.locator('button.menu-btn');
+    expect(await btn.evaluate((el) => getComputedStyle(el).getPropertyValue('-webkit-tap-highlight-color'))).toBe('rgba(0, 0, 0, 0)');
+    await btn.tap();
+    const close = page.locator('#menu-panel button.menu-close');
+    expect(await close.evaluate((el) => getComputedStyle(el).getPropertyValue('-webkit-tap-highlight-color'))).toBe('rgba(0, 0, 0, 0)');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    await expect(close).toBeFocused();
+    const ring = await close.evaluate((el) => { const s = getComputedStyle(el); return `${s.outlineStyle} ${s.outlineWidth}`; });
+    expect(ring).toBe('solid 2px');
   });
 });
 
@@ -243,7 +257,12 @@ test.describe('switches and placeholders (built HTML)', () => {
       const html = readFileSync(path.join(DIST, file), 'utf8');
       expect(html, file).not.toMatch(/Check your report/i);
       expect(html, file).not.toMatch(/report-check/i);
-      expect(html, file).not.toMatch(/മല|data-lang|class="lang"/);
+      // the language toggle ("മലയാളം")
+      expect(html, file).not.toMatch(/മലയാളം|data-lang|class="lang"|hreflang="ml"/);
+      // Malayalam switch OFF (follow-up 4 Dec): no Malayalam letter (U+0D00–U+0D7F) anywhere in an English page —
+      // not in an address, not in JSON-LD, not in a hidden draft
+      expect(html.match(/.{0,30}[\u0D00-\u0D7F]+.{0,30}/)?.[0] ?? null, file).toBeNull();
+      expect(html, file).not.toMatch(/lang="ml"/);
       expect(html, file).not.toMatch(/GLP-1 care|glp1-care/i);
       expect(html, file).not.toMatch(/Cookie settings|cookies\.html#settings/i);
     }
@@ -269,4 +288,14 @@ test.describe('switches and placeholders (built HTML)', () => {
     for (const forbidden of ['banner.jpg', 'appam-kadala-egg.jpg', 'fish-curry-veg.jpg', 'tokens-light.css', 'README.md'])
       expect(all, forbidden).not.toContain(forbidden);
   });
+});
+
+test('sticky header: solid white background (never grey over the dark footer), no see-through blur', async ({ page }) => {
+  await page.goto('/clinics.html');
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  const h = await page.locator('header.site-header').evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundColor, blur: cs.backdropFilter, pos: cs.position };
+  });
+  expect(h).toEqual({ bg: 'rgb(255, 255, 255)', blur: 'none', pos: 'sticky' });
 });

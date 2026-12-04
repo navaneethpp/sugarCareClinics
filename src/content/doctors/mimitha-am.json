@@ -1,0 +1,16 @@
+{
+  "slug": "mimitha-am",
+  "name": "Dr. Mimitha A M",
+  "role": "Physician",
+  "qualifications": "MBBS, MD",
+  "about": "Dr. Mimitha A M sees patients at SugarCARE Edappal, working with a dietitian and a care coordinator who stays in touch on WhatsApp between visits.",
+  "consent": false,
+  "order": 3,
+  "source": "Clinics and Doctor Details sheet (3 Dec 2026)",
+  "checkedOn": "2026-12-03",
+  "verified": true,
+  "nameCheck": "full name: the sheet says \"Dr Mimitha\", the demo \"Dr. Mimitha A M\"",
+  "confirm": [
+    "role \"Physician\" and the about text are from the demo, not the sheet (clinic list corrected to the sheet)"
+  ]
+}

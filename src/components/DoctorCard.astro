@@ -1,5 +1,5 @@
 ---
-// Doctor / dietitian card (demo .dcard). Rendered ONLY when consent is true.
+// Doctor / dietitian card (demo .dcard). Rendered ONLY when consent is true (or in the local preview build).
 // Photo only from consented files; otherwise initials on a lavender tile — never a stock face.
 import Icon from './Icon.astro';
 
@@ -16,8 +16,10 @@ interface Props {
   clinics?: string[];
   kind?: 'doctor' | 'dietitian';
   headingLevel?: 'h2' | 'h3';
+  /** PREVIEW_ALL_PEOPLE=1 builds only (dist-preview/): show the card without consent, for local review */
+  preview?: boolean;
 }
-const { person, clinics = [], kind = 'doctor', headingLevel = 'h3' } = Astro.props;
+const { person, clinics = [], kind = 'doctor', headingLevel = 'h3', preview = false } = Astro.props;
 const H = headingLevel;
 const href = `/${kind === 'doctor' ? 'doctors' : 'dietitians'}/${person.slug}.html`;
 const initials = person.name
@@ -28,10 +30,10 @@ const initials = person.name
   .slice(0, 2)
   .join('');
 ---
-{person.consent && (
+{(person.consent || preview) && (
   <a class="doctor-card" href={href}>
     <span class="dc-photo">
-      {person.photo ? <img src={person.photo} alt="" loading="lazy" width="400" height="400" /> : <span class="dc-initials" aria-hidden="true">{initials}</span>}
+      {person.photo && person.consent ? <img src={person.photo} alt="" loading="lazy" width="400" height="400" /> : <span class="dc-initials" aria-hidden="true">{initials}</span>}
     </span>
     <H class="dc-name">{person.name}</H>
     <span class="dc-role">{person.role}{person.qualifications && ` · ${person.qualifications}`}</span>

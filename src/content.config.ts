@@ -16,5 +16,6 @@ export const collections = {
   doctors: collection('doctors'),
   dietitians: collection('dietitians'),
   programmes: collection('programmes'),
+  packages: collection('packages'),
   news: collection('news'),
 };
