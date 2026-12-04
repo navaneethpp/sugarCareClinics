@@ -1,0 +1,20 @@
+Key screens: phase-3, light mode, Chromium (Playwright), scale 2.
+
+header-390.png — open / at 390 px, header bar only
+page-end-390.png — same page scrolled to the very end, screen as shown: the Call / WhatsApp bar sits below the last line (tests/action-bar.spec.ts)
+footer-390.png — same page scrolled to the end, footer only (sticky header, action bar off for the capture only: this capture is stitched from several screens)
+menu-open-390.png — open / at 390 px, TAP the menu button (top right)
+our-story-top-390.png — open /our-story.html at 390 px: Our story, first screen
+in-the-news-top-390.png — open /in-the-news.html at 390 px: In the news, first screen (dated note above the list)
+post-top-390.png — open /blog/diabetes-bp-kidneys.html at 390 px: a blog post, first screen (author line)
+privacy-top-390.png — open /privacy.html at 390 px: a legal page, first screen (amber Draft notice, Last updated)
+contact-top-390.png — open /contact.html at 390 px: Contact us, first screen
+home-news-390.png — open / at 390 px: home "In the news" strip: 6 items, dated note, See all news coverage (section only; sticky header and action bar off for the capture only)
+legal-end-390.png — open /grievance.html at 390 px: end of a legal page: Call / WhatsApp strip (section only; sticky header and action bar off for the capture only)
+header-1440.png — open / at 1440 px, header bar only
+footer-1440.png — same page scrolled to the end, footer only (sticky header, floating WhatsApp button off for the capture only: this capture is stitched from several screens)
+our-story-top-1440.png — open /our-story.html at 1440 px: Our story, first screen
+home-news-1440.png — open / at 1440 px: home "In the news" strip: 6 items, dated note, See all news coverage (section only; sticky header and floating button off for the capture only)
+home-blog-1440.png — open / at 1440 px: home blog strip: "From the SugarCARE care team", two posts (section only; sticky header and floating button off for the capture only)
+our-story-backers-1440.png — open /our-story.html at 1440 px: Our story "Backed by": PedalStart only (people without consent hidden) (section only; sticky header and floating button off for the capture only)
+page-end-landscape.png — open / at 844 × 390 (phone held sideways), scroll to the very end, screen as shown: the floating WhatsApp button covers no text and no button (tests/float.spec.ts)

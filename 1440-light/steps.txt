@@ -1,0 +1,21 @@
+Screenshots: phase-3, 1440×900, light mode, Chromium (Playwright), full page. For the capture only: sticky header, floating WhatsApp button off (a full-page capture is stitched from several screens; anything fixed to the screen would repeat in it).
+
+1. Open / → HTTP 200 → 01-home.png: Home — news strip and blog strip added after the programmes (demo order)
+2. Open /in-the-news.html → HTTP 200 → 02-in-the-news.png: In the news — all 11 items newest first, amber dated note — home "See all news coverage"
+3. Open /our-story.html → HTTP 200 → 03-our-story.png: Our story — no team section (no consent), PedalStart only, news strip, investors → Contact — footer Our story
+4. Open /about.html → HTTP 200 → 04-about.png: About us — footer About us
+5. Open /blog.html → HTTP 200 → 05-blog.png: Blog — two posts, care-team wording — home "See all articles"
+6. Open /blog/diabetes-bp-kidneys.html → HTTP 200 → 06-post-diabetes-bp-kidneys.png: Post: Diabetes, BP and kidneys — tap its card
+7. Open /blog/gulf-parents.html → HTTP 200 → 07-post-gulf-parents.png: Post: a parent’s diabetes from the Gulf — tap its card
+8. Open /terms.html → HTTP 200 → 08-terms.png: Terms of use (DRAFT) — footer
+9. Open /privacy.html → HTTP 200 → 09-privacy.png: Privacy policy (DRAFT) — footer
+10. Open /refunds.html → HTTP 200 → 10-refunds.png: Cancellation and refunds (DRAFT; lines with empty days hidden) — footer
+11. Open /shipping.html → HTTP 200 → 11-shipping.png: Shipping and delivery (DRAFT; empty delivery terms hidden) — footer
+12. Open /disclaimer.html → HTTP 200 → 12-disclaimer.png: Medical disclaimer (DRAFT) — footer / post "Medical disclaimer"
+13. Open /ai-use.html → HTTP 200 → 13-ai-use.png: How we use AI (DRAFT) — footer
+14. Open /grievance.html → HTTP 200 → 14-grievance.png: Grievance officer (DRAFT; officer details empty → hidden) — footer
+15. Open /accessibility.html → HTTP 200 → 15-accessibility.png: Accessibility (DRAFT) — footer
+16. Open /contact.html → HTTP 200 → 16-contact.png: Contact us — footer
+17. Open /sitemap.html → HTTP 200 → 17-sitemap.png: Sitemap (= sitemap.xml) — footer
+
+Each page is also reached by TAPPING only (first page the only typed URL) in tests/walks.spec.ts.
