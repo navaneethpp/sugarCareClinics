@@ -1,8 +1,9 @@
 ---
 // Floating WhatsApp button — copied from the demo: bottom-right pill. Desktop only (> 768 px): phones have the
 // bottom action bar instead (ActionBar.astro), so nothing here runs or shows on phones.
-// It never sits over a button or link (Jithin, 4 Dec 2026): while any link / button / field is under its spot it
-// steps aside (invisible and click-through at once, fades back when the spot is clear). Stepped aside it stays in the
+// It never sits over a button, a link or text (Jithin, 4 Dec 2026; text: follow-up, 4 Dec — also on a phone held
+// sideways, 844 × 390, which keeps the float): while any link / button / field or any line of text is under its spot
+// it steps aside (invisible and click-through at once, fades back when the spot is clear). Stepped aside it stays in the
 // keyboard order and shows when it gets focus. The footer's bottom room (Footer.astro) means it always shows at the
 // end of a page (tests/float.spec.ts). Without JavaScript it does not step aside: it can sit over a link mid-page,
 // never at the end of the page.
@@ -26,6 +27,19 @@ import { waHref } from '../lib/format';
     // Safari before 17.4 has no checkVisibility: fall back to the computed visibility
     const seen = (el: HTMLElement) =>
       el.checkVisibility ? el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) : getComputedStyle(el).visibility !== 'hidden';
+    // any line of text under the spot: the parent's box first (cheap), then the text's own line boxes (a Range)
+    const range = document.createRange();
+    const textUnder = (f: DOMRect) => {
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const el = n.parentElement;
+        if (!el || fab.contains(el) || !n.textContent || !n.textContent.trim()) continue;
+        if (!overlaps(el.getBoundingClientRect(), f)) continue;
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) if (overlaps(r, f) && seen(el)) return true;
+      }
+      return false;
+    };
     const check = () => {
       queued = false;
       if (!desktop.matches) return; // phones: hidden, the action bar is used
@@ -39,6 +53,7 @@ import { waHref } from '../lib/format';
         for (const r of el.getClientRects()) if (overlaps(r, f) && seen(el)) { under = true; break; }
         if (under) break;
       }
+      if (!under) under = textUnder(f);
       fab.classList.toggle('wa-away', under);
     };
     const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };

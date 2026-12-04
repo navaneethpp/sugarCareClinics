@@ -2,7 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 
-// Floating WhatsApp button (Jithin, 4 Dec 2026): it must never sit over a button or link where it rests.
+// Floating WhatsApp button (Jithin, 4 Dec 2026): it must never sit over a button or link where it rests — and
+// (follow-up, 4 Dec) never over text: the last line of every page and any button stay fully visible.
 // Desktop only (> 768 px): phones have the bottom action bar instead (tests/action-bar.spec.ts).
 // Every built page at 1440 is scrolled from top to bottom in quarter-screen steps; at each stop, if the
 // button is showing, no visible link / button / summary / field may be under it. It must also show at the end of
@@ -43,6 +44,16 @@ async function sweep(page: Page): Promise<{ covered: string[]; shownAtEnd: boole
       if (y === max) shownAtEnd = shown;
       if (!shown) continue;
       const f = fab.getBoundingClientRect();
+      const hit = (r: DOMRect) => r.width > 0 && r.height > 0 && r.right > f.left && r.left < f.right && r.bottom > f.top && r.top < f.bottom;
+      // text (follow-up 4 Dec: "it must never cover text"): every visible line of text, measured as a Range
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        const el = n.parentElement;
+        if (!el || !n.textContent!.trim() || fab.contains(el) || el.closest('script, style, .sr-only, .skip-link')) continue;
+        if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+        const rg = document.createRange(); rg.selectNodeContents(n);
+        if ([...rg.getClientRects()].some(hit)) covered.add(`text "${n.textContent!.trim().replace(/\s+/g, ' ').slice(0, 40)}" at scroll ${y}`);
+      }
       for (const el of document.querySelectorAll<HTMLElement>(SEL)) {
         if (el === fab || fab.contains(el) || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
         for (const r of el.getClientRects()) {
@@ -92,12 +103,16 @@ test('stepped aside, the button stays in the keyboard order and shows when it ge
   await expect(fab).toHaveCSS('opacity', '0'); // steps aside again as soon as focus leaves
 });
 
+// 1440 desktop and a phone held sideways (844 × 390: no bottom bar there, Jithin 4 Dec — the float stays)
 for (const url of PAGES) {
-  test(`${url}: the floating WhatsApp button never covers a button or link`, async ({ page }) => {
-    await page.goto(url);
-    await page.waitForLoadState('networkidle');
-    const r = await sweep(page);
-    expect(r.covered, `${url} (${r.stops} stops)`).toEqual([]);
-    expect(r.shownAtEnd, `${url}: the button shows at the end of the page`).toBe(true);
+  test(`${url}: the floating WhatsApp button never covers text, a button or a link (1440 and 844 × 390)`, async ({ page }) => {
+    for (const [w, h] of [[1440, 900], [844, 390]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto(url);
+      await page.waitForLoadState('networkidle');
+      const r = await sweep(page);
+      expect(r.covered, `${url} @${w}×${h} (${r.stops} stops)`).toEqual([]);
+      expect(r.shownAtEnd, `${url} @${w}×${h}: the button shows at the end of the page`).toBe(true);
+    }
   });
 }

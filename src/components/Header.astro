@@ -154,8 +154,8 @@ const isCurrent = (href: string) => current === href || current === href.replace
     position: sticky;
     top: 0;
     z-index: 40;
-    background: var(--glass-solid);
-    backdrop-filter: blur(10px);
+    /* solid white: a see-through header turned grey over the dark footer (follow-up, 4 Dec 2026) */
+    background: var(--sc-surface);
     border-bottom: 1px solid var(--sc-border);
   }
   .hd { display: flex; align-items: center; gap: 12px; height: var(--header-h); }
