@@ -108,12 +108,11 @@ test('doctor card: initials when there is no photo; nothing when consent is fals
   await expect(page.locator('#g-doctor [data-state="no-consent"] .doctor-card')).toHaveCount(0);
 });
 
-test('news card opens the article in a new tab with rel=noopener', async ({ page }) => {
-  const n = page.locator('#g-news a.news-card').first();
+test('news card: "Read the article" opens the article in a new tab with rel=noopener, named with the outlet', async ({ page }) => {
+  const n = page.locator('#g-news .news-card a').first();
   await expect(n).toHaveAttribute('target', '_blank');
   await expect(n).toHaveAttribute('rel', /noopener/);
-  await expect(n).toContainText('Read the article');
-  await expect(n.locator('.sr-only')).toContainText('new tab');
+  await expect(n).toHaveAccessibleName('Read the article on Sample News (opens in a new tab)');
 });
 
 test('FAQ opens and closes with the keyboard', async ({ page }) => {

@@ -2,7 +2,9 @@
 // People: cards and profile pages ONLY for consent=true. PREVIEW_ALL_PEOPLE=1 (local review builds into
 // dist-preview/, refused by the go-live guard) builds every profile with a preview bar.
 import { getCollection } from 'astro:content';
-import type { Clinic, Doctor, Dietitian, Programme, Package } from './schemas';
+import type { Clinic, Doctor, Dietitian, Programme, Package, News, TeamMember, Backer } from './schemas';
+import { sortNews } from './news';
+import { teamShown, backersShown, type TeamView } from './trust';
 import { clinicConsultation, type Week } from './hours';
 
 /** a clinic as pages show it: `hours` = its consultation hours (all doctors' timings merged, plus any hours given for the clinic itself; no names) */
@@ -28,6 +30,19 @@ export async function getPackage(slug: string): Promise<Package> {
   const p = (await getCollection('packages')).find((e) => e.data.slug === slug);
   if (!p) throw new Error(`package "${slug}" is missing from src/content/packages`);
   return p.data as Package;
+}
+
+/** all news, newest first */
+export async function getNews(): Promise<News[]> {
+  return sortNews((await getCollection('news')).map((e) => e.data as News));
+}
+/** team members this build may show (consent, or everyone with PREVIEW_ALL_PEOPLE=1) */
+export async function getTeam(): Promise<TeamView[]> {
+  return teamShown((await getCollection('team')).map((e) => e.data as TeamMember), await getDoctors(), PREVIEW_ALL_PEOPLE);
+}
+/** backers shown on the page: organisations, and people with consent */
+export async function getBackers(): Promise<Backer[]> {
+  return backersShown((await getCollection('backers')).map((e) => e.data as Backer));
 }
 
 /** people whose card may be shown (consent ON) */
