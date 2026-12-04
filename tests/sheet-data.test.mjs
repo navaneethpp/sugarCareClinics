@@ -55,7 +55,8 @@ test('English addresses: exactly the demo wording, source demo-v16, not verified
     assert.equal(c.address, en, slug);
     assert.doesNotMatch(c.address, /[\u0D00-\u0D7F]/, `${slug}: no Malayalam in the English address`);
     if (slug === 'kanjirathani') continue; // Phase 6: left as it is (whole entry is demo data, not verified)
-    assert.equal(c.addressSource, demo.source, slug);
+    // an empty address has no source (the demo gives none for Calicut and Tirur — review, 4 Dec)
+    assert.equal(c.addressSource, en ? demo.source : '', slug);
     assert.equal(c.addressVerified, false, slug);
   }
   assert.equal(clinic('online-consultation').tagline, demo.online);

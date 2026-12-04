@@ -84,7 +84,7 @@ Rows: **199** (unverified 30, empty 152, to confirm 15, to decide 1, notes 1).
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
-| Address (from demo-v16 (30 Nov 2026)) | — | empty | Google profile / DM Pro |
+| Address | — | empty | Google profile / DM Pro |
 | Clinic opening hours | unknown (the sheet gives doctor timings only) | empty | Jithin |
 | To confirm | English address missing | confirm | Jithin |
 
@@ -114,7 +114,7 @@ Rows: **199** (unverified 30, empty 152, to confirm 15, to decide 1, notes 1).
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
-| Address (from demo-v16 (30 Nov 2026)) | — | empty | Google profile / DM Pro |
+| Address | — | empty | Google profile / DM Pro |
 | Clinic opening hours | unknown (the sheet gives doctor timings only) | empty | Jithin |
 | To confirm | English address missing | confirm | Jithin |
 
