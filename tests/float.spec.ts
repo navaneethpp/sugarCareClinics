@@ -3,12 +3,14 @@ import { readdirSync } from 'node:fs';
 import path from 'node:path';
 
 // Floating WhatsApp button (Jithin, 4 Dec 2026): it must never sit over a button or link where it rests.
-// Every built page at 390 and 1440 is scrolled from top to bottom in quarter-screen steps; at each stop, if the
+// Desktop only (> 768 px): phones have the bottom action bar instead (tests/action-bar.spec.ts).
+// Every built page at 1440 is scrolled from top to bottom in quarter-screen steps; at each stop, if the
 // button is showing, no visible link / button / summary / field may be under it. It must also show at the end of
 // every page (so "always hidden" cannot pass). Normal build: every page in dist/. People preview build
 // (PREVIEW_ALL_PEOPLE=1): every doctor and dietitian profile in dist-preview/ (e.g. "Book at Padinjarangadi").
 const PREVIEW = process.env.PREVIEW_ALL_PEOPLE === '1';
 test.skip(process.env.INCLUDE_GALLERY === '1', 'gallery build: not a site page');
+test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop-1440', 'desktop only: phones have the action bar'));
 
 const DIST = path.join(process.cwd(), PREVIEW ? 'dist-preview' : 'dist');
 function html(dir: string): string[] {
@@ -58,8 +60,10 @@ test('the sweep covers the whole build (a stale or empty build cannot pass with 
   expect(PAGES.length).toBeGreaterThanOrEqual(PREVIEW ? 20 : 19);
 });
 
-test('stepped aside, the button stays in the keyboard order and shows when it gets focus', async ({ page }, info) => {
-  test.skip(PREVIEW || info.project.name !== 'mobile-390', 'one check is enough: clinics list at 390');
+test('stepped aside, the button stays in the keyboard order and shows when it gets focus', async ({ page }) => {
+  test.skip(PREVIEW, 'once is enough');
+  // a narrow desktop window (the floating button is used above 768 px): the clinics list puts buttons under its spot
+  await page.setViewportSize({ width: 800, height: 900 });
   await page.goto('/clinics.html');
   await page.waitForLoadState('networkidle');
   // scroll down the clinics list (all buttons) until a button is under the floating button's spot

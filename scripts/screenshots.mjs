@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Light-mode screenshots at 390 and 1440 → docs/shots/<build>/{390-light,1440-light,key}/
+// Light-mode screenshots at 390 and 1440 → docs/shots/<build>/{390-light,1440-light,key}/, plus phone shots at 360
+// → docs/shots/<build>/key-360/ (Jithin, 4 Dec 2026: home, clinics, one clinic page, Metabolic Health Check).
 // Usage:  npm run build && node scripts/screenshots.mjs phase-2
 //         PREVIEW_ALL_PEOPLE=1 npm run build && PREVIEW_ALL_PEOPLE=1 node scripts/screenshots.mjs phase-2
 //           (serves dist-preview/ and shoots ONLY key/doctor-profile-preview-390.png — never published)
@@ -57,6 +58,16 @@ const KEY = [
   ['metabolic-check-390.png', '/metabolic-check.html', '390', 'Metabolic Health Check, first screen'],
 ];
 
+/** phone shots at 360 × 780 (scale 2), first screen: [file, url, what] */
+const KEY_360 = [
+  ['home-top-360.png', '/', 'home'],
+  ['clinics-360.png', '/clinics.html', 'clinics list'],
+  ['clinic-kondotty-360.png', '/kondotty.html', 'one clinic page'],
+  ['metabolic-check-360.png', '/metabolic-check.html', 'Metabolic Health Check'],
+];
+
+/** capture only: footer shots leave out the phone action bar / floating button, which are fixed to the screen */
+const noFixedButtons = (page) => page.addStyleTag({ content: '.action-bar, .wa-float { display: none !important; }' });
 /** capture only: header back in the page flow (see the note at the top) */
 const noStickyHeader = (page) => page.addStyleTag({ content: 'header.site-header { position: static !important; }' });
 /** let the page settle (the floating button checks what is under it on the next frames) */
@@ -130,10 +141,17 @@ try {
     keySteps.push(`header-${size.tag}.png — open / at ${size.viewport.width} px, header bar only`);
     // footer: scroll to the end first (as a reader would), sticky header off for the capture only
     await keyPage.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    if (size.isMobile) {
+      // the end of the page as a phone shows it: the action bar sits below the last line, covering nothing
+      await settle(keyPage);
+      await keyPage.screenshot({ path: path.join(keyDir, 'page-end-390.png') });
+      keySteps.push('page-end-390.png — same page scrolled to the very end, screen as shown: the Call / WhatsApp bar sits below the last line (tests/action-bar.spec.ts)');
+    }
     await noStickyHeader(keyPage);
+    await noFixedButtons(keyPage);
     await settle(keyPage);
     await keyPage.locator('footer.site-footer').screenshot({ path: path.join(keyDir, `footer-${size.tag}.png`) });
-    keySteps.push(`footer-${size.tag}.png — same page scrolled to the end, footer only (sticky header off for the capture only; in this stitched capture the floating WhatsApp button shows beside the copyright text — on a phone at the end of the page it rests in the footer's empty bottom room, tests/float.spec.ts)`);
+    keySteps.push(`footer-${size.tag}.png — same page scrolled to the end, footer only (sticky header, ${size.isMobile ? 'action bar' : 'floating WhatsApp button'} off for the capture only: this capture is stitched from several screens)`);
     await keyPage.goto(`${BASE}/`);
     await keyPage.waitForLoadState('networkidle');
     if (size.isMobile) {
@@ -159,7 +177,26 @@ try {
     }
     await ctx.close();
   }
-  if (!PEOPLE_PREVIEW) await writeFile(path.join(keyDir, 'steps.txt'), keySteps.join('\n') + '\n');
+  if (!PEOPLE_PREVIEW) {
+    await writeFile(path.join(keyDir, 'steps.txt'), keySteps.join('\n') + '\n');
+    // phone shots at 360 (first screen, scale 2): the action bar and the phone layout as a small phone shows them
+    const dir360 = path.join(ROOT, 'docs/shots', build, 'key-360');
+    await mkdir(dir360, { recursive: true });
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, colorScheme: 'light' });
+    const page = await ctx.newPage();
+    const steps = [`Phone shots: ${build}, 360 × 780 (mobile, touch), light mode, Chromium (Playwright), scale 2, first screen.`, ''];
+    for (const [file, url, what] of KEY_360) {
+      const res = await page.goto(BASE + url);
+      if (res?.status() !== 200) throw new Error(`${url} answered ${res?.status()}`);
+      await page.waitForLoadState('networkidle');
+      await settle(page);
+      await page.screenshot({ path: path.join(dir360, file) });
+      steps.push(`${file} — open ${url} at 360 px: ${what}, first screen`);
+      console.log(`key-360/${file}  ${url}  HTTP ${res?.status()}`);
+    }
+    await writeFile(path.join(dir360, 'steps.txt'), steps.join('\n') + '\n');
+    await ctx.close();
+  }
 } finally {
   await browser?.close();
   preview.kill('SIGTERM');

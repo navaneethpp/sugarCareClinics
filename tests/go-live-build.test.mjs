@@ -29,7 +29,8 @@ test('PUBLIC_SITE_LIVE=true with unverified demo data: the build FAILS and print
     assert.match(r.text, /go-live check FAILED/);
     assert.match(r.text, /clinics\/kanjirathani: not verified/);
     assert.doesNotMatch(r.text, /clinics\/kanjirathani: to confirm/);
-    assert.match(r.text, /clinics\/chemmad: to confirm — Dr Sameena, Saturday afternoon 2:30 – 4:30 pm/);
+    assert.doesNotMatch(r.text, /clinics\/chemmad/); // Saturday afternoon confirmed (Jithin, 4 Dec 10:42)
+    assert.match(r.text, /clinics\/kanjirathani: map link not verified/); // Jithin updates it before go-live
     // names: a warning printed before the failure list, never one of the problems
     assert.match(r.text, /go-live WARNING — 10 people's full names are not confirmed/);
     assert.match(r.text, /doctors\/sameena-mn: Dr\. Sameena M N — full name/);

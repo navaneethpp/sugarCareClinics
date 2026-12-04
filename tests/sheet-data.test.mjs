@@ -37,8 +37,8 @@ for (const [slug, s] of Object.entries(sheet.clinics)) {
     assert.deepEqual(c.doctors, Object.keys(hours));
     assert.deepEqual(Object.fromEntries(Object.entries(c.doctorHours).map(([k, w]) => [k, full(w)])), hours);
     assert.deepEqual(c.dietitians, s.dietitians);
-    // Chemmad (4 Dec): Jithin's new timings, verified; only "Sat afternoon" is CONFIRM; the "to confirm" note is gone
-    assert.deepEqual(c.confirm, slug === 'chemmad' ? [dec4.chemmad.satConfirm] : []);
+    // Chemmad (4 Dec): Jithin's new timings, verified; Saturday afternoon confirmed at 10:42 → no CONFIRM left
+    assert.deepEqual(c.confirm, []);
     assert.deepEqual(c.notes, []);
     assert.equal(c.openingHours, undefined, 'the sheet gives doctor timings, not opening hours');
     assert.equal(c.phone, undefined, 'staff numbers never go on the site: 799 (call) and 929 (WhatsApp) only');

@@ -10,11 +10,14 @@
   --on-fill: var(--toast-fg); /* white text on a --sc-purple fill (token value #FFFFFF) */
   --wrap: 1200px;
   --header-h: 64px;
+  --ab-h: 73px; /* phone action bar: 56px buttons + 2 × 8px padding + 1px top border (ActionBar.astro) */
 }
 
 /* ---- reset ---- */
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-top: calc(var(--header-h) + 12px); }
+/* phones: keyboard focus and anchors scroll clear of the bottom action bar */
+@media (max-width: 768px) { html { scroll-padding-bottom: calc(var(--ab-h) + env(safe-area-inset-bottom) + 12px); } }
 body {
   margin: 0;
   background: var(--sc-surface);
@@ -30,7 +33,10 @@ ul[role='list'], ol[role='list'] { list-style: none; padding: 0; margin: 0; }
 
 /* ---- type (demo sizes; brand letter-spacing) ---- */
 h1, h2, h3, h4 { margin: 0 0 14px; line-height: 1.06; letter-spacing: -0.015em; text-wrap: balance; color: var(--sc-ink); }
-h1 { font-size: clamp(42px, 6.6vw, 72px); font-weight: 800; }
+/* phones: down to 34px (was 42px, which pushed long titles such as Weight care to the screen edge — phone check 4 Dec) */
+h1 { font-size: clamp(34px, 6.6vw, 72px); font-weight: 800; }
+/* phones on their side (short screen): page-title size, not hero size */
+@media (max-height: 500px) and (max-width: 950px) { h1 { font-size: clamp(34px, 5vw, 56px); } }
 h2 { font-size: clamp(32px, 4.4vw, 52px); font-weight: 800; }
 h3 { font-size: 20px; font-weight: 700; line-height: 1.25; }
 h4 { font-size: 17px; font-weight: 700; line-height: 1.3; }
@@ -89,11 +95,13 @@ main:focus { outline: none; }
 .nowrap { white-space: nowrap; }
 
 /* ---- layout ---- */
-.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 20px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
 .wrap.narrow { max-width: 860px; }
 .blk { padding: 88px 0; }
 .blk-lav { background: var(--lav); }
 @media (max-width: 600px) { .blk { padding: 64px 0; } }
+/* phones and phones on their side: the first block starts close under the header (no big empty gap above the breadcrumb) */
+@media (max-width: 600px), (max-height: 500px) and (max-width: 950px) { main > .blk:first-child { padding-top: 24px; } }
 
 /* ---- page heading: inner pages use a smaller h1 than home (demo: clamp(34px, 5vw, 56px)) ---- */
 .page-h1 { font-size: clamp(34px, 5vw, 56px); }

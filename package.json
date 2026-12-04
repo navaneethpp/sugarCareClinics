@@ -18,7 +18,7 @@
     "lh": "npm run build && node scripts/lighthouse.mjs",
     "test:unit": "node --test tests/*.test.mjs tests/*.test.ts",
     "test:gallery": "INCLUDE_GALLERY=1 playwright test tests/gallery.spec.ts",
-    "test:people": "PREVIEW_ALL_PEOPLE=1 playwright test tests/people-preview.spec.ts tests/float.spec.ts"
+    "test:people": "PREVIEW_ALL_PEOPLE=1 playwright test tests/people-preview.spec.ts tests/float.spec.ts tests/action-bar.spec.ts tests/mobile.spec.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",

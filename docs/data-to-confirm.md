@@ -24,7 +24,7 @@ Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list a
 
 ## Summary
 
-Rows: **189** (unverified 24, empty 150, to confirm 13, to decide 1, notes 1).
+Rows: **188** (unverified 24, empty 150, to confirm 12, to decide 1, notes 1).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -32,7 +32,7 @@ Rows: **189** (unverified 24, empty 150, to confirm 13, to decide 1, notes 1).
 | Clinic: Calicut | 0 | 1 | 0 |
 | Clinic: Kondotty | 0 | 1 | 0 |
 | Clinic: Areekode | 0 | 1 | 0 |
-| Clinic: Chemmad | 0 | 1 | 1 |
+| Clinic: Chemmad | 0 | 1 | 0 |
 | Clinic: Tirur | 0 | 1 | 0 |
 | Clinic: Edappal | 0 | 1 | 0 |
 | Clinic: Punnayurkulam | 0 | 1 | 0 |
@@ -103,7 +103,6 @@ Rows: **189** (unverified 24, empty 150, to confirm 13, to decide 1, notes 1).
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
 | Clinic opening hours | unknown (the sheet gives doctor timings only) | empty | Jithin |
-| To confirm | Dr Sameena, Saturday afternoon 2:30 – 4:30 pm: Jithin's words list "2.30–4.30 Mon–Sat" and "10.00–01.00 on Saturday" — read as Saturday having both; is the afternoon right? | confirm | Jithin |
 
 ### Clinic: Tirur (tirur)
 

@@ -1,5 +1,6 @@
 ---
-// Floating WhatsApp button — copied from the demo: bottom-right pill, round on phones.
+// Floating WhatsApp button — copied from the demo: bottom-right pill. Desktop only (> 768 px): phones have the
+// bottom action bar instead (ActionBar.astro), so nothing here runs or shows on phones.
 // It never sits over a button or link (Jithin, 4 Dec 2026): while any link / button / field is under its spot it
 // steps aside (invisible and click-through at once, fades back when the spot is clear). Stepped aside it stays in the
 // keyboard order and shows when it gets focus. The footer's bottom room (Footer.astro) means it always shows at the
@@ -15,6 +16,7 @@ import { waHref } from '../lib/format';
 
 <script>
   const fab = document.querySelector<HTMLElement>('a.wa-float');
+  const desktop = matchMedia('not (max-width: 768px)');
   if (fab) {
     const SEL = 'a[href], button, summary, [role="button"], input, select, textarea';
     const GAP = 6; // keep a little air around the button too
@@ -26,6 +28,7 @@ import { waHref } from '../lib/format';
       el.checkVisibility ? el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) : getComputedStyle(el).visibility !== 'hidden';
     const check = () => {
       queued = false;
+      if (!desktop.matches) return; // phones: hidden, the action bar is used
       // never pull the button away from someone who is using it with the keyboard
       if (document.activeElement === fab) { fab.classList.remove('wa-away'); return; }
       const f = fab.getBoundingClientRect(); // still laid out while hidden (visibility), so the spot is known
@@ -41,6 +44,7 @@ import { waHref } from '../lib/format';
     const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
     addEventListener('scroll', queue, { passive: true });
     addEventListener('resize', queue);
+    desktop.addEventListener('change', queue);
     document.addEventListener('toggle', queue, true); // FAQ / "See all consultation hours" open and close
     fab.addEventListener('focusout', queue); // after keyboard focus leaves, step aside again if needed
     new ResizeObserver(queue).observe(document.body);
@@ -51,8 +55,8 @@ import { waHref } from '../lib/format';
 <style>
   .wa-float {
     position: fixed;
-    right: 18px;
-    bottom: 18px;
+    right: calc(18px + env(safe-area-inset-right));
+    bottom: calc(18px + env(safe-area-inset-bottom));
     z-index: 60;
     display: flex;
     align-items: center;
@@ -74,8 +78,6 @@ import { waHref } from '../lib/format';
   @media (prefers-reduced-motion: reduce) { .wa-float { transition: none; } }
   .wa-float svg { width: 30px; height: 30px; fill: currentColor; }
   .wa-label { font-size: 15px; }
-  @media (max-width: 600px) {
-    .wa-float { width: 60px; padding: 0; justify-content: center; }
-    .wa-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  }
+  /* phones: the bottom action bar replaces it */
+  @media (max-width: 768px) { .wa-float { display: none; } }
 </style>

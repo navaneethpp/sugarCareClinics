@@ -72,7 +72,8 @@ test.describe('layout', () => {
     await expect(book).toHaveAttribute('href', '/clinics.html');
   });
 
-  test('floating WhatsApp does not cover the last footer links', async ({ page }) => {
+  test('floating WhatsApp does not cover the last footer links (desktop; phones: tests/action-bar.spec.ts)', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop-1440', 'phones have the action bar instead');
     await open(page, '/');
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const wa = await page.locator('a.wa-float').boundingBox();

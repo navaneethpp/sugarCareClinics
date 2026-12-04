@@ -111,4 +111,10 @@ const hasAnyHours = DAY_NAMES.some(([d]) => (clinic.hours?.[d] ?? []).length > 0
   .cc-docs a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
   .cc-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .cc-acts .btn { flex: 1 1 auto; border-radius: var(--r-md); }
+  /* phones, tablets, phones on their side: never a ragged row — Call + WhatsApp share a line in two equal halves where
+     they fit (at most two per line), otherwise every button is full width; Get directions always gets its own full line */
+  @media (max-width: 900px) {
+    .cc-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(184px, 34%), 1fr)); }
+    .cc-acts .btn:nth-child(3) { grid-column: 1 / -1; }
+  }
 </style>
