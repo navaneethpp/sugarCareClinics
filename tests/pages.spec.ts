@@ -252,6 +252,8 @@ test.describe('banned words, banned images, live clinic addresses (normal build)
     ['medicine names', /\b(semaglutide|tirzepatide|liraglutide|dulaglutide|exenatide|ozempic|wegovy|mounjaro|rybelsus|saxenda|trulicity|metformin|glimepiride|gliclazide|sitagliptin|vildagliptin|empagliflozin|dapagliflozin|jardiance|januvia|insulin|orlistat)\b/i],
     ['kg / % promise', /\d+(\.\d+)?\s?(kg|kilo|%)/i],
     ['before / after', /before[\s-]*(and|&|\/)[\s-]*after/i],
+    // Phase 3: "fully / completely control" reads as a cure to a lay reader (marketing compliance)
+    ['fully / completely control', /\b(fully|completely)\s+control/i],
   ];
 
   /** what people read in an HTML file: text, alt / title / aria-label / meta content, JSON-LD (no CSS, no URLs) */
@@ -276,6 +278,20 @@ test.describe('banned words, banned images, live clinic addresses (normal build)
         if (m) hits.push(`${f}: ${label} — "…${text.slice(Math.max(0, m.index! - 40), m.index! + 40).replace(/\s+/g, ' ')}…"`);
       }
     }
+    expect(hits).toEqual([]);
+  });
+
+  test('AI wording: AI helps; it never diagnoses, prescribes or decides (every page)', () => {
+    const hits: string[] = [];
+    for (const f of builtFiles().filter((x) => x.endsWith('.html'))) {
+      const m = humanText(readFileSync(path.join(DIST, f), 'utf8')).match(/\b(AI|artificial intelligence)\s+(\w+\s+)?(diagnos|prescrib|decid|treat)\w*/i);
+      if (m && !/never/i.test(m[2] ?? '')) hits.push(`${f}: "${m[0]}"`);
+    }
+    expect(hits).toEqual([]);
+  });
+
+  test('no Malayalam letters on any page (Malayalam switch OFF)', () => {
+    const hits = builtFiles().filter((f) => f.endsWith('.html') && /[\u0D00-\u0D7F]/.test(humanText(readFileSync(path.join(DIST, f), 'utf8'))));
     expect(hits).toEqual([]);
   });
 

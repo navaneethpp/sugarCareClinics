@@ -43,6 +43,18 @@ test('PUBLIC_SITE_LIVE=true with unverified demo data: the build FAILS and print
     assert.doesNotMatch(r.text, /to confirm — full name/);
     assert.match(r.text, /packages\/metabolic-health-check: price not verified/);
     assert.match(r.text, /claims: not approved — "Remission and Early Management Programme"/);
+    // Phase 3: legal pages, company facts, posts, backers, news
+    assert.match(r.text, /legal\/privacy: Privacy policy not reviewed by the lawyer \(legalReviewed false\)/);
+    assert.match(r.text, /site: CIN is empty/);
+    assert.match(r.text, /site: GSTIN is empty/);
+    assert.match(r.text, /site: registered office is empty/);
+    assert.match(r.text, /site: grievance officer name is empty/);
+    assert.match(r.text, /site: grievance officer email or phone is empty/);
+    assert.match(r.text, /posts\/gulf-parents: not signed off by Dr\. Rakesh/);
+    assert.match(r.text, /backers\/pedalstart: not verified/);
+    assert.match(r.text, /backers\/pedalstart: to confirm — PedalStart OK to use logo \+ link — Jithin/);
+    assert.doesNotMatch(r.text, /backers\/viren-shetty/); // hidden (no consent), so not a go-live problem
+    assert.match(r.text, /news\/entrackr-2026-02-09: not verified/);
     assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');
   } finally {
     rmSync(r.out, { recursive: true, force: true });
