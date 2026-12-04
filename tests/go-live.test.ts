@@ -14,6 +14,9 @@ const fullSite = {
   grievance: { name: 'X', email: 'x@example.test', phone: '' },
   callHours: { text: '9 am to 5 pm', verified: true },
   patients: { text: '1,000+', verified: true },
+  courtsCity: 'X',
+  refunds: { appointmentNoticeHours: '1', medicineReturnDays: '1', refundWorkingDays: '1' },
+  delivery: { areas: 'X', time: 'X', charges: 'X' },
 };
 
 /** everything verified and filled */
@@ -196,6 +199,21 @@ test('company facts the legal pages need: CIN, GSTIN, registered office, grievan
   assert.match(p, /site: grievance officer email or phone is empty/);
   // a phone alone is a contact
   assert.deepEqual(goLiveProblems(allGood(), { ...fullSite, grievance: { name: 'X', email: '', phone: '9999999999' } }), []);
+});
+
+test('legal facts hidden while empty (courts, refund terms, delivery terms) block go-live: a reviewed page must not ship without them', () => {
+  const p = goLiveProblems(allGood(), {
+    ...fullSite, courtsCity: '',
+    refunds: { appointmentNoticeHours: '', medicineReturnDays: '1', refundWorkingDays: '' },
+    delivery: { areas: '', time: 'X', charges: '' },
+  }).join('\n');
+  assert.match(p, /site: courts' city \(terms\) is empty/);
+  assert.match(p, /site: refunds — appointment notice hours is empty/);
+  assert.match(p, /site: refunds — refund working days is empty/);
+  assert.doesNotMatch(p, /medicine return days/);
+  assert.match(p, /site: delivery — areas is empty/);
+  assert.match(p, /site: delivery — charges is empty/);
+  assert.doesNotMatch(p, /delivery — time/);
 });
 
 test('a built blog post not signed off (or not verified) blocks go-live', () => {

@@ -24,6 +24,10 @@ interface CompanyFacts {
   callHours: { text: string; verified: boolean };
   /** "60,000+" patients (Our Story); empty = not shown */
   patients: { text: string; verified: boolean };
+  /** legal-page facts: each line is hidden while empty, so a live build needs them filled */
+  courtsCity: string;
+  refunds: { appointmentNoticeHours: string; medicineReturnDays: string; refundWorkingDays: string };
+  delivery: { areas: string; time: string; charges: string };
 }
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -119,10 +123,15 @@ export function goLiveProblems(
   }
   for (const l of opts.legal ?? []) if (!l.legalReviewed) out.push(`legal/${l.slug}: ${l.title} not reviewed by the lawyer (legalReviewed false)`);
 
-  const company: [Exclude<keyof CompanyFacts, 'callHours' | 'grievance' | 'patients'>, string][] = [['cin', 'CIN'], ['gstin', 'GSTIN'], ['registeredOffice', 'registered office'], ['pharmacyLicence', 'pharmacy drug licence']];
+  const company: [Exclude<keyof CompanyFacts, 'callHours' | 'grievance' | 'patients' | 'courtsCity' | 'refunds' | 'delivery'>, string][] = [['cin', 'CIN'], ['gstin', 'GSTIN'], ['registeredOffice', 'registered office'], ['pharmacyLicence', 'pharmacy drug licence']];
   for (const [k, label] of company) if (!site[k]) out.push(`site: ${label} is empty`);
   if (!site.grievance.name) out.push('site: grievance officer name is empty');
   if (!site.grievance.email && !site.grievance.phone) out.push('site: grievance officer email or phone is empty');
+  if (!site.courtsCity) out.push("site: courts' city (terms) is empty");
+  const refunds: [keyof CompanyFacts['refunds'], string][] = [['appointmentNoticeHours', 'appointment notice hours'], ['medicineReturnDays', 'medicine return days'], ['refundWorkingDays', 'refund working days']];
+  for (const [k, label] of refunds) if (!site.refunds[k]) out.push(`site: refunds — ${label} is empty`);
+  const delivery: [keyof CompanyFacts['delivery'], string][] = [['areas', 'areas'], ['time', 'time'], ['charges', 'charges']];
+  for (const [k, label] of delivery) if (!site.delivery[k]) out.push(`site: delivery — ${label} is empty`);
   if (site.callHours.text && !site.callHours.verified) out.push('site: call-line hours not verified');
   if (site.patients.text && !site.patients.verified) out.push(`site: patient count "${site.patients.text}" not verified`);
   for (const c of opts.claims ?? []) if (!c.approved) out.push(`claims: not approved — "${c.text}"`);

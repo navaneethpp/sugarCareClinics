@@ -50,6 +50,9 @@ test('PUBLIC_SITE_LIVE=true with unverified demo data: the build FAILS and print
     assert.match(r.text, /site: registered office is empty/);
     assert.match(r.text, /site: grievance officer name is empty/);
     assert.match(r.text, /site: grievance officer email or phone is empty/);
+    assert.match(r.text, /site: courts' city \(terms\) is empty/);
+    assert.match(r.text, /site: refunds — medicine return days is empty/);
+    assert.match(r.text, /site: delivery — areas is empty/);
     assert.match(r.text, /posts\/gulf-parents: not signed off by Dr\. Rakesh/);
     assert.match(r.text, /backers\/pedalstart: not verified/);
     assert.match(r.text, /backers\/pedalstart: to confirm — PedalStart OK to use logo \+ link — Jithin/);
