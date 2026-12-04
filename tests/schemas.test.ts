@@ -133,6 +133,8 @@ const CASES: [string, (d: string) => void, RegExp][] = [
   ['post reviewer who is not a doctor or dietitian', (d) => patchJson(d, 'posts/sample-post.json', (o) => (o.reviewedBy = 'nobody')), /reviewedBy "nobody" is not a doctor or dietitian/],
   ['post with an unknown body block', (d) => patchJson(d, 'posts/sample-post.json', (o) => o.body.push({ img: '/x.jpg' })), /body/],
   ['post with a made-up date format', (d) => patchJson(d, 'posts/sample-post.json', (o) => (o.datePublished = '4 Dec 2026')), /datePublished/],
+  ['post links block pointing to another website', (d) => patchJson(d, 'posts/sample-post.json', (o) => o.body.push({ links: [{ label: 'X', href: 'https://example.test/x' }] })), /href/],
+  ['post links block with an empty label', (d) => patchJson(d, 'posts/sample-post.json', (o) => o.body.push({ links: [{ label: '', href: '/clinics.html' }] })), /label/],
   ['post with an author field (author is fixed)', (d) => patchJson(d, 'posts/sample-post.json', (o) => (o.author = 'Dr. Someone')), /author/],
 ];
 

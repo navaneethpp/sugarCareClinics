@@ -78,6 +78,17 @@ export const CLAIMS = [
   { text: 'Our care team includes doctors, dietitians, coordinators, lab staff and a licensed pharmacy.', why: 'team and pharmacy licence (fact to confirm)', who: 'Nirmal', approved: false },
   { text: 'Our backers are investors and advisers. They do not endorse any treatment.', why: 'backers’ role (PedalStart OK to be named)', who: 'Nirmal', approved: false },
   { text: 'Numbers in the February 2026 funding news, such as three clinics and over 40,000 patients served, were correct then.', why: 'past figures quoted in the dated news note', who: 'Nirmal', approved: false },
+  // Phase 3 — blog (demo v16 posts 1 and 4). One row per post (Dr. Rakesh signs off the whole post: signedOff) and one
+  // row per health / outcome sentence.
+  { text: 'Diabetes, BP and kidneys: why we check them together', why: 'whole post — sign off (set signedOff: true in src/content/posts/diabetes-bp-kidneys.json)', approved: false },
+  { text: 'Each one strains the heart, blood vessels and kidneys, and each one makes the others harder to control.', why: 'cause-and-effect statement', approved: false },
+  { text: 'Kidney changes from diabetes or BP often cause no symptoms at first. A urine test (urine albumin) and a blood test (creatinine, eGFR) can find them early.', why: 'detection claim', approved: false },
+  { text: 'Keeping BP and cholesterol in range protects the heart, alongside keeping sugar in range.', why: 'benefit claim (protects the heart)', approved: false },
+  { text: 'Some medicines help with more than one of these, so your doctor looks at the whole picture before choosing.', why: 'medicine statement (no names)', approved: false },
+  { text: 'Your SugarCARE doctor reviews sugar (HbA1c), BP, cholesterol, weight, and kidney and liver tests together, and repeats them on a schedule that fits you.', why: 'process promise', approved: false },
+  { text: 'Looking after a parent’s diabetes from the Gulf', why: 'whole post — sign off (set signedOff: true in src/content/posts/gulf-parents.json)', approved: false },
+  { text: 'with your parent’s OK, you can join an online consultation.', why: 'service promise (family joins online consultation)', who: 'Nirmal', approved: false },
+  { text: 'our pharmacy delivers in Kerala, so refills don’t depend on someone driving to town.', why: 'delivery promise (areas to confirm)', who: 'Nirmal', approved: false },
 ];
 
 const strip = (html) =>

@@ -2,7 +2,7 @@
 // People: cards and profile pages ONLY for consent=true. PREVIEW_ALL_PEOPLE=1 (local review builds into
 // dist-preview/, refused by the go-live guard) builds every profile with a preview bar.
 import { getCollection } from 'astro:content';
-import type { Clinic, Doctor, Dietitian, Programme, Package, News, TeamMember, Backer } from './schemas';
+import type { Clinic, Doctor, Dietitian, Programme, Package, News, TeamMember, Backer, Post } from './schemas';
 import { sortNews } from './news';
 import { teamShown, backersShown, type TeamView } from './trust';
 import { clinicConsultation, type Week } from './hours';
@@ -43,6 +43,11 @@ export async function getTeam(): Promise<TeamView[]> {
 /** backers shown on the page: organisations, and people with consent */
 export async function getBackers(): Promise<Backer[]> {
   return backersShown((await getCollection('backers')).map((e) => e.data as Backer));
+}
+
+/** blog posts in data order */
+export async function getPosts(): Promise<Post[]> {
+  return (await getCollection('posts')).map((e) => e.data as Post).sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
 }
 
 /** people whose card may be shown (consent ON) */

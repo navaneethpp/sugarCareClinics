@@ -223,6 +223,8 @@ const block = z.union([
   z.object({ p: text }).strict(),
   z.object({ h2: text }).strict(),
   z.object({ ul: z.array(text).min(1) }).strict(),
+  /** a row of links to pages on this site (shown as 44px taps, never inside a sentence) */
+  z.object({ links: z.array(z.object({ label: text, href: z.string().regex(/^\/[a-z0-9/-]*\.html(#[a-z0-9-]+)?$/, 'href: a page on this site, e.g. /clinics.html') }).strict()).min(1) }).strict(),
 ]);
 
 /** blog posts (/blog/<slug>.html). Author is always "SugarCARE care team". A live build needs signedOff (Dr. Rakesh). */

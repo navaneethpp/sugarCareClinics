@@ -65,6 +65,15 @@ or `src/content/` (one place each). When a row is signed off, set `approved: tru
 | 55 | Our care team includes doctors, dietitians, coordinators, lab staff and a licensed pharmacy. | /about.html | team and pharmacy licence (fact to confirm) | Nirmal | no |
 | 56 | Our backers are investors and advisers. They do not endorse any treatment. | /our-story.html | backers’ role (PedalStart OK to be named) | Nirmal | no |
 | 57 | Numbers in the February 2026 funding news, such as three clinics and over 40,000 patients served, were correct then. | /in-the-news.html, /our-story.html | past figures quoted in the dated news note | Nirmal | no |
+| 58 | Diabetes, BP and kidneys: why we check them together | /blog/diabetes-bp-kidneys.html, /blog.html | whole post — sign off (set signedOff: true in src/content/posts/diabetes-bp-kidneys.json) | Dr. Rakesh | no |
+| 59 | Each one strains the heart, blood vessels and kidneys, and each one makes the others harder to control. | /blog/diabetes-bp-kidneys.html | cause-and-effect statement | Dr. Rakesh | no |
+| 60 | Kidney changes from diabetes or BP often cause no symptoms at first. A urine test (urine albumin) and a blood test (creatinine, eGFR) can find them early. | /blog/diabetes-bp-kidneys.html | detection claim | Dr. Rakesh | no |
+| 61 | Keeping BP and cholesterol in range protects the heart, alongside keeping sugar in range. | /blog/diabetes-bp-kidneys.html | benefit claim (protects the heart) | Dr. Rakesh | no |
+| 62 | Some medicines help with more than one of these, so your doctor looks at the whole picture before choosing. | /blog/diabetes-bp-kidneys.html | medicine statement (no names) | Dr. Rakesh | no |
+| 63 | Your SugarCARE doctor reviews sugar (HbA1c), BP, cholesterol, weight, and kidney and liver tests together, and repeats them on a schedule that fits you. | /blog/diabetes-bp-kidneys.html | process promise | Dr. Rakesh | no |
+| 64 | Looking after a parent’s diabetes from the Gulf | /blog/gulf-parents.html, /blog.html | whole post — sign off (set signedOff: true in src/content/posts/gulf-parents.json) | Dr. Rakesh | no |
+| 65 | with your parent’s OK, you can join an online consultation. | /blog/gulf-parents.html | service promise (family joins online consultation) | Nirmal | no |
+| 66 | our pharmacy delivers in Kerala, so refills don’t depend on someone driving to town. | /blog/gulf-parents.html | delivery promise (areas to confirm) | Nirmal | no |
 
 Doctor and dietitian profiles (built only with `PREVIEW_ALL_PEOPLE=1`, not published) also carry the demo’s
 "Conditions cared for" and "Helps with" paragraphs — see `people` in `src/data/copy.ts`.

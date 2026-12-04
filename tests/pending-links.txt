@@ -3,7 +3,6 @@
 # Phase 5 requires this file to be empty (every page built, or the link removed).
 /accessibility.html
 /ai-use.html
-/blog.html
 /contact.html
 /cookies.html
 /disclaimer.html

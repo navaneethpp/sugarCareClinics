@@ -6,12 +6,15 @@ Decisions from Navaneeth (4 Dec): posts 1 + 4; team Rakesh + Nirmal; names dropp
 
 | Task | Status | Commit |
 |---|---|---|
-| Plan | done | (this commit) |
-| 3.0a shots branch + SHOTS_DIR | todo | |
-| 3.0b online-consult link | todo | |
-| 3.1 news, team, backers, Our Story, About | todo | |
-| 3.3 blog | todo | |
+| Plan | done | b934b71 |
+| 3.0a shots branch + SHOTS_DIR | done | c811365 |
+| 3.0b online-consult link | done | 769eff3 |
+| 3.1 data (news, team, backers) + guard rows | done | 2b6ab3a |
+| 3.1/3.2 In the news, Our story, About | done | 835bead |
+| 3.3 blog | done | (this commit) |
 | 3.4 legal pages + sitemap.html | todo | |
 | 3.5 home, sitemap, pending list | todo | |
 | Guard | todo | |
 | Verify + report | todo | |
+
+Base suite (a1dc1d3, scratch worktree): unit all pass; Playwright 281 + 38 + 90 passed, 0 failed (log in scratchpad base.log).

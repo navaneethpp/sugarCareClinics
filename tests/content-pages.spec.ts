@@ -28,7 +28,10 @@ const readJsonDir = (dir: string) =>
 const news = readJsonDir('news').sort((a, b) => b.date.localeCompare(a.date) || a.order - b.order);
 const featured = news.filter((n) => n.featured);
 
+const posts = readJsonDir('posts').sort((a, b) => a.order - b.order);
 const TRUST = [
+  { url: '/blog.html', h1: 'Articles from our care team', title: 'Blog | SugarCARE Clinics' },
+  ...posts.map((p) => ({ url: `/blog/${p.slug}.html`, h1: p.title, title: `${p.title} | SugarCARE Clinics` })),
   { url: '/in-the-news.html', h1: 'In the news', title: 'In the news | SugarCARE Clinics' },
   { url: '/our-story.html', h1: 'Good diabetes care shouldn’t depend on which town you live in.', title: 'Our story | SugarCARE Clinics' },
   { url: '/about.html', h1: 'About us', title: 'About us | SugarCARE Clinics' },
@@ -59,7 +62,7 @@ for (const p of TRUST) {
         /60,000\+/g, /799 4884 799/g, /92920 25379/g,
         /\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\b/g, /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\b/g,
         /\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/g,
-        /tier-[23]/g, /₹2 crore/g, new RegExp(site.callHours.text, 'g'),
+        /tier-[23]/g, /₹2 crore/g, /HbA1c/g, new RegExp(site.callHours.text, 'g'),
       ];
       for (const re of ALLOWED) rest = rest.replace(re, ' ');
       expect(rest.match(/.{0,30}\d.{0,30}/g) ?? []).toEqual([]);
@@ -144,3 +147,42 @@ test('about: who we are, HomoRx, Preventify, backers, links; no name without con
   expect(org?.alternateName).toEqual(['Preventify', 'SugarCARE Clinics by Preventify']);
   expect(org?.legalName).toBe('HomoRx Healthtech Private Limited');
 });
+
+// ---------- 3.3: blog ----------
+test('blog list: both posts, care-team wording (nothing signed off yet), no images', async ({ page }) => {
+  expect(posts.map((p) => p.slug)).toEqual(['diabetes-bp-kidneys', 'gulf-parents']);
+  await page.goto('/blog.html');
+  const main = page.locator('main');
+  await expect(main).toContainText('Health articles in plain words from the SugarCARE care team.');
+  await expect(main).not.toContainText(/reviewed by a doctor|doctors and dietitians/i);
+  const cards = main.locator('.post-card');
+  await expect(cards).toHaveCount(posts.length);
+  await expect(cards.locator('h2')).toHaveText(posts.map((p) => p.title));
+  for (let i = 0; i < posts.length; i++) await expect(cards.nth(i).locator('a')).toHaveAttribute('href', `/blog/${posts[i].slug}.html`);
+  await expect(main.locator('img')).toHaveCount(0);
+});
+
+for (const p of posts) {
+  test(`post ${p.slug}: author line, no reviewer, no date, disclaimer, clinics link, Article + BreadcrumbList JSON-LD`, async ({ page }) => {
+    await page.goto(`/blog/${p.slug}.html`);
+    const main = page.locator('main');
+    await expect(main.locator('.byline')).toHaveText('Written by SugarCARE care team');
+    await expect(main).not.toContainText(/reviewed by/i);
+    await expect(main.locator('time')).toHaveCount(0);
+    await expect(main).toContainText('General information, not a substitute for your doctor’s advice.');
+    await expect(main.locator('a[href="/disclaimer.html"]')).toHaveText('Medical disclaimer');
+    await expect(main.locator('a[href="/clinics.html"]').first()).toBeVisible();
+    await expect(main.locator('a[href="/blog.html"]').first()).toBeVisible();
+    await expect(main.locator('img')).toHaveCount(0);
+    await expect(main).not.toContainText(/report check|check a report|upload/i);
+    const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+    const art = ld.find((b) => b['@type'] === 'Article');
+    expect(art.headline).toBe(p.title);
+    expect(art.description).toBe(p.description);
+    expect(art.author).toEqual({ '@type': 'Organization', name: 'SugarCARE care team' });
+    expect('datePublished' in art).toBe(false);
+    expect(art.url).toBe(`https://sugarcareclinics.com/blog/${p.slug}.html`);
+    const crumbs = ld.find((b) => b['@type'] === 'BreadcrumbList');
+    expect(crumbs.itemListElement.map((i: { name: string }) => i.name)).toEqual(['Home', 'Blog', p.title]);
+  });
+}

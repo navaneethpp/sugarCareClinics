@@ -68,9 +68,12 @@ test('physician, faqPage, article, breadcrumbList have @context and @type', () =
   const f = faqPage([{ q: 'Q?', a: 'A.' }]);
   assert.equal(f.mainEntity[0]['@type'], 'Question');
   assert.equal(f.mainEntity[0].acceptedAnswer.text, 'A.');
-  const a = article({ headline: 'H', url: '/x.html', datePublished: '2026-12-01', author: '' }, SITE);
+  const a = article({ headline: 'H', description: 'D', url: '/x.html', datePublished: '' }, SITE);
   assert.equal(a['@type'], 'Article');
-  assert.equal('author' in a, false);
+  // Phase 3: the author is always the organisation's care team, never a person; no empty date
+  assert.deepEqual(a.author, { '@type': 'Organization', name: 'SugarCARE care team' });
+  assert.equal('datePublished' in a, false);
+  assert.equal(article({ headline: 'H', description: 'D', url: '/x.html', datePublished: '2026-12-01' }, SITE).datePublished, '2026-12-01');
   const b = breadcrumbList([{ name: 'Home', path: '/' }, { name: 'Clinics', path: '/clinics.html' }], SITE);
   assert.equal(b.itemListElement[1].position, 2);
   assert.equal(b.itemListElement[1].item, 'https://sugarcareclinics.com/clinics.html');

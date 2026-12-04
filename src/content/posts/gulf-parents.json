@@ -1,0 +1,24 @@
+{
+  "slug": "gulf-parents",
+  "title": "Looking after a parent’s diabetes from the Gulf",
+  "description": "Visits, reports and medicines — without flying home.",
+  "kicker": "Gulf families",
+  "datePublished": "",
+  "reviewedBy": "",
+  "reviewedOn": "",
+  "signedOff": false,
+  "body": [
+    { "p": "Many of our patients’ children live in the Gulf. You can stay involved without being there." },
+    { "ul": [
+      "**Book for them:** tap their town on our clinic list and send the WhatsApp message.",
+      "**Join online:** with your parent’s OK, you can join an online consultation.",
+      "**Get updates:** your parent can share their reports and prescriptions with you on WhatsApp.",
+      "**Medicines at home:** our pharmacy delivers in Kerala, so refills don’t depend on someone driving to town."
+    ] },
+    { "links": [{ "label": "See the clinic list", "href": "/clinics.html" }, { "label": "Online consultation", "href": "/online-consultation.html" }] }
+  ],
+  "order": 2,
+  "source": "demo-v16 (30 Nov 2026) — blog post 4 (blog-gulf-parents); the clinic-list link moved out of the sentence into a row of links",
+  "checkedOn": "2026-12-04",
+  "verified": false
+}

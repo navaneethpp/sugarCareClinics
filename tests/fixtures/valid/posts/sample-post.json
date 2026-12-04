@@ -4,9 +4,10 @@
   "description": "Made-up post for tests.",
   "kicker": "Sample",
   "body": [
-    { "p": "Made-up text with a [made-up link](/clinics.html) and **bold words**." },
+    { "p": "Made-up text with **bold words**." },
     { "h2": "Sample heading" },
-    { "ul": ["One", "Two"] }
+    { "ul": ["One", "Two"] },
+    { "links": [{ "label": "Sample link", "href": "/clinics.html" }] }
   ],
   "order": 1,
   "source": "Test fixture — made-up data",

@@ -1,0 +1,26 @@
+{
+  "slug": "diabetes-bp-kidneys",
+  "title": "Diabetes, BP and kidneys: why we check them together",
+  "description": "What doctors mean by cardio-kidney-metabolic health.",
+  "kicker": "Beyond sugar",
+  "datePublished": "",
+  "reviewedBy": "",
+  "reviewedOn": "",
+  "signedOff": false,
+  "body": [
+    { "p": "High blood sugar, high blood pressure, high cholesterol and extra weight often show up together. Each one strains the heart, blood vessels and kidneys, and each one makes the others harder to control. Doctors now group them as cardio-kidney-metabolic (CKM) health." },
+    { "h2": "Why this matters for you" },
+    { "ul": [
+      "Kidney changes from diabetes or BP often cause no symptoms at first. A urine test (urine albumin) and a blood test (creatinine, eGFR) can find them early.",
+      "Keeping BP and cholesterol in range protects the heart, alongside keeping sugar in range.",
+      "Some medicines help with more than one of these, so your doctor looks at the whole picture before choosing."
+    ] },
+    { "h2": "What we check" },
+    { "p": "Your SugarCARE doctor reviews sugar (HbA1c), BP, cholesterol, weight, and kidney and liver tests together, and repeats them on a schedule that fits you." },
+    { "links": [{ "label": "Book a visit", "href": "/clinics.html" }, { "label": "What we treat", "href": "/what-we-treat.html" }] }
+  ],
+  "order": 1,
+  "source": "demo-v16 (30 Nov 2026) — blog post 1 (blog-ckm); \"or check a report you already have\" left out (report check switch OFF)",
+  "checkedOn": "2026-12-04",
+  "verified": false
+}
