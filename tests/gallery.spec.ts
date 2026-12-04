@@ -48,25 +48,33 @@ test('section heading: eyebrow, h2 and the 44px orange short rule', async ({ pag
   expect(rule).toEqual({ w: 44, declared: '2.5px solid var(--sc-orange)', colour: 'rgb(232, 106, 26)', style: 'solid' });
 });
 
-test('clinic card: "Consultation now" line, three actions; no-consultation day; unknown timings say "call", never "Closed"', async ({ page }) => {
-  const open = page.locator('#g-clinic [data-state="open"] .clinic-card');
-  await expect(open.locator('.cc-today')).toHaveText('Consultation now, until 1 pm');
-  await expect(open.locator('.cc-name a')).toHaveAttribute('href', '/sample-town.html');
-  await expect(open.locator('a', { hasText: 'Call' })).toHaveAttribute('href', 'tel:+917994884799');
-  await expect(open.locator('a', { hasText: 'Chat on WhatsApp' })).toHaveAttribute(
+test('clinic card (demo .cc): Call · WhatsApp · Directions; no map link → two buttons; online → Video; no hours on the card', async ({ page }) => {
+  const maps = page.locator('#g-clinic [data-state="maps"] .clinic-card');
+  await expect(maps.locator('.cc-name a')).toHaveAttribute('href', '/sample-town.html');
+  await expect(maps.locator('.cc-acts > a')).toHaveText(['Call', 'WhatsApp', 'Directions']);
+  await expect(maps.locator('.cc-acts > a').nth(0)).toHaveAttribute('href', 'tel:+917994884799');
+  await expect(maps.locator('.cc-acts > a').nth(1)).toHaveAttribute(
     'href', 'https://wa.me/919292025379?text=Hi%2C%20I%20want%20to%20book%20a%20visit%20at%20SugarCARE%20Sample%20Town.');
-  const dir = open.locator('a', { hasText: 'Get directions' });
-  await expect(dir).toHaveAttribute('target', '_blank');
+  const dir = maps.locator('.cc-acts > a').nth(2);
+  await expect(dir).toHaveAttribute('href', 'https://maps.example.test/sample-clinic');
   await expect(dir).toHaveAttribute('rel', /noopener/);
-  const closed = page.locator('#g-clinic [data-state="closed"] .clinic-card');
-  await expect(closed.locator('.cc-today')).toHaveText('No consultation today. Next consultation: Thursday 10 am'); // Wednesday; sample opens Thu 10 am
-  const unknown = page.locator('#g-clinic [data-state="unknown"] .clinic-card');
-  await expect(unknown.locator('.cc-today')).toHaveCount(0);
-  await expect(unknown.locator('.cc-timings')).toHaveText('Timings and doctor days: call 799 4884 799');
-  await expect(unknown).not.toContainText('Closed');
+  await expect(maps.locator('.cc-timings')).toHaveText('Timings and doctor days: call 799 4884 799');
+  await expect(maps.locator('.cc-today, .cc-week')).toHaveCount(0);
+  const noMap = page.locator('#g-clinic [data-state="no-map"] .clinic-card');
+  await expect(noMap.locator('.cc-acts > a')).toHaveText(['Call', 'WhatsApp']);
+  await expect(noMap.locator('.cc-addr')).toHaveCount(0);
+  const search = page.locator('#g-clinic [data-state="search-link"] .clinic-card');
+  await expect(search.locator('.cc-acts > a')).toHaveText(['Call', 'WhatsApp']); // a Google search link is never a Directions button
   const online = page.locator('#g-clinic [data-state="online"] .clinic-card');
-  await expect(online.locator('a', { hasText: 'Get directions' })).toHaveCount(0);
-  await expect(online.locator('a', { hasText: 'Chat on WhatsApp' })).toHaveAttribute('href', /online%20consultation/);
+  await expect(online.locator('.cc-acts > a')).toHaveText(['Call', 'WhatsApp', 'Video']);
+  await expect(online.locator('.cc-acts > a').nth(2)).toHaveAttribute('href', /online%20consultation/);
+});
+
+test('consultation line (clinic pages): now / none today / unknown says nothing, never "Closed"', async ({ page }) => {
+  await expect(page.locator('#g-open [data-state="open"] .cc-today')).toHaveText('Consultation now, until 1 pm');
+  await expect(page.locator('#g-open [data-state="closed"] .cc-today')).toHaveText('No consultation today. Next consultation: Thursday 10 am'); // Wednesday; sample opens Thu 10 am
+  await expect(page.locator('#g-open [data-state="unknown"] .cc-today')).toHaveCount(0);
+  await expect(page.locator('#g-open')).not.toContainText('Closed');
 });
 
 // "Open now" script in the browser with a pinned clock (Asia/Kolkata). Sample hours: Mon 9–1 and 3–6:30, Tue 9–1, Thu 10–12, Sat 9–12.
@@ -80,19 +88,15 @@ for (const [label, at, expected] of [
   test(`"Open now" script with a pinned clock: ${label}`, async ({ page }) => {
     await page.clock.setFixedTime(new Date(at));
     await page.reload();
-    await expect(page.locator('#g-clinic [data-state="live"] .cc-today')).toHaveText(expected);
+    await expect(page.locator('#g-open [data-state="live"] .cc-today')).toHaveText(expected);
   });
 }
 
-test('without JavaScript the weekly hours still show (and no stale "Open now" line)', async ({ browser, baseURL }) => {
+test('without JavaScript there is no stale "Open now" line', async ({ browser, baseURL }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
   const page = await ctx.newPage();
   await page.goto(GALLERY_URL);
-  const card = page.locator('#g-clinic [data-state="live"] .clinic-card');
-  await expect(card.locator('.cc-today')).toBeHidden();
-  await card.locator('.cc-week summary').click();
-  await expect(card.locator('.cc-week dl')).toContainText('Monday9 am – 1 pm, 3 – 6:30 pm');
-  await expect(card.locator('.cc-week dl')).toContainText('SundayNo consultation');
+  await expect(page.locator('#g-open [data-state="live"] .cc-today')).toBeHidden();
   await ctx.close();
 });
 

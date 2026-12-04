@@ -44,12 +44,13 @@ test.describe('clinics: name, address and phone come from one entry', () => {
     for (const c of clinics.filter((x) => x.ownPage !== false)) {
       await page.goto(`/${c.slug}.html`);
       await expect(page.locator('h1'), c.slug).toHaveText(c.type === 'online' ? c.name : `SugarCARE ${c.town}`);
-      if (c.type === 'clinic' && c.address) await expect(page.locator('.cp-addr'), c.slug).toHaveText(c.address); // no English town added to a Malayalam address
+      if (c.type === 'clinic' && c.address) await expect(page.locator('.cp-addr'), c.slug).toHaveText(c.address);
+      else await expect(page.locator('.cp-addr'), c.slug).toHaveCount(0); // empty (Calicut, Tirur): no Address box at all
       await expect(page.locator('.cp-call'), c.slug).toHaveAttribute('href', c.phone ? `tel:+91${c.phone}` : BOOKING_TEL);
       const wa = await page.locator('.cp-wa').getAttribute('href');
       expect(decodeURIComponent(wa!), c.slug).toBe(
         c.type === 'online' ? 'https://wa.me/919292025379?text=Hi, I want to book an online consultation.' : `https://wa.me/919292025379?text=Hi, I want to book a visit at SugarCARE ${c.town}.`);
-      if (c.mapsUrl) await expect(page.locator('.cp-maps'), c.slug).toHaveAttribute('href', c.mapsUrl);
+      if (c.mapsUrl && !/google\.[a-z.]+\/(maps\/)?search/.test(c.mapsUrl)) await expect(page.locator('.cp-maps'), c.slug).toHaveAttribute('href', c.mapsUrl);
       else await expect(page.locator('.cp-maps'), c.slug).toHaveCount(0);
     }
   });
@@ -62,29 +63,22 @@ test.describe('clinics: name, address and phone come from one entry', () => {
     await expect(page.locator('main')).not.toContainText('Closed');
   });
 
-  test('addresses: Malayalam exactly as in the data, lang="ml", Noto Sans Malayalam (self-hosted, loaded); English town as heading', async ({ page }) => {
-    const ml = clinics.filter((c) => /[\u0D00-\u0D7F]/.test(c.address ?? ''));
-    expect(ml.length).toBe(8);
-    const check = async (loc: ReturnType<typeof page.locator>, c: (typeof clinics)[number]) => {
-      await expect(loc, c.slug).toHaveText(c.address);
-      await expect(loc, c.slug).toHaveAttribute('lang', 'ml');
-      const st = await loc.evaluate((el) => { const cs = getComputedStyle(el); return { font: cs.fontFamily, lh: parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) }; });
-      expect(st.font, c.slug).toContain('Noto Sans Malayalam');
-      expect(st.lh, c.slug).toBeGreaterThanOrEqual(1.6);
-    };
+  test('addresses (follow-up 4 Dec): the demo English wording on card and page; Calicut and Tirur show none; no Malayalam', async ({ page }) => {
+    const demo = JSON.parse(readFileSync(path.join(ROOT, 'tests/expected/demo-addresses-2026-11-30.json'), 'utf8'));
     await page.goto('/clinics.html');
-    for (const c of ml) {
-      await check(page.locator(`#clinic-${c.slug} .cc-addr`), c);
-      await expect(page.locator(`#clinic-${c.slug} .cc-name`), c.slug).toHaveText(c.name); // English town name
+    for (const [slug, en] of Object.entries(demo.clinics) as [string, string][]) {
+      if (en) await expect(page.locator(`#clinic-${slug} .cc-addr`), slug).toHaveText(en);
+      else await expect(page.locator(`#clinic-${slug} .cc-addr`), slug).toHaveCount(0);
     }
-    expect(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('16px "Noto Sans Malayalam"', 'അ'); })).toBe(true);
-    for (const c of ml) {
-      await page.goto(`/${c.slug}.html`);
-      await check(page.locator('.cp-addr'), c);
+    await expect(page.locator('#clinic-online-consultation .cc-addr')).toHaveText(demo.online);
+    await expect(page.locator('main [lang="ml"]')).toHaveCount(0);
+    for (const [slug, en] of Object.entries(demo.clinics) as [string, string][]) {
+      if (slug === 'kanjirathani') continue; // card only
+      await page.goto(`/${slug}.html`);
+      if (en) await expect(page.locator('.cp-addr'), slug).toHaveText(en);
+      else await expect(page.locator('.cp-addr, .cp-facts h2:text-is("Address")'), slug).toHaveCount(0);
+      await expect(page.locator('[lang="ml"]'), slug).toHaveCount(0);
     }
-    // an English address (Kanjirathani, demo) is not marked as Malayalam
-    await page.goto('/clinics.html');
-    await expect(page.locator('#clinic-kanjirathani .cc-addr')).not.toHaveAttribute('lang', 'ml');
   });
 
   test('consultation hours (doctor timings, no names) — never called opening hours; call line shown apart', async ({ page }) => {
@@ -112,23 +106,13 @@ test.describe('clinics: name, address and phone come from one entry', () => {
     await row('punnayurkulam', 'Monday', 'No consultation');
   });
 
-  test('clinic cards with timings: consultation wording, never opening hours / open / closed', async ({ page }) => {
+  test('cards carry no hours (demo): "Timings and doctor days: call …" only; hours and the live line stay on each clinic page', async ({ page }) => {
     await page.goto('/clinics.html');
-    for (const c of clinics.filter(hasTimings)) {
+    for (const c of clinics) {
       const card = page.locator(`#clinic-${c.slug}`);
-      await expect(card.locator('.cc-week summary'), c.slug).toHaveText('See all consultation hours');
-      await expect(card, c.slug).not.toContainText(/Opening hours|Open now|Opens at|Closed/);
-      await expect(card.locator('.cc-today'), c.slug).toHaveText(/^(Consultation now, until .+|Next consultation: .+|No consultation today\. Next consultation: .+)$/);
+      await expect(card.locator('.cc-timings'), c.slug).toHaveText('Timings and doctor days: call 799 4884 799');
+      await expect(card.locator('.cc-today, .cc-week'), c.slug).toHaveCount(0);
     }
-  });
-
-  test('Kanjirathani card (card only): consultation 9 am – 6 pm Mon–Sat (Jithin, 4 Dec), no consultation Sunday', async ({ page }) => {
-    await page.goto('/clinics.html');
-    const card = page.locator('#clinic-kanjirathani');
-    await expect(card.locator('.cc-week dl > div', { hasText: 'Monday' })).toHaveText('Monday9 am – 6 pm');
-    await expect(card.locator('.cc-week dl > div', { hasText: 'Saturday' })).toHaveText('Saturday9 am – 6 pm');
-    await expect(card.locator('.cc-week dl > div', { hasText: 'Sunday' })).toHaveText('SundayNo consultation');
-    await expect(card.locator('.cc-timings')).toHaveCount(0);
   });
 
   test('the live line on a clinic page uses India time: consultation now / next / none today', async ({ page }) => {
@@ -314,5 +298,91 @@ test.describe('banned words, banned images, live clinic addresses (normal build)
     const keep = rows.filter((r) => r.proposed_action === 'keep' && clinicPaths.has(r.path));
     expect(keep.length).toBeGreaterThanOrEqual(9);
     expect(keep.filter((r) => !existsSync(path.join(DIST, r.path.slice(1)))).map((r) => r.path)).toEqual([]);
+  });
+});
+
+test.describe('clinic pages (follow-up 4 Dec): lead line, one clock icon, cards sized to content, breadcrumb gap as /clinics', () => {
+  const own = clinics.filter((c) => c.ownPage !== false && c.type === 'clinic');
+
+  test('lead line names the town', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile-390', 'text only — once is enough');
+    for (const c of own) {
+      await page.goto(`/${c.slug}.html`);
+      await expect(page.locator('.cp-lead'), c.slug).toHaveText(`Doctor-led diabetes, BP and weight care in ${c.town}. Call or WhatsApp — our team books the visit for you.`);
+    }
+  });
+
+  test('exactly one clock icon in the consultation hours box', async ({ page }) => {
+    for (const c of clinics.filter((x) => x.ownPage !== false)) {
+      await page.goto(`/${c.slug}.html`);
+      await page.waitForLoadState('networkidle'); // the live line is filled in by the script
+      await expect(page.locator('.cp-hours svg.ico'), c.slug).toHaveCount(1);
+    }
+  });
+
+  test('fact cards size to their content (no tall empty Address card next to the hours)', async ({ page }) => {
+    for (const c of clinics.filter((x) => x.ownPage !== false)) {
+      await page.goto(`/${c.slug}.html`);
+      await page.waitForLoadState('networkidle');
+      const extra = await page.locator('.cp-facts > li').evaluateAll((lis) => lis.map((li) => {
+        const cs = getComputedStyle(li);
+        const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+        const content = Math.max(...[...li.children].map((ch) => ch.getBoundingClientRect().height));
+        return Math.round(li.getBoundingClientRect().height - pad - content);
+      }));
+      for (const e of extra) expect(e, `${c.slug}: ${extra.join('/')}`).toBeLessThanOrEqual(2);
+    }
+  });
+
+  test('gap between the header and the breadcrumb equals the one on /clinics.html (360, 390, landscape, 1440)', async ({ page }) => {
+    const gap = () => page.evaluate(() => Math.round(document.querySelector('main nav')!.getBoundingClientRect().top - document.querySelector('header.site-header')!.getBoundingClientRect().bottom));
+    for (const [w, h] of [[360, 780], [390, 844], [844, 390], [1440, 900]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/clinics.html');
+      const ref = await gap();
+      for (const c of clinics.filter((x) => x.ownPage !== false)) {
+        await page.goto(`/${c.slug}.html`);
+        expect(await gap(), `${c.slug} @${w}`).toBe(ref);
+      }
+    }
+  });
+});
+
+test.describe('Metabolic Health Check (follow-up 4 Dec): price box first on phones, two columns from 900 px', () => {
+  test('phones: the price box comes before the tests, and Book on WhatsApp is on the first screen (above the action bar)', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile-390', 'phone sizes');
+    for (const [w, h] of [[360, 780], [390, 844]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.goto('/metabolic-check.html');
+      await page.evaluate(() => document.fonts.ready);
+      const r = await page.evaluate(() => {
+        const box = (s: string) => document.querySelector(`main .pkg ${s}`)!.getBoundingClientRect();
+        const bar = document.querySelector('.action-bar')!.getBoundingClientRect();
+        return { buyTop: box('.pkg-buy').top, testsTop: box('.pkg-tests').top, book: box('.pkg-book').bottom, barTop: bar.top };
+      });
+      expect(r.buyTop, `@${w}`).toBeLessThan(r.testsTop);
+      expect(r.book, `@${w}: Book on WhatsApp bottom vs the bar top`).toBeLessThanOrEqual(r.barTop);
+      const buy = page.locator('main .pkg-buy').first();
+      await expect(buy.locator('.pkg-name')).toHaveText('Metabolic Health Check');
+      await expect(buy.locator('.pkg-price')).toHaveText('₹1,799');
+      await expect(buy.locator('.pkg-was')).toHaveText('₹3,999 if booked test by test');
+      await expect(buy.locator('.pkg-inc li')).toHaveCount(3);
+      await expect(buy.locator('.pkg-acts a')).toHaveText(['Book on WhatsApp', 'Call 799 4884 799']);
+    }
+  });
+
+  test('900 px and up: two columns, tests left and price box right', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop-1440', 'desktop sizes');
+    for (const w of [900, 1440]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await page.goto('/metabolic-check.html');
+      const r = await page.evaluate(() => {
+        const t = document.querySelector('main .pkg-tests')!.getBoundingClientRect();
+        const b = document.querySelector('main .pkg-buy')!.getBoundingClientRect();
+        return { tRight: t.right, bLeft: b.left, tTop: Math.round(t.top), bTop: Math.round(b.top) };
+      });
+      expect(r.tRight, `@${w}`).toBeLessThanOrEqual(r.bLeft);
+      expect(r.tTop, `@${w}`).toBe(r.bTop);
+    }
   });
 });

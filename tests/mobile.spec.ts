@@ -115,37 +115,7 @@ test.describe('phones', () => {
     }
   });
 
-  test('clinic card buttons: equal widths side by side, full width when alone on a line, labels never cut', async ({ page }) => {
-    test.skip(PREVIEW, 'once is enough');
-    // + 540: at 500–640 px the card is wide enough for Call + WhatsApp side by side (the two-column case)
-    for (const s of [...SIZES, { name: '540', width: 540, height: 720 }]) {
-      await page.setViewportSize({ width: s.width, height: s.height });
-      for (const url of ['/', '/clinics.html']) {
-        await page.goto(url);
-        await page.evaluate(() => document.fonts.ready);
-        const bad = await page.evaluate(() => {
-          const out: string[] = [];
-          for (const row of document.querySelectorAll<HTMLElement>('.cc-acts')) {
-            const rowBox = row.getBoundingClientRect();
-            const btns = [...row.querySelectorAll<HTMLElement>(':scope > a, :scope > button')];
-            const lines = new Map<number, DOMRect[]>();
-            for (const b of btns) {
-              if (b.scrollWidth > b.clientWidth) out.push(`label cut: ${b.textContent?.trim()}`);
-              const r = b.getBoundingClientRect();
-              lines.set(Math.round(r.top), [...(lines.get(Math.round(r.top)) ?? []), r]);
-            }
-            for (const rs of lines.values()) {
-              const ws = rs.map((r) => Math.round(r.width));
-              if (rs.length === 1 && Math.abs(ws[0] - rowBox.width) > 1) out.push(`alone but not full width: ${ws[0]} of ${Math.round(rowBox.width)}`);
-              if (Math.max(...ws) - Math.min(...ws) > 1) out.push(`uneven: ${ws.join('/')}`);
-            }
-          }
-          return [...new Set(out)];
-        });
-        expect(bad, `${url} @${s.name}`).toEqual([]);
-      }
-    }
-  });
+  // clinic card buttons: one row at every width — tests/clinic-card.spec.ts (follow-up 4 Dec replaced the 2-line rule)
 
   test('footer legal links get the full width on phones (no needless wrapping)', async ({ page }) => {
     test.skip(PREVIEW, 'once is enough');

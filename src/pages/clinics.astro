@@ -9,11 +9,9 @@ import { site } from '../data/site';
 import { clinicsIntro } from '../data/copy';
 import { breadcrumbList } from '../lib/jsonld';
 import { waHref } from '../lib/format';
-import { getClinics, getDoctors } from '../lib/content';
+import { getClinics } from '../lib/content';
 
 const clinics = await getClinics();
-const doctors = await getDoctors();
-const doctorsAt = (slugs: string[]) => doctors.filter((d) => slugs.includes(d.slug));
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Clinics', path: '/clinics.html' }];
 ---
 <BaseLayout
@@ -28,7 +26,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Clinics', path: '/clinics.
       <h1 class="page-h1">{clinicsIntro.title}</h1>
       <p class="muted big">{clinicsIntro.lead}</p>
       <ul class="clinic-grid" role="list">
-        {clinics.map((c) => <li><ClinicCard clinic={c} doctors={doctorsAt(c.doctors)} headingLevel="h2" /></li>)}
+        {clinics.map((c) => <li><ClinicCard clinic={c} headingLevel="h2" /></li>)}
       </ul>
     </div>
   </section>

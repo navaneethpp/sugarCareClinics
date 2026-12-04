@@ -26,12 +26,12 @@ async function tapBookAVisit(page: Page) {
   await page.locator('.menu-book').click();
 }
 
-test('walk 1: Home → Book a visit → clinics → a clinic’s Chat on WhatsApp opens 929… with the clinic named', async ({ page }) => {
+test('walk 1: Home → Book a visit → clinics → a clinic’s WhatsApp button opens 929… with the clinic named', async ({ page }) => {
   await stubWhatsApp(page);
   await page.goto('/');
   await tapBookAVisit(page);
   await expect(page).toHaveURL(/\/clinics\.html$/);
-  await page.locator('#clinic-kondotty a', { hasText: 'Chat on WhatsApp' }).click();
+  await page.locator('#clinic-kondotty').getByRole('link', { name: 'WhatsApp — SugarCARE Kondotty', exact: true }).click();
   await expect(page).toHaveURL(/^https:\/\/wa\.me\/919292025379\?text=/);
   expect(decodeURIComponent(new URL(page.url()).search)).toBe('?text=Hi, I want to book a visit at SugarCARE Kondotty.');
 });

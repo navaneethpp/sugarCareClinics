@@ -19,17 +19,15 @@ import { hero, clinicsIntro, treat, check, care, chats, tests, plans } from '../
 import { faqs } from '../data/faq';
 import { formatPhone, telHref } from '../lib/format';
 import { organization, faqPage } from '../lib/jsonld';
-import { getClinics, getDoctors, getProgrammes, getPackage } from '../lib/content';
+import { getClinics, getProgrammes, getPackage } from '../lib/content';
 
 const clinics = await getClinics();
-const doctors = await getDoctors();
 const programmes = await getProgrammes();
 const pkg = await getPackage('metabolic-health-check');
 const f = faqs({ check: pkg.price.rupees, checkSeparate: pkg.separatePrice?.rupees });
 // demo home FAQ, in the demo's order
 const questions = [f.treatOnly, f.herbal, f.checkWhat, f.notSure, f.complications, f.homeSample, f.weightDiet, f.cancel, f.kind, f.parents, f.medicines];
 const callText = formatPhone(site.call.digits, site.call.groups);
-const doctorsAt = (slugs: string[]) => doctors.filter((d) => slugs.includes(d.slug));
 ---
 <BaseLayout description={site.homeDescription} jsonLd={[organization(site), faqPage(questions)]}>
   <section class="hero">
@@ -55,7 +53,7 @@ const doctorsAt = (slugs: string[]) => doctors.filter((d) => slugs.includes(d.sl
       <h2>{clinicsIntro.title}</h2>
       <p class="muted big">{clinicsIntro.lead}</p>
       <ul class="clinic-grid" role="list">
-        {clinics.map((c) => <li><ClinicCard clinic={c} doctors={doctorsAt(c.doctors)} headingLevel="h3" /></li>)}
+        {clinics.map((c) => <li><ClinicCard clinic={c} headingLevel="h3" /></li>)}
       </ul>
     </div>
   </section>

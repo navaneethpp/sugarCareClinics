@@ -106,9 +106,8 @@ main:focus { outline: none; }
 /* ---- page heading: inner pages use a smaller h1 than home (demo: clamp(34px, 5vw, 56px)) ---- */
 .page-h1 { font-size: clamp(34px, 5vw, 56px); }
 /* clinic cards grid (demo .clin2) */
-.clinic-grid { display: grid; gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }
-@media (min-width: 700px) { .clinic-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1100px) { .clinic-grid { grid-template-columns: repeat(3, 1fr); } }
+/* demo .clin2: columns of at least 300 px (one column on phones), 14 px gap */
+.clinic-grid { display: grid; gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 .clinic-grid > li > .clinic-card { height: 100%; }
 
 /* ---- shared bits used by several components ---- */
