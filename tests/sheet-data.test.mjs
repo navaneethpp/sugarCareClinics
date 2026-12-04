@@ -10,6 +10,8 @@ import { loadDir, validateData } from '../src/lib/schemas.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const sheet = JSON.parse(readFileSync(path.join(ROOT, 'tests/expected/clinic-sheet-2026-12-03.json'), 'utf8'));
+// Jithin's answers later on 3 Dec (11:57): map links checked (2 replaced), Chemmad kept, Dr. Rakesh, Kanjirathani hours
+const answers = JSON.parse(readFileSync(path.join(ROOT, 'tests/expected/jithin-answers-2026-12-03.json'), 'utf8'));
 const { data, errors } = validateData(loadDir(path.join(ROOT, 'src/content')));
 const clinic = (slug) => data.clinics.find((c) => c.slug === slug);
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -22,20 +24,44 @@ for (const [slug, s] of Object.entries(sheet.clinics)) {
     const c = clinic(slug);
     assert.ok(c, slug);
     assert.equal(c.address, s.address);
-    assert.equal(c.mapsUrl, s.maps);
+    assert.equal(c.mapsUrl, answers.mapsReplaced[slug] ?? s.maps);
     assert.doesNotMatch(c.mapsUrl, /g_st=/);
     assert.equal(c.source, sheet.source);
     assert.equal(c.checkedOn, '2026-12-03');
     assert.equal(c.verified, true, 'sheet fields are verified');
-    assert.equal(c.mapsVerified, false, 'map links: CONFIRM (Jithin taps each one)');
-    assert.deepEqual(c.doctors, Object.keys(s.doctorHours));
-    assert.deepEqual(Object.fromEntries(Object.entries(c.doctorHours).map(([k, w]) => [k, full(w)])), s.doctorHours);
+    assert.equal(c.mapsVerified, answers.mapsVerified.includes(slug), 'map links tapped by Jithin');
+    const hours = slug === 'padinjarangadi' ? { ...s.doctorHours, 'rakesh-kr': answers.rakesh.padinjarangadi } : s.doctorHours;
+    assert.deepEqual(c.doctors, Object.keys(hours));
+    assert.deepEqual(Object.fromEntries(Object.entries(c.doctorHours).map(([k, w]) => [k, full(w)])), hours);
     assert.deepEqual(c.dietitians, s.dietitians);
-    assert.deepEqual(c.confirm, s.confirm);
+    // Chemmad: Jithin keeps 12 noon (verified) with a note, and the "Thu 10-12 / Fri 2-5" note is not used
+    assert.deepEqual(c.confirm, []);
+    if (slug === 'chemmad') assert.deepEqual(c.notes, [answers.chemmadNote]);
     assert.equal(c.openingHours, undefined, 'the sheet gives doctor timings, not opening hours');
     assert.equal(c.phone, undefined, 'staff numbers never go on the site: 799 (call) and 929 (WhatsApp) only');
   });
 }
+
+test('Kanjirathani: consultation 9 am – 8 pm (Jithin), Mon–Sat assumed and marked CONFIRM; still card only', () => {
+  const c = clinic('kanjirathani');
+  assert.deepEqual(full(c.consultationHours), answers.kanjirathani.consultationHours);
+  assert.deepEqual(c.confirm, [answers.kanjirathani.daysConfirm]);
+  assert.equal(c.verified, false);
+  assert.ok(c.notes.some((n) => n.includes(answers.source.slice(0, 18))), 'where the hours came from');
+});
+
+test('Dr. Rakesh K R: MBBS, MD; Padinjarangadi Mon–Fri 4 – 6 pm and online (Jithin); verified; consent off', () => {
+  const r = data.doctors.find((d) => d.slug === 'rakesh-kr');
+  assert.equal(r.name, 'Dr. Rakesh K R');
+  assert.equal(r.qualifications, answers.rakesh.qualifications);
+  assert.equal(r.source, answers.rakesh.source);
+  assert.equal(r.verified, true);
+  assert.equal(r.consent, false);
+  // Jithin confirmed degrees, timings and online only: the demo role and about text stay a CONFIRM item (review, 4 Dec)
+  assert.deepEqual(r.confirm, [answers.rakesh.roleAboutConfirm]);
+  assert.equal(r.nameCheck, '', 'Jithin gave his full name');
+  assert.ok(clinic('online-consultation').doctors.includes('rakesh-kr'));
+});
 
 test('Kanjirathani and Online consultation: not in the sheet — demo details kept, unverified', () => {
   for (const slug of ['kanjirathani', 'online-consultation']) {
@@ -72,21 +98,24 @@ test('a doctor timing can only be given for a doctor listed at that clinic', () 
   assert.match(validateData(bad).errors.join('\n'), /clinics\/kondotty: timings for "not-here", who is not listed at this clinic/);
 });
 
-test('people from the sheet: verified; a name that differs from the sheet carries a CONFIRM note; demo-only role/about are flagged', () => {
+test('people from the sheet: verified; a name that differs from the sheet carries a name check (warning); demo-only role/about are flagged', () => {
   const people = [
     ...Object.entries(sheet.doctors).map(([slug, s]) => [data.doctors.find((x) => x.slug === slug), `Dr. ${s.sheetName.slice(3)}`]),
     ...Object.entries(sheet.dietitians).map(([slug, name]) => [data.dietitians.find((x) => x.slug === slug), name]),
   ];
   for (const [p, sheetName] of people) {
     assert.equal(p.verified, true, p.slug);
-    if (p.name !== sheetName) assert.ok(p.confirm.some((n) => n.includes(`"${sheetName.replace(/^Dr\. /, 'Dr ')}"`) || n.includes(`"${sheetName}"`)), `${p.slug}: name differs from the sheet without a CONFIRM note`);
+    // a name that differs from the sheet: a go-live WARNING (nameCheck), not a failure (Jithin: keep the names we have)
+    if (p.name !== sheetName) assert.match(p.nameCheck, new RegExp(`"(${sheetName.replace(/^Dr\. /, 'Dr ')}|${sheetName})"`), `${p.slug}: name differs from the sheet without a name check`);
+    else assert.equal(p.nameCheck, '', p.slug);
+    assert.ok(!p.confirm.some((n) => /full name/.test(n)), `${p.slug}: names are warnings, not CONFIRM items`);
     if (p.about) assert.ok(p.confirm.some((n) => /about text/.test(n)), `${p.slug}: demo "about" text not flagged`);
   }
 });
 
 test('an "about" text never names a clinic the sheet does not link that person to', () => {
   const towns = data.clinics.map((c) => (c.type === 'online' ? 'Online consultation' : c.town));
-  for (const p of [...data.doctors, ...data.dietitians].filter((x) => x.source === sheet.source)) {
+  for (const p of [...data.doctors, ...data.dietitians].filter((x) => x.source === sheet.source || x.source === answers.rakesh.source)) {
     const mine = data.clinics.filter((c) => c.doctors.includes(p.slug) || c.dietitians.includes(p.slug)).map((c) => (c.type === 'online' ? 'Online consultation' : c.town));
     for (const t of towns) if (p.about.includes(t)) assert.ok(mine.includes(t), `${p.slug}: about names ${t}`);
   }

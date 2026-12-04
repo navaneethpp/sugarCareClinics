@@ -7,7 +7,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadDir, validateData } from '../src/lib/schemas.ts';
 import { formatPrice } from '../src/lib/format.ts';
-import { consultationWeek, summariseWeek } from '../src/lib/hours.ts';
+import { clinicConsultation, summariseWeek } from '../src/lib/hours.ts';
+import { nameWarnings } from '../src/lib/go-live.ts';
 
 const WHO = { google: 'Google profile / DM Pro', dmpro: 'DM Pro', jithin: 'Jithin' };
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -39,12 +40,15 @@ export function toConfirmRows(data) {
     } else {
       add(s, c.verified, 'Line shown instead of an address', c.tagline, WHO.jithin);
     }
-    const consult = consultationWeek(c.doctorHours);
-    add(s, c.verified, 'Consultation hours (doctor timings)', consult ? summariseWeek(consult) : '', WHO.dmpro);
+    const consult = clinicConsultation(c);
+    // hours given for the clinic itself (Kanjirathani: Jithin) vs merged doctor timings (DM Pro)
+    if (c.consultationHours) add(s, c.verified, 'Consultation hours (given for the clinic)', consult ? summariseWeek(consult) : '', WHO.jithin);
+    else add(s, c.verified, 'Consultation hours (doctor timings)', consult ? summariseWeek(consult) : '', WHO.dmpro);
     add(s, c.verified, 'Doctors seen here', c.doctors, WHO.dmpro);
     add(s, c.verified, 'Dietitians here', c.dietitians, WHO.dmpro);
     if (!c.ownPage) rows.push({ section: s, field: 'Own page', value: 'none (card only)', status: 'decide', who: WHO.jithin });
     for (const note of c.confirm ?? []) rows.push({ section: s, field: 'To confirm', value: note, status: 'confirm', who: WHO.jithin });
+    for (const note of c.notes ?? []) rows.push({ section: s, field: 'Note', value: note, status: 'note', who: WHO.jithin });
   }
   const people = (list, kind, label) => {
     for (const p of [...list].sort((a, b) => a.order - b.order)) {
@@ -61,6 +65,7 @@ export function toConfirmRows(data) {
       add(s, p.verified, 'Photo', p.photo ?? '', WHO.jithin);
       add(s, p.verified, 'Consent (card and page)', p.consent ? 'yes' : '', WHO.jithin, { shown: p.consent ? 'yes' : 'no' });
       for (const note of p.confirm ?? []) rows.push({ section: s, field: 'To confirm', value: note, status: 'confirm', who: WHO.jithin });
+      for (const note of p.notes ?? []) rows.push({ section: s, field: 'Note', value: note, status: 'note', who: WHO.jithin });
     }
   };
   people(data.doctors, 'doctors', 'Doctor');
@@ -92,6 +97,8 @@ export function siteRows(site) {
 export function toConfirmMarkdown(data, site) {
   const rows = [...toConfirmRows(data), ...(site ? siteRows(site) : [])];
   const sections = [...new Set(rows.map((r) => r.section))];
+  // same list as the go-live warning, as "- Name (doctors/slug): why"
+  const names = nameWarnings(data).map((w) => `- ${w.name} (${w.ref}): ${w.why}`);
   const out = [
     '# Data to confirm',
     '',
@@ -100,11 +107,17 @@ export function toConfirmMarkdown(data, site) {
     '**to confirm** (a note on data that is otherwise checked, e.g. a timing the sheet writes two ways).',
     'A live build (`PUBLIC_SITE_LIVE=true`) fails until every shown fact is verified, every required field is filled and',
     'every CONFIRM note is cleared. "Clinic opening hours" rows do not block it: they are not shown (the site shows',
-    'doctor consultation hours), so they are listed only so someone can fill them in.',
+    'doctor consultation hours), so they are listed only so someone can fill them in. "Note" rows do not block it either.',
+    '',
+    '## Names not confirmed (go-live warning)',
+    '',
+    ...(names.length ? names : ['None.']),
+    '',
+    'Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list as a WARNING; it does not fail.',
     '',
     '## Summary',
     '',
-    `Rows: **${rows.length}** (unverified ${rows.filter((x) => x.status.startsWith('unverified')).length}, empty ${rows.filter((x) => x.status === 'empty').length}, to confirm ${rows.filter((x) => x.status === 'confirm').length}, to decide ${rows.filter((x) => x.status === 'decide').length}).`,
+    `Rows: **${rows.length}** (unverified ${rows.filter((x) => x.status.startsWith('unverified')).length}, empty ${rows.filter((x) => x.status === 'empty').length}, to confirm ${rows.filter((x) => x.status === 'confirm').length}, to decide ${rows.filter((x) => x.status === 'decide').length}, notes ${rows.filter((x) => x.status === 'note').length}).`,
     '',
     '| Entry | Unverified | Empty | To confirm |',
     '|---|---|---|---|',

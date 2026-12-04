@@ -90,7 +90,7 @@ const description = online
           <div><h2 class="cp-k">Doctors</h2>
             {doctors.length ? (
               <p class="cp-docs">{doctors.map((d, i) => <>{i > 0 && ', '}<a href={`/doctors/${d.slug}.html`}>{d.name}</a></>)}</p>
-            ) : hasHours ? (
+            ) : hasHours && clinicDoctorsNoNames(clinic.doctors.length) ? (
               <p class="cp-docs">{clinicDoctorsNoNames(clinic.doctors.length)}</p>
             ) : (
               <p class="cp-docs">Doctor days: call <span class="nowrap">{bookingCall}</span></p>

@@ -5,7 +5,7 @@
   "type": "clinic",
   "address": "അൽ റൈഹാൻ ഐ ഹോസ്പിറ്റൽ, റിലീഫ് ഹോസ്പിറ്റലിന് സമീപം",
   "mapsUrl": "https://maps.app.goo.gl/uWGz5YpoVFoQKjW98",
-  "mapsVerified": false,
+  "mapsVerified": true,
   "doctors": [
     "ajmal",
     "mufeeda"

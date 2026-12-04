@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { loadDir, validateData } from '../src/lib/schemas.ts';
-import { goLiveProblems, astroMode } from '../src/lib/go-live.ts';
+import { goLiveProblems, goLiveWarnings, nameWarnings, astroMode } from '../src/lib/go-live.ts';
 
 const fixture = () => structuredClone(validateData(loadDir(path.join(import.meta.dirname, 'fixtures/valid'))).data);
 const fullSite = { cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievanceOfficer: 'X', callHours: { text: '9 am to 5 pm', verified: true } };
@@ -117,4 +117,37 @@ test('a CONFIRM note on a person counts only when that person is shown (consent)
   assert.deepEqual(goLiveProblems(d, fullSite), []);
   d.doctors[0].consent = true; d.doctors[0].registrationNo = 'X'; d.doctors[0].qualifications = 'X';
   assert.deepEqual(goLiveProblems(d, fullSite), ['doctors/sample-name: to confirm — full name (made-up note)']);
+});
+
+test('unconfirmed full names are a WARNING listed for Jithin, never a failure — even for a shown (consented) person', () => {
+  const d = allGood();
+  d.doctors[0].nameCheck = 'full name: the sheet says "Dr Sample" (made-up)';
+  d.dietitians[0].nameCheck = 'same person as Dt. Other? (made-up)';
+  assert.deepEqual(goLiveWarnings(d), [
+    'doctors/sample-name: Dr. Sample Name — full name: the sheet says "Dr Sample" (made-up)',
+    'dietitians/sample-dietitian: Dt. Sample Dietitian — same person as Dt. Other? (made-up)',
+  ]);
+  d.doctors[0].consent = true; d.doctors[0].registrationNo = 'X'; d.doctors[0].qualifications = 'X';
+  assert.deepEqual(goLiveProblems(d, fullSite), []);
+  assert.deepEqual(goLiveWarnings(allGood()), []);
+});
+
+test('name warnings come as data (no re-parsing of the printed line): a dash or colon in the note is kept whole', () => {
+  const d = allGood();
+  d.doctors[0].nameCheck = 'full name — "A: B" (made-up)';
+  assert.deepEqual(nameWarnings(d), [{ ref: 'doctors/sample-name', name: 'Dr. Sample Name', why: 'full name — "A: B" (made-up)' }]);
+});
+
+test('a clinic NOTE is information only (verified data with a remark), never a go-live problem', () => {
+  const d = allGood();
+  d.clinics.find((x) => x.slug === 'sample-town')!.notes = ['Jithin to confirm the exact time (made-up)'];
+  assert.deepEqual(goLiveProblems(d, fullSite), []);
+});
+
+test('clinic-level consultation hours (no doctor listed) count as consultation hours', () => {
+  const d = allGood();
+  const c = d.clinics.find((x) => x.slug === 'sample-town')!;
+  c.doctorHours = {};
+  c.consultationHours = { mon: [{ open: '09:00', close: '20:00' }] };
+  assert.deepEqual(goLiveProblems(d, fullSite), []);
 });

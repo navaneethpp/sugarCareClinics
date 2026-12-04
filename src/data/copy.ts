@@ -2,7 +2,7 @@
 // Prices are NEVER typed here: anything with a price is a function that takes it from src/content.
 // Health claims on these lines are listed in docs/claims-to-review.md for Dr. Rakesh — don't rewrite them here.
 import type { IconName } from '../components/Icon.astro';
-import { formatPrice, formatMonths } from '../lib/format';
+import { formatPrice, formatMonths } from '../lib/format.ts';
 
 export interface Tile { icon: IconName; title: string; text: string; fine?: string; href?: string }
 
@@ -147,9 +147,10 @@ export const hero = {
 };
 
 /** demo #home-clinics */
-/** clinic page, Doctors row, when timings are known but no doctor has consent yet (names are never shown) */
+/** clinic page, Doctors row, when timings are known but no doctor has consent yet (names are never shown).
+ *  Zero doctors listed (hours given for the clinic itself) → '' and the page says "call" instead. */
 export const clinicDoctorsNoNames = (n: number) =>
-  `${n === 1 ? 'One doctor sees' : `${n} doctors see`} patients here at the consultation hours above. Doctor profiles are coming soon.`;
+  n < 1 ? '' : `${n === 1 ? 'One doctor sees' : `${n} doctors see`} patients here at the consultation hours above. Doctor profiles are coming soon.`;
 
 export const clinicsIntro = {
   title: 'Find your nearest clinic',

@@ -7,9 +7,54 @@
   "mapsUrl": "https://www.google.com/maps/search/?api=1&query=SugarCARE%20Clinics%20Kanjirathani",
   "doctors": [],
   "dietitians": [],
+  "consultationHours": {
+    "mon": [
+      {
+        "open": "09:00",
+        "close": "20:00"
+      }
+    ],
+    "tue": [
+      {
+        "open": "09:00",
+        "close": "20:00"
+      }
+    ],
+    "wed": [
+      {
+        "open": "09:00",
+        "close": "20:00"
+      }
+    ],
+    "thu": [
+      {
+        "open": "09:00",
+        "close": "20:00"
+      }
+    ],
+    "fri": [
+      {
+        "open": "09:00",
+        "close": "20:00"
+      }
+    ],
+    "sat": [
+      {
+        "open": "09:00",
+        "close": "20:00"
+      }
+    ],
+    "sun": []
+  },
   "ownPage": false,
   "order": 9,
   "source": "demo-v16 (30 Nov 2026)",
   "checkedOn": "2026-12-03",
-  "verified": false
+  "verified": false,
+  "confirm": [
+    "consultation days: Jithin gave 9 am – 8 pm without days — Mon–Sat used, like the other clinics"
+  ],
+  "notes": [
+    "consultation 9 am – 8 pm from Jithin, 3 Dec 2026 (11:57); no doctor listed here yet"
+  ]
 }

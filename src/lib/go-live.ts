@@ -22,7 +22,7 @@ interface CompanyFacts {
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 /** doctor timings known for at least one day (shown as the clinic's consultation hours) */
-const hasTimings = (c: Clinic) => Object.values(c.doctorHours ?? {}).some((w) => DAYS.some((d) => (w[d] ?? []).length > 0));
+const hasTimings = (c: Clinic) => [...Object.values(c.doctorHours ?? {}), c.consultationHours ?? {}].some((w) => DAYS.some((d) => (w[d] ?? []).length > 0));
 
 /** the mode Vite loads .env files for: `astro dev` = development, build/preview = production, unless --mode is given */
 export function astroMode(argv: readonly string[]): string {
@@ -31,6 +31,19 @@ export function astroMode(argv: readonly string[]): string {
   const eq = argv.find((a) => a.startsWith('--mode='));
   if (eq) return eq.slice('--mode='.length);
   return argv.includes('dev') ? 'development' : 'production';
+}
+
+/** People whose full name is not confirmed (nameCheck): printed as a WARNING by a live build — never a failure.
+ *  Everyone counts (consent or not), so Jithin sees the whole list before going live. */
+export function nameWarnings(data: Pick<GoLiveData, 'doctors' | 'dietitians'>): { ref: string; name: string; why: string }[] {
+  const list = (people: (Doctor | Dietitian)[], kind: string) =>
+    people.filter((p) => p.nameCheck).map((p) => ({ ref: `${kind}/${p.slug}`, name: p.name, why: p.nameCheck }));
+  return [...list(data.doctors, 'doctors'), ...list(data.dietitians, 'dietitians')];
+}
+
+/** the same list as printed lines: "doctors/slug: Name — why" */
+export function goLiveWarnings(data: Pick<GoLiveData, 'doctors' | 'dietitians'>): string[] {
+  return nameWarnings(data).map((w) => `${w.ref}: ${w.name} — ${w.why}`);
 }
 
 /** claims: the health claims and business terms the site shows (scripts/claims-to-review.mjs) — each must be approved */

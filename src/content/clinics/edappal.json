@@ -5,7 +5,7 @@
   "type": "clinic",
   "address": "പ്രിവെന്റിഫൈ ഹോസ്പിറ്റൽ, ന്യൂ എച്ച്.പി. പെട്രോൾ പമ്പിന് എതിർവശം, പട്ടാമ്പി റോഡ്, എടപ്പാൾ",
   "mapsUrl": "https://maps.app.goo.gl/WwazYmP4P1wWJhvW7",
-  "mapsVerified": false,
+  "mapsVerified": true,
   "doctors": [
     "mimitha-am"
   ],

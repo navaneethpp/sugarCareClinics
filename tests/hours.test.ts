@@ -3,7 +3,7 @@
 // a week summary that groups days with different timings.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { consultationWeek, formatSlots, formatTime, summariseWeek } from '../src/lib/hours.ts';
+import { clinicConsultation, consultationWeek, formatSlots, formatTime, summariseWeek } from '../src/lib/hours.ts';
 
 test('formatTime: 12-hour clock, minutes only when needed', () => {
   assert.equal(formatTime('09:00'), '9 am');
@@ -44,4 +44,10 @@ test('summariseWeek: consecutive days with the same timings are grouped', () => 
 test('formatSlots: one am/pm when both ends share it; noon spelled out', () => {
   assert.equal(formatSlots([s('09:00', '13:00'), s('15:00', '18:30')]), '9 am – 1 pm, 3 – 6:30 pm');
   assert.equal(formatSlots([s('10:30', '12:00'), s('12:00', '13:00')]), '10:30 am – 12 noon, 12 noon – 1 pm');
+});
+
+test('clinicConsultation: doctor timings plus clinic-level consultation hours (a clinic with no listed doctor)', () => {
+  assert.deepEqual(clinicConsultation({ doctorHours: {}, consultationHours: { mon: [s('09:00', '20:00')] } })?.mon, [s('09:00', '20:00')]);
+  assert.deepEqual(clinicConsultation({ doctorHours: { a: { mon: [s('09:00', '13:00')] } }, consultationHours: { mon: [s('12:00', '20:00')] } })?.mon, [s('09:00', '20:00')]);
+  assert.equal(clinicConsultation({ doctorHours: {} }), undefined);
 });

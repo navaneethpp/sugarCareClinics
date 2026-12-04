@@ -5,7 +5,7 @@ import { loadEnv } from 'vite';
 import { loadDir, validateData } from './src/lib/schemas.ts';
 import { site as siteFacts } from './src/data/site.ts';
 import { writeToConfirm } from './scripts/to-confirm.mjs';
-import { goLiveProblems, astroMode } from './src/lib/go-live.ts';
+import { goLiveProblems, goLiveWarnings, astroMode } from './src/lib/go-live.ts';
 import { CLAIMS } from './scripts/claims-to-review.mjs';
 
 // Go-live switch PUBLIC_SITE_LIVE is read in src/lib/site-live.ts (default: not live).
@@ -42,6 +42,9 @@ const dataCheck = {
       writeToConfirm(process.cwd(), siteFacts);
       // go-live guard: a live build must not show an unchecked fact or leave a required field empty
       if (live) {
+        // warning first (never fails the build): full names still unconfirmed (Jithin, 3 Dec 2026)
+        const warnings = goLiveWarnings(data);
+        if (warnings.length) logger.warn(`go-live WARNING — ${warnings.length} people's full names are not confirmed (see docs/data-to-confirm.md):\n  ${warnings.join('\n  ')}`);
         const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, claims: CLAIMS });
         if (problems.length) throw new Error(`go-live check FAILED — ${problems.length} problem(s) (see docs/data-to-confirm.md):\n  ${problems.join('\n  ')}`);
         logger.info('go-live check passed');

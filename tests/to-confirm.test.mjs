@@ -68,3 +68,23 @@ test('company facts: verified call-line hours drop out', async () => {
   const { siteRows } = await import('../scripts/to-confirm.mjs');
   assert.deepEqual(siteRows({ cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievanceOfficer: 'X', callHours: { text: '8 am – 8 pm, all 7 days', verified: true } }), []);
 });
+
+test('names not confirmed are listed at the TOP (same list as the go-live warning); notes are listed but not counted as problems', () => {
+  const d = structuredClone(data);
+  d.doctors[0].nameCheck = 'full name: the sheet says "Dr Sample" (made-up)';
+  d.clinics.find((x) => x.slug === 'sample-town').notes = ['Jithin to confirm the exact time (made-up)'];
+  const md = toConfirmMarkdown(d);
+  const top = md.indexOf('## Names not confirmed (go-live warning)');
+  assert.ok(top > 0 && top < md.indexOf('## Summary'), 'names section comes before the summary');
+  assert.match(md, /- Dr\. Sample Name \(doctors\/sample-name\): full name: the sheet says "Dr Sample" \(made-up\)/);
+  assert.match(md, /\| Note \| Jithin to confirm the exact time \(made-up\) \| note \| Jithin \|/);
+  assert.match(toConfirmMarkdown(data), /## Names not confirmed \(go-live warning\)\n\nNone\./);
+});
+
+test('consultation hours given for the clinic itself (no doctor listed) are labelled so, and Jithin confirms them', () => {
+  const d = structuredClone(data);
+  const c = d.clinics.find((x) => x.slug === 'sample-town');
+  c.doctors = []; c.doctorHours = {};
+  c.consultationHours = { sat: [{ open: '09:00', close: '12:00' }] };
+  assert.match(toConfirmMarkdown(d), /\| Consultation hours \(given for the clinic\) \| Sat 9 am – 12 noon \| unverified \| Jithin \|/);
+});

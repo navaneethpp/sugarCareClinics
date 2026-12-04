@@ -19,7 +19,9 @@ function builtFiles(dir = DIST): string[] {
 }
 const pages = () => builtFiles().filter((f) => f.endsWith('.html'));
 const BOOKING_TEL = 'tel:+917994884799';
-const hasTimings = (c: { doctorHours?: Record<string, unknown> }) => Object.keys(c.doctorHours ?? {}).length > 0;
+const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const hasTimings = (c: { doctorHours?: Record<string, Record<string, unknown[]>>; consultationHours?: Record<string, unknown[]> }) =>
+  [...Object.values(c.doctorHours ?? {}), c.consultationHours ?? {}].some((w) => DAY_KEYS.some((d) => (w[d] ?? []).length > 0));
 const decode = (s: string) => s.replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
 
 test.describe('clinics: name, address and phone come from one entry', () => {
@@ -116,6 +118,14 @@ test.describe('clinics: name, address and phone come from one entry', () => {
       await expect(card, c.slug).not.toContainText(/Opening hours|Open now|Opens at|Closed/);
       await expect(card.locator('.cc-today'), c.slug).toHaveText(/^(Consultation now, until .+|Next consultation: .+|No consultation today\. Next consultation: .+)$/);
     }
+  });
+
+  test('Kanjirathani card (card only): consultation 9 am – 8 pm Mon–Sat (Jithin), no consultation Sunday', async ({ page }) => {
+    await page.goto('/clinics.html');
+    const card = page.locator('#clinic-kanjirathani');
+    await expect(card.locator('.cc-week dl > div', { hasText: 'Monday' })).toHaveText('Monday9 am – 8 pm');
+    await expect(card.locator('.cc-week dl > div', { hasText: 'Sunday' })).toHaveText('SundayNo consultation');
+    await expect(card.locator('.cc-timings')).toHaveCount(0);
   });
 
   test('the live line on a clinic page uses India time: consultation now / next / none today', async ({ page }) => {

@@ -30,6 +30,8 @@ const provenance = {
   verified: z.boolean().default(false),
   /** items still to CONFIRM even when the entry is verified (each one blocks go-live while shown) */
   confirm: z.array(z.string().trim().min(1, 'confirm: empty note')).default([]),
+  /** remarks on data that IS verified (e.g. "Jithin to confirm the exact time") — listed, never block go-live */
+  notes: z.array(z.string().trim().min(1, 'notes: empty note')).default([]),
 };
 /** a price: whole rupees + its own verified flag */
 export const priceField = z.object({ rupees: price, verified: z.boolean().default(false) }).strict();
@@ -71,6 +73,9 @@ export const clinicSchema = z
     /** doctor timings at this clinic: doctor slug → week. Shown merged as "Consultation hours", without names
      *  unless that doctor has consent. Empty = not known (pages then say "Timings: call …", never "Closed"). */
     doctorHours: z.record(slug, week.partial()).default({}),
+    /** consultation hours given for the clinic as a whole (no doctor listed there, e.g. Kanjirathani); merged
+     *  with doctorHours into the "Consultation hours" shown */
+    consultationHours: week.partial().optional(),
     dietitians: uniqueSlugs.default([]),
     /** false = card on the clinics list but no page of its own (e.g. an address the live site no longer has) */
     ownPage: z.boolean().default(true),
@@ -97,6 +102,9 @@ const personFields = {
   days: z.string().trim().default(''),
   /** short "about" text (from the demo / approved by Dr. Rakesh); empty = not shown */
   about: z.string().trim().default(''),
+  /** why the FULL NAME is not confirmed yet (e.g. sheet vs demo); empty = confirmed. A live build prints a
+   *  warning listing these (Jithin, 3 Dec 2026: keep the names we have, warn before go-live) — never a failure */
+  nameCheck: z.string().trim().default(''),
   /** page and card are shown ONLY when true (written consent on file) */
   consent: z.boolean().default(false),
   /** position in lists (demo order); lower first */

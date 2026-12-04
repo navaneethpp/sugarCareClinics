@@ -67,3 +67,8 @@ export function summariseWeek(week: Week): string {
   };
   return groups.map((g) => `${label(g.days)} ${g.text}`).join('; ');
 }
+
+/** a clinic's consultation hours: its doctors' timings plus any clinic-level consultation hours */
+export function clinicConsultation(c: { doctorHours?: Record<string, Week>; consultationHours?: Week }): Required<Week> | undefined {
+  return consultationWeek({ ...(c.doctorHours ?? {}), ...(c.consultationHours ? { '(clinic)': c.consultationHours } : {}) });
+}

@@ -1,0 +1,100 @@
+{
+ "source": "Jithin, 3 Dec 2026 (11:57)",
+ "mapsVerified": [
+  "areekode",
+  "chemmad",
+  "kondotty",
+  "padinjarangadi",
+  "edappal",
+  "punnayurkulam",
+  "calicut",
+  "tirur"
+ ],
+ "mapsReplaced": {
+  "calicut": "https://maps.app.goo.gl/BoWS9WbakndmQtuo9",
+  "tirur": "https://maps.app.goo.gl/twD4pz2k57YHWBBC9"
+ },
+ "chemmadNote": "Dr Sameena, Mon–Thu: morning ends at 12 noon — Jithin to confirm the exact time",
+ "rakesh": {
+  "qualifications": "MBBS, MD",
+  "roleAboutConfirm": "role \"Co-Founder and Chief Medical Officer\" and the about text are from the demo; Jithin confirmed degrees, timings and online only",
+  "source": "Jithin, 3 Dec 2026",
+  "padinjarangadi": {
+   "mon": [
+    {
+     "open": "16:00",
+     "close": "18:00"
+    }
+   ],
+   "tue": [
+    {
+     "open": "16:00",
+     "close": "18:00"
+    }
+   ],
+   "wed": [
+    {
+     "open": "16:00",
+     "close": "18:00"
+    }
+   ],
+   "thu": [
+    {
+     "open": "16:00",
+     "close": "18:00"
+    }
+   ],
+   "fri": [
+    {
+     "open": "16:00",
+     "close": "18:00"
+    }
+   ],
+   "sat": [],
+   "sun": []
+  },
+  "online": true
+ },
+ "kanjirathani": {
+  "consultationHours": {
+   "mon": [
+    {
+     "open": "09:00",
+     "close": "20:00"
+    }
+   ],
+   "tue": [
+    {
+     "open": "09:00",
+     "close": "20:00"
+    }
+   ],
+   "wed": [
+    {
+     "open": "09:00",
+     "close": "20:00"
+    }
+   ],
+   "thu": [
+    {
+     "open": "09:00",
+     "close": "20:00"
+    }
+   ],
+   "fri": [
+    {
+     "open": "09:00",
+     "close": "20:00"
+    }
+   ],
+   "sat": [
+    {
+     "open": "09:00",
+     "close": "20:00"
+    }
+   ],
+   "sun": []
+  },
+  "daysConfirm": "consultation days: Jithin gave 9 am – 8 pm without days — Mon–Sat used, like the other clinics"
+ }
+}

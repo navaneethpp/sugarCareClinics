@@ -8,7 +8,6 @@
   "source": "demo-v16 (30 Nov 2026)",
   "checkedOn": "2026-12-03",
   "verified": false,
-  "confirm": [
-    "not in the sheet under this name — same person as Dt. Fathima Sabna (Chemmad)?"
-  ]
+  "nameCheck": "not in the sheet under this name — same person as Dt. Fathima Sabna (Chemmad)?",
+  "confirm": []
 }

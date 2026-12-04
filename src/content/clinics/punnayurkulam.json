@@ -5,7 +5,7 @@
   "type": "clinic",
   "address": "ഫാമിലി ലാബ്, ശാന്തി ഹോസ്പിറ്റലിന് എതിർവശം, പുന്നയൂർക്കുളം",
   "mapsUrl": "https://maps.app.goo.gl/yZ8GqbNhaSM75fD47",
-  "mapsVerified": false,
+  "mapsVerified": true,
   "doctors": [
     "krishnendu-uk"
   ],

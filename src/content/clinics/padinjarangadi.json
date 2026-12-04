@@ -5,10 +5,11 @@
   "type": "clinic",
   "address": "പ്രിവെന്റിഫൈ ഹോസ്പിറ്റൽ, പറക്കുളം റോഡ്, പടിഞ്ഞാറങ്ങാടി",
   "mapsUrl": "https://maps.app.goo.gl/eR3ud6WDGNMQBs6n8",
-  "mapsVerified": false,
+  "mapsVerified": true,
   "doctors": [
     "ajay-biju",
-    "krishnendu-uk"
+    "krishnendu-uk",
+    "rakesh-kr"
   ],
   "doctorHours": {
     "ajay-biju": {
@@ -123,6 +124,40 @@
           "close": "13:00"
         }
       ],
+      "sun": []
+    },
+    "rakesh-kr": {
+      "mon": [
+        {
+          "open": "16:00",
+          "close": "18:00"
+        }
+      ],
+      "tue": [
+        {
+          "open": "16:00",
+          "close": "18:00"
+        }
+      ],
+      "wed": [
+        {
+          "open": "16:00",
+          "close": "18:00"
+        }
+      ],
+      "thu": [
+        {
+          "open": "16:00",
+          "close": "18:00"
+        }
+      ],
+      "fri": [
+        {
+          "open": "16:00",
+          "close": "18:00"
+        }
+      ],
+      "sat": [],
       "sun": []
     }
   },
