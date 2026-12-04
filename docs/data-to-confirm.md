@@ -24,7 +24,7 @@ Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list a
 
 ## Summary
 
-Rows: **259** (unverified 68, empty 168, to confirm 19, to decide 1, notes 3).
+Rows: **269** (unverified 70, empty 176, to confirm 19, to decide 1, notes 3).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -83,6 +83,8 @@ Rows: **259** (unverified 68, empty 168, to confirm 19, to decide 1, notes 3).
 | Backer: Founders of Supertails | 1 | 1 | 1 |
 | Backer: Founders of Agrizy | 1 | 1 | 1 |
 | Backer: Founder of Cautio | 1 | 1 | 1 |
+| Blog post: Diabetes, BP and kidneys: why we check them together | 1 | 4 | 0 |
+| Blog post: Looking after a parent’s diabetes from the Gulf | 1 | 4 | 0 |
 | Price: Metabolic Health Check | 3 | 0 | 0 |
 | Company facts | 1 | 15 | 0 |
 | Legal pages | 8 | 0 | 0 |
@@ -595,6 +597,26 @@ Rows: **259** (unverified 68, empty 168, to confirm 19, to decide 1, notes 3).
 | Name and title | Founder of Cautio | unverified | Jithin |
 | Consent (shown on Our Story and About) | no | empty | Jithin |
 | To confirm | name to add (demo: "name to add") | confirm | Jithin |
+
+### Blog post: Diabetes, BP and kidneys: why we check them together (diabetes-bp-kidneys)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Text (from demo v16) | in data | unverified | Dr. Rakesh |
+| Signed off (whole post) | no | empty | Dr. Rakesh |
+| Reviewed by (doctor or dietitian, shown only with consent) | — | empty | Dr. Rakesh |
+| Reviewed on | — | empty | Dr. Rakesh |
+| Date published | — | empty | Dr. Rakesh |
+
+### Blog post: Looking after a parent’s diabetes from the Gulf (gulf-parents)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Text (from demo v16) | in data | unverified | Dr. Rakesh |
+| Signed off (whole post) | no | empty | Dr. Rakesh |
+| Reviewed by (doctor or dietitian, shown only with consent) | — | empty | Dr. Rakesh |
+| Reviewed on | — | empty | Dr. Rakesh |
+| Date published | — | empty | Dr. Rakesh |
 
 ### Price: Metabolic Health Check (metabolic-health-check)
 
