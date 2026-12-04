@@ -1,7 +1,7 @@
 // Go-live guard. With PUBLIC_SITE_LIVE=true the data-check integration (astro.config.mjs) calls this and
 // FAILS the build if anything shown on the site is unverified or a required public field is empty.
 // People without consent are never shown, so they never block go-live. Normal (hidden) builds don't call it.
-import type { Clinic, Doctor, Dietitian, Programme, Package, News } from './schemas.ts';
+import type { Clinic, Doctor, Dietitian, Programme, Package, News, TeamMember, Backer, Post } from './schemas.ts';
 import { placeMapUrl } from './format.ts';
 
 export interface GoLiveData {
@@ -11,14 +11,19 @@ export interface GoLiveData {
   programmes: Programme[];
   packages: Package[];
   news: News[];
+  team?: TeamMember[];
+  backers?: Backer[];
+  posts?: Post[];
 }
 interface CompanyFacts {
   cin: string;
   gstin: string;
   registeredOffice: string;
   pharmacyLicence: string;
-  grievanceOfficer: string;
+  grievance: { name: string; email: string; phone: string };
   callHours: { text: string; verified: boolean };
+  /** "60,000+" patients (Our Story); empty = not shown */
+  patients: { text: string; verified: boolean };
 }
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -51,7 +56,12 @@ export function goLiveWarnings(data: Pick<GoLiveData, 'doctors' | 'dietitians'>)
 export function goLiveProblems(
   data: GoLiveData,
   site: CompanyFacts,
-  opts: { previewAllPeople?: boolean; claims?: readonly { text: string; approved: boolean }[] } = {},
+  opts: {
+    previewAllPeople?: boolean;
+    claims?: readonly { text: string; approved: boolean }[];
+    /** legal pages (src/data/legal.ts): each needs the lawyer's review */
+    legal?: readonly { slug: string; title: string; legalReviewed: boolean }[];
+  } = {},
 ): string[] {
   const out: string[] = [];
   if (opts.previewAllPeople) out.push('PREVIEW_ALL_PEOPLE=1 builds profiles without consent — local review only, never live');
@@ -93,10 +103,28 @@ export function goLiveProblems(
     if (p.separatePrice && !p.separatePrice.verified) out.push(`packages/${p.slug}: price if booked test by test not verified`);
   }
   for (const n of data.news) if (!n.verified) out.push(`news/${n.slug}: not verified`);
+  // Phase 3: posts (every one is built), backers and team members that are shown
+  for (const p of data.posts ?? []) {
+    if (!p.verified) out.push(`posts/${p.slug}: not verified`);
+    if (!p.signedOff) out.push(`posts/${p.slug}: not signed off by Dr. Rakesh`);
+  }
+  for (const b of (data.backers ?? []).filter((x) => x.kind === 'organisation' || x.consent)) {
+    if (!b.verified) out.push(`backers/${b.slug}: not verified`);
+    for (const note of b.confirm ?? []) out.push(`backers/${b.slug}: to confirm — ${note}`);
+  }
+  const doctorConsent = new Map(data.doctors.map((d) => [d.slug, d.consent]));
+  for (const t of (data.team ?? []).filter((x) => (x.doctor ? doctorConsent.get(x.doctor) : x.consent))) {
+    if (!t.verified) out.push(`team/${t.slug}: name or title not verified`);
+    for (const note of t.confirm ?? []) out.push(`team/${t.slug}: to confirm — ${note}`);
+  }
+  for (const l of opts.legal ?? []) if (!l.legalReviewed) out.push(`legal/${l.slug}: ${l.title} not reviewed by the lawyer (legalReviewed false)`);
 
-  const company: [Exclude<keyof CompanyFacts, 'callHours'>, string][] = [['cin', 'CIN'], ['gstin', 'GSTIN'], ['registeredOffice', 'registered office'], ['pharmacyLicence', 'pharmacy drug licence'], ['grievanceOfficer', 'grievance officer']];
+  const company: [Exclude<keyof CompanyFacts, 'callHours' | 'grievance' | 'patients'>, string][] = [['cin', 'CIN'], ['gstin', 'GSTIN'], ['registeredOffice', 'registered office'], ['pharmacyLicence', 'pharmacy drug licence']];
   for (const [k, label] of company) if (!site[k]) out.push(`site: ${label} is empty`);
+  if (!site.grievance.name) out.push('site: grievance officer name is empty');
+  if (!site.grievance.email && !site.grievance.phone) out.push('site: grievance officer email or phone is empty');
   if (site.callHours.text && !site.callHours.verified) out.push('site: call-line hours not verified');
+  if (site.patients.text && !site.patients.verified) out.push(`site: patient count "${site.patients.text}" not verified`);
   for (const c of opts.claims ?? []) if (!c.approved) out.push(`claims: not approved — "${c.text}"`);
   return out;
 }

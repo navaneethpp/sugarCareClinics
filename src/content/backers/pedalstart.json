@@ -1,0 +1,15 @@
+{
+  "slug": "pedalstart",
+  "name": "PedalStart",
+  "kind": "organisation",
+  "url": "https://www.pedalstart.com",
+  "logo": "/img/backers/pedalstart.png",
+  "logoAlt": "PedalStart",
+  "order": 1,
+  "source": "demo-v16 (30 Nov 2026) — Our Story, Backed by",
+  "checkedOn": "2026-12-04",
+  "verified": false,
+  "confirm": [
+    "PedalStart OK to use logo + link — Jithin"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "slug": "sample-post",
+  "title": "Sample post title",
+  "description": "Made-up post for tests.",
+  "kicker": "Sample",
+  "body": [
+    { "p": "Made-up text with a [made-up link](/clinics.html) and **bold words**." },
+    { "h2": "Sample heading" },
+    { "ul": ["One", "Two"] }
+  ],
+  "order": 1,
+  "source": "Test fixture — made-up data",
+  "checkedOn": "2026-12-04"
+}

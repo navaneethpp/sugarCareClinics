@@ -1,0 +1,13 @@
+{
+  "slug": "cautio-founder",
+  "name": "Founder of Cautio",
+  "kind": "person",
+  "consent": false,
+  "order": 5,
+  "source": "demo-v16 (30 Nov 2026) — Our Story, Backed by",
+  "checkedOn": "2026-12-04",
+  "verified": false,
+  "confirm": [
+    "name to add (demo: \"name to add\")"
+  ]
+}

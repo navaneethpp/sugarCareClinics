@@ -9,7 +9,12 @@ import { loadDir, validateData } from '../src/lib/schemas.ts';
 import { goLiveProblems, goLiveWarnings, nameWarnings, astroMode } from '../src/lib/go-live.ts';
 
 const fixture = () => structuredClone(validateData(loadDir(path.join(import.meta.dirname, 'fixtures/valid'))).data);
-const fullSite = { cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievanceOfficer: 'X', callHours: { text: '9 am to 5 pm', verified: true } };
+const fullSite = {
+  cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X',
+  grievance: { name: 'X', email: 'x@example.test', phone: '' },
+  callHours: { text: '9 am to 5 pm', verified: true },
+  patients: { text: '1,000+', verified: true },
+};
 
 /** everything verified and filled */
 function allGood() {
@@ -19,6 +24,7 @@ function allGood() {
   for (const p of d.packages) { p.price.verified = true; if (p.separatePrice) p.separatePrice.verified = true; }
   d.clinics.find((c) => c.type === 'online')!.tagline = 'Video consultation';
   for (const c of d.clinics) c.mapsVerified = true;
+  for (const p of d.posts) p.signedOff = true;
   return d;
 }
 
@@ -168,4 +174,61 @@ test('clinic-level consultation hours (no doctor listed) count as consultation h
   c.doctorHours = {};
   c.consultationHours = { mon: [{ open: '09:00', close: '20:00' }] };
   assert.deepEqual(goLiveProblems(d, fullSite), []);
+});
+
+// ---- Phase 3: legal pages, company facts the legal pages need, posts, backers, news, shown team ----
+const legal = [{ slug: 'privacy', title: 'Privacy policy', legalReviewed: true }, { slug: 'terms', title: 'Terms of use', legalReviewed: true }];
+
+test('Phase 3: all reviewed, signed off and verified → no problems', () => {
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { legal }), []);
+});
+
+test('a legal page not reviewed by the lawyer blocks go-live', () => {
+  const l = legal.map((x) => (x.slug === 'terms' ? { ...x, legalReviewed: false } : x));
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { legal: l }), ['legal/terms: Terms of use not reviewed by the lawyer (legalReviewed false)']);
+});
+
+test('company facts the legal pages need: CIN, GSTIN, registered office, grievance officer name and a contact', () => {
+  const p = goLiveProblems(allGood(), { ...fullSite, gstin: '', registeredOffice: '', grievance: { name: '', email: '', phone: '' } }).join('\n');
+  assert.match(p, /site: GSTIN is empty/);
+  assert.match(p, /site: registered office is empty/);
+  assert.match(p, /site: grievance officer name is empty/);
+  assert.match(p, /site: grievance officer email or phone is empty/);
+  // a phone alone is a contact
+  assert.deepEqual(goLiveProblems(allGood(), { ...fullSite, grievance: { name: 'X', email: '', phone: '9999999999' } }), []);
+});
+
+test('a built blog post not signed off (or not verified) blocks go-live', () => {
+  const d = allGood();
+  d.posts[0].signedOff = false;
+  assert.deepEqual(goLiveProblems(d, fullSite), ['posts/sample-post: not signed off by Dr. Rakesh']);
+  d.posts[0].verified = false;
+  assert.match(goLiveProblems(d, fullSite).join('\n'), /posts\/sample-post: not verified/);
+});
+
+test('backers: an organisation is always shown, so it must be verified (and its CONFIRM notes cleared); a person only with consent', () => {
+  const d = allGood();
+  const org = d.backers.find((b) => b.slug === 'sample-fund')!;
+  const angel = d.backers.find((b) => b.slug === 'sample-angel')!;
+  org.verified = false;
+  org.confirm = ['OK to use logo + link (made-up)'];
+  angel.verified = false; // consent false → hidden → no problem
+  assert.deepEqual(goLiveProblems(d, fullSite), ['backers/sample-fund: not verified', 'backers/sample-fund: to confirm — OK to use logo + link (made-up)']);
+  angel.consent = true;
+  assert.match(goLiveProblems(d, fullSite).join('\n'), /backers\/sample-angel: not verified/);
+});
+
+test('team: a shown person (consent ON — their own, or the doctor entry\'s) needs a verified name and title', () => {
+  const d = allGood();
+  for (const t of d.team) t.verified = false;
+  assert.deepEqual(goLiveProblems(d, fullSite), []); // nobody has consent
+  d.team.find((t) => t.slug === 'sample-founder')!.consent = true;
+  assert.deepEqual(goLiveProblems(d, fullSite), ['team/sample-founder: name or title not verified']);
+  d.doctors.find((x) => x.slug === 'sample-name')!.consent = true; // the doctor-linked member is now shown too
+  assert.match(goLiveProblems(d, fullSite).join('\n'), /team\/sample-doctor-member: name or title not verified/);
+});
+
+test('the patient count shown on Our Story must be verified', () => {
+  assert.deepEqual(goLiveProblems(allGood(), { ...fullSite, patients: { text: '1,000+', verified: false } }), ['site: patient count "1,000+" not verified']);
+  assert.deepEqual(goLiveProblems(allGood(), { ...fullSite, patients: { text: '', verified: false } }), []);
 });

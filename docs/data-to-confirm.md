@@ -24,7 +24,7 @@ Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list a
 
 ## Summary
 
-Rows: **199** (unverified 30, empty 152, to confirm 15, to decide 1, notes 1).
+Rows: **259** (unverified 68, empty 168, to confirm 19, to decide 1, notes 3).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -65,8 +65,27 @@ Rows: **199** (unverified 30, empty 152, to confirm 15, to decide 1, notes 1).
 | Price: Remission and Early Management Programme | 2 | 0 | 0 |
 | Price: Diabetes Control Programme | 3 | 0 | 0 |
 | Price: Complication Protection Programme | 2 | 0 | 0 |
+| News: Digital Health News | 2 | 0 | 0 |
+| News: Entrepreneur India | 2 | 0 | 0 |
+| News: Entrackr | 2 | 0 | 0 |
+| News: BioSpectrum India | 2 | 0 | 0 |
+| News: Indian Startup News | 2 | 0 | 0 |
+| News: StartupTalky | 2 | 0 | 0 |
+| News: BioVoice News | 2 | 0 | 0 |
+| News: Indian Startup Times | 2 | 0 | 0 |
+| News: Local Samosa | 2 | 0 | 0 |
+| News: TechStory | 2 | 0 | 0 |
+| News: Startup Researcher | 2 | 0 | 0 |
+| Team: Dr. Rakesh K R | 1 | 1 | 0 |
+| Team: Nirmal N R | 1 | 1 | 0 |
+| Backer: PedalStart | 1 | 0 | 1 |
+| Backer: Viren Shetty | 1 | 1 | 0 |
+| Backer: Founders of Supertails | 1 | 1 | 1 |
+| Backer: Founders of Agrizy | 1 | 1 | 1 |
+| Backer: Founder of Cautio | 1 | 1 | 1 |
 | Price: Metabolic Health Check | 3 | 0 | 0 |
-| Company facts | 0 | 5 | 0 |
+| Company facts | 1 | 15 | 0 |
+| Legal pages | 8 | 0 | 0 |
 
 ## Details
 
@@ -446,6 +465,137 @@ Rows: **199** (unverified 30, empty 152, to confirm 15, to decide 1, notes 1).
 | Price a month | ₹1,800 | unverified | Jithin |
 | Recommended length (months) | 12 | unverified | Jithin |
 
+### News: Digital Health News (digital-health-news-2026-10)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Outlet, date, type and link | Digital Health News · 2026-10 · Article by our team · https://www.digitalhealthnews.com/the-chronic-care-gap-why-india-needs-to-manage-disease-before-it-becomes-an-emergency | unverified | Jithin |
+| Summary (ours) | Article by our co-founder on why chronic disease must be managed in the community, long before it becomes an emergency. | unverified | Jithin |
+| Note | summary: the demo names the co-founder; name left out until he gives consent (Navaneeth, 4 Dec 2026) | note | Jithin |
+
+### News: Entrepreneur India (entrepreneur-india-2026-02-10)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Outlet, date, type and link | Entrepreneur India · 2026-02-10 · Funding news · https://india.entrepreneur.com/news-and-trends/elevate-now-satlabs-and-preventify-raise-fresh-funds/502580 | unverified | Jithin |
+| Summary (ours) | Funding round-up: Preventify raises a ₹2 crore pre-seed round to build its first cluster of clinics in Kerala. | unverified | Jithin |
+
+### News: Entrackr (entrackr-2026-02-09)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Outlet, date, type and link | Entrackr · 2026-02-09 · Funding news · https://entrackr.com/snippets/healthcare-startup-preventify-raises-rs-2-cr-in-pre-seed-round-led-by-pedalstart-11089416 | unverified | Jithin |
+| Summary (ours) | Preventify raises ₹2 crore led by PedalStart, with angel investors. | unverified | Jithin |
+| Note | summary: the demo names an angel investor; name left out (no consent; Navaneeth, 4 Dec 2026) | note | Jithin |
+
+### News: BioSpectrum India (biospectrum-india-2026-02-09)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Outlet, date, type and link | BioSpectrum India · 2026-02-09 · Funding news · https://biospectrumindia.com/news/20/27299/preventify-announces-rs-2-cr-pre-seed-funding-to-expand-branded-healthcare-clinics.html | unverified | Jithin |
+| Summary (ours) | Pre-seed funding to grow a cluster of clinics and strengthen chronic care programmes. | unverified | Jithin |
+
+### News: Indian Startup News (indian-startup-news-2026-02-09)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Outlet, date, type and link | Indian Startup News · 2026-02-09 · Funding news · https://indianstartupnews.com/funding/preventify-raises-rs-2-crore-to-deliver-standardized-preventive-and-chronic-care-in-tier-2-and-tier-3-cities-11089609 | unverified | Jithin |
+| Summary (ours) | Funding to bring standard preventive and chronic care to smaller towns, with quotes from the co-founders. | unverified | Jithin |
+
+### News: StartupTalky (startuptalky-2026-02-09)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Outlet, date, type and link | StartupTalky · 2026-02-09 · Funding news · https://startuptalky.com/preventify-raises-2-crore-pre-seed-funding-led-by-pedalstart-to-expand-branded-healthcare-clinics-in-tier-2-and-tier-3-india | unverified | Jithin |
+| Summary (ours) | PedalStart backs Preventify as lead investor and accelerator partner. | unverified | Jithin |
+
+### News: BioVoice News (biovoice-news-2026-02-10)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Outlet, date, type and link | BioVoice News · 2026-02-10 · Funding news · https://biovoicenews.com/?p=65180 | unverified | Jithin |
+| Summary (ours) | Funding to scale a cluster-based clinic model with in-clinic and digital follow-up. | unverified | Jithin |
+
+### News: Indian Startup Times (indian-startup-times-2026-02-09)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Outlet, date, type and link | Indian Startup Times · 2026-02-09 · Funding news · https://www.indianstartuptimes.com/investment/preventify-raises-%E2%82%B92-crore-pre-seed-round-led-by-pedalstart-to-expand-preventive-healthcare-clinics-in-tier-2-and-tier-3-india/ | unverified | Jithin |
+| Summary (ours) | Pre-seed round to expand preventive healthcare clinics in tier-2 and tier-3 India. | unverified | Jithin |
+
+### News: Local Samosa (local-samosa-2026-02-09)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Outlet, date, type and link | Local Samosa · 2026-02-09 · Funding news · https://www.localsamosa.com/news/preventify-raises-rs-2-crore-11089243 | unverified | Jithin |
+| Summary (ours) | Preventify’s pre-seed funding led by PedalStart. | unverified | Jithin |
+
+### News: TechStory (techstory-2026-02-09)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Outlet, date, type and link | TechStory · 2026-02-09 · Funding news · https://techstory.in/preventify-raises-rs-2-cr-to-expand-preventive-healthcare-network/ | unverified | Jithin |
+| Summary (ours) | Funding to expand a preventive healthcare network in Kerala. | unverified | Jithin |
+
+### News: Startup Researcher (startup-researcher-2026-02-10)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Outlet, date, type and link | Startup Researcher · 2026-02-10 · Funding news · https://www.startupresearcher.com/news/preventify-raises-usd220-000-in-pre-seed-round-to-expand-clinic-network | unverified | Jithin |
+| Summary (ours) | Pre-seed round to build new clinics and chronic care programmes. | unverified | Jithin |
+
+### Team: Dr. Rakesh K R (rakesh-kr)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Name and title | Dr. Rakesh K R — Co-Founder and Chief Medical Officer | unverified | Jithin |
+| Consent (from the doctor entry) | no | empty | Jithin |
+
+### Team: Nirmal N R (nirmal-n-r)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Name and title | Nirmal N R — Co-founder | unverified | Jithin |
+| Consent (name and title on Our Story) | no | empty | Jithin |
+
+### Backer: PedalStart (pedalstart)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Name, logo and link | PedalStart · /img/backers/pedalstart.png · https://www.pedalstart.com | unverified | Jithin |
+| To confirm | PedalStart OK to use logo + link — Jithin | confirm | Jithin |
+
+### Backer: Viren Shetty (viren-shetty)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Name and title | Viren Shetty — Executive Vice Chairman, Narayana Health | unverified | Jithin |
+| Consent (shown on Our Story and About) | no | empty | Jithin |
+
+### Backer: Founders of Supertails (supertails-founders)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Name and title | Founders of Supertails | unverified | Jithin |
+| Consent (shown on Our Story and About) | no | empty | Jithin |
+| To confirm | names to add (demo: "names to add") | confirm | Jithin |
+
+### Backer: Founders of Agrizy (agrizy-founders)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Name and title | Founders of Agrizy | unverified | Jithin |
+| Consent (shown on Our Story and About) | no | empty | Jithin |
+| To confirm | names to add (demo: "names to add") | confirm | Jithin |
+
+### Backer: Founder of Cautio (cautio-founder)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Name and title | Founder of Cautio | unverified | Jithin |
+| Consent (shown on Our Story and About) | no | empty | Jithin |
+| To confirm | name to add (demo: "name to add") | confirm | Jithin |
+
 ### Price: Metabolic Health Check (metabolic-health-check)
 
 | Field | Now | Status | Who can confirm |
@@ -458,8 +608,32 @@ Rows: **199** (unverified 30, empty 152, to confirm 15, to decide 1, notes 1).
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
-| CIN | — | empty | Jithin |
-| GSTIN | — | empty | Jithin |
-| Registered office | — | empty | Jithin |
-| Pharmacy drug licence | — | empty | Jithin |
-| Grievance officer | — | empty | Jithin |
+| CIN (footer, legal pages, contact) | — | empty | Nirmal (wording: lawyer) |
+| GSTIN (footer, legal pages, contact) | — | empty | Nirmal (wording: lawyer) |
+| Registered address (footer, contact, grievance) | — | empty | Nirmal (wording: lawyer) |
+| Pharmacy drug licence number (footer, shipping) | — | empty | Nirmal (wording: lawyer) |
+| Grievance officer name | — | empty | Nirmal (wording: lawyer) |
+| Grievance officer email | — | empty | Nirmal (wording: lawyer) |
+| Grievance officer phone | — | empty | Nirmal (wording: lawyer) |
+| Investor and partner email (Our Story; empty → link to Contact) | — | empty | Jithin |
+| Courts’ city for disputes (terms of use) | — | empty | Nirmal (wording: lawyer) |
+| Refunds: free cancellation up to … hours before an appointment | — | empty | Nirmal (wording: lawyer) |
+| Refunds: wrong or damaged medicines reported within … days | — | empty | Nirmal (wording: lawyer) |
+| Refunds: paid back within … working days | — | empty | Nirmal (wording: lawyer) |
+| Delivery areas (Kerala) | — | empty | Nirmal (wording: lawyer) |
+| Delivery time (working days) | — | empty | Nirmal (wording: lawyer) |
+| Delivery charges | — | empty | Nirmal (wording: lawyer) |
+| Patients (Our Story) | 60,000+ | unverified | Jithin |
+
+### Legal pages (src/data/legal.ts)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Terms of use (/terms.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
+| Privacy policy (/privacy.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
+| Cancellation and refunds (/refunds.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
+| Shipping and delivery (/shipping.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
+| Medical disclaimer (/disclaimer.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
+| How we use AI (/ai-use.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
+| Grievance officer (/grievance.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
+| Accessibility (/accessibility.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |

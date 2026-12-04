@@ -1,0 +1,9 @@
+{
+  "slug": "sample-angel",
+  "name": "Sample Angel",
+  "kind": "person",
+  "title": "Sample Role, Sample Company",
+  "order": 2,
+  "source": "Test fixture — made-up data",
+  "checkedOn": "2026-12-04"
+}
