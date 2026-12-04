@@ -7,9 +7,15 @@ npm run build && node scripts/screenshots.mjs phase-2
 PREVIEW_ALL_PEOPLE=1 npx astro build && PREVIEW_ALL_PEOPLE=1 node scripts/screenshots.mjs phase-2   # profile preview only
 ```
 
-(Playwright Chromium against `astro preview` on port 4322.) Clinic names, addresses, prices and doctor names come
-from demo v16 and are **UNVERIFIED** (see `docs/data-to-confirm.md`). No patient data. The WhatsApp chats on the
-home page use made-up names.
+(Playwright Chromium against `astro preview` on port 4322.) **Re-taken 4 Dec 2026** on the tip after Jithin's answers
+(the 3 Dec set was taken before the sheet data). Clinic addresses, map links and consultation hours come from Jithin's
+sheet and answers; prices and Kanjirathani / Online details are still demo data and **UNVERIFIED** (see
+`docs/data-to-confirm.md`). Doctor names show only on the profile **preview**. No patient data. The WhatsApp chats on
+the home page use made-up names. The "Consultation now / Next consultation" line depends on the time the shot was taken.
+
+Full-page and footer shots turn the sticky header off **for the capture only** (a capture taller than the screen is
+stitched, and a sticky header would show in the middle of it). The site itself is unchanged. The floating WhatsApp
+button steps aside while a link or button is under it, so it is missing from some shots (e.g. the profile preview).
 
 | Folder | What |
 |---|---|

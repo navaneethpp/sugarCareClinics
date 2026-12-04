@@ -1,9 +1,9 @@
-Screenshots: phase-2, 1440×900, light mode, Chromium (Playwright), full page.
+Screenshots: phase-2, 1440×900, light mode, Chromium (Playwright), full page (sticky header off for the capture only).
 
 1. Open / → HTTP 200 → 01-home.png: Home — demo sections in order
 2. Open /clinics.html → HTTP 200 → 02-clinics.png: Clinics list (Online first) — header Book a visit / nav Clinics
-3. Open /kondotty.html → HTTP 200 → 03-kondotty.png: A clinic with an address (Kondotty) — tap its name on Clinics
-4. Open /calicut.html → HTTP 200 → 04-calicut.png: A clinic with no address yet (Calicut): "call and our team will tell you how to reach"
+3. Open /kondotty.html → HTTP 200 → 03-kondotty.png: Kondotty clinic page — sheet address (Malayalam), consultation hours, call line — tap its name on Clinics
+4. Open /calicut.html → HTTP 200 → 04-calicut.png: Calicut clinic page — sheet address (Malayalam), two doctors' timings merged
 5. Open /online-consultation.html → HTTP 200 → 05-online-consultation.png: Online consultation page
 6. Open /doctors.html → HTTP 200 → 06-doctors.png: Our doctors — nobody has consent yet: coming-soon line
 7. Open /dietitians.html → HTTP 200 → 07-dietitians.png: Our dietitians — coming-soon line
