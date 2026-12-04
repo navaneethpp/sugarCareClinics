@@ -436,3 +436,98 @@ merge key cannot clash with a slug, Padinjarangadi "3 doctors" wording.
 4. Dr. Rakesh: OK to keep "Co-Founder and Chief Medical Officer" and the about text?
 5. Kanjirathani: own page or card only (still "decide")?
 6. Merge `phase-2-pages` into `main` — when you say.
+
+## Update 4 Dec 2026 — Jithin's answers (09:40) + screenshot review
+
+Commits: `d2e2778` feat: Jithin's 4 Dec answers — Kanjirathani and Chemmad hours, WhatsApp button never covers a link ·
+`cd27f8d` docs: phase-2 screenshots (re-taken) · (this) docs report. Branch pushed (`git push origin phase-2-pages`). Not merged.
+
+Skills: test-driven-development, verification-before-completion, systematic-debugging, requesting-code-review,
+git-workflow-and-versioning, dmpro-build-safety (5–6), sugarcare-ux-checks, playwright-cli — loaded earlier in this session.
+
+### Answers applied
+| # | Item | Done |
+|---|---|---|
+| 1 | Kanjirathani 9 am – 6 pm Mon–Sat, Sunday closed, verified | Hours replaced (Sunday shows "No consultation", never "Closed" — existing rule). CONFIRM removed. New `hoursVerified: true` + note "consultation hours: Jithin, 4 Dec 2026". **The entry's `verified` stays false**: its address "Peekay’s Clinic" and map search link are still demo data (question 1) |
+| 2 | Chemmad, Dr Sameena | Mon–Thu 10 am – 12:30 pm, 2:30 – 4:30 pm · Fri 2:30 – 4:30 pm · Sat 10 am – 1 pm, 2:30 – 4:30 pm. Verified; "Jithin to confirm" note removed; source "…sheet (3 Dec 2026); Dr Sameena's timings: Jithin, 4 Dec 2026" (address still from the sheet). Only "Saturday afternoon 2:30 – 4:30 pm" is CONFIRM (blocks go-live, listed in data-to-confirm) |
+| 3 | Old key shots | **Old shots, not a bug.** The 3 Dec shots were committed at 10:30, before the sheet data (11:31). On the current tip the built Kondotty / Chemmad / Calicut pages have the sheet address and map link and "Consultation hours"; home, clinics and the doctor preview say "8 am – 8 pm, all 7 days"; no page has "Bypass Road", "Timings: call", "Opening hours" or "6:30". All `docs/shots/phase-2/` shots re-taken |
+| 4 | Floating WhatsApp covers buttons at 390 | Bottom room was already in the footer (120 px), but mid-page a fixed button covers whatever scrolls under it. Now the button **steps aside** while any link / button / field is under its spot (+6 px): invisible and click-through at once, fades back when clear; it stays in the keyboard order and shows when focused; Safari < 17.4 fallback. Without JavaScript it does not step aside (mid-page only; never at the page end) |
+| 5 | Sticky header in the middle of the footer shot | Only the screenshot method: a capture taller than the screen is stitched and the sticky header lands at the second screen's top. Full-page and footer shots now turn it off **for the capture only**; footer shot taken scrolled to the end |
+| 6 | Break-once on a copy | Done in a scratch `git worktree` with the change applied; the real tree was fingerprinted before/after (same hash every time); worktree removed. No leftovers |
+
+### Tests
+`npm test`: **exit 0 in 4 min 5 s** — unit 138/138, Playwright 229 passed / 80 skipped, links 0 broken (864 internal),
+noindex 19/19, gallery 36, people preview + button sweep 64 passed / 2 skipped.
+
+New: `tests/float.spec.ts` — every page at 390 and 1440 (and every doctor / dietitian profile in the preview build) is
+scrolled top to bottom in quarter-screen steps; at each stop, if the button shows, no visible link / button / summary /
+field is under it; it must show at the end of every page; page-count guard; keyboard check (stepped aside → still
+focusable, shows on focus, steps aside again when focus leaves). Data locked in `tests/expected/jithin-answers-2026-12-04.json`
+(Kanjirathani hours, Chemmad timings, Sat CONFIRM); clinic page rows for Chemmad Monday / Saturday; Kanjirathani card
+Monday / Saturday "9 am – 6 pm"; live build lists the Chemmad CONFIRM and no Kanjirathani CONFIRM; data-to-confirm drops
+clinic-level hours once `hoursVerified`.
+
+Spec before the fix (390): failed on every page, e.g. home 30+ links under the button while scrolling, Areekode 8,
+404 "Grievance officer".
+
+| Break once (scratch worktree) | Expected | Actual |
+|---|---|---|
+| Kanjirathani Monday back to 8 pm | sheet test fails | ✅ 1 failed |
+| Chemmad Sat-afternoon CONFIRM removed | sheet + live-build tests fail | ✅ 2 failed |
+| `hoursVerified` ignored in data-to-confirm | to-confirm test fails | ✅ 1 failed |
+| Button never steps aside | float spec fails | ✅ 19/19 pages failed |
+| Button always hidden | float spec fails ("shows at the end") | ✅ 19/19 pages failed |
+| Focused button stays invisible | keyboard test fails | ✅ failed |
+| Stepped-aside button still catches taps | keyboard test fails | ✅ failed |
+| No re-check when focus leaves | keyboard test fails | ✅ failed (after the test was made to cover it — first try passed, test strengthened) |
+
+My first "never steps aside" break only removed the first check (scroll still re-checked), so the spec passed; redone
+as a real break above.
+
+### Live build now (temp folder only)
+Exit 1, no pages written. **67 problems** (same count: Kanjirathani days CONFIRM gone, Chemmad Sat-afternoon CONFIRM new):
+47 claims · 11 price items · 5 company facts · Kanjirathani 2 (not verified, map link) · Chemmad 1 (Sat afternoon) ·
+Online consultation 1. Name WARNING: 10 people (unchanged).
+
+### data-to-confirm.md
+189 rows (unverified 24, empty 150, to confirm 13, to decide 1, notes 1).
+
+### Independent review (read-only sub-agent)
+No critical findings. Data checked by hand against Jithin's message; hide logic checked for closed dialog / details,
+skip link, sticky header, ResizeObserver loops.
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | `checkVisibility` missing on Safari < 17.4 → the check throws on every scroll | **Fixed** — fallback to computed visibility |
+| 2 | `visibility: hidden` took the button out of the Tab order | **Fixed** — `opacity: 0; pointer-events: none`, shows on focus, re-check on focus out; tests + breaks |
+| 3 | Test shares the code's idea of "link or button"; empty build would pass with few tests | Page-count guard added. No other clickable kinds found in `src` (no `role="link"`, `onclick`, `tabindex` buttons) |
+| 4 | UX: on button-dense pages the button is often stepped aside | Meets the rule; question 3 below |
+| 5 | Comments: no-JS claim, safe-area insets (no effect without `viewport-fit=cover`) | **Fixed** — comment honest, insets removed |
+| 6 | Speed: visibility check before the box test | **Fixed** — box test first |
+| 7 | `checkedOn` still 3 Dec for Chemmad / Kanjirathani | **Fixed** — 4 Dec, tested |
+| 8 | CLAUDE.md command table has no `npm run test:people` row | Not changed (CLAUDE.md is Jithin's file) — question 5 |
+| 9 | `hoursVerified` without `consultationHours` is meaningless | Not changed (minor) |
+
+### Screenshots
+`docs/shots/phase-2/` re-taken (commit `cd27f8d`): 13 pages × 2 sizes + 12 key screens. Checked by eye: Kondotty and
+Calicut show the Malayalam sheet address and "Consultation hours"; doctor preview shows Padinjarangadi Mon–Fri 4 – 6 pm and
+"Call line: 8 am – 8 pm, all 7 days"; footer shot has no header in the middle.
+
+### Assumptions
+- Kanjirathani "verified = true" read as the **hours** only (address / map link are demo and were not mentioned).
+- Chemmad Saturday has both slots (as the prompt reads it); afternoon marked CONFIRM.
+- Sunday "closed" shown as "No consultation" (consultation hours are not opening hours).
+- "Never covers a button or link" = at any scroll position where it rests, the button is not over a link / button /
+  field. Plain text may sit under it (e.g. a timing line on the Kondotty first screen).
+
+### NOT done
+- No merge (Jithin's call). Fresh-clone check not re-run (not asked). CLAUDE.md not edited.
+
+### Questions for Jithin
+1. Kanjirathani: did "verified" mean the whole card? Its address is only "Peekay’s Clinic" and the map link is a Google
+   search — please send the address and map link (or confirm these), otherwise go-live stays blocked.
+2. Chemmad: is Dr Sameena's Saturday afternoon 2:30 – 4:30 pm right (your note had "2.30–4.30 Mon–Sat" and "10.00–01.00 on Saturday")?
+3. Floating button: OK that it steps aside while a button is under it (on the clinics list it is often away)? The other
+   choice is a smaller button or a bottom bar.
+4. Full names for the 10 people (still a warning) and Dt. Shabna / Dt. Mariyam duplicates.
+5. May I add `npm run test:people` (people preview + button sweep on profiles) to the CLAUDE.md commands table?

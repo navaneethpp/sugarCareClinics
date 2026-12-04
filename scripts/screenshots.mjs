@@ -133,7 +133,7 @@ try {
     await noStickyHeader(keyPage);
     await settle(keyPage);
     await keyPage.locator('footer.site-footer').screenshot({ path: path.join(keyDir, `footer-${size.tag}.png`) });
-    keySteps.push(`footer-${size.tag}.png — same page scrolled to the end, footer only (sticky header off for the capture only; the floating WhatsApp button rests in the footer's empty bottom room)`);
+    keySteps.push(`footer-${size.tag}.png — same page scrolled to the end, footer only (sticky header off for the capture only; in this stitched capture the floating WhatsApp button shows beside the copyright text — on a phone at the end of the page it rests in the footer's empty bottom room, tests/float.spec.ts)`);
     await keyPage.goto(`${BASE}/`);
     await keyPage.waitForLoadState('networkidle');
     if (size.isMobile) {
