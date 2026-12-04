@@ -1,0 +1,63 @@
+---
+// /contact.html — demo P.contact. Call (with the call line's hours), WhatsApp, email and address only when filled,
+// clinics, grievance officer. No form. Not a legal text, so no DRAFT notice.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import ContactStrip from '../components/ContactStrip.astro';
+import Icon from '../components/Icon.astro';
+import { site, callLine } from '../data/site';
+import { formatPhone, telHref, waHref } from '../lib/format';
+import { breadcrumbList, organization } from '../lib/jsonld';
+
+const call = formatPhone(site.call.digits, site.call.groups);
+const wa = formatPhone(site.whatsapp.digits);
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Contact us', path: '/contact.html' }];
+---
+<BaseLayout
+  title="Contact us"
+  description="Call or WhatsApp SugarCARE Clinics to book a visit or ask a question. Clinic addresses and hours are on each clinic page."
+  jsonLd={[organization(site), breadcrumbList(crumbs, site)]}
+>
+  <section class="blk">
+    <div class="wrap narrow contact">
+      <Breadcrumbs items={crumbs} />
+      <hr class="sc-rule-short" />
+      <h1 class="page-h1">Contact us</h1>
+      <p class="big"><strong>{site.legalName}</strong> (SugarCARE Clinics)</p>
+      {site.registeredOffice && <p>Registered office: {site.registeredOffice}</p>}
+
+      <h2>Call or WhatsApp</h2>
+      {callLine && <p>{callLine}</p>}
+      <ul class="link-row" role="list">
+        <li><a href={telHref(site.call.digits)}><Icon name="phone" size={16} />Call {call}</a></li>
+        <li><a href={waHref(site.whatsapp.digits)} rel="noopener"><Icon name="whatsapp" size={16} />WhatsApp {wa}</a></li>
+      </ul>
+
+      {site.email && (
+        <>
+          <h2>Email</h2>
+          <ul class="link-row" role="list"><li><a href={`mailto:${site.email}`}><Icon name="mail" size={16} />{site.email}</a></li></ul>
+        </>
+      )}
+
+      <h2>Clinics</h2>
+      <p>Clinic addresses and hours are on each clinic’s page.</p>
+      <ul class="link-row" role="list"><li><a href="/clinics.html">Find your clinic</a></li></ul>
+
+      <h2>Complaints</h2>
+      <p>For complaints about our service or your data, contact our Grievance officer.</p>
+      <ul class="link-row" role="list"><li><a href="/grievance.html">Grievance officer</a></li></ul>
+
+      <h2>Follow us</h2>
+      <ul class="link-row" role="list">
+        {site.social.map((s) => <li><ExternalLink href={s.url}>{s.name}</ExternalLink></li>)}
+      </ul>
+    </div>
+  </section>
+  <ContactStrip />
+</BaseLayout>
+
+<style>
+  .contact h2 { margin-top: 32px; }
+</style>

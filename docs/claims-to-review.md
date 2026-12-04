@@ -65,15 +65,31 @@ or `src/content/` (one place each). When a row is signed off, set `approved: tru
 | 55 | Our care team includes doctors, dietitians, coordinators, lab staff and a licensed pharmacy. | /about.html | team and pharmacy licence (fact to confirm) | Nirmal | no |
 | 56 | Our backers are investors and advisers. They do not endorse any treatment. | /our-story.html | backers’ role (PedalStart OK to be named) | Nirmal | no |
 | 57 | Numbers in the February 2026 funding news, such as three clinics and over 40,000 patients served, were correct then. | /in-the-news.html, /our-story.html | past figures quoted in the dated news note | Nirmal | no |
-| 58 | Diabetes, BP and kidneys: why we check them together | /blog/diabetes-bp-kidneys.html, /blog.html | whole post — sign off (set signedOff: true in src/content/posts/diabetes-bp-kidneys.json) | Dr. Rakesh | no |
+| 58 | Diabetes, BP and kidneys: why we check them together | every clinic page (3) | whole post — sign off (set signedOff: true in src/content/posts/diabetes-bp-kidneys.json) | Dr. Rakesh | no |
 | 59 | Each one strains the heart, blood vessels and kidneys, and each one makes the others harder to control. | /blog/diabetes-bp-kidneys.html | cause-and-effect statement | Dr. Rakesh | no |
 | 60 | Kidney changes from diabetes or BP often cause no symptoms at first. A urine test (urine albumin) and a blood test (creatinine, eGFR) can find them early. | /blog/diabetes-bp-kidneys.html | detection claim | Dr. Rakesh | no |
 | 61 | Keeping BP and cholesterol in range protects the heart, alongside keeping sugar in range. | /blog/diabetes-bp-kidneys.html | benefit claim (protects the heart) | Dr. Rakesh | no |
 | 62 | Some medicines help with more than one of these, so your doctor looks at the whole picture before choosing. | /blog/diabetes-bp-kidneys.html | medicine statement (no names) | Dr. Rakesh | no |
 | 63 | Your SugarCARE doctor reviews sugar (HbA1c), BP, cholesterol, weight, and kidney and liver tests together, and repeats them on a schedule that fits you. | /blog/diabetes-bp-kidneys.html | process promise | Dr. Rakesh | no |
-| 64 | Looking after a parent’s diabetes from the Gulf | /blog/gulf-parents.html, /blog.html | whole post — sign off (set signedOff: true in src/content/posts/gulf-parents.json) | Dr. Rakesh | no |
+| 64 | Looking after a parent’s diabetes from the Gulf | every clinic page (3) | whole post — sign off (set signedOff: true in src/content/posts/gulf-parents.json) | Dr. Rakesh | no |
 | 65 | with your parent’s OK, you can join an online consultation. | /blog/gulf-parents.html | service promise (family joins online consultation) | Nirmal | no |
 | 66 | our pharmacy delivers in Kerala, so refills don’t depend on someone driving to town. | /blog/gulf-parents.html | delivery promise (areas to confirm) | Nirmal | no |
+| 67 | Medical advice is given only by our doctors after a consultation. | /terms.html | terms: who gives medical advice | Dr. Rakesh | no |
+| 68 | We use AI only to help our team work faster. It never decides your treatment. | /ai-use.html | AI use statement | Dr. Rakesh | no |
+| 69 | AI helps our doctors and care team. A doctor decides your treatment and signs every prescription. | /ai-use.html | AI rule: a doctor decides and signs | Dr. Rakesh | no |
+| 70 | WhatsApp: AI may sort and translate messages so the right person replies sooner. | /ai-use.html | where AI is used (is this live?) | Nirmal | no |
+| 71 | Do not start, stop or change any medicine without speaking to your doctor. | /disclaimer.html | medicine safety line | Dr. Rakesh | no |
+| 72 | Very low or very high sugar with symptoms, chest pain, breathlessness, confusion — call 108 or go to the nearest hospital now. | /disclaimer.html | emergency signs and number | Dr. Rakesh | no |
+| 73 | This website has no forms, and it uses no cookies or tracking. | /privacy.html | privacy: what this website does (true for this build) | Nirmal | no |
+| 74 | We do not sell your data. Health details are never used for ads. | /privacy.html | privacy promise | Nirmal | no |
+| 75 | We use access controls, encryption and logs, and keep logs for at least one year. | /privacy.html | security promise | Nirmal | no |
+| 76 | reply “DELETE” on WhatsApp | /privacy.html | consent withdrawal process (does the WhatsApp desk act on it?) | Nirmal | no |
+| 77 | We acknowledge complaints within 24 hours and aim to resolve them within 15 days. | /grievance.html | grievance timelines | Nirmal | no |
+| 78 | The current month is not refunded once a visit or service has been used. | /refunds.html | refund term | Nirmal | no |
+| 79 | Refundable if the sample has not been collected. | /refunds.html | lab test refund term | Nirmal | no |
+| 80 | Medicines are delivered by our licensed pharmacy only against a valid prescription. | /shipping.html | pharmacy licence and delivery (areas, time, charges empty) | Nirmal | no |
+| 81 | Payment: online or on delivery. | /shipping.html | delivery payment options | Nirmal | no |
+| 82 | Every page is checked with automated accessibility tests before it is published. | /accessibility.html | accessibility process (true for this build) | Nirmal | no |
 
 Doctor and dietitian profiles (built only with `PREVIEW_ALL_PEOPLE=1`, not published) also carry the demo’s
 "Conditions cared for" and "Helps with" paragraphs — see `people` in `src/data/copy.ts`.

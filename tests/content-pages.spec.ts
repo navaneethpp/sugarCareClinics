@@ -186,3 +186,101 @@ for (const p of posts) {
     expect(crumbs.itemListElement.map((i: { name: string }) => i.name)).toEqual(['Home', 'Blog', p.title]);
   });
 }
+
+// ---------- 3.4: legal pages, contact, sitemap ----------
+const LEGAL = [
+  { slug: 'terms', title: 'Terms of use' }, { slug: 'privacy', title: 'Privacy policy' },
+  { slug: 'refunds', title: 'Cancellation and refunds' }, { slug: 'shipping', title: 'Shipping and delivery' },
+  { slug: 'disclaimer', title: 'Medical disclaimer' }, { slug: 'ai-use', title: 'How we use AI' },
+  { slug: 'grievance', title: 'Grievance officer' }, { slug: 'accessibility', title: 'Accessibility' },
+];
+/** text about features whose switch is OFF (report check, GLP-1, tracking pixel, Malayalam) */
+const OFF_SWITCH = /GLP|report[- ]check|check (your|a) report|upload|pixel|Malayalam|[ഀ-ൿ]/i;
+const PLACEHOLDER = /\$\{|to add|\bblank\b|\bTBD\b|_{3,}|\[[^\]]*\]|lorem|xxx/i;
+
+const endsWithContactStrip = async (page: import('@playwright/test').Page) => {
+  const end = page.locator('main > section').last();
+  await expect(end).toHaveClass(/contact-strip/);
+  await expect(end.locator('a[href="tel:+917994884799"]')).toBeVisible();
+  await expect(end.locator('a[href^="https://wa.me/919292025379"]')).toBeVisible();
+};
+
+for (const l of LEGAL) {
+  test(`legal /${l.slug}.html: one h1, h2 sections, amber DRAFT notice, Last updated, no placeholders, no OFF-switch text, contact strip`, async ({ page }) => {
+    await page.goto(`/${l.slug}.html`);
+    const main = page.locator('main');
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveText(l.title);
+    await expect(page).toHaveTitle(`${l.title} | SugarCARE Clinics`);
+    expect(await main.locator('h2').count()).toBeGreaterThan(1);
+    const draft = main.locator('.notice.legal-draft');
+    await expect(draft).toHaveAttribute('role', 'note');
+    await expect(draft.locator('.notice-label')).toHaveText('Draft');
+    await expect(draft).toContainText('for lawyer review');
+    await expect(main).toContainText('Last updated 4 December 2026');
+    const text = await main.innerText();
+    expect(text).not.toMatch(PLACEHOLDER);
+    expect(text).not.toMatch(OFF_SWITCH);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+    await expect(main.locator('form')).toHaveCount(0);
+    await endsWithContactStrip(page);
+  });
+}
+
+test('legal: lines with an empty company fact are hidden (courts, refund days, delivery terms, grievance officer, registered office)', async ({ page }) => {
+  expect([site.courtsCity, site.refunds.appointmentNoticeHours, site.refunds.medicineReturnDays, site.refunds.refundWorkingDays,
+    site.delivery.areas, site.delivery.time, site.delivery.charges, site.grievance.name, site.grievance.email, site.grievance.phone, site.registeredOffice]).toEqual(Array(11).fill(''));
+  const pageText = async (u: string) => { await page.goto(u); return page.locator('main').innerText(); };
+  expect(await pageText('/terms.html')).not.toMatch(/Courts at|jurisdiction/);
+  const refunds = await pageText('/refunds.html');
+  expect(refunds).not.toMatch(/hours before|within\s+days|working days/);
+  expect(refunds).toContain('Lab tests');
+  const ship = await pageText('/shipping.html');
+  expect(ship).not.toMatch(/Areas:|Time:|Charges:|usually/);
+  const griev = await pageText('/grievance.html');
+  expect(griev).not.toMatch(/Name:|Email:|Phone:|Address:/);
+  expect(griev).toContain('How to raise a complaint');
+  expect(await pageText('/contact.html')).not.toMatch(/Registered office|Support hours/);
+});
+
+test('legal wording rules: AI page (a doctor decides), disclaimer (no patient stories), accessibility (never "fully accessible"), shipping (no medicine names)', async ({ page }) => {
+  await page.goto('/ai-use.html');
+  const ai = await page.locator('main').innerText();
+  expect(ai).toContain('A doctor decides your treatment and signs every prescription.');
+  expect(ai).not.toMatch(/\bAI (diagnos|prescrib|decid)/i);
+  await page.goto('/disclaimer.html');
+  expect(await page.locator('main').innerText()).not.toMatch(/patient stories|results may vary/i);
+  await page.goto('/accessibility.html');
+  const a11y = await page.locator('main').innerText();
+  expect(a11y).not.toMatch(/fully accessible|100%/i);
+  expect(a11y).toContain('What we check');
+  expect(a11y).toMatch(/WhatsApp 92920 25379|92920 25379/);
+});
+
+test('contact: call with hours, WhatsApp, email (filled), clinics, grievance; no form, no DRAFT notice; contact strip', async ({ page }) => {
+  await page.goto('/contact.html');
+  const main = page.locator('main');
+  await expect(page.locator('h1')).toHaveText('Contact us');
+  await expect(main.locator('a[href="tel:+917994884799"]').first()).toBeVisible();
+  await expect(main).toContainText(site.callHours.text);
+  await expect(main.locator('a[href^="https://wa.me/919292025379"]').first()).toBeVisible();
+  await expect(main.locator(`a[href="mailto:${site.email}"]`)).toHaveCount(1);
+  await expect(main.locator('a[href="/clinics.html"]').first()).toBeVisible();
+  await expect(main.locator('a[href="/grievance.html"]')).toHaveCount(1);
+  await expect(main).toContainText('HomoRx Healthtech Private Limited');
+  await expect(main.locator('form, input, textarea')).toHaveCount(0);
+  await expect(main.locator('.legal-draft')).toHaveCount(0);
+  expect(await main.innerText()).not.toMatch(PLACEHOLDER);
+  await endsWithContactStrip(page);
+});
+
+test('sitemap.html lists exactly the pages in sitemap.xml', async ({ page }) => {
+  const xml = readFileSync(path.join(DIST, 'sitemap-0.xml'), 'utf8');
+  const fromXml = [...xml.matchAll(/<loc>https:\/\/sugarcareclinics\.com([^<]*)<\/loc>/g)].map((m) => m[1]).sort();
+  await page.goto('/sitemap.html');
+  await expect(page.locator('h1')).toHaveText('Sitemap');
+  const fromHtml = (await page.locator('main .sitemap-list a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))).sort();
+  expect(fromHtml).toEqual(fromXml);
+  expect(fromXml).toContain('/sitemap.html');
+  await endsWithContactStrip(page);
+});

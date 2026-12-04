@@ -89,6 +89,24 @@ export const CLAIMS = [
   { text: 'Looking after a parent’s diabetes from the Gulf', why: 'whole post — sign off (set signedOff: true in src/content/posts/gulf-parents.json)', approved: false },
   { text: 'with your parent’s OK, you can join an online consultation.', why: 'service promise (family joins online consultation)', who: 'Nirmal', approved: false },
   { text: 'our pharmacy delivers in Kerala, so refills don’t depend on someone driving to town.', why: 'delivery promise (areas to confirm)', who: 'Nirmal', approved: false },
+  // Phase 3 — legal and information pages (DRAFT; wording also goes to the lawyer). Health and AI: Dr. Rakesh;
+  // business and data promises: Nirmal.
+  { text: 'Medical advice is given only by our doctors after a consultation.', why: 'terms: who gives medical advice', approved: false },
+  { text: 'We use AI only to help our team work faster. It never decides your treatment.', why: 'AI use statement', approved: false },
+  { text: 'AI helps our doctors and care team. A doctor decides your treatment and signs every prescription.', why: 'AI rule: a doctor decides and signs', approved: false },
+  { text: 'WhatsApp: AI may sort and translate messages so the right person replies sooner.', why: 'where AI is used (is this live?)', who: 'Nirmal', approved: false },
+  { text: 'Do not start, stop or change any medicine without speaking to your doctor.', why: 'medicine safety line', approved: false },
+  { text: 'Very low or very high sugar with symptoms, chest pain, breathlessness, confusion — call 108 or go to the nearest hospital now.', why: 'emergency signs and number', approved: false },
+  { text: 'This website has no forms, and it uses no cookies or tracking.', why: 'privacy: what this website does (true for this build)', who: 'Nirmal', approved: false },
+  { text: 'We do not sell your data. Health details are never used for ads.', why: 'privacy promise', who: 'Nirmal', approved: false },
+  { text: 'We use access controls, encryption and logs, and keep logs for at least one year.', why: 'security promise', who: 'Nirmal', approved: false },
+  { text: 'reply “DELETE” on WhatsApp', why: 'consent withdrawal process (does the WhatsApp desk act on it?)', who: 'Nirmal', approved: false },
+  { text: 'We acknowledge complaints within 24 hours and aim to resolve them within 15 days.', why: 'grievance timelines', who: 'Nirmal', approved: false },
+  { text: 'The current month is not refunded once a visit or service has been used.', why: 'refund term', who: 'Nirmal', approved: false },
+  { text: 'Refundable if the sample has not been collected.', why: 'lab test refund term', who: 'Nirmal', approved: false },
+  { text: 'Medicines are delivered by our licensed pharmacy only against a valid prescription.', why: 'pharmacy licence and delivery (areas, time, charges empty)', who: 'Nirmal', approved: false },
+  { text: 'Payment: online or on delivery.', why: 'delivery payment options', who: 'Nirmal', approved: false },
+  { text: 'Every page is checked with automated accessibility tests before it is published.', why: 'accessibility process (true for this build)', who: 'Nirmal', approved: false },
 ];
 
 const strip = (html) =>
