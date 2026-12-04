@@ -156,8 +156,13 @@ const description = online
   .cp-acts { margin-top: 22px; }
   /* cards size to their content (no tall empty card beside the hours) */
   .cp-facts { display: grid; gap: 12px; align-items: start; margin: 32px 0 0; padding: 0; list-style: none; }
-  /* address · consultation hours · doctors · call line: 2 × 2 on wide screens (no card alone on a row) */
-  @media (min-width: 900px) { .cp-facts { grid-template-columns: repeat(2, 1fr); } }
+  /* wide screens: consultation hours (the tall card) on the right; address, doctors and the call line stacked on the
+     left — every card sized to its content, no empty hole beside the hours (follow-up, 4 Dec 2026) */
+  @media (min-width: 900px) {
+    .cp-facts { grid-template-columns: repeat(2, 1fr); }
+    .cp-facts > li { grid-column: 1; }
+    .cp-facts > li.cp-hours { grid-column: 2; grid-row: 1 / span 3; }
+  }
   .cp-facts li { display: flex; gap: 14px; align-items: flex-start; padding: 20px; border: 1px solid var(--sc-border); border-radius: var(--r-xl); background: var(--surface-2); }
   .cp-facts li > :global(.ico) { color: var(--brand-fg); margin-top: 2px; }
   .cp-k { margin: 0 0 4px; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-faint); }
