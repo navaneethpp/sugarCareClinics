@@ -103,6 +103,30 @@ test('stepped aside, the button stays in the keyboard order and shows when it ge
   await expect(fab).toHaveCSS('opacity', '0'); // steps aside again as soon as focus leaves
 });
 
+test('text whose parent has no box (display: contents) still moves the button; text only for screen readers does not', async ({ page }) => {
+  test.skip(PREVIEW, 'once is enough');
+  await page.goto('/404.html');
+  const fab = page.locator('a.wa-float');
+  const place = (html: string) => page.evaluate((h) => new Promise<boolean>((r) => {
+    document.getElementById('zz-probe')?.remove();
+    const f = document.querySelector('a.wa-float')!.getBoundingClientRect();
+    const d = document.createElement('div');
+    d.id = 'zz-probe';
+    // only the probe and the button are seen: the page itself is hidden (visibility), so nothing else is "under"
+    document.body.style.visibility = 'hidden';
+    (document.querySelector('a.wa-float') as HTMLElement).style.visibility = 'visible';
+    d.style.cssText = `position:fixed;left:${f.left}px;top:${f.top + 10}px;width:${f.width}px;z-index:1;visibility:visible`;
+    d.innerHTML = h;
+    document.body.append(d);
+    dispatchEvent(new Event('scroll'));
+    requestAnimationFrame(() => requestAnimationFrame(() => r(document.querySelector('a.wa-float')!.classList.contains('wa-away'))));
+  }), html);
+  expect(await place(''), 'nothing under the button to start with').toBe(false);
+  expect(await place('<span style="display:contents">Made-up sample text under the button</span>'), 'display: contents text').toBe(true);
+  expect(await place('<span class="sr-only">Made-up screen-reader text</span>'), '.sr-only text').toBe(false);
+  await expect(fab).not.toHaveClass(/wa-away/);
+});
+
 // 1440 desktop and a phone held sideways (844 × 390: no bottom bar there, Jithin 4 Dec — the float stays)
 for (const url of PAGES) {
   test(`${url}: the floating WhatsApp button never covers text, a button or a link (1440 and 844 × 390)`, async ({ page }) => {
