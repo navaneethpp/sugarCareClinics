@@ -18,6 +18,7 @@ Decisions from Navaneeth (4 Dec): posts 1 + 4; team Rakesh + Nirmal; names dropp
 | Fix: privacy wording (UX pass) | done | 37fffde |
 | Screenshot script (Phase 3 lists) | done | d86b398 |
 | Guard | done (rows in 2b6ab3a, tests in 8bd15c0) | |
-| Verify + report | in progress (full suite run 1: only walk 4 failed — its live-link list predates Phase 3; fixed in 8bd15c0) | |
+| Review fixes, design pass | done | 4fca633, 6bbd683, 8d931b5, 6b49794 |
+| Verify + report | done — break-once ×8, fresh clone green at 6b49794, shots 33c055b on shots/phase-3 | report commit |
 
 Base suite (a1dc1d3, scratch worktree): unit all pass; Playwright 281 + 38 + 90 passed, 0 failed (log in scratchpad base.log).
