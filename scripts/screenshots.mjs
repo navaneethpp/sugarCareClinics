@@ -7,8 +7,10 @@
 // With INCLUDE_GALLERY=1 it serves dist-gallery/ and also shoots the component gallery.
 // Full-page 390 shots use scale 1 (the home page is ~17,000 px tall); key shots use scale 2.
 // Starts and stops its own preview on port 4322 (STOPs if the port is busy).
-// Full-page and footer shots turn the sticky header off FOR THE CAPTURE ONLY: a capture taller than the screen is
-// stitched from several screens, and a sticky header would show in the middle of it. The site is not changed.
+// Full-page, section and footer shots turn the sticky header AND the fixed buttons (phone action bar, floating
+// WhatsApp) off FOR THE CAPTURE ONLY: a capture taller than the screen is stitched from several screens, and anything
+// fixed to the screen would show in the middle of it (Jithin's follow-up, 4 Dec 2026). The site is not changed.
+// Screen-sized shots ("first screen", "page end") keep them, as a visitor sees them.
 
 import { spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -35,8 +37,8 @@ const SIZES = [
 const PAGES = [
   { file: '01-home.png', url: '/', status: 200, what: 'Home — demo sections in order' },
   { file: '02-clinics.png', url: '/clinics.html', status: 200, what: 'Clinics list (Online first) — header Book a visit / nav Clinics' },
-  { file: '03-kondotty.png', url: '/kondotty.html', status: 200, what: 'Kondotty clinic page — sheet address (Malayalam), consultation hours, call line — tap its name on Clinics' },
-  { file: '04-calicut.png', url: '/calicut.html', status: 200, what: 'Calicut clinic page — sheet address (Malayalam), two doctors\' timings merged' },
+  { file: '03-kondotty.png', url: '/kondotty.html', status: 200, what: 'Kondotty clinic page — address (demo English), consultation hours, call line — tap its name on Clinics' },
+  { file: '04-calicut.png', url: '/calicut.html', status: 200, what: 'Calicut clinic page — no English address yet (no Address box), two doctors\' timings merged' },
   { file: '05-online-consultation.png', url: '/online-consultation.html', status: 200, what: 'Online consultation page' },
   { file: '06-doctors.png', url: '/doctors.html', status: 200, what: 'Our doctors — nobody has consent yet: coming-soon line' },
   { file: '07-dietitians.png', url: '/dietitians.html', status: 200, what: 'Our dietitians — coming-soon line' },
@@ -57,6 +59,11 @@ const KEY = [
   ['clinic-kondotty-1440.png', '/kondotty.html', '1440', 'one clinic page, first screen'],
   ['metabolic-check-390.png', '/metabolic-check.html', '390', 'Metabolic Health Check, first screen'],
 ];
+/** section shots (scale 2, whole section, stitched → header and fixed buttons off): [file, url, selector, size tag, what] */
+const KEY_SECTIONS = [
+  ['home-clinics-390.png', '/', '#home-clinics', '390', 'home "Find your nearest clinic" section (demo #home-clinics), every clinic card'],
+  ['home-clinics-1440.png', '/', '#home-clinics', '1440', 'home "Find your nearest clinic" section (demo #home-clinics), every clinic card'],
+];
 
 /** phone shots at 360 × 780 (scale 2), first screen: [file, url, what] */
 const KEY_360 = [
@@ -64,6 +71,12 @@ const KEY_360 = [
   ['clinics-360.png', '/clinics.html', 'clinics list'],
   ['clinic-kondotty-360.png', '/kondotty.html', 'one clinic page'],
   ['metabolic-check-360.png', '/metabolic-check.html', 'Metabolic Health Check'],
+];
+/** one card at 320 and 360 (Jithin, 4 Dec: labels only below 400 px): [slug, what] */
+const CARDS = [
+  ['kondotty', 'clinic card, 3 buttons (Call · WhatsApp · Directions)'],
+  ['online-consultation', 'Online card, 3 buttons (Call · WhatsApp · Video)'],
+  ['kanjirathani', 'card without a place map link: 2 buttons share the row'],
 ];
 
 /** capture only: footer shots leave out the phone action bar / floating button, which are fixed to the screen */
@@ -106,6 +119,7 @@ try {
     if (res?.status() !== 200) throw new Error(`profile preview answered ${res?.status()}`);
     await page.waitForLoadState('networkidle');
     await noStickyHeader(page);
+    await noFixedButtons(page);
     await settle(page);
     await page.screenshot({ path: path.join(keyDir, 'doctor-profile-preview-390.png'), fullPage: true });
     console.log('key/doctor-profile-preview-390.png');
@@ -118,12 +132,13 @@ try {
     await mkdir(outDir, { recursive: true });
     const ctx = await browser.newContext({ ...size, colorScheme: 'light' });
     const page = await ctx.newPage();
-    const steps = [`Screenshots: ${build}, ${size.viewport.width}×${size.viewport.height}, light mode, Chromium (Playwright), full page (sticky header off for the capture only).`, ''];
+    const steps = [`Screenshots: ${build}, ${size.viewport.width}×${size.viewport.height}, light mode, Chromium (Playwright), full page. For the capture only: sticky header, ${size.isMobile ? 'phone action bar' : 'floating WhatsApp button'} off (a full-page capture is stitched from several screens; anything fixed to the screen would repeat in it).`, ''];
     for (const [n, s] of PAGES.entries()) {
       const res = await page.goto(BASE + s.url);
       if (res?.status() !== s.status) throw new Error(`${s.url} answered ${res?.status()}, expected ${s.status}`);
       await page.waitForLoadState('networkidle');
       await noStickyHeader(page);
+      await noFixedButtons(page);
       await settle(page);
       await page.screenshot({ path: path.join(outDir, s.file), fullPage: true });
       steps.push(`${n + 1}. Open ${s.url} → HTTP ${res?.status()} → ${s.file}: ${s.what}`);
@@ -168,6 +183,15 @@ try {
       await keyPage.screenshot({ path: path.join(keyDir, file) });
       keySteps.push(`${file} — open ${url} at ${size.viewport.width} px: ${what}`);
     }
+    for (const [file, url, sel, tag, what] of KEY_SECTIONS.filter((k) => k[3] === size.tag)) {
+      await keyPage.goto(BASE + url);
+      await keyPage.waitForLoadState('networkidle');
+      await noStickyHeader(keyPage);
+      await noFixedButtons(keyPage);
+      await settle(keyPage);
+      await keyPage.locator(sel).screenshot({ path: path.join(keyDir, file) });
+      keySteps.push(`${file} — open ${url} at ${size.viewport.width} px: ${what} (section only; sticky header and ${size.isMobile ? 'action bar' : 'floating button'} off for the capture only)`);
+    }
     await keyCtx.close();
     if (GALLERY && !size.isMobile) {
       await page.goto(`${BASE}/components.html`);
@@ -178,13 +202,23 @@ try {
     await ctx.close();
   }
   if (!PEOPLE_PREVIEW) {
+    // a phone held sideways (844 × 390): no action bar there, the floating button stays — page end as shown
+    const land = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, colorScheme: 'light' });
+    const landPage = await land.newPage();
+    await landPage.goto(`${BASE}/`);
+    await landPage.waitForLoadState('networkidle');
+    await landPage.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await settle(landPage);
+    await landPage.screenshot({ path: path.join(keyDir, 'page-end-landscape.png') });
+    keySteps.push('page-end-landscape.png — open / at 844 × 390 (phone held sideways), scroll to the very end, screen as shown: the floating WhatsApp button covers no text and no button (tests/float.spec.ts)');
+    await land.close();
     await writeFile(path.join(keyDir, 'steps.txt'), keySteps.join('\n') + '\n');
     // phone shots at 360 (first screen, scale 2): the action bar and the phone layout as a small phone shows them
     const dir360 = path.join(ROOT, 'docs/shots', build, 'key-360');
     await mkdir(dir360, { recursive: true });
     const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, colorScheme: 'light' });
     const page = await ctx.newPage();
-    const steps = [`Phone shots: ${build}, 360 × 780 (mobile, touch), light mode, Chromium (Playwright), scale 2, first screen.`, ''];
+    const steps = [`Phone shots: ${build}, 360 × 780 (mobile, touch), light mode, Chromium (Playwright), scale 2, first screen as shown (action bar on) unless the line says otherwise; card shots also at 320 px.`, ''];
     for (const [file, url, what] of KEY_360) {
       const res = await page.goto(BASE + url);
       if (res?.status() !== 200) throw new Error(`${url} answered ${res?.status()}`);
@@ -193,6 +227,26 @@ try {
       await page.screenshot({ path: path.join(dir360, file) });
       steps.push(`${file} — open ${url} at 360 px: ${what}, first screen`);
       console.log(`key-360/${file}  ${url}  HTTP ${res?.status()}`);
+    }
+    await page.goto(`${BASE}/`);
+    await page.waitForLoadState('networkidle');
+    await noStickyHeader(page);
+    await noFixedButtons(page);
+    await settle(page);
+    await page.locator('#home-clinics').screenshot({ path: path.join(dir360, 'home-clinics-360.png') });
+    steps.push('home-clinics-360.png — open / at 360 px: "Find your nearest clinic" section, every card (section only; sticky header and action bar off for the capture only)');
+    // one card at 320 and 360: labels only below 400 px; at 320 the card side padding is 14 px and the gap 6 px
+    for (const w of [320, 360]) {
+      await page.setViewportSize({ width: w, height: 780 });
+      await page.goto(`${BASE}/clinics.html`);
+      await page.waitForLoadState('networkidle');
+      await noStickyHeader(page);
+      await noFixedButtons(page);
+      await settle(page);
+      for (const [slug, what] of CARDS) {
+        await page.locator(`#clinic-${slug}`).screenshot({ path: path.join(dir360, `card-${slug}-${w}.png`) });
+        steps.push(`card-${slug}-${w}.png — open /clinics.html at ${w} px: ${what}, card only`);
+      }
     }
     await writeFile(path.join(dir360, 'steps.txt'), steps.join('\n') + '\n');
     await ctx.close();
