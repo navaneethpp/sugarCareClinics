@@ -1,13 +1,14 @@
 Key screens: phase-2, light mode, Chromium (Playwright), scale 2.
 
 header-390.png — open / at 390 px, header bar only
-footer-390.png — same page scrolled to the end, footer only (sticky header off for the capture only; in this stitched capture the floating WhatsApp button shows beside the copyright text — on a phone at the end of the page it rests in the footer's empty bottom room, tests/float.spec.ts)
+page-end-390.png — same page scrolled to the very end, screen as shown: the Call / WhatsApp bar sits below the last line (tests/action-bar.spec.ts)
+footer-390.png — same page scrolled to the end, footer only (sticky header, action bar off for the capture only: this capture is stitched from several screens)
 menu-open-390.png — open / at 390 px, TAP the menu button (top right)
 home-top-390.png — open / at 390 px: home, first screen
 clinics-390.png — open /clinics.html at 390 px: clinics list, first screen
 clinic-kondotty-390.png — open /kondotty.html at 390 px: one clinic page, first screen
 metabolic-check-390.png — open /metabolic-check.html at 390 px: Metabolic Health Check, first screen
 header-1440.png — open / at 1440 px, header bar only
-footer-1440.png — same page scrolled to the end, footer only (sticky header off for the capture only; in this stitched capture the floating WhatsApp button shows beside the copyright text — on a phone at the end of the page it rests in the footer's empty bottom room, tests/float.spec.ts)
+footer-1440.png — same page scrolled to the end, footer only (sticky header, floating WhatsApp button off for the capture only: this capture is stitched from several screens)
 home-top-1440.png — open / at 1440 px: home, first screen
 clinic-kondotty-1440.png — open /kondotty.html at 1440 px: one clinic page, first screen

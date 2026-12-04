@@ -1,0 +1,6 @@
+Phone shots: phase-2, 360 × 780 (mobile, touch), light mode, Chromium (Playwright), scale 2, first screen.
+
+home-top-360.png — open / at 360 px: home, first screen
+clinics-360.png — open /clinics.html at 360 px: clinics list, first screen
+clinic-kondotty-360.png — open /kondotty.html at 360 px: one clinic page, first screen
+metabolic-check-360.png — open /metabolic-check.html at 360 px: Metabolic Health Check, first screen
