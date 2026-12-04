@@ -145,7 +145,7 @@ Rows: **199** (unverified 30, empty 152, to confirm 15, to decide 1, notes 1).
 |---|---|---|---|
 | Name | Kanjirathani | unverified | Jithin |
 | Address | Peekay’s Clinic | unverified | Google profile / DM Pro |
-| Map link (Get directions) | https://www.google.com/maps/search/?api=1&query=SugarCARE%20Clinics%20Kanjirathani | unverified — tap it | Jithin |
+| Map link (Get directions) | https://www.google.com/maps/search/?api=1&query=SugarCARE%20Clinics%20Kanjirathani | unverified — a search, not a place: no button shown; send the place link | Jithin |
 | Clinic opening hours | unknown (the sheet gives doctor timings only) | empty | Jithin |
 | Doctors seen here | — | empty | DM Pro |
 | Dietitians here | — | empty | DM Pro |

@@ -41,7 +41,7 @@ test('assertNoEmptyOrRatings rejects rating/review fields anywhere', () => {
 test('medicalClinic: only filled fields; clinic OPENING hours become openingHoursSpecification', () => {
   const c = medicalClinic({
     name: 'Sample Clinic', town: 'Sample Town', slug: 'sample-town', type: 'clinic',
-    address: '1 Sample Road', mapsUrl: 'https://maps.example.test/x', phone: '',
+    address: '1 Sample Road', mapsUrl: 'https://maps.app.goo.gl/MadeUpSample', phone: '',
     openingHours: { mon: [{ open: '09:00', close: '13:00' }], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] },
   }, SITE);
   assert.equal(c['@type'], 'MedicalClinic');

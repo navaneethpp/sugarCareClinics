@@ -56,7 +56,7 @@ test('clinic card (demo .cc): Call · WhatsApp · Directions; no map link → tw
   await expect(maps.locator('.cc-acts > a').nth(1)).toHaveAttribute(
     'href', 'https://wa.me/919292025379?text=Hi%2C%20I%20want%20to%20book%20a%20visit%20at%20SugarCARE%20Sample%20Town.');
   const dir = maps.locator('.cc-acts > a').nth(2);
-  await expect(dir).toHaveAttribute('href', 'https://maps.example.test/sample-clinic');
+  await expect(dir).toHaveAttribute('href', 'https://maps.app.goo.gl/MadeUpSampleClinic');
   await expect(dir).toHaveAttribute('rel', /noopener/);
   await expect(maps.locator('.cc-timings')).toHaveText('Timings and doctor days: call 799 4884 799');
   await expect(maps.locator('.cc-today, .cc-week')).toHaveCount(0);

@@ -50,7 +50,7 @@ test.describe('clinics: name, address and phone come from one entry', () => {
       const wa = await page.locator('.cp-wa').getAttribute('href');
       expect(decodeURIComponent(wa!), c.slug).toBe(
         c.type === 'online' ? 'https://wa.me/919292025379?text=Hi, I want to book an online consultation.' : `https://wa.me/919292025379?text=Hi, I want to book a visit at SugarCARE ${c.town}.`);
-      if (c.mapsUrl && !/google\.[a-z.]+\/(maps\/)?search/.test(c.mapsUrl)) await expect(page.locator('.cp-maps'), c.slug).toHaveAttribute('href', c.mapsUrl);
+      if (c.mapsUrl && /^https:\/\/(maps\.app\.goo\.gl\/[A-Za-z0-9_-]+|(www\.)?google\.[a-z.]+\/maps\/place\/[^?#\s]+)$/.test(c.mapsUrl)) await expect(page.locator('.cp-maps'), c.slug).toHaveAttribute('href', c.mapsUrl);
       else await expect(page.locator('.cp-maps'), c.slug).toHaveCount(0);
     }
   });

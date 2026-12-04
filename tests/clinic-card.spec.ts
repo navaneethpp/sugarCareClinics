@@ -13,7 +13,9 @@ const ROOT = process.cwd();
 const clinics = readdirSync(path.join(ROOT, 'src/content/clinics')).filter((f) => f.endsWith('.json'))
   .map((f) => JSON.parse(readFileSync(path.join(ROOT, 'src/content/clinics', f), 'utf8')))
   .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
-const isPlace = (u?: string) => !!u && !/google\.[a-z.]+\/(maps\/)?search/.test(u);
+// a map link that opens the place: Google Maps short link or a /maps/place/ link (allow-list; anything else is a search)
+const PLACE = /^https:\/\/(maps\.app\.goo\.gl\/[A-Za-z0-9_-]+|(www\.)?google\.[a-z.]+\/maps\/place\/[^?#\s]+)$/;
+const isPlace = (u?: string) => !!u && PLACE.test(u);
 const WA = 'https://wa.me/919292025379?text=';
 const TEL = 'tel:+917994884799';
 
@@ -86,11 +88,22 @@ test.describe('one card, every clinic, demo content', () => {
     await expect(page.locator('#clinic-kanjirathani .cc-acts > a')).toHaveText(['Call', 'WhatsApp']);
   });
 
-  test('no Google search map links in any built page', () => {
+  test('no Google search map links in any built page; every map link in dist is a place link (allow-list)', () => {
     const DIST = path.join(ROOT, 'dist');
     const files = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) =>
       e.isDirectory() ? files(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []);
-    for (const f of files(DIST)) expect(readFileSync(f, 'utf8'), path.relative(DIST, f)).not.toMatch(/google\.[a-z.]+\/(maps\/)?search/);
+    let seen = 0;
+    for (const f of files(DIST)) {
+      const html = readFileSync(f, 'utf8');
+      const at = path.relative(DIST, f);
+      expect(html, at).not.toMatch(/google\.[a-z.]+\/(maps\/)?search/);
+      // every link to Google Maps anywhere (Directions buttons, .cp-maps, BookEnd, JSON-LD hasMap) must open a place
+      for (const m of html.matchAll(/https:\/\/(?:[a-z0-9-]+\.)*(?:goo\.gl|google\.[a-z.]+)\/[^"'\s<>\\]*/g)) {
+        seen++;
+        expect(PLACE.test(m[0].replace(/&amp;/g, '&')), `${at}: ${m[0]}`).toBe(true);
+      }
+    }
+    expect(seen, 'map links found in dist').toBeGreaterThan(0);
   });
 });
 

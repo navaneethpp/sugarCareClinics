@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadDir, validateData } from '../src/lib/schemas.ts';
-import { formatPrice } from '../src/lib/format.ts';
+import { formatPrice, placeMapUrl } from '../src/lib/format.ts';
 import { clinicConsultation, summariseWeek } from '../src/lib/hours.ts';
 import { nameWarnings } from '../src/lib/go-live.ts';
 
@@ -34,6 +34,7 @@ export function toConfirmRows(data) {
     if (c.type === 'clinic') {
       add(s, c.verified, c.addressSource ? `Address (from ${c.addressSource})` : 'Address', c.address, WHO.google, { verified: c.verified && c.addressVerified !== false });
       if (!c.mapsUrl) add(s, c.verified, 'Map link (Get directions)', '', WHO.google);
+      else if (!placeMapUrl(c.mapsUrl)) rows.push({ section: s, field: 'Map link (Get directions)', value: c.mapsUrl, status: 'unverified — a search, not a place: no button shown; send the place link', who: WHO.jithin });
       else if (!(c.verified && c.mapsVerified)) rows.push({ section: s, field: 'Map link (Get directions)', value: c.mapsUrl, status: 'unverified — tap it', who: WHO.jithin });
       if (!hasHours(c.openingHours)) rows.push({ section: s, field: 'Clinic opening hours', value: UNKNOWN_OPENING, status: 'empty', who: WHO.jithin });
       else add(s, c.verified, 'Clinic opening hours', 'in data', WHO.google);

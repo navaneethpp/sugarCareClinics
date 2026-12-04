@@ -17,7 +17,7 @@ test('lists every unverified and every empty field, with who can confirm it', ()
   assert.match(md, /### Clinic: Online consultation \(online\)/);
   assert.match(md, /\| Clinic opening hours \| unknown \(the sheet gives doctor timings only\) \| empty \| Jithin \|/);
   assert.match(md, /\| Consultation hours \(doctor timings\) \| Mon 9 am – 1 pm, 3 – 6:30 pm; Tue 9 am – 1 pm \| unverified \| DM Pro \|/);
-  assert.match(md, /\| Map link \(Get directions\) \| https:\/\/maps\.example\.test\/sample-clinic \| unverified — tap it \| Jithin \|/);
+  assert.match(md, /\| Map link \(Get directions\) \| https:\/\/maps\.app\.goo\.gl\/MadeUpSampleClinic \| unverified — tap it \| Jithin \|/);
   assert.match(md, /### Doctor: Dr\. Sample Name \(sample-name\)/);
   assert.match(md, /\| Registration no\. \| — \| empty \| DM Pro \|/);
   assert.match(md, /\| Clinics \| Online consultation, Sample Clinic \| unverified \| DM Pro \|/);

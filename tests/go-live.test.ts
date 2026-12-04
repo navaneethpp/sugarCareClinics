@@ -121,6 +121,14 @@ test('map links must be tapped and confirmed; every CONFIRM note blocks go-live'
   ]);
 });
 
+test('a map link that is not a place link (a Google search) blocks go-live even when marked verified', () => {
+  const d = allGood();
+  const c = d.clinics.find((x) => x.slug === 'sample-town')!;
+  c.mapsUrl = 'https://www.google.com/maps/search/?api=1&query=Sample%20Town';
+  c.mapsVerified = true;
+  assert.deepEqual(goLiveProblems(d, fullSite), ['clinics/sample-town: map link is a search, not a place (no Directions button)']);
+});
+
 test('a CONFIRM note on a person counts only when that person is shown (consent)', () => {
   const d = allGood();
   d.doctors[0].confirm = ['full name (made-up note)'];

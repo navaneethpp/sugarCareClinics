@@ -2,6 +2,7 @@
 // FAILS the build if anything shown on the site is unverified or a required public field is empty.
 // People without consent are never shown, so they never block go-live. Normal (hidden) builds don't call it.
 import type { Clinic, Doctor, Dietitian, Programme, Package, News } from './schemas.ts';
+import { placeMapUrl } from './format.ts';
 
 export interface GoLiveData {
   clinics: Clinic[];
@@ -62,6 +63,7 @@ export function goLiveProblems(
       if (!c.address) out.push(`${at}: address is empty`);
       else if (c.addressVerified === false) out.push(`${at}: address not verified (${c.addressSource || 'no source'})`);
       if (!c.mapsUrl) out.push(`${at}: map link is empty`);
+      else if (!placeMapUrl(c.mapsUrl)) out.push(`${at}: map link is a search, not a place (no Directions button)`);
       else if (!c.mapsVerified) out.push(`${at}: map link not verified (tap it)`);
       // clinic OPENING hours are not shown (not known), so they do not block go-live; consultation hours are shown
       if (!hasTimings(c)) out.push(`${at}: consultation hours are empty`);

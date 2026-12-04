@@ -2,13 +2,11 @@
 
 const TEN_DIGITS = /^[1-9]\d{9}$/;
 
-/** text in Malayalam script → mark it lang="ml" (Noto Sans Malayalam). Addresses are shown as written, never translated. */
-export const isMalayalam = (t?: string): boolean => !!t && /[\u0D00-\u0D7F]/.test(t);
-
-/** a map link that opens the PLACE, for a Directions button; '' for a search link (the demo's Google search,
- *  still stored for Kanjirathani until Phase 6), an empty or a non-https link — then no button is shown */
-export const placeMapUrl = (url?: string): string =>
-  !url || !/^https:\/\//.test(url) || /\/\/(www\.)?google\.[a-z.]+\/(maps\/)?search\b/.test(url) ? '' : url;
+/** Map links that open the PLACE (allow-list): a Google Maps short link (maps.app.goo.gl/…) or a /maps/place/ link.
+ *  Anything else — the demo's Google search (still stored for Kanjirathani until Phase 6), ?q=, /dir/, http, empty —
+ *  is not a place: no Directions button and no JSON-LD hasMap. */
+export const PLACE_MAP_URL = /^https:\/\/(maps\.app\.goo\.gl\/[A-Za-z0-9_-]+|(www\.)?google\.[a-z]{2,3}(\.[a-z]{2})?\/maps\/place\/[^?#\s]+)$/;
+export const placeMapUrl = (url?: string): string => (url && PLACE_MAP_URL.test(url) ? url : '');
 
 function assertPhone(digits: string): void {
   if (typeof digits !== 'string' || !TEN_DIGITS.test(digits)) {

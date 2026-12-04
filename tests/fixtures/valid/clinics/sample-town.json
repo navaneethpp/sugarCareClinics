@@ -4,7 +4,7 @@
   "town": "Sample Town",
   "type": "clinic",
   "address": "1 Sample Road, Sample Town",
-  "mapsUrl": "https://maps.example.test/sample-clinic",
+  "mapsUrl": "https://maps.app.goo.gl/MadeUpSampleClinic",
   "doctorHours": {
     "sample-name": {
       "mon": [

@@ -63,6 +63,14 @@ test('placeMapUrl: place links pass; Google search links, empty and non-https be
   assert.equal(placeMapUrl('https://www.google.com/maps/search/?api=1&query=SugarCARE%20Clinics%20Sample'), '');
   assert.equal(placeMapUrl('https://google.com/maps/search/Sample'), '');
   assert.equal(placeMapUrl('https://www.google.co.in/search?q=SugarCARE+Sample'), '');
+  // allow-list (review, 4 Dec): only a short place link or a /maps/place/ link — every other Google form is a search
+  assert.equal(placeMapUrl('https://www.google.com/maps/place/Sample+Clinic/@11.1,75.9,17z'), 'https://www.google.com/maps/place/Sample+Clinic/@11.1,75.9,17z');
+  assert.equal(placeMapUrl('https://maps.google.com/maps/search/Sample'), '');
+  assert.equal(placeMapUrl('https://www.google.com/maps?q=Sample'), '');
+  assert.equal(placeMapUrl('https://maps.google.com/?q=Sample'), '');
+  assert.equal(placeMapUrl('https://www.google.com/maps/dir/?api=1&destination=Sample'), '');
+  assert.equal(placeMapUrl('https://maps.app.goo.gl.example.com/abc'), '');
+  assert.equal(placeMapUrl('http://maps.app.goo.gl/uWGz5YpoVFoQKjW98'), '');
   assert.equal(placeMapUrl(''), '');
   assert.equal(placeMapUrl(undefined), '');
 });
