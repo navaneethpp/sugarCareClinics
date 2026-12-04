@@ -349,3 +349,90 @@ No critical findings. Checked clean: data = sheet table (by script), consent (no
 4. Dr. Rakesh: still seeing patients at Padinjarangadi (demo) or online only (sheet)?
 5. Kanjirathani: consultation timings for its card (otherwise it blocks go-live as "consultation hours are empty").
 6. OK to push `phase-2-pages`?
+
+## Update 3–4 Dec 2026 — Jithin's answers (3 Dec, 11:57)
+
+Commits: `4d19533` feat: Jithin's answers — map links, Dr. Rakesh, Kanjirathani hours, name warning · (this) docs report.
+Branch pushed (`git push -u origin phase-2-pages`, asked for by Jithin). Not merged.
+
+Skills: test-driven-development, verification-before-completion, systematic-debugging, requesting-code-review,
+git-workflow-and-versioning, dmpro-build-safety (5–6) — loaded earlier in this session.
+
+### Answers applied
+| # | Answer | Done |
+|---|---|---|
+| 1 | 6 map links right; Calicut and Tirur replaced | All 8 `mapsVerified: true`; Calicut → `maps.app.goo.gl/BoWS9WbakndmQtuo9`, Tirur → `maps.app.goo.gl/twD4pz2k57YHWBBC9` |
+| 2 | Chemmad: keep 12 noon, verified, "Jithin to confirm the exact time" | Both CONFIRM notes removed (the "Thu 10-12 / Fri 2-5" note is not used). New non-blocking `notes` field: "Dr Sameena, Mon–Thu: morning ends at 12 noon — Jithin to confirm the exact time" (a "Note" row in data-to-confirm) |
+| 3 | Dr. Rakesh K R: Padinjarangadi Mon–Fri 4 – 6 pm + online | Added to Padinjarangadi (its page now says "3 doctors see patients here…", no names); still on Online. Source "Jithin, 3 Dec 2026", verified. Consent off (no name, card or page) |
+| 4 | Kanjirathani 9 am – 8 pm, days not given | New clinic-level `consultationHours`, Mon–Sat 9 am – 8 pm (Sunday "No consultation"), merged with doctor timings for the card. CONFIRM "consultation days … Mon–Sat used" → blocks go-live, listed in data-to-confirm |
+| 5 | Keep the names; WARNING before go-live | New `nameCheck` on 10 people (moved out of their CONFIRM notes). A live build prints `go-live WARNING — 10 people's full names are not confirmed` + the list, and does not fail on it. Same list at the top of `docs/data-to-confirm.md` |
+
+### Live build now (`PUBLIC_SITE_LIVE=true`, temp folder only)
+Exit 1, no pages written. **67 problems** (was 77): 47 claims · 8 programme price items · 3 check price items ·
+5 company facts · Kanjirathani 3 (not verified, map link not tapped, days CONFIRM) · Online consultation not verified.
+No sheet clinic is on the list any more. The name WARNING prints first (10 people).
+
+### data-to-confirm.md
+190 rows (unverified 25, empty 150, to confirm 12, to decide 1, notes 2) — was 214. "Names not confirmed (go-live
+warning)" section at the top. Kanjirathani's hours row reads "Consultation hours (given for the clinic)", who: Jithin.
+
+### Tests
+`npm test`: **exit 0 in 3 min 16 s** — unit 138/138, Playwright 188 passed / 79 skipped, links 0 broken (864 internal),
+noindex 19/19, gallery 36, people preview 16.
+
+New/changed checks: Jithin's answers locked in `tests/expected/jithin-answers-2026-12-03.json`; map links + `mapsVerified`
+per clinic; Chemmad note; Dr. Rakesh hours/source/verified/consent and his role/about CONFIRM; Kanjirathani hours, CONFIRM,
+card (Monday "9 am – 8 pm", Sunday "No consultation"); name warnings (as data and as printed lines; never a problem, even for
+a consented person); live build prints the warning and the Kanjirathani CONFIRM; data-to-confirm names section, Note rows,
+clinic-level hours label; `clinicConsultation` merge; no "0 doctors" line (`tests/copy.test.ts`, new).
+
+| Break once | Expected | Actual |
+|---|---|---|
+| Name warning list emptied | go-live + to-confirm + live-build tests fail | ✅ 4 failed |
+| Names turned into go-live FAILURES | "never a failure" test fails | ✅ 1 failed |
+| Clinic-level hours ignored in the merge | hours + to-confirm tests fail | ✅ 2 failed |
+| Clinic Note rows dropped | to-confirm test fails | ✅ 1 failed |
+| Zero-doctor guard removed | copy test fails | ✅ 1 failed |
+| Dr. Rakesh role/about CONFIRM removed | sheet test fails | ✅ failed |
+| Kanjirathani days CONFIRM removed | sheet + live-build tests fail | ✅ failed |
+
+Note: during the break-once run one break line of mine (renaming `goLiveProblems`) was not restored (the pipe stopped
+the script before its restore step). Found by the next clean run (`go-live.test.ts` failing on a clean tree), restored,
+breaks re-run one at a time with a `cmp` check; clean tree 138/138 before the full suite.
+
+A warnings-only live build passing is proven at unit level (`goLiveProblems` returns `[]` with names unconfirmed), not by a
+full live build: the real data still has 67 problems.
+
+### Independent review (read-only sub-agent)
+No critical findings. Checked clean: all 5 answers in the data, warning never fails the build, CONFIRM still blocks,
+consent gate (no names in card, page, profile or JSON-LD), JSON-LD opening hours only from `openingHours`, "(clinic)"
+merge key cannot clash with a slug, Padinjarangadi "3 doctors" wording.
+
+| # | Finding | Done |
+|---|---|---|
+| 1 | Dr. Rakesh's demo role and about text became "verified" with nothing tracking them | **Fixed** — CONFIRM "role … and the about text are from the demo; Jithin confirmed degrees, timings and online only"; about-text clinic test now covers him |
+| 2 | A clinic with hours but no doctor (Kanjirathani, if it gets a page) would say "0 doctors see patients here" | **Fixed** — no line for zero; the page says "Doctor days: call …"; unit test |
+| 3 | data-to-confirm re-parsed the printed warning lines (a newline in a note would break every build) | **Fixed** — `nameWarnings()` returns data; both the warning and the list use it |
+| 4 | Test helper treated `consultationHours: {}` as timings | **Fixed** — per-day check, same as the app |
+| 5 | Stale test title / comments; Kanjirathani hours row labelled "doctor timings", who DM Pro | **Fixed** |
+| 6 | Shabna / Mariyam "same person as …?" is an identity question, now a warning | Kept as asked (names = warnings); both still unverified, so they stay listed; question 3 below |
+| 7 | Kanjirathani card shows the assumed Mon–Sat before go-live | Accepted — blocked at go-live by its CONFIRM; assumption below |
+
+### Assumptions
+- Kanjirathani: Mon–Sat (like the other clinics), shown on its card in non-live builds until confirmed.
+- Kanjirathani hours are clinic-level consultation hours (no doctor is listed there), not opening hours: not in JSON-LD.
+- Dr. Rakesh's role "Co-Founder and Chief Medical Officer" and about text kept from the demo, marked CONFIRM.
+- Chemmad's note is information only; it does not block go-live.
+
+### NOT done
+- No merge (Jithin's call). Phase 3 not started.
+- Screenshots not retaken (no layout change; the Kanjirathani card now shows hours — covered by the page test).
+- Fresh-clone check not re-run for this commit (not asked this time).
+
+### Questions for Jithin
+1. Kanjirathani: which days is the 9 am – 8 pm consultation — Mon–Sat?
+2. Chemmad: Dr Sameena's exact Mon–Thu morning end.
+3. Full names for the 10 people in the warning; are Dt. Shabna / Dt. Mariyam the same as Dt. Fathima Sabna / Dt. Maryam Husna?
+4. Dr. Rakesh: OK to keep "Co-Founder and Chief Medical Officer" and the about text?
+5. Kanjirathani: own page or card only (still "decide")?
+6. Merge `phase-2-pages` into `main` — when you say.

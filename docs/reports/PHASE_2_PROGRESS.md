@@ -20,5 +20,6 @@ Branch `phase-2-pages` from main `ccc99d0`. Plan: `docs/reports/PHASE_2_PLAN.md`
 | Report | done | docs/reports/PHASE_2_REPORT.md (docs: phase 2 report) |
 
 | Jithin's answers + sheet data (3 Dec) | done | a90e77d (+ report commit) |
+| Jithin's answers 11:57 (maps, Dr. Rakesh, Kanjirathani, name warning) | done, pushed | 4d19533 (+ report commit) |
 
 **Phase 2 finished. Waiting for Jithin: push / merge are his call. Do not start Phase 3.**
