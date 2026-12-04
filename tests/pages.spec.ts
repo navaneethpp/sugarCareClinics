@@ -12,6 +12,8 @@ const readJsonDir = (dir: string) =>
 const clinics = readJsonDir('clinics');
 const doctors = readJsonDir('doctors');
 const dietitians = readJsonDir('dietitians');
+const team = readJsonDir('team');
+const backers = readJsonDir('backers');
 const html = (file: string) => readFileSync(path.join(DIST, file), 'utf8');
 function builtFiles(dir = DIST): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -185,6 +187,29 @@ test.describe('consent gate (normal build)', () => {
         // "Dr. Rakesh", "Dr. Ajay" (the demo chat's style) or a bare first name
         const first = bare.split(/\s+/)[0];
         if (first.length >= 3) expect(new RegExp(`\\b${first}\\b`).test(h), `${f} names ${first} (${p.name})`).toBe(false);
+      }
+    }
+  });
+
+  test('no name or title of a team member or a backer without consent on any built file (pages, JSON-LD, sitemap)', () => {
+    // a doctor entry is covered above; here: team members of their own, and people backers
+    const people = [...team.filter((t) => !t.doctor && !t.consent), ...backers.filter((b) => b.kind === 'person' && !b.consent)];
+    expect(people.length).toBeGreaterThan(0);
+    // a role several people share is not a title that names anyone (decision 3, 4 Dec: "Article by our co-founder")
+    const SHARED_ROLES = new Set(['Co-founder']);
+    for (const f of builtFiles().filter((x) => /\.(html|xml|txt|json)$/.test(x))) {
+      const h = decode(html(f));
+      for (const p of people) {
+        expect(h.includes(p.name), `${f} names ${p.name}`).toBe(false);
+        if (!/ of /.test(p.name)) {
+          const first = p.name.split(/\s+/)[0];
+          if (first.length >= 3) expect(new RegExp(`\\b${first}\\b`).test(h), `${f} names ${first} (${p.name})`).toBe(false);
+        }
+        if (p.title && !SHARED_ROLES.has(p.title)) {
+          expect(h.includes(p.title), `${f} shows the title of ${p.slug}`).toBe(false);
+          const org = p.title.split(',').pop().trim(); // "…, Narayana Health" → the employer also points at the person
+          if (org !== p.title) expect(h.includes(org), `${f} shows ${org} (${p.slug})`).toBe(false);
+        }
       }
     }
   });

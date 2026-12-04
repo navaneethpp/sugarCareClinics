@@ -119,6 +119,8 @@ test('our story: demo sections in order, 6-item news strip, PedalStart only, no 
   await expect(main.locator('h2')).toHaveText(['Backed by', 'In the news', 'Investors and partners', 'Book a visit']);
   await expect(main.locator('h3').first()).toHaveText('Clinic-in-Clinic');
   await expect(main).toContainText('60,000+');
+  // every card has a heading with words (an empty fact hides its card, never leaves a blank heading)
+  for (const t of await main.locator('.story-card h3').allTextContents()) expect(t.trim()).not.toBe('');
   await expect(main.locator('#team')).toHaveCount(0);
   await expect(main.locator('.preview-bar')).toHaveCount(0);
   await checkCards(page, featured, 'h3');

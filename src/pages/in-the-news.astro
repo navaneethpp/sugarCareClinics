@@ -33,7 +33,7 @@ const phone = formatPhone(site.call.digits, site.call.groups);
       </ul>
       <p class="fine news-fine">{words.fine}</p>
       <ul class="link-row" role="list">
-        <li><a href={`mailto:${site.email}`}>{words.writeTo(site.email)}</a></li>
+        {site.email && <li><a href={`mailto:${site.email}`}>{words.writeTo(site.email)}</a></li>}
         <li><a href={telHref(site.call.digits)}>{words.call(phone)}</a></li>
       </ul>
       <ul class="link-row" role="list">

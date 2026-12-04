@@ -218,7 +218,7 @@ export const backerSchema = z
     if (b.kind === 'organisation' && b.consent) ctx.addIssue({ code: 'custom', path: ['consent'], message: 'consent: for people only' });
   });
 
-/** a blog post body block; inline text may use [words](/path) links and **bold** (src/lib/inline.ts) */
+/** a blog post body block; inline text may use **bold** only (src/lib/inline.ts); links go in a `links` block (44 px rows) */
 const block = z.union([
   z.object({ p: text }).strict(),
   z.object({ h2: text }).strict(),

@@ -36,7 +36,7 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
     <div class="wrap">
       <ul class="story-cards" role="list">
         {words.cards.map((c) => <li class="story-card"><h3>{c.title}</h3><p class="muted">{c.text}</p></li>)}
-        <li class="story-card"><h3>{site.patients.text}</h3><p class="muted">{words.patients}</p></li>
+        {site.patients.text && <li class="story-card"><h3>{site.patients.text}</h3><p class="muted">{words.patients}</p></li>}
       </ul>
       <ul class="link-row" role="list">
         <li><ExternalLink href={linkedin.url}>{words.linkedin}</ExternalLink></li>
