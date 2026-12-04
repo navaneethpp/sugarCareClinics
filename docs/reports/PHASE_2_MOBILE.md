@@ -88,16 +88,20 @@ Format: `[severity] page › element — problem → fix`. Severity: 4 = blocks 
   side is 844 px wide, so it gets the float, and the float can sit over body text. Example: the end of the
   weight-care intro. It still steps aside from links.
   → Option: use the bottom bar on short screens too (height ≤ 500 px). That is a one-line CSS change. **Your call.**
+  → **Decided (Jithin, 4 Dec): no bar sideways; the float stays and must never cover text.** Done: the float now steps
+  aside from text as well as links (tested on every page at 844 × 390 and 1440). See PHASE_2_FOLLOWUP.md.
 - [2] **Home › page length on phones** — about 25 screens at 360. The 9 clinic cards take about 9 of them (each
   card has the address, the hours line and 3 full-width buttons).
   → Option: on the home page, show a short clinic list (name + town, linking to each clinic page) and keep the
   full cards on /clinics. This changes content, so it is not a CSS fix. **Your call.**
+  → **Decided (Jithin, 4 Dec): home follows the demo #home-clinics card.** Done: the card now has the three buttons
+  in one row (no full-width buttons), so each card is shorter. See PHASE_2_FOLLOWUP.md.
 - [1] **Clinic pages › consultation hours** — at 360, a day with two sessions wraps onto 2 lines ("9:30 – 11 am, /
   11:30 am – 6 pm"). It is still readable. Left as it is.
 - [1] **Landscape › sticky header** — 64 px of a 390 px-tall screen. Left as it is.
 - [1] **Desktop (> 900 px) › clinic card buttons** — the phone check left desktop alone. A card with 3 buttons still
   wraps Get directions onto a second line, so the first line can be ragged. → Option: use the same equal-width grid on
-  desktop. **Your call.**
+  desktop. **Your call.** → **Decided (Jithin, 4 Dec): one row, desktop too.** Done (PHASE_2_FOLLOWUP.md).
 - [1] **Weight care › short card headings** — balanced wrapping splits some into 2 short lines ("With or / without
   medicines"). Left as it is.
 
