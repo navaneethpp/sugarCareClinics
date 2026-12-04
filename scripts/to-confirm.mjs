@@ -32,7 +32,7 @@ export function toConfirmRows(data) {
     const s = `Clinic: ${c.name} (${c.slug})`;
     add(s, c.verified, 'Name', c.name, WHO.jithin);
     if (c.type === 'clinic') {
-      add(s, c.verified, 'Address', c.address, WHO.google);
+      add(s, c.verified, c.addressSource ? `Address (from ${c.addressSource})` : 'Address', c.address, WHO.google, { verified: c.verified && c.addressVerified !== false });
       if (!c.mapsUrl) add(s, c.verified, 'Map link (Get directions)', '', WHO.google);
       else if (!(c.verified && c.mapsVerified)) rows.push({ section: s, field: 'Map link (Get directions)', value: c.mapsUrl, status: 'unverified — tap it', who: WHO.jithin });
       if (!hasHours(c.openingHours)) rows.push({ section: s, field: 'Clinic opening hours', value: UNKNOWN_OPENING, status: 'empty', who: WHO.jithin });

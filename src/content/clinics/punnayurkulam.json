@@ -3,7 +3,10 @@
   "name": "Punnayurkulam",
   "town": "Punnayurkulam",
   "type": "clinic",
-  "address": "ഫാമിലി ലാബ്, ശാന്തി ഹോസ്പിറ്റലിന് എതിർവശം, പുന്നയൂർക്കുളം",
+  "address": "Family Lab, opposite Santhi Hospital",
+  "addressSource": "demo-v16 (30 Nov 2026)",
+  "addressVerified": false,
+  "addressMl": "ഫാമിലി ലാബ്, ശാന്തി ഹോസ്പിറ്റലിന് എതിർവശം, പുന്നയൂർക്കുളം",
   "mapsUrl": "https://maps.app.goo.gl/yZ8GqbNhaSM75fD47",
   "mapsVerified": true,
   "doctors": [

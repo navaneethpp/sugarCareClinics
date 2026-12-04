@@ -257,14 +257,12 @@ test.describe('switches and placeholders (built HTML)', () => {
       const html = readFileSync(path.join(DIST, file), 'utf8');
       expect(html, file).not.toMatch(/Check your report/i);
       expect(html, file).not.toMatch(/report-check/i);
-      // the language toggle ("മലയാളം") — Malayalam clinic ADDRESSES (lang="ml", Jithin 3 Dec) are allowed
+      // the language toggle ("മലയാളം")
       expect(html, file).not.toMatch(/മലയാളം|data-lang|class="lang"|hreflang="ml"/);
-      // Malayalam switch OFF: Malayalam script only in a clinic address — the card/page address (lang="ml") and
-      // the JSON-LD streetAddress; any other Malayalam (a draft paragraph, a JSON-LD name) fails
-      const rest = html
-        .replace(/<p class="c[cp]-addr"[^>]*lang="ml"[^>]*>[^<]*<\/p>/g, '')
-        .replace(/"streetAddress":"[^"]*"/g, '');
-      expect(rest.match(/.{0,30}[\u0D00-\u0D7F]+.{0,30}/)?.[0] ?? null, file).toBeNull();
+      // Malayalam switch OFF (follow-up 4 Dec): no Malayalam letter (U+0D00–U+0D7F) anywhere in an English page —
+      // not in an address, not in JSON-LD, not in a hidden draft
+      expect(html.match(/.{0,30}[\u0D00-\u0D7F]+.{0,30}/)?.[0] ?? null, file).toBeNull();
+      expect(html, file).not.toMatch(/lang="ml"/);
       expect(html, file).not.toMatch(/GLP-1 care|glp1-care/i);
       expect(html, file).not.toMatch(/Cookie settings|cookies\.html#settings/i);
     }
@@ -290,4 +288,14 @@ test.describe('switches and placeholders (built HTML)', () => {
     for (const forbidden of ['banner.jpg', 'appam-kadala-egg.jpg', 'fish-curry-veg.jpg', 'tokens-light.css', 'README.md'])
       expect(all, forbidden).not.toContain(forbidden);
   });
+});
+
+test('sticky header: solid white background (never grey over the dark footer), no see-through blur', async ({ page }) => {
+  await page.goto('/clinics.html');
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+  const h = await page.locator('header.site-header').evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundColor, blur: cs.backdropFilter, pos: cs.position };
+  });
+  expect(h).toEqual({ bg: 'rgb(255, 255, 255)', blur: 'none', pos: 'sticky' });
 });

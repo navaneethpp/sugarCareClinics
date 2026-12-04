@@ -24,19 +24,19 @@ Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list a
 
 ## Summary
 
-Rows: **188** (unverified 24, empty 150, to confirm 12, to decide 1, notes 1).
+Rows: **199** (unverified 30, empty 152, to confirm 15, to decide 1, notes 1).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
 | Clinic: Online consultation | 3 | 2 | 0 |
-| Clinic: Calicut | 0 | 1 | 0 |
-| Clinic: Kondotty | 0 | 1 | 0 |
-| Clinic: Areekode | 0 | 1 | 0 |
-| Clinic: Chemmad | 0 | 1 | 0 |
-| Clinic: Tirur | 0 | 1 | 0 |
-| Clinic: Edappal | 0 | 1 | 0 |
-| Clinic: Punnayurkulam | 0 | 1 | 0 |
-| Clinic: Padinjarangadi | 0 | 1 | 0 |
+| Clinic: Calicut | 0 | 2 | 1 |
+| Clinic: Kondotty | 1 | 1 | 1 |
+| Clinic: Areekode | 1 | 1 | 0 |
+| Clinic: Chemmad | 1 | 1 | 0 |
+| Clinic: Tirur | 0 | 2 | 1 |
+| Clinic: Edappal | 1 | 1 | 0 |
+| Clinic: Punnayurkulam | 1 | 1 | 0 |
+| Clinic: Padinjarangadi | 1 | 1 | 0 |
 | Clinic: Kanjirathani | 3 | 3 | 0 |
 | Doctor: Dr. Rakesh K R | 0 | 4 | 1 |
 | Doctor: Dr. Ajay Biju | 0 | 4 | 1 |
@@ -84,48 +84,59 @@ Rows: **188** (unverified 24, empty 150, to confirm 12, to decide 1, notes 1).
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
+| Address (from demo-v16 (30 Nov 2026)) | — | empty | Google profile / DM Pro |
 | Clinic opening hours | unknown (the sheet gives doctor timings only) | empty | Jithin |
+| To confirm | English address missing | confirm | Jithin |
 
 ### Clinic: Kondotty (kondotty)
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
+| Address (from demo-v16 (30 Nov 2026)) | Al Rayhan Eye Hospital, Bypass Road | unverified | Google profile / DM Pro |
 | Clinic opening hours | unknown (the sheet gives doctor timings only) | empty | Jithin |
+| To confirm | address: sheet says 'near Relief Hospital', demo says 'Bypass Road' — Jithin to confirm | confirm | Jithin |
 
 ### Clinic: Areekode (areekode)
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
+| Address (from demo-v16 (30 Nov 2026)) | Al Rayhan Eye Hospital, Mukkam Road | unverified | Google profile / DM Pro |
 | Clinic opening hours | unknown (the sheet gives doctor timings only) | empty | Jithin |
 
 ### Clinic: Chemmad (chemmad)
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
+| Address (from demo-v16 (30 Nov 2026)) | Al Rayhan Eye Hospital, Bypass Road, near Taluk Hospital | unverified | Google profile / DM Pro |
 | Clinic opening hours | unknown (the sheet gives doctor timings only) | empty | Jithin |
 
 ### Clinic: Tirur (tirur)
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
+| Address (from demo-v16 (30 Nov 2026)) | — | empty | Google profile / DM Pro |
 | Clinic opening hours | unknown (the sheet gives doctor timings only) | empty | Jithin |
+| To confirm | English address missing | confirm | Jithin |
 
 ### Clinic: Edappal (edappal)
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
+| Address (from demo-v16 (30 Nov 2026)) | Preventify Clinic, Pattambi Road | unverified | Google profile / DM Pro |
 | Clinic opening hours | unknown (the sheet gives doctor timings only) | empty | Jithin |
 
 ### Clinic: Punnayurkulam (punnayurkulam)
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
+| Address (from demo-v16 (30 Nov 2026)) | Family Lab, opposite Santhi Hospital | unverified | Google profile / DM Pro |
 | Clinic opening hours | unknown (the sheet gives doctor timings only) | empty | Jithin |
 
 ### Clinic: Padinjarangadi (padinjarangadi)
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
+| Address (from demo-v16 (30 Nov 2026)) | Parakkulam Road | unverified | Google profile / DM Pro |
 | Clinic opening hours | unknown (the sheet gives doctor timings only) | empty | Jithin |
 
 ### Clinic: Kanjirathani (kanjirathani)

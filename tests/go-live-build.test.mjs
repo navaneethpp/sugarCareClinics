@@ -29,7 +29,13 @@ test('PUBLIC_SITE_LIVE=true with unverified demo data: the build FAILS and print
     assert.match(r.text, /go-live check FAILED/);
     assert.match(r.text, /clinics\/kanjirathani: not verified/);
     assert.doesNotMatch(r.text, /clinics\/kanjirathani: to confirm/);
-    assert.doesNotMatch(r.text, /clinics\/chemmad/); // Saturday afternoon confirmed (Jithin, 4 Dec 10:42)
+    // Saturday afternoon confirmed (Jithin, 4 Dec 10:42): Chemmad's only problem is the demo English address
+    assert.doesNotMatch(r.text, /clinics\/chemmad: (?!address not verified \(demo-v16 \(30 Nov 2026\)\))/);
+    // follow-up 4 Dec: English addresses from the demo are not verified; Kondotty sheet vs demo; Calicut/Tirur empty
+    assert.match(r.text, /clinics\/chemmad: address not verified \(demo-v16 \(30 Nov 2026\)\)/);
+    assert.match(r.text, /clinics\/kondotty: to confirm — address: sheet says 'near Relief Hospital', demo says 'Bypass Road'/);
+    assert.match(r.text, /clinics\/calicut: address is empty/);
+    assert.match(r.text, /clinics\/tirur: to confirm — English address missing/);
     assert.match(r.text, /clinics\/kanjirathani: map link not verified/); // Jithin updates it before go-live
     // names: a warning printed before the failure list, never one of the problems
     assert.match(r.text, /go-live WARNING — 10 people's full names are not confirmed/);

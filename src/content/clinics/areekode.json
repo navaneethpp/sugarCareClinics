@@ -3,7 +3,10 @@
   "name": "Areekode",
   "town": "Areekode",
   "type": "clinic",
-  "address": "അൽ റൈഹാൻ ഐ ഹോസ്പിറ്റൽ, മുക്കം റോഡ്, താഴത്തങ്ങാടി, പെട്രോൾ പമ്പിന് എതിർവശം",
+  "address": "Al Rayhan Eye Hospital, Mukkam Road",
+  "addressSource": "demo-v16 (30 Nov 2026)",
+  "addressVerified": false,
+  "addressMl": "അൽ റൈഹാൻ ഐ ഹോസ്പിറ്റൽ, മുക്കം റോഡ്, താഴത്തങ്ങാടി, പെട്രോൾ പമ്പിന് എതിർവശം",
   "mapsUrl": "https://maps.app.goo.gl/7gqjpaSEjYtRyUoW9",
   "mapsVerified": true,
   "doctors": [

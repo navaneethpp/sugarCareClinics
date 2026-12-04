@@ -52,6 +52,16 @@ test('required public fields: clinic address, map link, consultation hours; onli
   assert.match(p, /site: CIN is empty/);
 });
 
+test('an English address taken from the demo (addressVerified false) blocks go-live until checked', () => {
+  const d = allGood();
+  const c = d.clinics.find((x) => x.slug === 'sample-town')!;
+  c.addressVerified = false;
+  c.addressSource = 'demo (made-up source)';
+  assert.match(goLiveProblems(d, fullSite).join('\n'), /clinics\/sample-town: address not verified \(demo \(made-up source\)\)/);
+  c.addressVerified = true;
+  assert.deepEqual(goLiveProblems(d, fullSite), []);
+});
+
 test('people: only consented (shown) people count; they need verification, qualifications and (doctors) a registration no.', () => {
   const d = allGood();
   d.doctors[0].verified = false; // consent false in the fixture → not shown → no problem

@@ -93,3 +93,13 @@ test('consultation hours given for the clinic itself (no doctor listed) are labe
   assert.ok(!rows.includes('Consultation hours (given for the clinic)'));
   assert.ok(rows.includes('Address'));
 });
+
+test('a verified clinic whose English address is unverified demo text lists the address with its source', () => {
+  const d = structuredClone(data);
+  const c = d.clinics.find((x) => x.slug === 'sample-town');
+  c.verified = true;
+  c.addressVerified = false;
+  c.addressSource = 'demo (made-up source)';
+  const rows = toConfirmRows(d).filter((r) => r.section.includes('sample-town') && r.field.startsWith('Address'));
+  assert.deepEqual(rows.map((r) => [r.field, r.value, r.status]), [['Address (from demo (made-up source))', '1 Sample Road, Sample Town', 'unverified']]);
+});

@@ -1,0 +1,27 @@
+{
+  "source": "demo-v16 (30 Nov 2026)",
+  "note": "English clinic addresses as written in design-source/demo-v16/index.html (towns list), set by Jithin's follow-up of 4 Dec 2026. Empty = no English address in the demo.",
+  "online": "Video consultation from anywhere",
+  "clinics": {
+    "kondotty": "Al Rayhan Eye Hospital, Bypass Road",
+    "areekode": "Al Rayhan Eye Hospital, Mukkam Road",
+    "chemmad": "Al Rayhan Eye Hospital, Bypass Road, near Taluk Hospital",
+    "edappal": "Preventify Clinic, Pattambi Road",
+    "punnayurkulam": "Family Lab, opposite Santhi Hospital",
+    "padinjarangadi": "Parakkulam Road",
+    "kanjirathani": "Peekay’s Clinic",
+    "calicut": "",
+    "tirur": ""
+  },
+  "confirm": {
+    "kondotty": [
+      "address: sheet says 'near Relief Hospital', demo says 'Bypass Road' — Jithin to confirm"
+    ],
+    "calicut": [
+      "English address missing"
+    ],
+    "tirur": [
+      "English address missing"
+    ]
+  }
+}

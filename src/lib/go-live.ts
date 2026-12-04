@@ -60,6 +60,7 @@ export function goLiveProblems(
     if (!c.verified) out.push(`${at}: not verified`);
     if (c.type === 'clinic') {
       if (!c.address) out.push(`${at}: address is empty`);
+      else if (c.addressVerified === false) out.push(`${at}: address not verified (${c.addressSource || 'no source'})`);
       if (!c.mapsUrl) out.push(`${at}: map link is empty`);
       else if (!c.mapsVerified) out.push(`${at}: map link not verified (tap it)`);
       // clinic OPENING hours are not shown (not known), so they do not block go-live; consultation hours are shown

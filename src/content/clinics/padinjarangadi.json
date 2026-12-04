@@ -3,7 +3,10 @@
   "name": "Padinjarangadi",
   "town": "Padinjarangadi",
   "type": "clinic",
-  "address": "പ്രിവെന്റിഫൈ ഹോസ്പിറ്റൽ, പറക്കുളം റോഡ്, പടിഞ്ഞാറങ്ങാടി",
+  "address": "Parakkulam Road",
+  "addressSource": "demo-v16 (30 Nov 2026)",
+  "addressVerified": false,
+  "addressMl": "പ്രിവെന്റിഫൈ ഹോസ്പിറ്റൽ, പറക്കുളം റോഡ്, പടിഞ്ഞാറങ്ങാടി",
   "mapsUrl": "https://maps.app.goo.gl/eR3ud6WDGNMQBs6n8",
   "mapsVerified": true,
   "doctors": [

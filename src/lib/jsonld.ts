@@ -2,6 +2,8 @@
 // Never ratings or reviews (no AggregateRating, review, reviewRating) — assertNoEmptyOrRatings guards it.
 // Pure functions: facts are passed in (from src/data), nothing is invented here.
 
+import { placeMapUrl } from './format.ts';
+
 type Json = Record<string, any>;
 
 interface SiteFacts {
@@ -115,7 +117,7 @@ export function medicalClinic(c: ClinicFacts, site: SiteFacts): Json {
       addressRegion: 'Kerala',
       addressCountry: 'IN',
     },
-    hasMap: c.mapsUrl,
+    hasMap: placeMapUrl(c.mapsUrl) || undefined, // never a search link
     openingHoursSpecification: hours,
     parentOrganization: { '@type': 'MedicalOrganization', name: site.brand },
   });

@@ -83,6 +83,9 @@ const CASES: [string, (d: string) => void, RegExp][] = [
   ['unknown doctor slug in a clinic', (d) => patchJson(d, 'clinics/sample-town.json', (o) => o.doctors.push('nobody')), /unknown doctor "nobody"/],
   ['unknown dietitian slug in a clinic', (d) => patchJson(d, 'clinics/sample-town.json', (o) => o.dietitians.push('nobody')), /unknown dietitian "nobody"/],
   ['online consultation with a street address', (d) => patchJson(d, 'clinics/online.json', (o) => (o.address = '1 Sample Road')), /address/],
+  // follow-up 4 Dec: English pages never show Malayalam while the switch is OFF — Malayalam goes in addressMl only
+  ['Malayalam letters in the (English) address', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.address = 'സാമ്പിൾ റോഡ്')), /address: English only/],
+  ['addressMl without Malayalam letters', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.addressMl = '1 Sample Road')), /addressMl: Malayalam only/],
   ['bad slug', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.slug = 'Sample Town')), /slug/],
   ['bad opening time', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.doctorHours['sample-name'].mon[0].open = '9am')), /hours/],
   ['close before open', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.doctorHours['sample-name'].tue[0] = { open: '13:00', close: '09:00' })), /hours/],

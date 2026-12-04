@@ -14,6 +14,9 @@ const sheet = JSON.parse(readFileSync(path.join(ROOT, 'tests/expected/clinic-she
 const answers = JSON.parse(readFileSync(path.join(ROOT, 'tests/expected/jithin-answers-2026-12-03.json'), 'utf8'));
 // Jithin, 4 Dec (09:40): Kanjirathani 9 am – 6 pm Mon–Sat; Chemmad (Dr Sameena) new timings, Sat afternoon CONFIRM
 const dec4 = JSON.parse(readFileSync(path.join(ROOT, 'tests/expected/jithin-answers-2026-12-04.json'), 'utf8'));
+// Jithin's follow-up (4 Dec): English addresses = the demo's wording (demo-v16, 30 Nov); the sheet's Malayalam is kept
+// in addressMl (never shown while the Malayalam switch is OFF)
+const demo = JSON.parse(readFileSync(path.join(ROOT, 'tests/expected/demo-addresses-2026-11-30.json'), 'utf8'));
 const { data, errors } = validateData(loadDir(path.join(ROOT, 'src/content')));
 const clinic = (slug) => data.clinics.find((c) => c.slug === slug);
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -22,10 +25,10 @@ const full = (w) => Object.fromEntries(DAYS.map((d) => [d, w?.[d] ?? []]));
 test('content passes the data check', () => assert.deepEqual(errors, []));
 
 for (const [slug, s] of Object.entries(sheet.clinics)) {
-  test(`${slug}: address (Malayalam, exactly as written), map link, doctors, timings, dietitians from the sheet`, () => {
+  test(`${slug}: Malayalam address kept as written (addressMl), map link, doctors, timings, dietitians from the sheet`, () => {
     const c = clinic(slug);
     assert.ok(c, slug);
-    assert.equal(c.address, s.address);
+    assert.equal(c.addressMl, s.address);
     assert.equal(c.mapsUrl, answers.mapsReplaced[slug] ?? s.maps);
     assert.doesNotMatch(c.mapsUrl, /g_st=/);
     assert.equal(c.source, slug === 'chemmad' ? dec4.chemmad.source : sheet.source);
@@ -37,13 +40,27 @@ for (const [slug, s] of Object.entries(sheet.clinics)) {
     assert.deepEqual(c.doctors, Object.keys(hours));
     assert.deepEqual(Object.fromEntries(Object.entries(c.doctorHours).map(([k, w]) => [k, full(w)])), hours);
     assert.deepEqual(c.dietitians, s.dietitians);
-    // Chemmad (4 Dec): Jithin's new timings, verified; Saturday afternoon confirmed at 10:42 → no CONFIRM left
-    assert.deepEqual(c.confirm, []);
+    // Chemmad (4 Dec): Jithin's new timings, verified; Saturday afternoon confirmed at 10:42 → no CONFIRM left.
+    // Address CONFIRMs (follow-up, 4 Dec): Kondotty sheet vs demo; Calicut and Tirur have no English address
+    assert.deepEqual(c.confirm, demo.confirm[slug] ?? []);
     assert.deepEqual(c.notes, []);
     assert.equal(c.openingHours, undefined, 'the sheet gives doctor timings, not opening hours');
     assert.equal(c.phone, undefined, 'staff numbers never go on the site: 799 (call) and 929 (WhatsApp) only');
   });
 }
+
+test('English addresses: exactly the demo wording, source demo-v16, not verified; Calicut and Tirur empty', () => {
+  for (const [slug, en] of Object.entries(demo.clinics)) {
+    const c = clinic(slug);
+    assert.equal(c.address, en, slug);
+    assert.doesNotMatch(c.address, /[\u0D00-\u0D7F]/, `${slug}: no Malayalam in the English address`);
+    if (slug === 'kanjirathani') continue; // Phase 6: left as it is (whole entry is demo data, not verified)
+    assert.equal(c.addressSource, demo.source, slug);
+    assert.equal(c.addressVerified, false, slug);
+  }
+  assert.equal(clinic('online-consultation').tagline, demo.online);
+  assert.equal(clinic('online-consultation').address, '');
+});
 
 test('Kanjirathani: consultation 9 am – 6 pm Mon–Sat, none Sunday (Jithin, 4 Dec) — hours verified, no CONFIRM; still card only', () => {
   const c = clinic('kanjirathani');

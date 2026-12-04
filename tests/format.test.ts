@@ -1,7 +1,7 @@
 // Unit tests for the phone and price helpers (node:test, Node type stripping).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatPhone, telHref, waHref, formatPrice, formatDate, formatMonths } from '../src/lib/format.ts';
+import { formatPhone, telHref, waHref, formatPrice, formatDate, formatMonths, placeMapUrl } from '../src/lib/format.ts';
 
 test('formatPhone: default 5-5 grouping for a 10-digit number', () => {
   assert.equal(formatPhone('9292025379'), '92920 25379');
@@ -54,4 +54,15 @@ test('formatMonths: 6 → "6 months", 12 → "1 year", 24 → "2 years"', () => 
   assert.equal(formatMonths(12), '1 year');
   assert.equal(formatMonths(24), '2 years');
   assert.equal(formatMonths(18), '18 months');
+});
+
+// follow-up 4 Dec: a Directions button only for a real place link — never the demo's Google search link
+// (Kanjirathani's stored link is that search link and stays in the data until Phase 6)
+test('placeMapUrl: place links pass; Google search links, empty and non-https become empty', () => {
+  assert.equal(placeMapUrl('https://maps.app.goo.gl/uWGz5YpoVFoQKjW98'), 'https://maps.app.goo.gl/uWGz5YpoVFoQKjW98');
+  assert.equal(placeMapUrl('https://www.google.com/maps/search/?api=1&query=SugarCARE%20Clinics%20Sample'), '');
+  assert.equal(placeMapUrl('https://google.com/maps/search/Sample'), '');
+  assert.equal(placeMapUrl('https://www.google.co.in/search?q=SugarCARE+Sample'), '');
+  assert.equal(placeMapUrl(''), '');
+  assert.equal(placeMapUrl(undefined), '');
 });

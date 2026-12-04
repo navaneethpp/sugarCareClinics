@@ -59,8 +59,15 @@ export const clinicSchema = z
     type: z.enum(['clinic', 'online']).default('clinic'),
     /** for online consultation: the line shown instead of an address ("Video consultation from anywhere") */
     tagline: z.string().trim().default(''),
-    /** empty = not known yet (the page then shows no address); required before go-live */
-    address: z.string().trim().default(''),
+    /** English address, shown on the card and the clinic page; empty = not known yet (nothing shown); required
+     *  before go-live. English only: Malayalam never reaches an English page (follow-up, 4 Dec 2026) */
+    address: z.string().trim().default('').refine((a) => !/[\u0D00-\u0D7F]/.test(a), 'address: English only (Malayalam goes in addressMl)'),
+    /** where the English address came from when it is not from the entry's own source (e.g. "demo-v16 (30 Nov 2026)") */
+    addressSource: z.string().trim().default(''),
+    /** false = the English address is not checked yet (blocks go-live) even if the rest of the entry is verified */
+    addressVerified: z.boolean().default(true),
+    /** the address in Malayalam as given (sheet); NOT shown while the Malayalam switch is OFF */
+    addressMl: z.string().trim().default('').refine((a) => !a || /[\u0D00-\u0D7F]/.test(a), 'addressMl: Malayalam only'),
     /** left out = not known yet ("Get directions" hidden); required before go-live */
     mapsUrl: httpsUrl.optional(),
     /** true only after someone has tapped the map link and checked it lands on this clinic */
