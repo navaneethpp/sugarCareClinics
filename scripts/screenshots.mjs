@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Light-mode screenshots at 390 and 1440 → docs/shots/<build>/{390-light,1440-light,key}/, plus phone shots at 360
+// Light-mode screenshots at 390 and 1440 → docs/shots/<build>/{390-light,1440-light,key}/ (or $SHOTS_DIR/…), plus phone shots at 360
 // → docs/shots/<build>/key-360/ (Jithin, 4 Dec 2026: home, clinics, one clinic page, Metabolic Health Check).
 // Usage:  npm run build && node scripts/screenshots.mjs phase-2
 //         PREVIEW_ALL_PEOPLE=1 npm run build && PREVIEW_ALL_PEOPLE=1 node scripts/screenshots.mjs phase-2
@@ -18,6 +18,7 @@ import { createConnection } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { chromium } from '@playwright/test';
+import { shotsDir } from './lib/shots-dir.mjs';
 
 const PORT = 4322;
 const BASE = `http://localhost:${PORT}`;
@@ -29,6 +30,8 @@ if (!build || !/^[a-z0-9-]+$/.test(build)) {
   console.error('usage: node scripts/screenshots.mjs <build-name>');
   process.exit(1);
 }
+// SHOTS_DIR=../shots-phase-3 → the shots branch's worktree; default docs/shots/<build> (unchanged)
+const OUT = shotsDir(process.env, ROOT, build);
 
 const SIZES = [
   { dir: '390-light', tag: '390', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 },
@@ -107,7 +110,7 @@ try {
   }
   if (!up) throw new Error(`preview did not answer on ${BASE}/ within 30 s`);
   browser = await chromium.launch();
-  const keyDir = path.join(ROOT, 'docs/shots', build, 'key');
+  const keyDir = path.join(OUT, 'key');
   await mkdir(keyDir, { recursive: true });
   const keySteps = [`Key screens: ${build}, light mode, Chromium (Playwright), scale 2.`, ''];
 
@@ -128,7 +131,7 @@ try {
   }
 
   for (const size of PEOPLE_PREVIEW ? [] : SIZES) {
-    const outDir = path.join(ROOT, 'docs/shots', build, size.dir);
+    const outDir = path.join(OUT, size.dir);
     await mkdir(outDir, { recursive: true });
     const ctx = await browser.newContext({ ...size, colorScheme: 'light' });
     const page = await ctx.newPage();
@@ -214,7 +217,7 @@ try {
     await land.close();
     await writeFile(path.join(keyDir, 'steps.txt'), keySteps.join('\n') + '\n');
     // phone shots at 360 (first screen, scale 2): the action bar and the phone layout as a small phone shows them
-    const dir360 = path.join(ROOT, 'docs/shots', build, 'key-360');
+    const dir360 = path.join(OUT, 'key-360');
     await mkdir(dir360, { recursive: true });
     const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, colorScheme: 'light' });
     const page = await ctx.newPage();
