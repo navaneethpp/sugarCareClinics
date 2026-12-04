@@ -12,9 +12,9 @@ import CheckBox from '../components/CheckBox.astro';
 import Faq from '../components/Faq.astro';
 import BookEnd from '../components/BookEnd.astro';
 import { site, waText, callLine } from '../data/site';
-import { tests, check, care, clinicsIntro, clinicDoctorsNoNames } from '../data/copy';
+import { tests, check, care, clinicsIntro, clinicLead, clinicDoctorsNoNames } from '../data/copy';
 import { faqs } from '../data/faq';
-import { formatPhone, isMalayalam, telHref, waHref } from '../lib/format';
+import { formatPhone, placeMapUrl, telHref, waHref } from '../lib/format';
 import { formatSlots } from '../lib/hours';
 import { breadcrumbList, clinicDisplayName, faqPage, medicalClinic } from '../lib/jsonld';
 import { getClinics, getDoctors, getPackage, type ClinicView } from '../lib/content';
@@ -33,6 +33,8 @@ const callText = formatPhone(phoneDigits, clinic.phone ? [5, 5] : site.call.grou
 const bookingCall = formatPhone(site.call.digits, site.call.groups);
 const wa = waHref(site.whatsapp.digits, online ? waText.bookOnline : waText.bookVisitAt(clinic.town));
 const h1 = clinicDisplayName(clinic);
+// a Directions button only for a real place link (never a search link)
+const maps = online ? '' : placeMapUrl(clinic.mapsUrl);
 const DAYS: [Day, string][] = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']];
 const hasHours = DAYS.some(([d]) => (clinic.hours?.[d] ?? []).length > 0);
 const f = faqs({ check: pkg.price.rupees });
@@ -49,24 +51,22 @@ const description = online
       <Breadcrumbs items={crumbs} />
       <hr class="sc-rule-short" />
       <h1 class="page-h1 cp-name">{h1}</h1>
-      <p class="muted big">{online ? `${clinic.tagline}. ${f.parents.a.replace(/^Yes\. /, '')}` : clinicsIntro.lead}</p>
+      <p class="muted big cp-lead">{online ? `${clinic.tagline}. ${f.parents.a.replace(/^Yes\. /, '')}` : clinicLead(clinic.town)}</p>
 
       <div class="cta-row cp-acts">
         <a class="btn btn-primary cp-call" href={telHref(phoneDigits)}><Icon name="phone" />Call {callText}</a>
         <a class="btn btn-secondary cp-wa" href={wa} rel="noopener"><Icon name="whatsapp" />Chat on WhatsApp</a>
-        {!online && clinic.mapsUrl && (
-          <a class="btn btn-secondary cp-maps" href={clinic.mapsUrl} target="_blank" rel="noopener"><Icon name="directions" />Get directions<span class="sr-only"> (opens in a new tab)</span></a>
+        {maps && (
+          <a class="btn btn-secondary cp-maps" href={maps} target="_blank" rel="noopener"><Icon name="directions" />Get directions<span class="sr-only"> (opens in a new tab)</span></a>
         )}
       </div>
 
       <ul class="cp-facts" role="list">
-        {!online && (
+        {!online && clinic.address && (
           <li>
             <Icon name="pin" size={24} />
             <div><h2 class="cp-k">Address</h2>
-              {clinic.address
-                ? <p class="cp-addr" lang={isMalayalam(clinic.address) ? 'ml' : undefined}>{clinic.address}</p>
-                : <p class="cp-addr">Call <span class="nowrap">{bookingCall}</span> and our team will tell you how to reach the clinic.</p>}
+              <p class="cp-addr">{clinic.address}</p>
             </div>
           </li>
         )}
@@ -75,7 +75,7 @@ const description = online
           <div><h2 class="cp-k">Consultation hours</h2>
             {hasHours ? (
               <>
-                <OpenNow hours={clinic.hours} />
+                <OpenNow hours={clinic.hours} icon={false} />
                 <dl class="cp-week">
                   {DAYS.map(([d, n]) => <div><dt>{n}</dt><dd>{(clinic.hours?.[d] ?? []).length ? formatSlots(clinic.hours![d]!) : 'No consultation'}</dd></div>)}
                 </dl>
@@ -148,13 +148,14 @@ const description = online
     title={online ? 'Book an online consultation' : `Book a visit in ${clinic.town}`}
     lead={clinicsIntro.lead}
     primary={{ label: 'Chat on WhatsApp', href: wa, icon: 'whatsapp' }}
-    secondary={!online && clinic.mapsUrl ? { label: 'Get directions', href: clinic.mapsUrl, external: true } : undefined}
+    secondary={maps ? { label: 'Get directions', href: maps, external: true } : undefined}
   />
 </BaseLayout>
 
 <style>
   .cp-acts { margin-top: 22px; }
-  .cp-facts { display: grid; gap: 12px; margin: 32px 0 0; padding: 0; list-style: none; }
+  /* cards size to their content (no tall empty card beside the hours) */
+  .cp-facts { display: grid; gap: 12px; align-items: start; margin: 32px 0 0; padding: 0; list-style: none; }
   /* address · consultation hours · doctors · call line: 2 × 2 on wide screens (no card alone on a row) */
   @media (min-width: 900px) { .cp-facts { grid-template-columns: repeat(2, 1fr); } }
   .cp-facts li { display: flex; gap: 14px; align-items: flex-start; padding: 20px; border: 1px solid var(--sc-border); border-radius: var(--r-xl); background: var(--surface-2); }

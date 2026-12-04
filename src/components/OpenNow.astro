@@ -4,15 +4,16 @@
 import Icon from './Icon.astro';
 import { openStatus } from '../lib/open-now';
 import type { Week } from '../lib/hours';
-interface Props { hours?: Week; now?: string; class?: string }
-const { hours, now, class: cls } = Astro.props;
+/** icon: false where the box already has a clock (clinic page hours box: one clock only) */
+interface Props { hours?: Week; now?: string; class?: string; icon?: boolean }
+const { hours, now, class: cls, icon = true } = Astro.props;
 const known = openStatus(hours, new Date()) !== null;
 const fixed = now ? openStatus(hours, new Date(now)) : null;
 ---
 {known && (now ? (
-  <p class:list={['cc-today', cls]}><Icon name="clock" /><span>{fixed}</span></p>
+  <p class:list={['cc-today', cls]}>{icon && <Icon name="clock" />}<span>{fixed}</span></p>
 ) : (
-  <p class:list={['cc-today', cls]} data-week={JSON.stringify(hours)} hidden><Icon name="clock" /><span></span></p>
+  <p class:list={['cc-today', cls]} data-week={JSON.stringify(hours)} hidden>{icon && <Icon name="clock" />}<span></span></p>
 ))}
 
 <script>

@@ -156,6 +156,8 @@ export const clinicsIntro = {
   title: 'Find your nearest clinic',
   lead: 'A SugarCARE clinic is close to home. Call, WhatsApp or get directions — our team books the visit for you.',
 };
+/** lead line under the H1 of each clinic page (Jithin's follow-up, 4 Dec 2026) */
+export const clinicLead = (town: string) => `Doctor-led diabetes, BP and weight care in ${town}. Call or WhatsApp — our team books the visit for you.`;
 
 /** demo P['doctors'], P['dietitians'] and the profile template. The phone number is passed in (never typed here). */
 export const people = {
