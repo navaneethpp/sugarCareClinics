@@ -107,6 +107,8 @@ test.describe('clinics: name, address and phone come from one entry', () => {
     await row('calicut', 'Saturday', '9 am – 6 pm'); // 9–3 and 3–6 join
     await row('padinjarangadi', 'Tuesday', '9 am – 2 pm, 3 – 7 pm'); // two doctors overlap
     await row('chemmad', 'Friday', '2:30 – 4:30 pm');
+    await row('chemmad', 'Monday', '10 am – 12:30 pm, 2:30 – 4:30 pm'); // Jithin, 4 Dec
+    await row('chemmad', 'Saturday', '10 am – 1 pm, 2:30 – 4:30 pm'); // afternoon = CONFIRM item
     await row('punnayurkulam', 'Monday', 'No consultation');
   });
 
@@ -120,10 +122,11 @@ test.describe('clinics: name, address and phone come from one entry', () => {
     }
   });
 
-  test('Kanjirathani card (card only): consultation 9 am – 8 pm Mon–Sat (Jithin), no consultation Sunday', async ({ page }) => {
+  test('Kanjirathani card (card only): consultation 9 am – 6 pm Mon–Sat (Jithin, 4 Dec), no consultation Sunday', async ({ page }) => {
     await page.goto('/clinics.html');
     const card = page.locator('#clinic-kanjirathani');
-    await expect(card.locator('.cc-week dl > div', { hasText: 'Monday' })).toHaveText('Monday9 am – 8 pm');
+    await expect(card.locator('.cc-week dl > div', { hasText: 'Monday' })).toHaveText('Monday9 am – 6 pm');
+    await expect(card.locator('.cc-week dl > div', { hasText: 'Saturday' })).toHaveText('Saturday9 am – 6 pm');
     await expect(card.locator('.cc-week dl > div', { hasText: 'Sunday' })).toHaveText('SundayNo consultation');
     await expect(card.locator('.cc-timings')).toHaveCount(0);
   });

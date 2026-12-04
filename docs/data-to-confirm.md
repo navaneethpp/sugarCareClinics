@@ -24,7 +24,7 @@ Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list a
 
 ## Summary
 
-Rows: **191** (unverified 25, empty 150, to confirm 13, to decide 1, notes 2).
+Rows: **189** (unverified 24, empty 150, to confirm 13, to decide 1, notes 1).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -32,12 +32,12 @@ Rows: **191** (unverified 25, empty 150, to confirm 13, to decide 1, notes 2).
 | Clinic: Calicut | 0 | 1 | 0 |
 | Clinic: Kondotty | 0 | 1 | 0 |
 | Clinic: Areekode | 0 | 1 | 0 |
-| Clinic: Chemmad | 0 | 1 | 0 |
+| Clinic: Chemmad | 0 | 1 | 1 |
 | Clinic: Tirur | 0 | 1 | 0 |
 | Clinic: Edappal | 0 | 1 | 0 |
 | Clinic: Punnayurkulam | 0 | 1 | 0 |
 | Clinic: Padinjarangadi | 0 | 1 | 0 |
-| Clinic: Kanjirathani | 4 | 3 | 1 |
+| Clinic: Kanjirathani | 3 | 3 | 0 |
 | Doctor: Dr. Rakesh K R | 0 | 4 | 1 |
 | Doctor: Dr. Ajay Biju | 0 | 4 | 1 |
 | Doctor: Dr. Krishnendu U K | 0 | 4 | 1 |
@@ -103,7 +103,7 @@ Rows: **191** (unverified 25, empty 150, to confirm 13, to decide 1, notes 2).
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
 | Clinic opening hours | unknown (the sheet gives doctor timings only) | empty | Jithin |
-| Note | Dr Sameena, Mon–Thu: morning ends at 12 noon — Jithin to confirm the exact time | note | Jithin |
+| To confirm | Dr Sameena, Saturday afternoon 2:30 – 4:30 pm: Jithin's words list "2.30–4.30 Mon–Sat" and "10.00–01.00 on Saturday" — read as Saturday having both; is the afternoon right? | confirm | Jithin |
 
 ### Clinic: Tirur (tirur)
 
@@ -137,12 +137,10 @@ Rows: **191** (unverified 25, empty 150, to confirm 13, to decide 1, notes 2).
 | Address | Peekay’s Clinic | unverified | Google profile / DM Pro |
 | Map link (Get directions) | https://www.google.com/maps/search/?api=1&query=SugarCARE%20Clinics%20Kanjirathani | unverified — tap it | Jithin |
 | Clinic opening hours | unknown (the sheet gives doctor timings only) | empty | Jithin |
-| Consultation hours (given for the clinic) | Mon–Sat 9 am – 8 pm | unverified | Jithin |
 | Doctors seen here | — | empty | DM Pro |
 | Dietitians here | — | empty | DM Pro |
 | Own page | none (card only) | decide | Jithin |
-| To confirm | consultation days: Jithin gave 9 am – 8 pm without days — Mon–Sat used, like the other clinics | confirm | Jithin |
-| Note | consultation 9 am – 8 pm from Jithin, 3 Dec 2026 (11:57); no doctor listed here yet | note | Jithin |
+| Note | consultation hours: Jithin, 4 Dec 2026 | note | Jithin |
 
 ### Doctor: Dr. Rakesh K R (rakesh-kr)
 

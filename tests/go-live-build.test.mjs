@@ -27,13 +27,13 @@ test('PUBLIC_SITE_LIVE=true with unverified demo data: the build FAILS and print
   try {
     assert.notEqual(r.status, 0, 'live build should fail');
     assert.match(r.text, /go-live check FAILED/);
-    assert.match(r.text, /clinics\/kanjirathani: to confirm — consultation days/);
     assert.match(r.text, /clinics\/kanjirathani: not verified/);
+    assert.doesNotMatch(r.text, /clinics\/kanjirathani: to confirm/);
+    assert.match(r.text, /clinics\/chemmad: to confirm — Dr Sameena, Saturday afternoon 2:30 – 4:30 pm/);
     // names: a warning printed before the failure list, never one of the problems
     assert.match(r.text, /go-live WARNING — 10 people's full names are not confirmed/);
     assert.match(r.text, /doctors\/sameena-mn: Dr\. Sameena M N — full name/);
     assert.doesNotMatch(r.text, /to confirm — full name/);
-    assert.doesNotMatch(r.text, /clinics\/chemmad/);
     assert.match(r.text, /packages\/metabolic-health-check: price not verified/);
     assert.match(r.text, /claims: not approved — "Remission and Early Management Programme"/);
     assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');

@@ -1,5 +1,10 @@
 ---
 // Floating WhatsApp button — copied from the demo: bottom-right pill, round on phones.
+// It never sits over a button or link (Jithin, 4 Dec 2026): while any link / button / field is under its spot it
+// steps aside (invisible and click-through at once, fades back when the spot is clear). Stepped aside it stays in the
+// keyboard order and shows when it gets focus. The footer's bottom room (Footer.astro) means it always shows at the
+// end of a page (tests/float.spec.ts). Without JavaScript it does not step aside: it can sit over a link mid-page,
+// never at the end of the page.
 import { site } from '../data/site';
 import { waHref } from '../lib/format';
 ---
@@ -7,6 +12,41 @@ import { waHref } from '../lib/format';
   <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7a10.7 10.7 0 0 1-5.5-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.5z"/></svg>
   <span class="wa-label" aria-hidden="true">Chat on WhatsApp</span>
 </a>
+
+<script>
+  const fab = document.querySelector<HTMLElement>('a.wa-float');
+  if (fab) {
+    const SEL = 'a[href], button, summary, [role="button"], input, select, textarea';
+    const GAP = 6; // keep a little air around the button too
+    let queued = false;
+    const overlaps = (r: DOMRect, f: DOMRect) =>
+      r.width > 0 && r.height > 0 && r.right > f.left - GAP && r.left < f.right + GAP && r.bottom > f.top - GAP && r.top < f.bottom + GAP;
+    // Safari before 17.4 has no checkVisibility: fall back to the computed visibility
+    const seen = (el: HTMLElement) =>
+      el.checkVisibility ? el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) : getComputedStyle(el).visibility !== 'hidden';
+    const check = () => {
+      queued = false;
+      // never pull the button away from someone who is using it with the keyboard
+      if (document.activeElement === fab) { fab.classList.remove('wa-away'); return; }
+      const f = fab.getBoundingClientRect(); // still laid out while hidden (visibility), so the spot is known
+      let under = false;
+      for (const el of document.querySelectorAll<HTMLElement>(SEL)) {
+        if (el === fab || fab.contains(el)) continue;
+        // cheap box test first; the visibility check only for the few boxes near the button
+        for (const r of el.getClientRects()) if (overlaps(r, f) && seen(el)) { under = true; break; }
+        if (under) break;
+      }
+      fab.classList.toggle('wa-away', under);
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    document.addEventListener('toggle', queue, true); // FAQ / "See all consultation hours" open and close
+    fab.addEventListener('focusout', queue); // after keyboard focus leaves, step aside again if needed
+    new ResizeObserver(queue).observe(document.body);
+    queue();
+  }
+</script>
 
 <style>
   .wa-float {
@@ -25,7 +65,13 @@ import { waHref } from '../lib/format';
     font-weight: 800;
     text-decoration: none;
     box-shadow: var(--sh-3);
+    transition: opacity 0.15s ease;
   }
+  /* stepping aside is instant (never over a link even for a frame); coming back fades in. Invisible and
+     click-through, but still focusable: with keyboard focus it shows */
+  .wa-float.wa-away { opacity: 0; pointer-events: none; transition: none; }
+  .wa-float.wa-away:focus-visible, .wa-float.wa-away:focus { opacity: 1; pointer-events: auto; }
+  @media (prefers-reduced-motion: reduce) { .wa-float { transition: none; } }
   .wa-float svg { width: 30px; height: 30px; fill: currentColor; }
   .wa-label { font-size: 15px; }
   @media (max-width: 600px) {

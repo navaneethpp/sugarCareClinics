@@ -87,4 +87,9 @@ test('consultation hours given for the clinic itself (no doctor listed) are labe
   c.doctors = []; c.doctorHours = {};
   c.consultationHours = { sat: [{ open: '09:00', close: '12:00' }] };
   assert.match(toConfirmMarkdown(d), /\| Consultation hours \(given for the clinic\) \| Sat 9 am – 12 noon \| unverified \| Jithin \|/);
+  // hours checked by Jithin while the rest of the entry is not: the hours row drops out, the others stay
+  c.hoursVerified = true;
+  const rows = toConfirmRows(d).filter((r) => r.section.includes('sample-town')).map((r) => r.field);
+  assert.ok(!rows.includes('Consultation hours (given for the clinic)'));
+  assert.ok(rows.includes('Address'));
 });

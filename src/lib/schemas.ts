@@ -76,6 +76,8 @@ export const clinicSchema = z
     /** consultation hours given for the clinic as a whole (no doctor listed there, e.g. Kanjirathani); merged
      *  with doctorHours into the "Consultation hours" shown */
     consultationHours: week.partial().optional(),
+    /** those clinic-level hours were checked (Jithin) even though the rest of the entry is still demo data */
+    hoursVerified: z.boolean().default(false),
     dietitians: uniqueSlugs.default([]),
     /** false = card on the clinics list but no page of its own (e.g. an address the live site no longer has) */
     ownPage: z.boolean().default(true),

@@ -13,8 +13,8 @@
     "sameena-mn": {
       "mon": [
         {
-          "open": "10:30",
-          "close": "12:00"
+          "open": "10:00",
+          "close": "12:30"
         },
         {
           "open": "14:30",
@@ -23,8 +23,8 @@
       ],
       "tue": [
         {
-          "open": "10:30",
-          "close": "12:00"
+          "open": "10:00",
+          "close": "12:30"
         },
         {
           "open": "14:30",
@@ -33,8 +33,8 @@
       ],
       "wed": [
         {
-          "open": "10:30",
-          "close": "12:00"
+          "open": "10:00",
+          "close": "12:30"
         },
         {
           "open": "14:30",
@@ -43,8 +43,8 @@
       ],
       "thu": [
         {
-          "open": "10:30",
-          "close": "12:00"
+          "open": "10:00",
+          "close": "12:30"
         },
         {
           "open": "14:30",
@@ -61,6 +61,10 @@
         {
           "open": "10:00",
           "close": "13:00"
+        },
+        {
+          "open": "14:30",
+          "close": "16:30"
         }
       ],
       "sun": []
@@ -71,11 +75,11 @@
     "fathima-dilsha"
   ],
   "order": 4,
-  "source": "Clinics and Doctor Details sheet (3 Dec 2026)",
-  "checkedOn": "2026-12-03",
+  "source": "Clinics and Doctor Details sheet (3 Dec 2026); Dr Sameena's timings: Jithin, 4 Dec 2026",
+  "checkedOn": "2026-12-04",
   "verified": true,
-  "confirm": [],
-  "notes": [
-    "Dr Sameena, Mon–Thu: morning ends at 12 noon — Jithin to confirm the exact time"
-  ]
+  "confirm": [
+    "Dr Sameena, Saturday afternoon 2:30 – 4:30 pm: Jithin's words list \"2.30–4.30 Mon–Sat\" and \"10.00–01.00 on Saturday\" — read as Saturday having both; is the afternoon right?"
+  ],
+  "notes": []
 }

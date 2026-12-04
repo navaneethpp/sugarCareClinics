@@ -6,6 +6,8 @@
 // With INCLUDE_GALLERY=1 it serves dist-gallery/ and also shoots the component gallery.
 // Full-page 390 shots use scale 1 (the home page is ~17,000 px tall); key shots use scale 2.
 // Starts and stops its own preview on port 4322 (STOPs if the port is busy).
+// Full-page and footer shots turn the sticky header off FOR THE CAPTURE ONLY: a capture taller than the screen is
+// stitched from several screens, and a sticky header would show in the middle of it. The site is not changed.
 
 import { spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -32,8 +34,8 @@ const SIZES = [
 const PAGES = [
   { file: '01-home.png', url: '/', status: 200, what: 'Home — demo sections in order' },
   { file: '02-clinics.png', url: '/clinics.html', status: 200, what: 'Clinics list (Online first) — header Book a visit / nav Clinics' },
-  { file: '03-kondotty.png', url: '/kondotty.html', status: 200, what: 'A clinic with an address (Kondotty) — tap its name on Clinics' },
-  { file: '04-calicut.png', url: '/calicut.html', status: 200, what: 'A clinic with no address yet (Calicut): "call and our team will tell you how to reach"' },
+  { file: '03-kondotty.png', url: '/kondotty.html', status: 200, what: 'Kondotty clinic page — sheet address (Malayalam), consultation hours, call line — tap its name on Clinics' },
+  { file: '04-calicut.png', url: '/calicut.html', status: 200, what: 'Calicut clinic page — sheet address (Malayalam), two doctors\' timings merged' },
   { file: '05-online-consultation.png', url: '/online-consultation.html', status: 200, what: 'Online consultation page' },
   { file: '06-doctors.png', url: '/doctors.html', status: 200, what: 'Our doctors — nobody has consent yet: coming-soon line' },
   { file: '07-dietitians.png', url: '/dietitians.html', status: 200, what: 'Our dietitians — coming-soon line' },
@@ -54,6 +56,11 @@ const KEY = [
   ['clinic-kondotty-1440.png', '/kondotty.html', '1440', 'one clinic page, first screen'],
   ['metabolic-check-390.png', '/metabolic-check.html', '390', 'Metabolic Health Check, first screen'],
 ];
+
+/** capture only: header back in the page flow (see the note at the top) */
+const noStickyHeader = (page) => page.addStyleTag({ content: 'header.site-header { position: static !important; }' });
+/** let the page settle (the floating button checks what is under it on the next frames) */
+const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
 
 const portInUse = (port) =>
   new Promise((resolve) => {
@@ -87,6 +94,8 @@ try {
     const res = await page.goto(`${BASE}/doctors/rakesh-kr.html`);
     if (res?.status() !== 200) throw new Error(`profile preview answered ${res?.status()}`);
     await page.waitForLoadState('networkidle');
+    await noStickyHeader(page);
+    await settle(page);
     await page.screenshot({ path: path.join(keyDir, 'doctor-profile-preview-390.png'), fullPage: true });
     console.log('key/doctor-profile-preview-390.png');
     await ctx.close();
@@ -98,11 +107,13 @@ try {
     await mkdir(outDir, { recursive: true });
     const ctx = await browser.newContext({ ...size, colorScheme: 'light' });
     const page = await ctx.newPage();
-    const steps = [`Screenshots: ${build}, ${size.viewport.width}×${size.viewport.height}, light mode, Chromium (Playwright), full page.`, ''];
+    const steps = [`Screenshots: ${build}, ${size.viewport.width}×${size.viewport.height}, light mode, Chromium (Playwright), full page (sticky header off for the capture only).`, ''];
     for (const [n, s] of PAGES.entries()) {
       const res = await page.goto(BASE + s.url);
       if (res?.status() !== s.status) throw new Error(`${s.url} answered ${res?.status()}, expected ${s.status}`);
       await page.waitForLoadState('networkidle');
+      await noStickyHeader(page);
+      await settle(page);
       await page.screenshot({ path: path.join(outDir, s.file), fullPage: true });
       steps.push(`${n + 1}. Open ${s.url} → HTTP ${res?.status()} → ${s.file}: ${s.what}`);
       console.log(`${size.dir}/${s.file}  ${s.url}  HTTP ${res?.status()}`);
@@ -117,8 +128,14 @@ try {
     await keyPage.waitForLoadState('networkidle');
     await keyPage.locator('header.site-header').screenshot({ path: path.join(keyDir, `header-${size.tag}.png`) });
     keySteps.push(`header-${size.tag}.png — open / at ${size.viewport.width} px, header bar only`);
+    // footer: scroll to the end first (as a reader would), sticky header off for the capture only
+    await keyPage.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await noStickyHeader(keyPage);
+    await settle(keyPage);
     await keyPage.locator('footer.site-footer').screenshot({ path: path.join(keyDir, `footer-${size.tag}.png`) });
-    keySteps.push(`footer-${size.tag}.png — same page, footer only (the floating WhatsApp button is fixed, so it can show over the footer as on a real phone)`);
+    keySteps.push(`footer-${size.tag}.png — same page scrolled to the end, footer only (sticky header off for the capture only; the floating WhatsApp button rests in the footer's empty bottom room)`);
+    await keyPage.goto(`${BASE}/`);
+    await keyPage.waitForLoadState('networkidle');
     if (size.isMobile) {
       await keyPage.evaluate(() => window.scrollTo(0, 0));
       await keyPage.locator('button.menu-btn').tap();

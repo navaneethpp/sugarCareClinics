@@ -12,6 +12,8 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const sheet = JSON.parse(readFileSync(path.join(ROOT, 'tests/expected/clinic-sheet-2026-12-03.json'), 'utf8'));
 // Jithin's answers later on 3 Dec (11:57): map links checked (2 replaced), Chemmad kept, Dr. Rakesh, Kanjirathani hours
 const answers = JSON.parse(readFileSync(path.join(ROOT, 'tests/expected/jithin-answers-2026-12-03.json'), 'utf8'));
+// Jithin, 4 Dec (09:40): Kanjirathani 9 am – 6 pm Mon–Sat; Chemmad (Dr Sameena) new timings, Sat afternoon CONFIRM
+const dec4 = JSON.parse(readFileSync(path.join(ROOT, 'tests/expected/jithin-answers-2026-12-04.json'), 'utf8'));
 const { data, errors } = validateData(loadDir(path.join(ROOT, 'src/content')));
 const clinic = (slug) => data.clinics.find((c) => c.slug === slug);
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -26,28 +28,33 @@ for (const [slug, s] of Object.entries(sheet.clinics)) {
     assert.equal(c.address, s.address);
     assert.equal(c.mapsUrl, answers.mapsReplaced[slug] ?? s.maps);
     assert.doesNotMatch(c.mapsUrl, /g_st=/);
-    assert.equal(c.source, sheet.source);
-    assert.equal(c.checkedOn, '2026-12-03');
+    assert.equal(c.source, slug === 'chemmad' ? dec4.chemmad.source : sheet.source);
+    assert.equal(c.checkedOn, slug === 'chemmad' ? '2026-12-04' : '2026-12-03'); // Chemmad timings re-checked 4 Dec
     assert.equal(c.verified, true, 'sheet fields are verified');
     assert.equal(c.mapsVerified, answers.mapsVerified.includes(slug), 'map links tapped by Jithin');
-    const hours = slug === 'padinjarangadi' ? { ...s.doctorHours, 'rakesh-kr': answers.rakesh.padinjarangadi } : s.doctorHours;
+    const hours = slug === 'padinjarangadi' ? { ...s.doctorHours, 'rakesh-kr': answers.rakesh.padinjarangadi }
+      : slug === 'chemmad' ? { 'sameena-mn': dec4.chemmad['sameena-mn'] } : s.doctorHours;
     assert.deepEqual(c.doctors, Object.keys(hours));
     assert.deepEqual(Object.fromEntries(Object.entries(c.doctorHours).map(([k, w]) => [k, full(w)])), hours);
     assert.deepEqual(c.dietitians, s.dietitians);
-    // Chemmad: Jithin keeps 12 noon (verified) with a note, and the "Thu 10-12 / Fri 2-5" note is not used
-    assert.deepEqual(c.confirm, []);
-    if (slug === 'chemmad') assert.deepEqual(c.notes, [answers.chemmadNote]);
+    // Chemmad (4 Dec): Jithin's new timings, verified; only "Sat afternoon" is CONFIRM; the "to confirm" note is gone
+    assert.deepEqual(c.confirm, slug === 'chemmad' ? [dec4.chemmad.satConfirm] : []);
+    assert.deepEqual(c.notes, []);
     assert.equal(c.openingHours, undefined, 'the sheet gives doctor timings, not opening hours');
     assert.equal(c.phone, undefined, 'staff numbers never go on the site: 799 (call) and 929 (WhatsApp) only');
   });
 }
 
-test('Kanjirathani: consultation 9 am – 8 pm (Jithin), Mon–Sat assumed and marked CONFIRM; still card only', () => {
+test('Kanjirathani: consultation 9 am – 6 pm Mon–Sat, none Sunday (Jithin, 4 Dec) — hours verified, no CONFIRM; still card only', () => {
   const c = clinic('kanjirathani');
-  assert.deepEqual(full(c.consultationHours), answers.kanjirathani.consultationHours);
-  assert.deepEqual(c.confirm, [answers.kanjirathani.daysConfirm]);
+  assert.deepEqual(full(c.consultationHours), dec4.kanjirathani.consultationHours);
+  assert.deepEqual(c.confirm, []);
+  assert.equal(c.hoursVerified, true, 'Jithin verified the hours');
+  assert.deepEqual(c.notes, [`consultation hours: ${dec4.kanjirathani.source}`]);
+  // the rest of the entry (address "Peekay’s Clinic", map search link) is still demo data: not verified
   assert.equal(c.verified, false);
-  assert.ok(c.notes.some((n) => n.includes(answers.source.slice(0, 18))), 'where the hours came from');
+  assert.equal(c.mapsVerified, false);
+  assert.equal(c.checkedOn, '2026-12-04');
 });
 
 test('Dr. Rakesh K R: MBBS, MD; Padinjarangadi Mon–Fri 4 – 6 pm and online (Jithin); verified; consent off', () => {

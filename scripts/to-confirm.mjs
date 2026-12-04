@@ -42,7 +42,7 @@ export function toConfirmRows(data) {
     }
     const consult = clinicConsultation(c);
     // hours given for the clinic itself (Kanjirathani: Jithin) vs merged doctor timings (DM Pro)
-    if (c.consultationHours) add(s, c.verified, 'Consultation hours (given for the clinic)', consult ? summariseWeek(consult) : '', WHO.jithin);
+    if (c.consultationHours) add(s, c.verified, 'Consultation hours (given for the clinic)', consult ? summariseWeek(consult) : '', WHO.jithin, { verified: c.verified || c.hoursVerified });
     else add(s, c.verified, 'Consultation hours (doctor timings)', consult ? summariseWeek(consult) : '', WHO.dmpro);
     add(s, c.verified, 'Doctors seen here', c.doctors, WHO.dmpro);
     add(s, c.verified, 'Dietitians here', c.dietitians, WHO.dmpro);
