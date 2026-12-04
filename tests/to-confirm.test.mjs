@@ -47,7 +47,7 @@ test('same data → same output (no dates or times in the file)', () => {
 
 test('company facts: unverified call-line hours get a row (who: Jithin)', async () => {
   const { siteRows } = await import('../scripts/to-confirm.mjs');
-  const rows = siteRows({ cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievanceOfficer: 'X', callHours: { text: '9 am to 5 pm', verified: false } });
+  const rows = siteRows({ cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievance: { name: 'X', email: 'X', phone: 'X' }, investorEmail: 'X', courtsCity: 'X', refunds: { appointmentNoticeHours: 'X', medicineReturnDays: 'X', refundWorkingDays: 'X' }, delivery: { areas: 'X', time: 'X', charges: 'X' }, patients: { text: '', verified: false }, callHours: { text: '9 am to 5 pm', verified: false } });
   assert.deepEqual(rows.map((r) => [r.field, r.value, r.status, r.who]), [['Call-line hours', '9 am to 5 pm', 'unverified', 'Jithin']]);
 });
 
@@ -66,7 +66,7 @@ test('a verified clinic still lists its untapped map link and every CONFIRM note
 
 test('company facts: verified call-line hours drop out', async () => {
   const { siteRows } = await import('../scripts/to-confirm.mjs');
-  assert.deepEqual(siteRows({ cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievanceOfficer: 'X', callHours: { text: '8 am – 8 pm, all 7 days', verified: true } }), []);
+  assert.deepEqual(siteRows({ cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievance: { name: 'X', email: 'X', phone: 'X' }, investorEmail: 'X', courtsCity: 'X', refunds: { appointmentNoticeHours: 'X', medicineReturnDays: 'X', refundWorkingDays: 'X' }, delivery: { areas: 'X', time: 'X', charges: 'X' }, patients: { text: '', verified: false }, callHours: { text: '8 am – 8 pm, all 7 days', verified: true } }), []);
 });
 
 test('names not confirmed are listed at the TOP (same list as the go-live warning); notes are listed but not counted as problems', () => {
@@ -102,4 +102,37 @@ test('a verified clinic whose English address is unverified demo text lists the 
   c.addressSource = 'demo (made-up source)';
   const rows = toConfirmRows(d).filter((r) => r.section.includes('sample-town') && r.field.startsWith('Address'));
   assert.deepEqual(rows.map((r) => [r.field, r.value, r.status]), [['Address (from demo (made-up source))', '1 Sample Road, Sample Town', 'unverified']]);
+});
+
+// ---- Phase 3 rows ----
+test('Phase 3: news, team, backers and posts from the demo get rows; hidden people say consent no', () => {
+  const rows = toConfirmRows(data);
+  const at = (sec) => rows.filter((r) => r.section.startsWith(sec)).map((r) => [r.field, r.status, r.who]);
+  assert.deepEqual(at('News: Sample News'), [['Outlet, date, type and link', 'unverified', 'Jithin'], ['Summary (ours)', 'unverified', 'Jithin']]);
+  assert.deepEqual(at('Team: Sample Founder'), [['Name and title', 'unverified', 'Jithin'], ['Consent (name and title on Our Story)', 'empty', 'Jithin']]);
+  // a doctor on the team: name and consent come from the doctor entry
+  assert.deepEqual(at('Team: Dr. Sample Name'), [['Name and title', 'unverified', 'Jithin'], ['Consent (from the doctor entry)', 'empty', 'Jithin']]);
+  assert.deepEqual(at('Backer: Sample Fund'), [['Name, logo and link', 'unverified', 'Jithin']]);
+  assert.deepEqual(at('Backer: Sample Angel'), [['Name and title', 'unverified', 'Jithin'], ['Consent (shown on Our Story and About)', 'empty', 'Jithin']]);
+  const post = at('Blog post: Sample post title');
+  assert.deepEqual(post[0], ['Text (from demo v16)', 'unverified', 'Dr. Rakesh']);
+  assert.deepEqual(post[1], ['Signed off (whole post)', 'empty', 'Dr. Rakesh']);
+});
+
+test('Phase 3 company facts: every empty one is a row with who can confirm (Nirmal; investor email: Jithin)', async () => {
+  const { siteRows } = await import('../scripts/to-confirm.mjs');
+  const empty = { cin: '', gstin: '', registeredOffice: '', pharmacyLicence: '', grievance: { name: '', email: '', phone: '' }, investorEmail: '', courtsCity: '', refunds: { appointmentNoticeHours: '', medicineReturnDays: '', refundWorkingDays: '' }, delivery: { areas: '', time: '', charges: '' }, callHours: { text: '', verified: false }, patients: { text: '60,000+', verified: false } };
+  const rows = siteRows(empty);
+  const by = Object.fromEntries(rows.map((r) => [r.field, r.who]));
+  assert.equal(by['Investor and partner email (Our Story; empty → link to Contact)'], 'Jithin');
+  assert.equal(by['Grievance officer name'], 'Nirmal (wording: lawyer)');
+  assert.equal(by['Courts’ city for disputes (terms of use)'], 'Nirmal (wording: lawyer)');
+  assert.equal(by['Delivery charges'], 'Nirmal (wording: lawyer)');
+  assert.equal(by['Patients (Our Story)'], 'Jithin');
+  assert.equal(rows.length, 16);
+});
+
+test('legal pages not reviewed are listed for the lawyer', async () => {
+  const { legalRows } = await import('../scripts/to-confirm.mjs');
+  assert.deepEqual(legalRows([{ slug: 'terms', title: 'Terms of use', legalReviewed: false }, { slug: 'privacy', title: 'Privacy policy', legalReviewed: true }]).map((r) => [r.field, r.status]), [['Terms of use (/terms.html)', 'unverified — lawyer to review']]);
 });

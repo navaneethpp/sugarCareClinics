@@ -8,6 +8,8 @@ export interface NavLink {
   href: string;
   /** only rendered when this flag is ON */
   flag?: Flag;
+  /** the link opens a clinic page (src/content/clinics) — its slug is the clinic's, not a reserved page name */
+  clinicPage?: true;
 }
 
 export const headerNav: NavLink[] = [
@@ -54,7 +56,8 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
       { label: 'Cancellation and refunds', href: '/refunds.html' },
       { label: 'Shipping and delivery', href: '/shipping.html' },
       { label: 'Medical disclaimer', href: '/disclaimer.html' },
-      { label: 'Online consultation terms', href: '/online-consult.html' },
+      // was "Online consultation terms" → /online-consult.html (not a page, not a live address); Navaneeth, 4 Dec 2026
+      { label: 'Online consultation', href: '/online-consultation.html', clinicPage: true },
       { label: 'How we use AI', href: '/ai-use.html' },
       { label: 'Accessibility', href: '/accessibility.html' },
       { label: 'Sitemap', href: '/sitemap.html' },

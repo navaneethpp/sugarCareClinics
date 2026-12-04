@@ -1,0 +1,61 @@
+---
+// /about.html — demo P['about'] with headings. Names only with consent: the CMO line is built from the team data,
+// the "Backed by" line from the backers shown on Our story.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import BookEnd from '../components/BookEnd.astro';
+import { site } from '../data/site';
+import { about as words } from '../data/copy';
+import { breadcrumbList, organization } from '../lib/jsonld';
+import { getTeam, getBackers } from '../lib/content';
+
+const lead = (await getTeam()).find((t) => t.consent && t.slug === 'rakesh-kr');
+const backers = await getBackers();
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'About us', path: '/about.html' }];
+---
+<BaseLayout
+  title="About us"
+  description="SugarCARE Clinics is run by HomoRx Healthtech Private Limited, Kerala: doctor-led diabetes and metabolic care in clinics inside partner hospitals across Malabar."
+  jsonLd={[organization(site), breadcrumbList(crumbs, site)]}
+>
+  <section class="blk">
+    <div class="wrap narrow">
+      <Breadcrumbs items={crumbs} />
+      <hr class="sc-rule-short" />
+      <h1 class="page-h1">{words.title}</h1>
+
+      <h2>{words.whoTitle}</h2>
+      <p class="big">{words.who}</p>
+      <p>{words.team}{lead && ` ${words.ledBy(lead.name, lead.title)}`}</p>
+
+      {backers.length > 0 && (
+        <>
+          <h2>{words.backersTitle}</h2>
+          <p>{words.backedBy(backers.map((b) => b.name))}</p>
+          <ul class="link-row" role="list">
+            {backers.filter((b) => b.url).map((b) => <li><ExternalLink href={b.url!}>{b.name}</ExternalLink></li>)}
+            <li><a href="/our-story.html#backers">{words.seeBackers}</a></li>
+          </ul>
+        </>
+      )}
+
+      <h2>{words.preventifyTitle}</h2>
+      <p>{words.preventify}</p>
+      <ul class="link-row" role="list">
+        <li><a href="/in-the-news.html">{words.seeNews}</a></li>
+      </ul>
+
+      <ul class="link-row about-next" role="list">
+        <li><a href="/our-story.html">{words.readStory}</a></li>
+        <li><a href="/contact.html">{words.contact}</a></li>
+      </ul>
+    </div>
+  </section>
+  <BookEnd />
+</BaseLayout>
+
+<style>
+  h2 { margin-top: 32px; }
+  .about-next { margin-top: 32px; }
+</style>

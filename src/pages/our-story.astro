@@ -1,0 +1,121 @@
+---
+// /our-story.html — demo #our-story: why tier-2/3 Kerala, Clinic-in-Clinic, (team: consent only), Backed by,
+// the news strip, investors and partners, book a visit. No form (the demo's investor form is left out).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import NewsStrip from '../components/NewsStrip.astro';
+import BookEnd from '../components/BookEnd.astro';
+import { site } from '../data/site';
+import { story as words, people } from '../data/copy';
+import { breadcrumbList, organization } from '../lib/jsonld';
+import { getTeam, getBackers } from '../lib/content';
+import { initials } from '../lib/trust';
+
+const team = await getTeam();
+const backers = await getBackers();
+const linkedin = site.social.find((s) => s.name === 'LinkedIn')!;
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Our story', path: '/our-story.html' }];
+const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+---
+<BaseLayout
+  title="Our story"
+  description="Why SugarCARE Clinics runs doctor-led diabetes care inside trusted hospitals in Kerala's smaller towns, who backs us, and news about us."
+  jsonLd={[organization(site), breadcrumbList(crumbs, site)]}
+>
+  <section class="blk">
+    <div class="wrap narrow">
+      <Breadcrumbs items={crumbs} />
+      <hr class="sc-rule-short" />
+      <h1 class="page-h1">{words.title}</h1>
+      <p class="muted big">{words.lead}</p>
+    </div>
+  </section>
+
+  <section class="blk blk-lav" aria-label="How we work">
+    <div class="wrap">
+      <ul class="story-cards" role="list">
+        {words.cards.map((c) => <li class="story-card"><h3>{c.title}</h3><p class="muted">{c.text}</p></li>)}
+        {site.patients.text && <li class="story-card"><h3>{site.patients.text}</h3><p class="muted">{words.patients}</p></li>}
+      </ul>
+      <ul class="link-row" role="list">
+        <li><ExternalLink href={linkedin.url}>{words.linkedin}</ExternalLink></li>
+      </ul>
+    </div>
+  </section>
+
+  {team.length > 0 && (
+    <section class="blk" id="team" aria-labelledby="team-h">
+      <div class="wrap">
+        {team.some((t) => !t.consent) && <p class="preview-bar" role="note">{people.previewBar}</p>}
+        <hr class="sc-rule-short" />
+        <h2 id="team-h">{words.teamTitle}</h2>
+        <ul class="team-grid" role="list">
+          {team.map((t) => (
+            <li class="team-card">
+              <span class="team-initials" aria-hidden="true">{initials(t.name)}</span>
+              <h3>{t.name}</h3>
+              <p class="muted">{t.title}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="blk" id="backers" aria-labelledby="backers-h">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2 id="backers-h">{words.backersTitle}</h2>
+      <p class="muted big">{words.backersLead}</p>
+      <ul class="backers" role="list">
+        {backers.map((b) => (
+          <li class={b.logo ? 'bk bk-logo' : 'bk'}>
+            {b.logo && b.url ? (
+              <ExternalLink href={b.url} class="bk-link"><img src={b.logo} alt={b.logoAlt} width="220" height="40" /><span class="bk-domain">{domain(b.url)}</span></ExternalLink>
+            ) : (
+              <><strong>{b.name}</strong>{b.title && <span class="muted">{b.title}</span>}</>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p class="fine">{words.backersFine}</p>
+    </div>
+  </section>
+
+  <NewsStrip />
+
+  <section class="blk blk-lav" aria-labelledby="inv-h">
+    <div class="wrap narrow">
+      <hr class="sc-rule-short" />
+      <h2 id="inv-h">{words.investorsTitle}</h2>
+      <p class="big">{words.investorsLead}</p>
+      <div class="cta-row">
+        {site.investorEmail
+          ? <a class="btn btn-secondary" href={`mailto:${site.investorEmail}`}>{words.investorsEmail(site.investorEmail)}</a>
+          : <a class="btn btn-secondary" href="/contact.html">{words.investorsContact}</a>}
+      </div>
+    </div>
+  </section>
+
+  <BookEnd />
+</BaseLayout>
+
+<style>
+  .story-cards, .team-grid, .backers { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+  .story-card, .team-card, .bk { background: var(--surface-2); border: 1px solid var(--sc-border); border-radius: var(--r-xl); padding: 22px; }
+  .story-card h3, .team-card h3 { margin: 0 0 6px; }
+  .story-card p, .team-card p { margin: 0; }
+  .team-grid, .backers { margin-top: 24px; }
+  .team-initials { display: inline-grid; place-items: center; width: 64px; height: 64px; margin-bottom: 12px; border-radius: var(--r-pill); background: var(--lav); color: var(--brand-fg); font-size: 22px; font-weight: 800; }
+  .bk { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 120px; }
+  .bk strong { font-size: 18px; }
+  .bk-logo { align-items: center; background: #fff; padding: 0; }
+  /* the <a> comes from ExternalLink (no scope attribute here), so these rules are :global under .bk-logo:
+     logo on the first row, then the domain with the new-tab icon beside it */
+  .bk-logo :global(.bk-link) { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; align-items: center; gap: 8px 6px; width: 100%; min-height: 120px; padding: 22px; color: var(--brand-fg); text-decoration: none; border-radius: inherit; }
+  .bk-logo :global(.bk-link img) { flex: 0 0 100%; height: 44px; object-fit: contain; }
+  .bk-domain { font-size: 14px; font-weight: 700; text-decoration: underline; }
+  .preview-bar { margin: 0 0 20px; padding: 12px 20px; text-align: center; font-weight: 800; font-size: 15px; color: var(--sc-danger-fg); background: var(--sc-danger-bg); border: 1px solid var(--sc-danger-edge); border-radius: var(--r-md); }
+  .fine { margin-top: 14px; }
+</style>

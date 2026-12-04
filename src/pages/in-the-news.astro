@@ -1,0 +1,51 @@
+---
+// /in-the-news.html — demo P['in-the-news']: every item from src/content/news, newest first.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import NewsCard from '../components/NewsCard.astro';
+import Notice from '../components/Notice.astro';
+import BookEnd from '../components/BookEnd.astro';
+import { site } from '../data/site';
+import { news as words } from '../data/copy';
+import { newsPage } from '../data/legal';
+import { formatDate, formatPhone, telHref } from '../lib/format';
+import { breadcrumbList } from '../lib/jsonld';
+import { getNews } from '../lib/content';
+
+const items = await getNews();
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'In the news', path: '/in-the-news.html' }];
+const phone = formatPhone(site.call.digits, site.call.groups);
+---
+<BaseLayout
+  title="In the news"
+  description="News coverage of SugarCARE Clinics and Preventify, newest first, with links to each publisher's article."
+  jsonLd={[breadcrumbList(crumbs, site)]}
+>
+  <section class="blk">
+    <div class="wrap">
+      <Breadcrumbs items={crumbs} />
+      <hr class="sc-rule-short" />
+      <h1 class="page-h1">{words.title}</h1>
+      <p class="muted big">{words.pageLead} {words.preventify.before}<strong>{words.preventify.name}</strong>{words.preventify.after}</p>
+      <Notice label={words.noteLabel} class="news-note">{words.note}</Notice>
+      <ul class="news-grid" role="list">
+        {items.map((n) => <li><NewsCard outlet={n.outlet} date={n.date} kind={n.kind} summary={n.summary} url={n.url} headingLevel="h2" /></li>)}
+      </ul>
+      <p class="fine news-fine">{words.fine}</p>
+      <ul class="link-row" role="list">
+        {site.email && <li><a href={`mailto:${site.email}`}>{words.writeTo(site.email)}</a></li>}
+        <li><a href={telHref(site.call.digits)}>{words.call(phone)}</a></li>
+      </ul>
+      <ul class="link-row" role="list">
+        <li><a href="/our-story.html">Read our story</a></li>
+        <li><a href="/about.html">About us</a></li>
+      </ul>
+      <p class="fine">Last updated {formatDate(newsPage.lastUpdated)}</p>
+    </div>
+  </section>
+  <BookEnd />
+</BaseLayout>
+
+<style>
+  .news-fine { margin: 24px 0 0; }
+</style>

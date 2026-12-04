@@ -3,6 +3,7 @@
 // Pure functions: facts are passed in (from src/data), nothing is invented here.
 
 import { placeMapUrl } from './format.ts';
+import { AUTHOR } from './blog.ts';
 
 type Json = Record<string, any>;
 
@@ -154,15 +155,17 @@ export function faqPage(items: { q: string; a: string }[]): Json {
   });
 }
 
-export function article(a: { headline: string; url: string; datePublished: string; dateModified?: string; author?: string }, site: SiteFacts): Json {
+/** a blog post. Author: always the care team (an Organization, never a person). Empty date → left out. */
+export function article(a: { headline: string; description: string; url: string; datePublished: string; dateModified?: string }, site: SiteFacts): Json {
   return clean({
     '@context': CONTEXT,
     '@type': 'Article',
     headline: a.headline,
+    description: a.description,
     url: abs(site, a.url),
-    datePublished: a.datePublished,
-    dateModified: a.dateModified,
-    author: a.author ? { '@type': 'Person', name: a.author } : undefined,
+    datePublished: a.datePublished || undefined,
+    dateModified: a.dateModified || undefined,
+    author: { '@type': 'Organization', name: AUTHOR },
     publisher: { '@type': 'MedicalOrganization', name: site.brand },
   });
 }

@@ -1,0 +1,22 @@
+---
+// "In the news" strip for home and Our story (demo): the 6 featured items, the dated note, a link to the full page.
+import NewsCard from './NewsCard.astro';
+import Notice from './Notice.astro';
+import { news as words } from '../data/copy';
+import { getNews } from '../lib/content';
+import { stripNews } from '../lib/news';
+
+const items = stripNews(await getNews());
+---
+<section class="blk" aria-labelledby="news-h">
+  <div class="wrap">
+    <hr class="sc-rule-short" />
+    <h2 id="news-h">{words.title}</h2>
+    <p class="muted big">{words.preventify.before}<strong>{words.preventify.name}</strong>{words.preventify.after}</p>
+    <ul class="news-grid" role="list">
+      {items.map((n) => <li><NewsCard outlet={n.outlet} date={n.date} kind={n.kind} summary={n.summary} url={n.url} /></li>)}
+    </ul>
+    <Notice label={words.noteLabel} class="news-note">{words.note}</Notice>
+    <div class="cta-row"><a class="btn btn-secondary" href="/in-the-news.html">{words.seeAll}</a></div>
+  </div>
+</section>

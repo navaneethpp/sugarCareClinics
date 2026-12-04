@@ -129,3 +129,17 @@ test('the preview build\'s sitemap lists no profile (people without consent are 
   for (const f of maps) expect(readFileSync(path.join(dir, f), 'utf8'), f).not.toMatch(/\/(doctors|dietitians)\//);
   expect(existsSync(path.join(dir, 'doctors'))).toBe(true); // the profiles themselves are still built for review
 });
+
+test('our story (preview build): team section with initials, names and titles from data, the preview bar, no photos', async ({ page }) => {
+  const team = readJsonDir('team').sort((a, b) => a.order - b.order);
+  const nameOf = (t: { doctor?: string; name?: string }) => (t.doctor ? doctors.find((d) => d.slug === t.doctor).name : t.name);
+  await page.goto('/our-story.html');
+  const sec = page.locator('#team');
+  await expect(sec.locator('.preview-bar')).toHaveText('Preview — not published (no consent yet)');
+  await expect(sec.locator('h3')).toHaveText(team.map(nameOf));
+  await expect(sec.locator('.team-card p')).toHaveText(team.map((t) => t.title));
+  await expect(sec.locator('.team-initials')).toHaveCount(team.length);
+  await expect(sec.locator('img')).toHaveCount(0);
+  expect(await seriousAxe(page)).toEqual([]);
+  expect(await tooSmall(page)).toEqual([]);
+});

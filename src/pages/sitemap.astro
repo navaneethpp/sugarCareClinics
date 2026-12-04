@@ -1,0 +1,65 @@
+---
+// /sitemap.html — demo P.sitemap: every page in sitemap.xml, grouped (tests/content-pages.spec.ts checks the two
+// lists are the same). Pages whose switch is OFF (report check, GLP-1, cookies) are not built, so not listed.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ContactStrip from '../components/ContactStrip.astro';
+import { site } from '../data/site';
+import { legalPages } from '../data/legal';
+import { breadcrumbList, clinicDisplayName } from '../lib/jsonld';
+import { getClinics, getPosts, getDoctors, getDietitians, consented } from '../lib/content';
+
+const clinics = (await getClinics()).filter((c) => c.ownPage !== false);
+const posts = await getPosts();
+const doctors = consented(await getDoctors());
+const dietitians = consented(await getDietitians());
+const groups: { title: string; links: { label: string; href: string }[] }[] = [
+  { title: 'Care', links: [
+    { label: 'Home', href: '/' },
+    { label: 'What we treat', href: '/what-we-treat.html' },
+    { label: 'Weight care', href: '/weight-care.html' },
+    { label: 'Programmes', href: '/programmes.html' },
+    { label: 'Pricing', href: '/pricing.html' },
+    { label: 'Metabolic Health Check', href: '/metabolic-check.html' },
+    { label: 'Our doctors', href: '/doctors.html' },
+    ...doctors.map((d) => ({ label: d.name, href: `/doctors/${d.slug}.html` })),
+    { label: 'Our dietitians', href: '/dietitians.html' },
+    ...dietitians.map((d) => ({ label: d.name, href: `/dietitians/${d.slug}.html` })),
+  ] },
+  { title: 'Clinics', links: [{ label: 'All clinics', href: '/clinics.html' }, ...clinics.map((c) => ({ label: clinicDisplayName(c), href: `/${c.slug}.html` }))] },
+  { title: 'Blog', links: [{ label: 'All articles', href: '/blog.html' }, ...posts.map((p) => ({ label: p.title, href: `/blog/${p.slug}.html` }))] },
+  { title: 'Company', links: [
+    { label: 'About us', href: '/about.html' },
+    { label: 'Our story', href: '/our-story.html' },
+    { label: 'In the news', href: '/in-the-news.html' },
+    { label: 'Contact us', href: '/contact.html' },
+  ] },
+  { title: 'Legal', links: [...legalPages.map((l) => ({ label: l.title, href: `/${l.slug}.html` })), { label: 'Sitemap', href: '/sitemap.html' }] },
+];
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Sitemap', path: '/sitemap.html' }];
+---
+<BaseLayout title="Sitemap" description="Every page on the SugarCARE Clinics website." jsonLd={[breadcrumbList(crumbs, site)]}>
+  <section class="blk">
+    <div class="wrap">
+      <Breadcrumbs items={crumbs} />
+      <hr class="sc-rule-short" />
+      <h1 class="page-h1">Sitemap</h1>
+      <div class="sitemap-list">
+        {groups.map((g) => (
+          <section aria-labelledby={`sm-${g.title.toLowerCase()}`}>
+            <h2 id={`sm-${g.title.toLowerCase()}`}>{g.title}</h2>
+            <ul class="sm-links" role="list">{g.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+  <ContactStrip />
+</BaseLayout>
+
+<style>
+  .sitemap-list { display: grid; gap: 8px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+  .sitemap-list h2 { margin: 24px 0 4px; font-size: 20px; }
+  .sm-links { list-style: none; margin: 0; padding: 0; }
+  .sm-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-fg); font-weight: 700; }
+</style>

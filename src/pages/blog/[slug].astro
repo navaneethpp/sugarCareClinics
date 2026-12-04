@@ -1,0 +1,64 @@
+---
+// /blog/<slug>.html — one post from src/content/posts. Author: always "SugarCARE care team". The reviewer is named
+// only with their consent; the date only when filled. Ends with the health disclaimer and a way to book.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import BookEnd from '../../components/BookEnd.astro';
+import { site } from '../../data/site';
+import { article, breadcrumbList } from '../../lib/jsonld';
+import { formatDate } from '../../lib/format';
+import { inlineHtml } from '../../lib/inline';
+import { AUTHOR, reviewerShown } from '../../lib/blog';
+import { getPosts, getDoctors, getDietitians } from '../../lib/content';
+import type { Post } from '../../lib/schemas';
+
+export async function getStaticPaths() {
+  return (await getPosts()).map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+const { post } = Astro.props as { post: Post };
+const people = [...(await getDoctors()), ...(await getDietitians())];
+const reviewer = reviewerShown(post, people);
+const url = `/blog/${post.slug}.html`;
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog.html' }, { name: post.title, path: url }];
+---
+<BaseLayout
+  title={post.title}
+  description={post.description}
+  jsonLd={[article({ headline: post.title, description: post.description, url, datePublished: post.datePublished }, site), breadcrumbList(crumbs, site)]}
+>
+  <article class="blk">
+    <div class="wrap narrow">
+      <Breadcrumbs items={crumbs} />
+      <hr class="sc-rule-short" />
+      {post.kicker && <p class="pc-kicker">{post.kicker}</p>}
+      <h1 class="page-h1">{post.title}</h1>
+      <div class="bylines">
+      <p class="byline">Written by {AUTHOR}</p>
+      {reviewer && <p class="byline">Medically reviewed by {reviewer.name}{post.reviewedOn && <> on <time datetime={post.reviewedOn}>{formatDate(post.reviewedOn)}</time></>}</p>}
+      {post.datePublished && <p class="byline">Published <time datetime={post.datePublished}>{formatDate(post.datePublished)}</time></p>}
+      </div>
+      <div class="post-body">
+        {post.body.map((b) =>
+          'p' in b ? <p set:html={inlineHtml(b.p)} />
+          : 'h2' in b ? <h2>{b.h2}</h2>
+          : 'ul' in b ? <ul>{b.ul.map((li) => <li set:html={inlineHtml(li)} />)}</ul>
+          : <ul class="link-row" role="list">{b.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>)}
+      </div>
+      <p class="fine post-disclaimer">General information, not a substitute for your doctor’s advice.</p>
+      <ul class="link-row" role="list">
+        <li><a href="/disclaimer.html">Medical disclaimer</a></li>
+        <li><a href="/blog.html">More articles</a></li>
+      </ul>
+    </div>
+  </article>
+  <BookEnd />
+</BaseLayout>
+
+<style>
+  .bylines { margin-bottom: 18px; }
+  .byline { margin: 0 0 4px; color: var(--sc-faint); font-size: 14px; }
+  .post-body { margin-top: 18px; }
+  .post-body h2 { margin-top: 32px; }
+  .post-body ul:not(.link-row) li + li { margin-top: 8px; }
+  .post-disclaimer { margin-top: 32px; }
+</style>

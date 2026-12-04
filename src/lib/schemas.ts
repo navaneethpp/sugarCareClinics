@@ -166,6 +166,84 @@ export const newsSchema = z
     /** our own one-line summary */
     summary: text,
     url: httpsUrl,
+    /** demo order, used when two items have the same date (lists are newest first) */
+    order: z.number().int().nonnegative().default(999),
+    /** one of the items in the home and Our Story strips (demo: 6) */
+    featured: z.boolean().default(false),
+    ...provenance,
+  })
+  .strict();
+
+/** people behind the company (Our Story team). Shown ONLY with consent. A doctor on the team reuses the doctor
+ *  entry (name and consent come from it); others carry their own name and consent. `verified` covers name + title. */
+export const teamSchema = z
+  .object({
+    slug,
+    /** doctor slug: name and consent are read from src/content/doctors */
+    doctor: slug.optional(),
+    name: z.string().trim().default(''),
+    /** title exactly as the demo gives it */
+    title: text,
+    consent: z.boolean().default(false),
+    order: z.number().int().nonnegative().default(999),
+    ...provenance,
+  })
+  .strict()
+  .superRefine((t, ctx) => {
+    if (t.doctor && (t.name || t.consent)) ctx.addIssue({ code: 'custom', path: ['doctor'], message: 'doctor: name and consent come from the doctor entry — leave name and consent out' });
+    if (!t.doctor && !t.name) ctx.addIssue({ code: 'custom', path: ['name'], message: 'name: required (or give a doctor slug)' });
+  });
+
+/** "Backed by": an organisation (shown, with its self-hosted logo and https link) or a person (shown only with consent) */
+export const backerSchema = z
+  .object({
+    slug,
+    name: text,
+    kind: z.enum(['organisation', 'person']),
+    /** a person's title, e.g. their company role; empty = not shown */
+    title: z.string().trim().default(''),
+    url: httpsUrl.optional(),
+    /** our own copy of the logo, e.g. /img/backers/pedalstart.png (never hot-linked) */
+    logo: z.string().regex(/^\/img\/[\w/.-]+\.(png|svg|webp)$/, 'logo: site path under /img/').optional(),
+    /** text the logo stands for (alt) */
+    logoAlt: z.string().trim().default(''),
+    /** people only: shown ONLY when true */
+    consent: z.boolean().default(false),
+    order: z.number().int().nonnegative().default(999),
+    ...provenance,
+  })
+  .strict()
+  .superRefine((b, ctx) => {
+    if (b.logo && !b.logoAlt) ctx.addIssue({ code: 'custom', path: ['logoAlt'], message: 'logoAlt: required with a logo' });
+    if (b.kind === 'organisation' && b.consent) ctx.addIssue({ code: 'custom', path: ['consent'], message: 'consent: for people only' });
+  });
+
+/** a blog post body block; inline text may use **bold** only (src/lib/inline.ts); links go in a `links` block (44 px rows) */
+const block = z.union([
+  z.object({ p: text }).strict(),
+  z.object({ h2: text }).strict(),
+  z.object({ ul: z.array(text).min(1) }).strict(),
+  /** a row of links to pages on this site (shown as 44px taps, never inside a sentence) */
+  z.object({ links: z.array(z.object({ label: text, href: z.string().regex(/^\/[a-z0-9/-]*\.html(#[a-z0-9-]+)?$/, 'href: a page on this site, e.g. /clinics.html') }).strict()).min(1) }).strict(),
+]);
+
+/** blog posts (/blog/<slug>.html). Author is always "SugarCARE care team". A live build needs signedOff (Dr. Rakesh). */
+export const postSchema = z
+  .object({
+    slug,
+    title: text,
+    description: text,
+    /** small label above the title on cards (demo: "Beyond sugar") */
+    kicker: z.string().trim().default(''),
+    /** empty = not known (no date shown, none in JSON-LD) */
+    datePublished: z.union([isoDate, z.literal('')]).default(''),
+    /** doctor or dietitian slug; their name is shown only with their consent */
+    reviewedBy: z.union([slug, z.literal('')]).default(''),
+    reviewedOn: z.union([isoDate, z.literal('')]).default(''),
+    /** Dr. Rakesh has read and signed off the whole post */
+    signedOff: z.boolean().default(false),
+    body: z.array(block).min(1),
+    order: z.number().int().nonnegative().default(999),
     ...provenance,
   })
   .strict();
@@ -177,6 +255,9 @@ export const SCHEMAS = {
   programmes: programmeSchema,
   packages: packageSchema,
   news: newsSchema,
+  team: teamSchema,
+  backers: backerSchema,
+  posts: postSchema,
 } as const;
 export type CollectionName = keyof typeof SCHEMAS;
 export type Clinic = z.infer<typeof clinicSchema>;
@@ -185,6 +266,10 @@ export type Dietitian = z.infer<typeof dietitianSchema>;
 export type Programme = z.infer<typeof programmeSchema>;
 export type News = z.infer<typeof newsSchema>;
 export type Package = z.infer<typeof packageSchema>;
+export type TeamMember = z.infer<typeof teamSchema>;
+export type Backer = z.infer<typeof backerSchema>;
+export type Post = z.infer<typeof postSchema>;
+export type PostBlock = z.infer<typeof block>;
 
 type RawEntry = { file: string; data: unknown };
 export type RawData = Record<CollectionName, RawEntry[]>;
@@ -213,14 +298,14 @@ export function loadDir(root: string): RawData {
 
 /** Page names a clinic slug may not take (a clinic page lives at /<slug>.html, next to these). */
 export const RESERVED_SLUGS = new Set([
-  'index', '404', 'components', 'robots', 'sitemap', 'sitemap-index', 'sitemap-0', 'doctors', 'dietitians', 'news',
-  ...[...headerNav, ...footerColumns.flatMap((c) => c.links)].map((l) => l.href.replace(/^\//, '').replace(/\.html.*$/, '')),
+  'index', '404', 'components', 'robots', 'sitemap', 'sitemap-index', 'sitemap-0', 'doctors', 'dietitians', 'news', 'blog',
+  ...[...headerNav, ...footerColumns.flatMap((c) => c.links)].filter((l) => !l.clinicPage).map((l) => l.href.replace(/^\//, '').replace(/\.html.*$/, '')),
 ]);
 
 /** Field rules + slug = file name + unique slugs + reserved names + references that must exist. */
 export function validateData(raw: RawData) {
   const errors: string[] = [];
-  const data = { clinics: [] as Clinic[], doctors: [] as Doctor[], dietitians: [] as Dietitian[], programmes: [] as Programme[], packages: [] as Package[], news: [] as News[] };
+  const data = { clinics: [] as Clinic[], doctors: [] as Doctor[], dietitians: [] as Dietitian[], programmes: [] as Programme[], packages: [] as Package[], news: [] as News[], team: [] as TeamMember[], backers: [] as Backer[], posts: [] as Post[] };
   for (const name of Object.keys(SCHEMAS) as CollectionName[]) {
     const seen = new Map<string, string>();
     for (const { file, data: d } of raw[name]) {
@@ -252,5 +337,7 @@ export function validateData(raw: RawData) {
     for (const s of c.dietitians) if (!dietitianSlugs.has(s)) errors.push(`clinics/${c.slug}: unknown dietitian "${s}"`);
     for (const s of Object.keys(c.doctorHours)) if (!c.doctors.includes(s)) errors.push(`clinics/${c.slug}: timings for "${s}", who is not listed at this clinic`);
   }
+  for (const t of data.team) if (t.doctor && !doctorSlugs.has(t.doctor)) errors.push(`team/${t.slug}: unknown doctor "${t.doctor}"`);
+  for (const p of data.posts) if (p.reviewedBy && !doctorSlugs.has(p.reviewedBy) && !dietitianSlugs.has(p.reviewedBy)) errors.push(`posts/${p.slug}: reviewedBy "${p.reviewedBy}" is not a doctor or dietitian`);
   return { errors, data };
 }

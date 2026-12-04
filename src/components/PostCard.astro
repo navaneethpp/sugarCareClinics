@@ -1,0 +1,34 @@
+---
+// Blog post card (demo .post): kicker · title (the link; the whole card taps through) · one-line description.
+// No food photos.
+import type { Post } from '../lib/schemas';
+interface Props { post: Post; headingLevel?: 'h2' | 'h3' }
+const { post, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+---
+<div class="post-card">
+  {post.kicker && <p class="pc-kicker">{post.kicker}</p>}
+  <H class="pc-title"><a class="pc-link" href={`/blog/${post.slug}.html`}>{post.title}</a></H>
+  <p class="pc-desc">{post.description}</p>
+</div>
+
+<style is:global>
+  .posts-grid { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .posts-grid > li { display: flex; }
+  .post-card {
+    position: relative; flex: 1;
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 24px;
+    background: var(--surface-2);
+    border: 1px solid var(--sc-border);
+    border-radius: var(--r-xl);
+  }
+  .post-card:hover { border-color: var(--brand-fg); }
+  .post-card:focus-within { outline: 2px solid var(--brand-fg); outline-offset: 2px; }
+  .pc-kicker { margin: 0; color: var(--brand-fg); font-weight: 700; font-size: 14px; }
+  .pc-title { margin: 0; font-size: 20px; }
+  .pc-link { display: block; min-height: 44px; color: var(--sc-ink); text-decoration: none; }
+  .pc-link:focus-visible { outline: none; }
+  .pc-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .pc-desc { margin: 0; color: var(--sc-muted); }
+</style>

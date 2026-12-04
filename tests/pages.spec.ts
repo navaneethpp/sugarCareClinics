@@ -12,6 +12,8 @@ const readJsonDir = (dir: string) =>
 const clinics = readJsonDir('clinics');
 const doctors = readJsonDir('doctors');
 const dietitians = readJsonDir('dietitians');
+const team = readJsonDir('team');
+const backers = readJsonDir('backers');
 const html = (file: string) => readFileSync(path.join(DIST, file), 'utf8');
 function builtFiles(dir = DIST): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -189,6 +191,29 @@ test.describe('consent gate (normal build)', () => {
     }
   });
 
+  test('no name or title of a team member or a backer without consent on any built file (pages, JSON-LD, sitemap)', () => {
+    // a doctor entry is covered above; here: team members of their own, and people backers
+    const people = [...team.filter((t) => !t.doctor && !t.consent), ...backers.filter((b) => b.kind === 'person' && !b.consent)];
+    expect(people.length).toBeGreaterThan(0);
+    // a role several people share is not a title that names anyone (decision 3, 4 Dec: "Article by our co-founder")
+    const SHARED_ROLES = new Set(['Co-founder']);
+    for (const f of builtFiles().filter((x) => /\.(html|xml|txt|json)$/.test(x))) {
+      const h = decode(html(f));
+      for (const p of people) {
+        expect(h.includes(p.name), `${f} names ${p.name}`).toBe(false);
+        if (!/ of /.test(p.name)) {
+          const first = p.name.split(/\s+/)[0];
+          if (first.length >= 3) expect(new RegExp(`\\b${first}\\b`).test(h), `${f} names ${first} (${p.name})`).toBe(false);
+        }
+        if (p.title && !SHARED_ROLES.has(p.title)) {
+          expect(h.includes(p.title), `${f} shows the title of ${p.slug}`).toBe(false);
+          const org = p.title.split(',').pop().trim(); // "…, Narayana Health" → the employer also points at the person
+          if (org !== p.title) expect(h.includes(org), `${f} shows ${org} (${p.slug})`).toBe(false);
+        }
+      }
+    }
+  });
+
   test('a clinic page without doctor timings says "Doctor days: call 799 4884 799" instead of names', () => {
     for (const c of clinics.filter((x) => x.ownPage !== false && !hasTimings(x))) expect(html(`${c.slug}.html`).replace(/<[^>]+>/g, ''), c.slug).toContain('Doctor days: call 799 4884 799');
   });
@@ -252,6 +277,8 @@ test.describe('banned words, banned images, live clinic addresses (normal build)
     ['medicine names', /\b(semaglutide|tirzepatide|liraglutide|dulaglutide|exenatide|ozempic|wegovy|mounjaro|rybelsus|saxenda|trulicity|metformin|glimepiride|gliclazide|sitagliptin|vildagliptin|empagliflozin|dapagliflozin|jardiance|januvia|insulin|orlistat)\b/i],
     ['kg / % promise', /\d+(\.\d+)?\s?(kg|kilo|%)/i],
     ['before / after', /before[\s-]*(and|&|\/)[\s-]*after/i],
+    // Phase 3: "fully / completely control" reads as a cure to a lay reader (marketing compliance)
+    ['fully / completely control', /\b(fully|completely)\s+control/i],
   ];
 
   /** what people read in an HTML file: text, alt / title / aria-label / meta content, JSON-LD (no CSS, no URLs) */
@@ -276,6 +303,20 @@ test.describe('banned words, banned images, live clinic addresses (normal build)
         if (m) hits.push(`${f}: ${label} — "…${text.slice(Math.max(0, m.index! - 40), m.index! + 40).replace(/\s+/g, ' ')}…"`);
       }
     }
+    expect(hits).toEqual([]);
+  });
+
+  test('AI wording: AI helps; it never diagnoses, prescribes or decides (every page)', () => {
+    const hits: string[] = [];
+    for (const f of builtFiles().filter((x) => x.endsWith('.html'))) {
+      const m = humanText(readFileSync(path.join(DIST, f), 'utf8')).match(/\b(AI|artificial intelligence)\s+(\w+\s+)?(diagnos|prescrib|decid|treat)\w*/i);
+      if (m && !/never/i.test(m[2] ?? '')) hits.push(`${f}: "${m[0]}"`);
+    }
+    expect(hits).toEqual([]);
+  });
+
+  test('no Malayalam letters on any page (Malayalam switch OFF)', () => {
+    const hits = builtFiles().filter((f) => f.endsWith('.html') && /[\u0D00-\u0D7F]/.test(humanText(readFileSync(path.join(DIST, f), 'utf8'))));
     expect(hits).toEqual([]);
   });
 

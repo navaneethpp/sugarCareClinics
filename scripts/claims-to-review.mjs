@@ -67,6 +67,46 @@ export const CLAIMS = [
   { text: 'Yes, in selected areas. Our team comes to your home, and your results come to you on WhatsApp.', why: 'home sample service and results on WhatsApp', who: 'Jithin', approved: false },
   { text: 'collect them at the clinic or get them delivered home in Kerala', why: 'medicine delivery area', who: 'Jithin', approved: false },
   { text: 'Pay on delivery.', why: 'payment on delivery (example chat)', who: 'Jithin', approved: false },
+  // Phase 3 — Our story, About, In the news (demo v16). Business statements: Nirmal.
+  { text: 'Kerala’s diabetes rate is about twice India’s average.', why: 'health statistic (needs a source)', approved: false },
+  { text: 'In tier-2 and tier-3 towns, care is usually a single visit, then silence until something goes wrong.', why: 'statement about care in smaller towns', approved: false },
+  { text: 'Our clinics run inside trusted local hospitals, so we reach new towns without new buildings.', why: 'business model (Clinic-in-Clinic)', who: 'Nirmal', approved: false },
+  { text: 'A coordinator on WhatsApp keeps every patient on track week to week.', why: 'process promise (every patient, every week)', who: 'Nirmal', approved: false },
+  { text: 'Our own care platform: records, prescriptions, labs, reminders and the WhatsApp care desk in one place.', why: 'DM Pro description', who: 'Nirmal', approved: false },
+  { text: 'patients across Kerala trust SugarCARE with their care.', why: 'patient count 60,000+ (src/data/site.ts patients; needs a record on file)', who: 'Nirmal', approved: false },
+  { text: 'We provide doctor-led diabetes and metabolic care through clinics inside partner hospitals and clinics across Malabar, with a coordinator who stays in touch on WhatsApp between visits.', why: 'what we provide, where', who: 'Nirmal', approved: false },
+  { text: 'Our care team includes doctors, dietitians, coordinators, lab staff and a licensed pharmacy.', why: 'team and pharmacy licence (fact to confirm)', who: 'Nirmal', approved: false },
+  { text: 'Our backers are investors and advisers. They do not endorse any treatment.', why: 'backers’ role (PedalStart OK to be named)', who: 'Nirmal', approved: false },
+  { text: 'Numbers in the February 2026 funding news, such as three clinics and over 40,000 patients served, were correct then.', why: 'past figures quoted in the dated news note', who: 'Nirmal', approved: false },
+  // Phase 3 — blog (demo v16 posts 1 and 4). One row per post (Dr. Rakesh signs off the whole post: signedOff) and one
+  // row per health / outcome sentence.
+  { text: 'Diabetes, BP and kidneys: why we check them together', why: 'whole post — sign off (set signedOff: true in src/content/posts/diabetes-bp-kidneys.json)', approved: false },
+  { text: 'Each one strains the heart, blood vessels and kidneys, and each one makes the others harder to control.', why: 'cause-and-effect statement', approved: false },
+  { text: 'Kidney changes from diabetes or BP often cause no symptoms at first. A urine test (urine albumin) and a blood test (creatinine, eGFR) can find them early.', why: 'detection claim', approved: false },
+  { text: 'Keeping BP and cholesterol in range protects the heart, alongside keeping sugar in range.', why: 'benefit claim (protects the heart)', approved: false },
+  { text: 'Some medicines help with more than one of these, so your doctor looks at the whole picture before choosing.', why: 'medicine statement (no names)', approved: false },
+  { text: 'Your SugarCARE doctor reviews sugar (HbA1c), BP, cholesterol, weight, and kidney and liver tests together, and repeats them on a schedule that fits you.', why: 'process promise', approved: false },
+  { text: 'Looking after a parent’s diabetes from the Gulf', why: 'whole post — sign off (set signedOff: true in src/content/posts/gulf-parents.json)', approved: false },
+  { text: 'with your parent’s OK, you can join an online consultation.', why: 'service promise (family joins online consultation)', who: 'Nirmal', approved: false },
+  { text: 'our pharmacy delivers in Kerala, so refills don’t depend on someone driving to town.', why: 'delivery promise (areas to confirm)', who: 'Nirmal', approved: false },
+  // Phase 3 — legal and information pages (DRAFT; wording also goes to the lawyer). Health and AI: Dr. Rakesh;
+  // business and data promises: Nirmal.
+  { text: 'Medical advice is given only by our doctors after a consultation.', why: 'terms: who gives medical advice', approved: false },
+  { text: 'We use AI only to help our team work faster. It never decides your treatment.', why: 'AI use statement', approved: false },
+  { text: 'AI helps our doctors and care team. A doctor decides your treatment and signs every prescription.', why: 'AI rule: a doctor decides and signs', approved: false },
+  { text: 'WhatsApp: AI may sort and translate messages so the right person replies sooner.', why: 'where AI is used (is this live?)', who: 'Nirmal', approved: false },
+  { text: 'Do not start, stop or change any medicine without speaking to your doctor.', why: 'medicine safety line', approved: false },
+  { text: 'Very low or very high sugar with symptoms, chest pain, breathlessness, confusion — call 108 or go to the nearest hospital now.', why: 'emergency signs and number', approved: false },
+  { text: 'This website has no forms, and it uses no cookies or tracking.', why: 'privacy: what this website does (true for this build)', who: 'Nirmal', approved: false },
+  { text: 'We do not sell your data. Health details are never used for ads.', why: 'privacy promise', who: 'Nirmal', approved: false },
+  { text: 'We use access controls, encryption and logs, and keep logs for at least one year.', why: 'security promise', who: 'Nirmal', approved: false },
+  { text: 'reply “DELETE” on WhatsApp', why: 'consent withdrawal process (does the WhatsApp desk act on it?)', who: 'Nirmal', approved: false },
+  { text: 'We acknowledge complaints within 24 hours and aim to resolve them within 15 days.', why: 'grievance timelines', who: 'Nirmal', approved: false },
+  { text: 'The current month is not refunded once a visit or service has been used.', why: 'refund term', who: 'Nirmal', approved: false },
+  { text: 'Refundable if the sample has not been collected.', why: 'lab test refund term', who: 'Nirmal', approved: false },
+  { text: 'Medicines are delivered by our licensed pharmacy only against a valid prescription.', why: 'pharmacy licence and delivery (areas, time, charges empty)', who: 'Nirmal', approved: false },
+  { text: 'Payment: online or on delivery.', why: 'delivery payment options', who: 'Nirmal', approved: false },
+  { text: 'Every page is checked with automated accessibility tests before it is published.', why: 'accessibility process (true for this build)', who: 'Nirmal', approved: false },
 ];
 
 const strip = (html) =>
@@ -99,7 +139,7 @@ const shortList = (list) => {
 export function claimsMarkdown(distDir) {
   const where = claimPages(distDir);
   return [
-    '# Claims to review (Dr. Rakesh: health claims · Jithin: business terms)',
+    '# Claims to review (Dr. Rakesh: health claims · Jithin / Nirmal: business terms)',
     '',
     'Generated by `scripts/claims-to-review.mjs` from the built site — do not edit by hand. Each row is a health',
     'claim copied word for word from demo v16. Nothing here was rewritten by the build; please mark each row',

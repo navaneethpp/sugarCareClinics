@@ -64,7 +64,13 @@ test('walk 4: every header and footer link that is not pending opens a real page
   await page.goto('/');
   const hrefs = [...new Set(await page.locator('.site-header a[href^="/"], footer a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!)))];
   const live = hrefs.filter((h) => !PENDING.has(h));
-  expect(live.sort()).toEqual(['/', '/clinics.html', '/dietitians.html', '/doctors.html', '/metabolic-check.html', '/pricing.html', '/programmes.html', '/weight-care.html', '/what-we-treat.html']);
+  // Phase 3 built the company, blog and legal pages: only /cookies.html is still pending (Phase 4)
+  expect(live.sort()).toEqual([
+    '/', '/about.html', '/accessibility.html', '/ai-use.html', '/blog.html', '/clinics.html', '/contact.html',
+    '/dietitians.html', '/disclaimer.html', '/doctors.html', '/grievance.html', '/in-the-news.html', '/metabolic-check.html',
+    '/online-consultation.html', '/our-story.html', '/pricing.html', '/privacy.html', '/programmes.html', '/refunds.html',
+    '/shipping.html', '/sitemap.html', '/terms.html', '/weight-care.html', '/what-we-treat.html',
+  ]);
   for (const href of live) {
     const link = page.locator(`.site-header a[href="${href}"]:visible, footer a[href="${href}"]:visible`).first();
     await link.scrollIntoViewIfNeeded();
@@ -74,4 +80,61 @@ test('walk 4: every header and footer link that is not pending opens a real page
     await page.locator('.site-header .logo-link').first().click(); // back home by tapping the logo
     await expect(page).toHaveURL(/\/$/);
   }
+});
+
+// ---------- Phase 3 walks (trust, content, legal) ----------
+/** answer other websites locally: a new-tab link is checked by the page it opens, and nothing leaves the laptop */
+async function stubSites(page: Page, hosts: string[]) {
+  for (const h of hosts) await page.context().route(`https://${h}/**`, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: `<title>${h} stub</title>` }));
+}
+
+test('phase 3 walk 1: Home → See all news coverage → In the news → Read the article on Entrackr (new tab)', async ({ page }) => {
+  await stubSites(page, ['entrackr.com']);
+  await page.goto('/');
+  await page.locator('main a[href="/in-the-news.html"]').click();
+  await expect(page).toHaveURL(/\/in-the-news\.html$/);
+  await expect(page.locator('h1')).toHaveText('In the news');
+  const [tab] = await Promise.all([page.waitForEvent('popup'), page.getByRole('link', { name: /^Read the article on Entrackr/ }).click()]);
+  await expect(tab).toHaveURL(/^https:\/\/entrackr\.com\//);
+  await expect(page).toHaveURL(/\/in-the-news\.html$/); // the site stays open in its own tab
+});
+
+test('phase 3 walk 2: Home → Our story (footer) → PedalStart (new tab) → Contact us (investors) → Call', async ({ page }) => {
+  await stubSites(page, ['www.pedalstart.com']);
+  await page.goto('/');
+  await page.locator('footer a[href="/our-story.html"]').click();
+  await expect(page).toHaveURL(/\/our-story\.html$/);
+  const [tab] = await Promise.all([page.waitForEvent('popup'), page.locator('#backers a[href="https://www.pedalstart.com"]').click()]);
+  await expect(tab).toHaveURL(/^https:\/\/www\.pedalstart\.com\//);
+  await page.locator('main section', { has: page.locator('h2', { hasText: 'Investors and partners' }) }).getByRole('link', { name: 'Contact us' }).click();
+  await expect(page).toHaveURL(/\/contact\.html$/);
+  await expect(page.locator('main .link-row a[href="tel:+917994884799"]')).toBeVisible();
+});
+
+test('phase 3 walk 3: Home → blog card → post → More articles → Blog → Book a visit → clinics', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('main .post-card a').first().click();
+  await expect(page).toHaveURL(/\/blog\/diabetes-bp-kidneys\.html$/);
+  await expect(page.locator('.byline')).toHaveText('Written by SugarCARE care team');
+  await page.locator('main a[href="/blog.html"]', { hasText: 'More articles' }).click();
+  await expect(page).toHaveURL(/\/blog\.html$/);
+  await page.locator('.book-end a[href="/clinics.html"]').click();
+  await expect(page).toHaveURL(/\/clinics\.html$/);
+});
+
+test('phase 3 walk 4: Home → Privacy policy (footer) → Grievance officer → WhatsApp (contact strip); Sitemap → Terms', async ({ page }) => {
+  await stubWhatsApp(page);
+  await page.goto('/');
+  await page.locator('footer a[href="/privacy.html"]').click();
+  await expect(page).toHaveURL(/\/privacy\.html$/);
+  await expect(page.locator('.legal-draft')).toBeVisible();
+  await page.locator('main a[href="/grievance.html"]').click();
+  await expect(page).toHaveURL(/\/grievance\.html$/);
+  await expect(page.locator('main h2', { hasText: 'How to raise a complaint' })).toBeVisible();
+  await page.locator('footer a[href="/sitemap.html"]').click();
+  await expect(page).toHaveURL(/\/sitemap\.html$/);
+  await page.locator('main .sitemap-list a[href="/terms.html"]').click();
+  await expect(page).toHaveURL(/\/terms\.html$/);
+  await page.locator('.contact-strip a[href^="https://wa.me/919292025379"]').click();
+  await expect(page).toHaveURL(/^https:\/\/wa\.me\/919292025379/);
 });

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Writes docs/data-to-confirm.md: every clinic / doctor / dietitian / price field that is still unverified
+// Writes docs/data-to-confirm.md: every clinic / doctor / dietitian / price / news / team / backer / post / company /
+// legal-page fact that is still unverified
 // or empty, and who can confirm it. Runs on every build (data-check integration in astro.config.mjs) and on
 // its own: node scripts/to-confirm.mjs. Output has no dates, so it only changes when the data changes.
 import { writeFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ import { formatPrice, placeMapUrl } from '../src/lib/format.ts';
 import { clinicConsultation, summariseWeek } from '../src/lib/hours.ts';
 import { nameWarnings } from '../src/lib/go-live.ts';
 
-const WHO = { google: 'Google profile / DM Pro', dmpro: 'DM Pro', jithin: 'Jithin' };
+const WHO = { google: 'Google profile / DM Pro', dmpro: 'DM Pro', jithin: 'Jithin', nirmal: 'Nirmal (wording: lawyer)', rakesh: 'Dr. Rakesh' };
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const hasHours = (h) => !!h && DAYS.some((d) => (h[d] ?? []).length > 0);
 const UNKNOWN_OPENING = 'unknown (the sheet gives doctor timings only)';
@@ -77,6 +78,37 @@ export function toConfirmRows(data) {
     add(s, p.verified, 'Recommended length (months)', p.recommendedMonths ?? '', WHO.jithin);
     if (p.badge) add(s, p.verified, 'Tag on the card', p.badge, WHO.jithin);
   }
+  // Phase 3: news, team, backers, posts (from demo v16, all unverified until someone checks them)
+  for (const n of [...data.news].sort((a, b) => a.order - b.order)) {
+    const s = `News: ${n.outlet} (${n.slug})`;
+    add(s, n.verified, 'Outlet, date, type and link', `${n.outlet} · ${n.date} · ${n.kind} · ${n.url}`, WHO.jithin);
+    add(s, n.verified, 'Summary (ours)', n.summary, WHO.jithin);
+    for (const note of n.notes ?? []) rows.push({ section: s, field: 'Note', value: note, status: 'note', who: WHO.jithin });
+  }
+  const doctorsBySlug = new Map(data.doctors.map((d) => [d.slug, d]));
+  for (const t of [...(data.team ?? [])].sort((a, b) => a.order - b.order)) {
+    const doc = t.doctor ? doctorsBySlug.get(t.doctor) : undefined;
+    const name = doc ? doc.name : t.name;
+    const s = `Team: ${name} (${t.slug})`;
+    add(s, t.verified, 'Name and title', `${name} — ${t.title}`, WHO.jithin);
+    const consent = doc ? doc.consent : t.consent;
+    add(s, t.verified, doc ? 'Consent (from the doctor entry)' : 'Consent (name and title on Our Story)', consent ? 'yes' : '', WHO.jithin, { shown: consent ? 'yes' : 'no' });
+    for (const note of t.confirm ?? []) rows.push({ section: s, field: 'To confirm', value: note, status: 'confirm', who: WHO.jithin });
+  }
+  for (const b of [...(data.backers ?? [])].sort((a, b) => a.order - b.order)) {
+    const s = `Backer: ${b.name} (${b.slug})`;
+    add(s, b.verified, b.kind === 'organisation' ? 'Name, logo and link' : 'Name and title', b.kind === 'organisation' ? `${b.name} · ${b.logo ?? '—'} · ${b.url ?? '—'}` : [b.name, b.title].filter(Boolean).join(' — '), WHO.jithin);
+    if (b.kind === 'person') add(s, b.verified, 'Consent (shown on Our Story and About)', b.consent ? 'yes' : '', WHO.jithin, { shown: b.consent ? 'yes' : 'no' });
+    for (const note of b.confirm ?? []) rows.push({ section: s, field: 'To confirm', value: note, status: 'confirm', who: WHO.jithin });
+  }
+  for (const p of [...(data.posts ?? [])].sort((a, b) => a.order - b.order)) {
+    const s = `Blog post: ${p.title} (${p.slug})`;
+    add(s, p.verified, 'Text (from demo v16)', 'in data', WHO.rakesh);
+    rows.push(...(p.signedOff ? [] : [{ section: s, field: 'Signed off (whole post)', value: 'no', status: 'empty', who: WHO.rakesh }]));
+    add(s, p.verified, 'Reviewed by (doctor or dietitian, shown only with consent)', p.reviewedBy, WHO.rakesh);
+    add(s, p.verified, 'Reviewed on', p.reviewedOn, WHO.rakesh);
+    add(s, p.verified, 'Date published', p.datePublished, WHO.rakesh);
+  }
   for (const p of data.packages) {
     const s = `Price: ${p.name} (${p.slug})`;
     add(s, p.verified, 'Price', formatPrice(p.price.rupees), WHO.jithin, { verified: p.verified && p.price.verified });
@@ -86,17 +118,40 @@ export function toConfirmRows(data) {
   return rows;
 }
 
-/** Company facts (src/data/site.ts) that are still empty. */
+/** Company facts (src/data/site.ts) that are still empty or unverified. Every empty one hides its line on the site. */
 export function siteRows(site) {
-  const fields = [['cin', 'CIN'], ['gstin', 'GSTIN'], ['registeredOffice', 'Registered office'], ['pharmacyLicence', 'Pharmacy drug licence'], ['grievanceOfficer', 'Grievance officer']];
   const section = 'Company facts (src/data/site.ts)';
-  const rows = fields.filter(([k]) => !site?.[k]).map(([, label]) => ({ section, field: label, value: '—', status: 'empty', who: WHO.jithin }));
+  const get = (k) => k.split('.').reduce((o, x) => o?.[x], site);
+  const fields = [
+    ['cin', 'CIN (footer, legal pages, contact)', WHO.nirmal],
+    ['gstin', 'GSTIN (footer, legal pages, contact)', WHO.nirmal],
+    ['registeredOffice', 'Registered address (footer, contact, grievance)', WHO.nirmal],
+    ['pharmacyLicence', 'Pharmacy drug licence number (footer, shipping)', WHO.nirmal],
+    ['grievance.name', 'Grievance officer name', WHO.nirmal],
+    ['grievance.email', 'Grievance officer email', WHO.nirmal],
+    ['grievance.phone', 'Grievance officer phone', WHO.nirmal],
+    ['investorEmail', 'Investor and partner email (Our Story; empty → link to Contact)', WHO.jithin],
+    ['courtsCity', 'Courts’ city for disputes (terms of use)', WHO.nirmal],
+    ['refunds.appointmentNoticeHours', 'Refunds: free cancellation up to … hours before an appointment', WHO.nirmal],
+    ['refunds.medicineReturnDays', 'Refunds: wrong or damaged medicines reported within … days', WHO.nirmal],
+    ['refunds.refundWorkingDays', 'Refunds: paid back within … working days', WHO.nirmal],
+    ['delivery.areas', 'Delivery areas (Kerala)', WHO.nirmal],
+    ['delivery.time', 'Delivery time (working days)', WHO.nirmal],
+    ['delivery.charges', 'Delivery charges', WHO.nirmal],
+  ];
+  const rows = site ? fields.filter(([k]) => !get(k)).map(([, label, who]) => ({ section, field: label, value: '—', status: 'empty', who })) : [];
   if (site?.callHours?.text && !site.callHours.verified) rows.push({ section, field: 'Call-line hours', value: site.callHours.text, status: 'unverified', who: WHO.jithin });
+  if (site?.patients?.text && !site.patients.verified) rows.push({ section, field: 'Patients (Our Story)', value: site.patients.text, status: 'unverified', who: WHO.jithin });
   return rows;
 }
 
-export function toConfirmMarkdown(data, site) {
-  const rows = [...toConfirmRows(data), ...(site ? siteRows(site) : [])];
+/** Legal pages (src/data/legal.ts): each one waits for the lawyer. */
+export function legalRows(legal) {
+  return (legal ?? []).filter((l) => !l.legalReviewed).map((l) => ({ section: 'Legal pages (src/data/legal.ts)', field: `${l.title} (/${l.slug}.html)`, value: 'DRAFT', status: 'unverified — lawyer to review', who: 'lawyer (business terms: Nirmal)' }));
+}
+
+export function toConfirmMarkdown(data, site, legal) {
+  const rows = [...toConfirmRows(data), ...(site ? siteRows(site) : []), ...legalRows(legal)];
   const sections = [...new Set(rows.map((r) => r.section))];
   // same list as the go-live warning, as "- Name (doctors/slug): why"
   const names = nameWarnings(data).map((w) => `- ${w.name} (${w.ref}): ${w.why}`);
@@ -137,15 +192,16 @@ export function toConfirmMarkdown(data, site) {
 }
 
 /** Write docs/data-to-confirm.md from src/content (+ company facts). Returns the file path. */
-export function writeToConfirm(root, site) {
+export function writeToConfirm(root, site, legal) {
   const { data } = validateData(loadDir(path.join(root, 'src/content')));
   const file = path.join(root, 'docs/data-to-confirm.md');
-  writeFileSync(file, toConfirmMarkdown(data, site));
+  writeFileSync(file, toConfirmMarkdown(data, site, legal));
   return file;
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const { site } = await import('../src/data/site.ts');
-  console.log(`wrote ${path.relative(root, writeToConfirm(root, site))}`);
+  const { legalPages } = await import('../src/data/legal.ts');
+  console.log(`wrote ${path.relative(root, writeToConfirm(root, site, legalPages))}`);
 }

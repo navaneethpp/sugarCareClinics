@@ -7,6 +7,7 @@ import { site as siteFacts } from './src/data/site.ts';
 import { writeToConfirm } from './scripts/to-confirm.mjs';
 import { goLiveProblems, goLiveWarnings, astroMode } from './src/lib/go-live.ts';
 import { CLAIMS } from './scripts/claims-to-review.mjs';
+import { legalPages } from './src/data/legal.ts';
 
 // Go-live switch PUBLIC_SITE_LIVE is read in src/lib/site-live.ts (default: not live).
 // Printed on every build so nobody ships indexable pages by accident (e.g. from a stray .env file).
@@ -39,13 +40,13 @@ const dataCheck = {
       if (errors.length) throw new Error(`data check FAILED:\n  ${errors.join('\n  ')}`);
       logger.info(`data check passed: ${Object.entries(data).map(([k, v]) => `${k} ${v.length}`).join(', ')}`);
       // docs/data-to-confirm.md: every unverified / empty fact and who can confirm it (no dates: changes only with the data)
-      writeToConfirm(process.cwd(), siteFacts);
+      writeToConfirm(process.cwd(), siteFacts, legalPages);
       // go-live guard: a live build must not show an unchecked fact or leave a required field empty
       if (live) {
         // warning first (never fails the build): full names still unconfirmed (Jithin, 3 Dec 2026)
         const warnings = goLiveWarnings(data);
         if (warnings.length) logger.warn(`go-live WARNING — ${warnings.length} people's full names are not confirmed (see docs/data-to-confirm.md):\n  ${warnings.join('\n  ')}`);
-        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, claims: CLAIMS });
+        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, claims: CLAIMS, legal: legalPages });
         if (problems.length) throw new Error(`go-live check FAILED — ${problems.length} problem(s) (see docs/data-to-confirm.md):\n  ${problems.join('\n  ')}`);
         logger.info('go-live check passed');
       }

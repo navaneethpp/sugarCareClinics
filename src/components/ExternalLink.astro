@@ -1,0 +1,9 @@
+---
+// A link to another website: https, new tab, rel=noopener (same as the news cards). The new-tab hint is for
+// screen readers only; the external icon shows it to everyone else.
+import Icon from './Icon.astro';
+interface Props { href: string; class?: string }
+const { href, class: cls } = Astro.props;
+if (!/^https:\/\//.test(href)) throw new Error(`external link must be https: ${href}`);
+---
+<a class={cls} href={href} target="_blank" rel="noopener"><slot /><span class="sr-only"> (opens in a new tab)</span><Icon name="external" size={16} /></a>

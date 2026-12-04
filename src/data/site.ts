@@ -30,12 +30,25 @@ export const site = {
     { name: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61589205602656' },
   ],
 
-  // ---- not given yet: stay empty, never "to add" on a page ----
+  /** Our Story: "60,000+ patients across Kerala" (demo v16). The only patient count allowed on the site (Phase 3 rule);
+   *  the February 2026 numbers stay inside the dated news note. */
+  patients: { text: '60,000+', verified: false },
+
+  // ---- not given yet: stay empty, never "to add" on a page (the line is hidden) ----
   cin: '',
   gstin: '',
   registeredOffice: '',
   pharmacyLicence: '',
-  grievanceOfficer: '',
+  /** grievance officer / data protection contact (demo: all "to add") */
+  grievance: { name: '', email: '', phone: '' },
+  /** investor / partner contact: an email link only (Phase 3). Empty → Our Story links to /contact.html */
+  investorEmail: '',
+  /** terms of use: "Courts at <city>, Kerala have jurisdiction" — line hidden while empty */
+  courtsCity: '',
+  /** refund terms (demo: "to add") — each line hidden while its value is empty */
+  refunds: { appointmentNoticeHours: '', medicineReturnDays: '', refundWorkingDays: '' },
+  /** medicine delivery (demo: "to add") — each line hidden while empty */
+  delivery: { areas: '', time: '', charges: '' },
 } as const;
 
 /** "Call line: 8 am – 8 pm, all 7 days" — the booking line's own hours (not a clinic's). Empty when not known. */

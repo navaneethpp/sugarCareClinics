@@ -65,6 +65,21 @@ test('timings, address and map link may be unknown (left out) — unknown is not
   }
 });
 
+// Phase 3: team, backers, posts — defaults that keep people hidden and posts unpublished until signed off
+test('Phase 3 collections: consent, verified and signedOff default to false; empty dates and reviewer allowed', () => {
+  const r = validateData(loadDir(VALID));
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.data.team.length, 2);
+  for (const t of r.data.team) assert.equal(t.verified, false, t.slug);
+  assert.equal(r.data.team.find((t) => t.slug === 'sample-founder')!.consent, false);
+  assert.equal(r.data.backers.find((b) => b.slug === 'sample-angel')!.consent, false);
+  const p = r.data.posts[0];
+  assert.equal(p.signedOff, false);
+  assert.equal(p.datePublished, '');
+  assert.equal(p.reviewedBy, '');
+  assert.equal(r.data.news[0].featured, false);
+});
+
 const CASES: [string, (d: string) => void, RegExp][] = [
   ['missing required field (clinic name)', (d) => patchJson(d, 'clinics/sample-town.json', (o) => delete o.name), /clinics\/sample-town\.json.*name/],
   ['missing source', (d) => patchJson(d, 'doctors/sample-name.json', (o) => delete o.source), /doctors\/sample-name\.json.*source/],
@@ -107,6 +122,20 @@ const CASES: [string, (d: string) => void, RegExp][] = [
   ['timings for a doctor not listed at the clinic', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.doctorHours.nobody = { mon: [] })), /timings for "nobody", who is not listed at this clinic/],
   ['bad clinic opening time', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.openingHours = { mon: [{ open: '9am', close: '13:00' }] })), /hours/],
   ['empty CONFIRM note', (d) => patchJson(d, 'clinics/sample-town.json', (o) => (o.confirm = [''])), /confirm/],
+  // Phase 3
+  ['team member on a doctor entry that does not exist', (d) => patchJson(d, 'team/sample-doctor-member.json', (o) => (o.doctor = 'nobody')), /team\/sample-doctor-member: unknown doctor "nobody"/],
+  ['team member on a doctor entry with its own name (name comes from the doctor)', (d) => patchJson(d, 'team/sample-doctor-member.json', (o) => (o.name = 'Other Name')), /name and consent come from the doctor entry/],
+  ['team member with neither a name nor a doctor', (d) => patchJson(d, 'team/sample-founder.json', (o) => delete o.name), /name: required/],
+  ['team member without a title', (d) => patchJson(d, 'team/sample-founder.json', (o) => delete o.title), /title/],
+  ['backer link not https', (d) => patchJson(d, 'backers/sample-fund.json', (o) => (o.url = 'http://fund.example.test')), /url/],
+  ['backer logo hot-linked from another host', (d) => patchJson(d, 'backers/sample-fund.json', (o) => (o.logo = 'https://fund.example.test/logo.png')), /logo/],
+  ['backer logo without alt text', (d) => patchJson(d, 'backers/sample-fund.json', (o) => delete o.logoAlt), /logoAlt/],
+  ['post reviewer who is not a doctor or dietitian', (d) => patchJson(d, 'posts/sample-post.json', (o) => (o.reviewedBy = 'nobody')), /reviewedBy "nobody" is not a doctor or dietitian/],
+  ['post with an unknown body block', (d) => patchJson(d, 'posts/sample-post.json', (o) => o.body.push({ img: '/x.jpg' })), /body/],
+  ['post with a made-up date format', (d) => patchJson(d, 'posts/sample-post.json', (o) => (o.datePublished = '4 Dec 2026')), /datePublished/],
+  ['post links block pointing to another website', (d) => patchJson(d, 'posts/sample-post.json', (o) => o.body.push({ links: [{ label: 'X', href: 'https://example.test/x' }] })), /href/],
+  ['post links block with an empty label', (d) => patchJson(d, 'posts/sample-post.json', (o) => o.body.push({ links: [{ label: '', href: '/clinics.html' }] })), /label/],
+  ['post with an author field (author is fixed)', (d) => patchJson(d, 'posts/sample-post.json', (o) => (o.author = 'Dr. Someone')), /author/],
 ];
 
 for (const [name, edit, expected] of CASES) {
@@ -119,6 +148,12 @@ for (const [name, edit, expected] of CASES) {
     }
   });
 }
+
+test('a footer link that opens a clinic page (Online consultation) does not reserve that clinic\'s slug', async () => {
+  const { RESERVED_SLUGS } = await import('../src/lib/schemas.ts');
+  assert.equal(RESERVED_SLUGS.has('online-consultation'), false);
+  assert.equal(RESERVED_SLUGS.has('about'), true);
+});
 
 test('validator CLI: exit 0 on the valid fixture, exit 1 with the reason on a broken one', () => {
   const ok = spawnSync(process.execPath, [VALIDATOR, VALID], { encoding: 'utf8' });

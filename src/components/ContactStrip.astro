@@ -1,0 +1,19 @@
+---
+// Last section of the legal and contact pages: Call · WhatsApp, with the call line's hours.
+import Icon from './Icon.astro';
+import { site, callLine } from '../data/site';
+import { formatPhone, telHref, waHref } from '../lib/format';
+const call = formatPhone(site.call.digits, site.call.groups);
+const wa = formatPhone(site.whatsapp.digits);
+---
+<section class="blk blk-lav contact-strip" aria-labelledby="contact-strip-h">
+  <div class="wrap">
+    <hr class="sc-rule-short" />
+    <h2 id="contact-strip-h">Questions? Talk to us</h2>
+    {callLine && <p class="muted big">{callLine}</p>}
+    <div class="cta-row">
+      <a class="btn btn-primary" href={telHref(site.call.digits)}><Icon name="phone" />Call {call}</a>
+      <a class="btn btn-secondary" href={waHref(site.whatsapp.digits)} rel="noopener"><Icon name="whatsapp" />WhatsApp {wa}</a>
+    </div>
+  </div>
+</section>

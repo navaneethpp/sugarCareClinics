@@ -1,4 +1,4 @@
-// Content collections. Entries are JSON files in src/content/<collection>/ — EMPTY in Phase 1.
+// Content collections. Entries are JSON files in src/content/<collection>/ — news, team, backers and posts from Phase 3.
 // The rules live in src/lib/schemas.ts; scripts/validate-data.ts also checks slugs and references
 // before every build.
 import { defineCollection } from 'astro:content';
@@ -18,4 +18,7 @@ export const collections = {
   programmes: collection('programmes'),
   packages: collection('packages'),
   news: collection('news'),
+  team: collection('team'),
+  backers: collection('backers'),
+  posts: collection('posts'),
 };

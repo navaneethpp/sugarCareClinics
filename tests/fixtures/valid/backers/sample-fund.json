@@ -1,0 +1,11 @@
+{
+  "slug": "sample-fund",
+  "name": "Sample Fund",
+  "kind": "organisation",
+  "url": "https://fund.example.test",
+  "logo": "/img/backers/sample-fund.png",
+  "logoAlt": "Sample Fund",
+  "order": 1,
+  "source": "Test fixture — made-up data",
+  "checkedOn": "2026-12-04"
+}

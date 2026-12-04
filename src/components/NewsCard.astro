@@ -1,7 +1,9 @@
 ---
-// News card (demo .nw): the whole card links to the article in a new tab.
-// outlet · date · kind · our own one-line summary · "Read the article".
+// News card (demo .nw). Only "Read the article" is a link (new tab, rel=noopener); its ::after covers the card,
+// so the whole card still taps through. Screen readers hear "Read the article on <outlet> (opens in a new tab)".
+// outlet · date · kind · our own one-line summary. No logos, no quoted article text.
 import Icon from './Icon.astro';
+import { newsDate } from '../lib/news';
 
 interface Props {
   outlet: string;
@@ -14,30 +16,38 @@ interface Props {
 }
 const { outlet, date, kind, summary, url, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
-const [y, m, d] = date.split('-').map(Number);
-const shown = new Intl.DateTimeFormat('en-GB', d ? { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' } : { month: 'short', year: 'numeric', timeZone: 'UTC' })
-  .format(new Date(Date.UTC(y, m - 1, d || 1)));
 ---
-<a class="news-card" href={url} target="_blank" rel="noopener">
+<div class="news-card">
   <H class="nw-outlet">{outlet}</H>
-  <span class="nw-date"><time datetime={date}>{shown}</time> · {kind}</span>
-  <span class="nw-summary">{summary}</span>
-  <span class="nw-read">Read the article<Icon name="external" size={16} /><span class="sr-only"> (opens on {outlet}, new tab)</span></span>
-</a>
+  <p class="nw-date"><time datetime={date}>{newsDate(date)}</time> · {kind}</p>
+  <p class="nw-summary">{summary}</p>
+  <a class="nw-read" href={url} target="_blank" rel="noopener">Read the article<span class="sr-only"> on {outlet} (opens in a new tab)</span><Icon name="external" size={16} /></a>
+</div>
 
 <style is:global>
+  .news-grid { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .news-grid > li { display: flex; }
+  .news-grid .news-card { flex: 1; }
   .news-card {
+    position: relative;
     display: flex; flex-direction: column; gap: 6px;
     padding: 20px;
     background: var(--surface-2);
     border: 1px solid var(--sc-border);
     border-radius: var(--r-xl);
     color: var(--sc-ink);
-    text-decoration: none;
   }
   .news-card:hover { border-color: var(--brand-fg); }
+  .news-card:focus-within { outline: 2px solid var(--brand-fg); outline-offset: 2px; }
   .nw-outlet { margin: 0; font-size: 18px; font-weight: 800; }
-  .nw-date { font-size: 14px; color: var(--sc-muted); font-variant-numeric: tabular-nums; }
-  .nw-summary { font-size: 15px; line-height: 1.5; }
-  .nw-read { display: flex; align-items: center; gap: 6px; margin-top: auto; padding-top: 6px; color: var(--brand-fg); font-weight: 700; font-size: 15px; }
+  .nw-date { margin: 0; font-size: 14px; color: var(--sc-muted); font-variant-numeric: tabular-nums; }
+  .nw-summary { margin: 0; font-size: 15px; line-height: 1.5; }
+  .nw-read {
+    display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+    min-height: 44px; margin-top: auto;
+    color: var(--brand-fg); font-weight: 700; font-size: 15px; text-decoration: none;
+  }
+  .nw-read:focus-visible { outline: none; }
+  /* the whole card is the tap area */
+  .nw-read::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 </style>

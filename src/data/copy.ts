@@ -196,3 +196,57 @@ export const pricing = {
   package: (name: string, price: number, separate?: number) => `${name} — ${formatPrice(price)}${separate ? ` (${formatPrice(separate)} if booked test by test)` : ''}`,
   extras: 'Lab tests and medicines are charged separately at the prices shown at the clinic.',
 };
+
+/** demo #home "In the news" strip and P['in-the-news']. The February 2026 figures appear ONLY in `note`. */
+export const news = {
+  title: 'In the news',
+  preventify: { before: 'Most coverage uses the name ', name: 'Preventify', after: ' — the company behind SugarCARE Clinics (HomoRx Healthtech Private Limited).' },
+  pageLead: 'Articles about SugarCARE Clinics and Preventify, newest first.',
+  noteLabel: 'Note',
+  note: 'Each article describes us on the day it was published. Numbers in the February 2026 funding news, such as three clinics and over 40,000 patients served, were correct then. We have grown since.',
+  seeAll: 'See all news coverage',
+  fine: 'Links go to the publishers’ websites. Summaries are ours. Are you a journalist?',
+  writeTo: (email: string) => `Write to ${email}`,
+  call: (phone: string) => `Call ${phone}`,
+};
+
+/** demo #our-story. Health and business lines are on docs/claims-to-review.md. */
+export const story = {
+  title: 'Good diabetes care shouldn’t depend on which town you live in.',
+  lead: 'Kerala’s diabetes rate is about twice India’s average. In tier-2 and tier-3 towns, care is usually a single visit, then silence until something goes wrong. SugarCARE was built to stay with people — in their own town, with a doctor, a coordinator and a plan.',
+  cards: [
+    { title: 'Clinic-in-Clinic', text: 'Our clinics run inside trusted local hospitals, so we reach new towns without new buildings.' },
+    { title: 'Care between visits', text: 'A coordinator on WhatsApp keeps every patient on track week to week.' },
+    { title: 'DM Pro', text: 'Our own care platform: records, prescriptions, labs, reminders and the WhatsApp care desk in one place.' },
+  ],
+  /** the 4th card: the number comes from site.patients */
+  patients: 'patients across Kerala trust SugarCARE with their care.',
+  linkedin: 'Follow our company on LinkedIn',
+  /** new words: the demo has no team section (shown only with consent) */
+  teamTitle: 'Our team',
+  backersTitle: 'Backed by',
+  backersLead: 'People and partners who believe small-town Kerala deserves better diabetes care.',
+  backersFine: 'Our backers are investors and advisers. They do not endorse any treatment.',
+  investorsTitle: 'Investors and partners',
+  /** new words: the demo has a form here (no forms on this site) */
+  investorsLead: 'Would you like to invest in SugarCARE, or work with us as a partner? We would like to hear from you.',
+  investorsEmail: (email: string) => `Write to ${email}`,
+  investorsContact: 'Contact us',
+};
+
+/** demo P['about'], with headings added (new words). The CMO sentence shows only with consent. */
+export const about = {
+  title: 'About us',
+  whoTitle: 'Who we are',
+  who: 'SugarCARE Clinics is run by HomoRx Healthtech Private Limited, Kerala. We provide doctor-led diabetes and metabolic care through clinics inside partner hospitals and clinics across Malabar, with a coordinator who stays in touch on WhatsApp between visits.',
+  team: 'Our care team includes doctors, dietitians, coordinators, lab staff and a licensed pharmacy.',
+  ledBy: (name: string, title: string) => `Our clinical work is led by ${name}, ${title}.`,
+  backersTitle: 'Backed by',
+  backedBy: (names: string[]) => `Backed by ${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]}.`,
+  seeBackers: 'See our backers',
+  preventifyTitle: 'Preventify',
+  preventify: 'Some news coverage calls us Preventify, the company brand behind SugarCARE Clinics.',
+  seeNews: 'See us in the news',
+  readStory: 'Read our story',
+  contact: 'Contact us',
+};

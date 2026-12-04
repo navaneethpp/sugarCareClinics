@@ -14,6 +14,8 @@ import WeightBlock from '../components/WeightBlock.astro';
 import ProgrammeCards from '../components/ProgrammeCards.astro';
 import Faq from '../components/Faq.astro';
 import BookEnd from '../components/BookEnd.astro';
+import NewsStrip from '../components/NewsStrip.astro';
+import BlogStrip from '../components/BlogStrip.astro';
 import { site, callUsToBook } from '../data/site';
 import { hero, clinicsIntro, treat, check, care, chats, tests, plans } from '../data/copy';
 import { faqs } from '../data/faq';
@@ -121,6 +123,10 @@ const callText = formatPhone(site.call.digits, site.call.groups);
       <p class="more"><a href="/programmes.html">See the programmes</a></p>
     </div>
   </section>
+
+  <!-- demo order: news, then the blog strip, before Questions (Phase 3) -->
+  <NewsStrip />
+  <BlogStrip />
 
   <section class="blk">
     <div class="wrap narrow">
