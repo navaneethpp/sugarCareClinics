@@ -35,6 +35,8 @@ test.describe('one card, every clinic, demo content', () => {
     const home = await cards('/');
     const list = await cards('/clinics.html');
     expect(home.map((c) => c.id)).toEqual(clinics.map((c) => `clinic-${c.slug}`));
+    // the demo's order as a fixed list (demo-v16 clinicList()), so a data change can't move it unnoticed
+    expect(home.map((c) => c.id.replace('clinic-', ''))).toEqual(['online-consultation', 'calicut', 'kondotty', 'areekode', 'chemmad', 'tirur', 'edappal', 'punnayurkulam', 'padinjarangadi', 'kanjirathani']);
     expect(home[0].id).toBe('clinic-online-consultation');
     expect(home).toEqual(list);
   });
@@ -136,7 +138,7 @@ async function measure(page: Page) {
   }));
 }
 
-function problems(cards: Awaited<ReturnType<typeof measure>>, width: number, iconsByCard = false): string[] {
+function problems(cards: Awaited<ReturnType<typeof measure>>, width: number): string[] {
   const out: string[] = [];
   for (const c of cards) {
     const ws = c.btns.map((b) => b.w);
@@ -151,8 +153,8 @@ function problems(cards: Awaited<ReturnType<typeof measure>>, width: number, ico
       if (b.radius !== '12px') out.push(`${c.id} ${b.text}: radius ${b.radius}`);
       if (b.left < c.left - 0.5 || b.right > c.right + 0.5) out.push(`${c.id} ${b.text}: past the card edge (${b.left.toFixed(1)}…${b.right.toFixed(1)} of ${c.left.toFixed(1)}…${c.right.toFixed(1)})`);
       if (b.spare < 0) out.push(`${c.id} ${b.text}: overflows by ${(-b.spare).toFixed(1)}px`);
-      // phones (one card per row): icons from 400 px. Wider screens: by the card's own content width (≥ 322 px = a 360 px card)
-      const wantIcon = iconsByCard ? c.right - c.left >= 322 : width >= 400;
+      // icons from 400 px, at every width (each card is then at least 360 px wide)
+      const wantIcon = width >= 400;
       if (b.icon !== wantIcon) out.push(`${c.id} ${b.text}: icon ${b.icon ? 'shown' : 'missing'} at ${width}`);
     }
     const narrow = width < 360;
@@ -182,16 +184,22 @@ test.describe('action row geometry', () => {
     });
   }
 
-  test('in-between widths (two cards a row, tablets, phones on their side): still one row, nothing cut or past the edge', async ({ page }) => {
-    for (const width of [540, 640, 660, 768, 844, 1024, 1200]) {
+  // icons from 400 px at EVERY width (Jithin: "From 400px up: icons back") — so a card is never narrower than 360 px
+  // (grid minimum 360 px). 773/774 and 1147/1148: the widths where a 2nd / 3rd column starts (narrowest cards, 360 px)
+  test('in-between widths (two cards a row, tablets, phones on their side): still one row, icons, nothing cut or past the edge', async ({ page }) => {
+    for (const width of [540, 640, 654, 660, 768, 773, 774, 844, 968, 1024, 1147, 1148, 1200]) {
       await page.setViewportSize({ width, height: 800 });
-      await page.goto('/clinics.html');
-      await page.evaluate(() => document.fonts.ready);
-      expect(problems(await measure(page), width, true), `@${width}`).toEqual([]);
+      for (const url of ['/', '/clinics.html']) {
+        await page.goto(url);
+        await page.evaluate(() => document.fonts.ready);
+        const cards = await measure(page);
+        expect(problems(cards, width), `${url} @${width}`).toEqual([]);
+        for (const c of cards) expect(c.right - c.left, `${url} @${width} ${c.id}: card content width`).toBeGreaterThanOrEqual(321.5);
+      }
     }
   });
 
-  for (const width of [320, 400]) {
+  for (const width of [320, 400, 774, 1148]) {
     test(`${width}px with the webfont blocked (fallback font): still one row, nothing cut or past the edge`, async ({ page }) => {
       await page.route(/\.woff2?(\?|$)/, (r) => r.abort());
       await page.setViewportSize({ width, height: 800 });
@@ -206,7 +214,7 @@ test.describe('action row geometry', () => {
   }
 });
 
-test('1440: the cards follow the demo grid (.clin2: 14px gap, columns of at least 300px) and the Online card is lavender', async ({ page }, info) => {
+test('1440: the cards follow the demo grid (.clin2: 14px gap, 3 columns — at least 360px each, so icons fit) and the Online card is lavender', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop-1440', 'desktop size');
   await page.goto('/');
   const g = await page.locator('#home-clinics .clinic-grid').evaluate((el) => {
@@ -216,7 +224,7 @@ test('1440: the cards follow the demo grid (.clin2: 14px gap, columns of at leas
   expect(g.gap).toBe('14px');
   expect(g.rowGap).toBe('14px');
   expect(g.cols.length).toBe(3);
-  for (const w of g.cols) expect(w).toBeGreaterThanOrEqual(300);
+  for (const w of g.cols) expect(w).toBeGreaterThanOrEqual(360);
   const online = await page.locator('#clinic-online-consultation').evaluate((el) => getComputedStyle(el).backgroundColor);
   const lav = await page.locator('.blk-lav').first().evaluate((el) => getComputedStyle(el).backgroundColor);
   const other = await page.locator('#clinic-kondotty').evaluate((el) => {

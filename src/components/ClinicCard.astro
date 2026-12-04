@@ -6,7 +6,8 @@
 // Action row: Call (filled) · WhatsApp · Directions (only for a real place link — never the demo's Google search)
 // or, for online, Video (WhatsApp with the online message). Equal columns in ONE row at every width:
 // grid repeat(N, minmax(0, 1fr)) so a label can't stretch its column. Icons only when the card is at least 360 px
-// wide (= a 400 px phone): below that, labels only (Jithin, 4 Dec). Phone numbers and messages come from site.ts.
+// wide (= a 400 px phone; the grid keeps every card ≥ 360 px from there up): below that, labels only (Jithin, 4 Dec).
+// The Call button always books through the central call line (site.call); numbers and messages come from site.ts.
 import Icon from './Icon.astro';
 import { site, waText } from '../data/site';
 import { formatPhone, placeMapUrl, telHref, waHref } from '../lib/format';
@@ -21,7 +22,6 @@ interface Props {
     /** online consultation: the line shown instead of an address (demo: "Video consultation from anywhere") */
     tagline?: string;
     mapsUrl?: string;
-    phone?: string;
     ownPage?: boolean;
   };
   headingLevel?: 'h2' | 'h3';
@@ -30,7 +30,8 @@ const { clinic, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
 const online = clinic.type === 'online';
 const page = clinic.ownPage === false ? null : `/${clinic.slug}.html`;
-const call = telHref(clinic.phone || site.call.digits);
+// the card always books through the central call line (site.call), like its timings line
+const call = telHref(site.call.digits);
 const bookingCall = formatPhone(site.call.digits, site.call.groups);
 const wa = waHref(site.whatsapp.digits, online ? waText.bookOnline : waText.bookVisitAt(clinic.town));
 const maps = online ? '' : placeMapUrl(clinic.mapsUrl);
@@ -72,14 +73,16 @@ const n = online || maps ? 3 : 2;
     border-radius: 22px;
   }
   .clinic-card-online { background: var(--lav); }
-  .cc-name { display: flex; gap: 10px; align-items: center; margin: 0; font-size: 19px; }
+  /* 44 px name row on every card, with or without a page link (Kanjirathani), so cards line up */
+  .cc-name { display: flex; gap: 10px; align-items: center; min-height: 44px; margin: 0; font-size: 19px; }
   .cc-name a { display: inline-flex; gap: 10px; align-items: center; min-height: 44px; color: var(--sc-ink); text-decoration: underline; text-decoration-color: var(--sc-border); text-underline-offset: 4px; }
   .cc-name a:hover { text-decoration-color: currentColor; }
   .cc-name .ico { color: var(--brand-fg); }
   .cc-addr { margin: 0; color: var(--sc-muted); font-size: 15px; }
   .cc-timings { margin: 0; color: var(--sc-muted); font-size: 14px; }
   /* demo .cc .acts: equal columns in one row; minmax(0, 1fr) so content can't stretch a column */
-  .cc-acts { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  /* margin-top auto: in a row of cards (1440) the buttons line up at the bottom, also beside a card with no address */
+  .cc-acts { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; margin-top: auto; padding-top: 8px; }
   .cc-acts a {
     display: flex;
     align-items: center;

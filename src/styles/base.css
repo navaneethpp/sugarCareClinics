@@ -106,8 +106,9 @@ main:focus { outline: none; }
 /* ---- page heading: inner pages use a smaller h1 than home (demo: clamp(34px, 5vw, 56px)) ---- */
 .page-h1 { font-size: clamp(34px, 5vw, 56px); }
 /* clinic cards grid (demo .clin2) */
-/* demo .clin2: columns of at least 300 px (one column on phones), 14 px gap */
-.clinic-grid { display: grid; gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+/* demo .clin2 (14 px gap), with a 360 px column minimum instead of the demo's 300: every card is then at least 360 px
+   wide, so the action-row icons show at every width from 400 px (Jithin, 4 Dec). 1440: still 3 columns. */
+.clinic-grid { display: grid; gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
 .clinic-grid > li > .clinic-card { height: 100%; }
 
 /* ---- shared bits used by several components ---- */
