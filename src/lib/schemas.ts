@@ -297,7 +297,7 @@ export function loadDir(root: string): RawData {
 /** Page names a clinic slug may not take (a clinic page lives at /<slug>.html, next to these). */
 export const RESERVED_SLUGS = new Set([
   'index', '404', 'components', 'robots', 'sitemap', 'sitemap-index', 'sitemap-0', 'doctors', 'dietitians', 'news', 'blog',
-  ...[...headerNav, ...footerColumns.flatMap((c) => c.links)].map((l) => l.href.replace(/^\//, '').replace(/\.html.*$/, '')),
+  ...[...headerNav, ...footerColumns.flatMap((c) => c.links)].filter((l) => !l.clinicPage).map((l) => l.href.replace(/^\//, '').replace(/\.html.*$/, '')),
 ]);
 
 /** Field rules + slug = file name + unique slugs + reserved names + references that must exist. */

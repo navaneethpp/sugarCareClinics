@@ -10,7 +10,6 @@
 /disclaimer.html
 /grievance.html
 /in-the-news.html
-/online-consult.html
 /our-story.html
 /privacy.html
 /refunds.html

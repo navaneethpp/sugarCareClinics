@@ -147,6 +147,12 @@ for (const [name, edit, expected] of CASES) {
   });
 }
 
+test('a footer link that opens a clinic page (Online consultation) does not reserve that clinic\'s slug', async () => {
+  const { RESERVED_SLUGS } = await import('../src/lib/schemas.ts');
+  assert.equal(RESERVED_SLUGS.has('online-consultation'), false);
+  assert.equal(RESERVED_SLUGS.has('about'), true);
+});
+
 test('validator CLI: exit 0 on the valid fixture, exit 1 with the reason on a broken one', () => {
   const ok = spawnSync(process.execPath, [VALIDATOR, VALID], { encoding: 'utf8' });
   assert.equal(ok.status, 0, ok.stderr);
