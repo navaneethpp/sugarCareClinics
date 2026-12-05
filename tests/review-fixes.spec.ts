@@ -251,3 +251,14 @@ test('4.1.10 data: Nirmal\'s title is "Co-founder and CEO" (still hidden: consen
   expect(t.title).toBe('Co-founder and CEO');
   expect(t.consent).toBe(false); // the name and title stay off every page (tests/pages.spec.ts checks the build)
 });
+
+test('4.1.10 casing: "Co-founder", never "Co-Founder", in any source or built file', async ({}, info) => {
+  test.skip(info.project.name !== 'mobile-390', 'reads files — once is enough');
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const pathMod = await import('node:path');
+  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(pathMod.join(dir, e.name)) : [pathMod.join(dir, e.name)]);
+  const files = [...walk('src'), ...walk('dist')].filter((f) => /\.(astro|ts|json|css|html|xml|txt|md|mjs)$/.test(f));
+  expect(files.length).toBeGreaterThan(50);
+  expect(files.filter((f) => readFileSync(f, 'utf8').includes('Co-Founder'))).toEqual([]);
+});

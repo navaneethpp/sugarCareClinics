@@ -181,7 +181,7 @@ Rows: **269** (unverified 70, empty 176, to confirm 19, to decide 1, notes 3).
 | Languages | — | empty | DM Pro |
 | Photo | — | empty | Jithin |
 | Consent (card and page) | no | empty | Jithin |
-| To confirm | role "Co-Founder and Chief Medical Officer" and the about text are from the demo; Jithin confirmed degrees, timings and online only | confirm | Jithin |
+| To confirm | role "Co-founder and Chief Medical Officer" and the about text are from the demo; Jithin confirmed degrees, timings and online only | confirm | Jithin |
 
 ### Doctor: Dr. Ajay Biju (ajay-biju)
 
@@ -550,7 +550,7 @@ Rows: **269** (unverified 70, empty 176, to confirm 19, to decide 1, notes 3).
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
-| Name and title | Dr. Rakesh K R — Co-Founder and Chief Medical Officer | unverified | Jithin |
+| Name and title | Dr. Rakesh K R — Co-founder and Chief Medical Officer | unverified | Jithin |
 | Consent (from the doctor entry) | no | empty | Jithin |
 
 ### Team: Nirmal N R (nirmal-n-r)

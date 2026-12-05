@@ -1,7 +1,7 @@
 {
   "slug": "rakesh-kr",
   "name": "Dr. Rakesh K R",
-  "role": "Co-Founder and Chief Medical Officer",
+  "role": "Co-founder and Chief Medical Officer",
   "qualifications": "MBBS, MD",
   "about": "Dr. Rakesh K R leads clinical care at SugarCARE Clinics. He sets the treatment protocols our doctors follow, reviews the health information we publish, and sees patients at Padinjarangadi and online.",
   "consent": false,
@@ -10,6 +10,6 @@
   "checkedOn": "2026-12-03",
   "verified": true,
   "confirm": [
-    "role \"Co-Founder and Chief Medical Officer\" and the about text are from the demo; Jithin confirmed degrees, timings and online only"
+    "role \"Co-founder and Chief Medical Officer\" and the about text are from the demo; Jithin confirmed degrees, timings and online only"
   ]
 }
