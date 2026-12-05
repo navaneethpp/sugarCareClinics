@@ -61,3 +61,43 @@ test('4.1.3 home news strip: 3 items on a phone (390), 6 on desktop (1440), alwa
   const story = await page.locator('main .news-card').evaluateAll((els) => els.filter((e) => (e as HTMLElement).checkVisibility()).length);
   expect(story).toBe(6);
 });
+
+test.describe('4.1.4 1440: hero starts on the logo\'s left edge; one container width', () => {
+  desktopOnly();
+  test('every page with a hero (breadcrumb): breadcrumb, h1, intro and every main container line up with the header logo', async ({ page }) => {
+    const { readdirSync } = await import('node:fs');
+    const pathMod = await import('node:path');
+    const DIST = pathMod.join(process.cwd(), 'dist');
+    const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? walk(pathMod.join(dir, e.name)) : e.name.endsWith('.html') ? [pathMod.relative(DIST, pathMod.join(dir, e.name)).split(pathMod.sep).join('/')] : []);
+    const pages = walk(DIST).filter((f) => f !== 'index.html' && f !== '404.html').map((f) => `/${f}`).sort();
+    expect(pages.length).toBeGreaterThan(25);
+    const bad: string[] = [];
+    let heroes = 0;
+    for (const url of pages) {
+      await page.goto(url);
+      const r = await page.evaluate(() => {
+        const left = (el: Element | null) => (el ? Math.round(el.getBoundingClientRect().left) : null);
+        const logo = left(document.querySelector('header.site-header .logo-link'));
+        const crumb = document.querySelector('main nav[aria-label="Breadcrumb"]');
+        if (!crumb) return null;
+        const h1 = document.querySelector('main h1');
+        let intro = h1?.nextElementSibling ?? null;
+        while (intro && intro.tagName !== 'P') intro = intro.nextElementSibling;
+        // content edge of every container in main (box left + its left padding), and its width
+        const wraps = [...document.querySelectorAll('main .wrap')].filter((w) => (w as HTMLElement).checkVisibility()).map((w) => {
+          const cs = getComputedStyle(w); const b = w.getBoundingClientRect();
+          return { cls: w.className, left: Math.round(b.left + parseFloat(cs.paddingLeft)), width: Math.round(b.width) };
+        });
+        return { logo, crumb: left(crumb), h1: left(h1), intro: left(intro), wraps };
+      });
+      if (!r) continue;
+      heroes++;
+      for (const k of ['crumb', 'h1', 'intro'] as const) if (r[k] !== null && Math.abs(r[k]! - r.logo!) > 1) bad.push(`${url}: ${k} at ${r[k]}, logo at ${r.logo}`);
+      for (const w of r.wraps) if (Math.abs(w.left - r.logo!) > 1) bad.push(`${url}: .${w.cls} starts at ${w.left}, logo at ${r.logo}`);
+      if (new Set(r.wraps.map((w) => w.width)).size > 1) bad.push(`${url}: containers of different widths ${[...new Set(r.wraps.map((w) => w.width))].join('/')}`);
+    }
+    expect(heroes).toBeGreaterThan(25);
+    expect(bad).toEqual([]);
+  });
+});

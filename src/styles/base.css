@@ -102,7 +102,9 @@ a[href^='mailto:'] { overflow-wrap: anywhere; }
 
 /* ---- layout ---- */
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); }
-.wrap.narrow { max-width: 860px; }
+/* text pages: the same container as every other section (so breadcrumb, h1 and intro start on the header logo's left
+   edge at 1440 — Phase 3 design review), with the reading column capped at 820px and left-aligned */
+.wrap.narrow > * { max-width: 820px; }
 .blk { padding: 88px 0; }
 .blk-lav { background: var(--lav); }
 @media (max-width: 600px) { .blk { padding: 64px 0; } }
