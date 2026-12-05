@@ -1,4 +1,4 @@
-# Phase 4 screenshots (light mode, Chromium, made by scripts/screenshots-phase4.mjs from claude/confident-tesla-9l92gf @ df96923)
+# Phase 4 screenshots (light mode, Chromium, made by scripts/screenshots-phase4.mjs from claude/confident-tesla-9l92gf @ 782eb37)
 
 Demo v16 facts, unverified. Test builds are marked: files ending in `-on` (and the "TEST BUILD" lines in steps.txt) come from
 test builds (TEST_TRACKING=1 or TEST_SWITCHES=malayalam,glp1) that the go-live guard refuses — they are never live.
