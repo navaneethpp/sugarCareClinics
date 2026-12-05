@@ -1,0 +1,12 @@
+# normal build (dist/)
+1. Open / → HTTP 200 → 01-home.png: Home — now with the video row after the blog strip
+2. Open /metabolic-check.html → HTTP 200 → 02-metabolic-check.png: Metabolic Health Check — "Why these tests matter" videos; questions
+3. Open /cookies.html → HTTP 200 → 03-cookies.png: Cookie policy (DRAFT) — footer
+4. Open /privacy.html → HTTP 200 → 04-privacy.png: Privacy policy (DRAFT) — "This website" with the cookie policy link
+
+# TEST BUILD, TEST_SWITCHES=malayalam,glp1 (dist-switches/): /ml/ pages, GLP-1 page — never live
+11. Open /ml.html → HTTP 200 → 11-ml-home-on.png: TEST BUILD: Malayalam home
+12. Open /ml/metabolic-check.html → HTTP 200 → 12-ml-metabolic-check-on.png: TEST BUILD: Malayalam Metabolic Health Check
+13. Open /ml/our-story.html → HTTP 200 → 13-ml-our-story-on.png: TEST BUILD: Malayalam Our story
+14. Open /glp1-care.html → HTTP 200 → 14-glp1-care-on.png: TEST BUILD: GLP-1 care page (DRAFT, noindex)
+

@@ -1,0 +1,28 @@
+# normal build (dist/)
+cookies-top-390.png — open /cookies.html at 390 px (tracking OFF text: nothing measured; amber DRAFT notice, Last updated)
+privacy-website-390.png — open /privacy.html at 390 px: the "This website" part (tracking OFF: no cookies or tracking; YouTube line; link to the cookie policy)
+video-before-tap-390.png — open / at 390 px, scroll to "Videos": a plain poster and a play button, nothing from YouTube loaded yet
+video-after-tap-390.png — same screen after TAPPING play: the poster is replaced by the player frame (youtube-nocookie.com; answered locally here, so the frame shows a stub); "Open on YouTube" link below
+home-news-390.png — open / at 390 px: "In the news" strip (section only; sticky header and fixed buttons off for the capture only)
+menu-open-390.png — open / at 390 px, TAP the menu button: four main items, then the lighter secondary list (Our doctors, Pricing, Blog, Our story, Contact us)
+post-top-390.png — open a blog post at 390 px, first screen
+footer-390.png — open / at 390 px, scroll to the end: footer (Cookie policy in the Legal column; no Cookie settings button, tracking OFF)
+contact-320.png — open /contact.html at 320 px, first screen (smallest phone)
+our-story-top-1440.png — open /our-story.html at 1440 px, first screen
+backed-by-1440.png — open /our-story.html at 1440 px: "Backed by" (section only; sticky header and fixed buttons off for the capture only)
+home-news-1440.png — open / at 1440 px: "In the news" strip (section only; sticky header and fixed buttons off for the capture only)
+home-blog-1440.png — open / at 1440 px: blog cards (section only; sticky header and fixed buttons off for the capture only)
+footer-1440.png — open / at 1440 px, scroll to the end: footer
+
+# TEST BUILD, TEST_TRACKING=1 (dist-tracking/): banner, Cookie settings and the ON texts — never live
+banner-390-on.png — TEST BUILD: open / at 390 px with no stored choice — the cookie banner: heading, short text, link to the cookie policy, Accept and Reject the same size
+banner-reopened-390-on.png — TEST BUILD: same visit, choice made (Accept), scrolled to the footer, TAP "Cookie settings": the banner is back so the choice can be changed (Reject stops events at once)
+cookies-top-390-on.png — TEST BUILD: /cookies.html at 390 px with the tracking switch ON (what is measured, what is never sent, how to change the choice)
+privacy-website-390-on.png — TEST BUILD: /privacy.html at 390 px, "This website" with the switch ON (measured only after Accept; never health details)
+banner-1440-on.png — TEST BUILD: open / at 1440 px with no stored choice — the cookie banner: heading, short text, link to the cookie policy, Accept and Reject the same size
+banner-844x390-on.png — TEST BUILD: open / on a phone held sideways (844 × 390) — the cookie banner: heading, short text, link to the cookie policy, Accept and Reject the same size; Reject is not hidden
+
+# TEST BUILD, TEST_SWITCHES=malayalam,glp1 (dist-switches/): /ml/ pages, GLP-1 page — never live
+ml-home-390-on.png — TEST BUILD: open /ml.html at 390 px — Malayalam home (lang ml, Noto Sans Malayalam 26/22/19, line height 1.7, header toggle EN | മലയാളം). Text is the demo’s; not read by a native speaker yet
+glp1-top-390-on.png — TEST BUILD: open /glp1-care.html at 390 px — amber DRAFT label, h1, lead, Call + WhatsApp (no form, no tick); noindex
+
