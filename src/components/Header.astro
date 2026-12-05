@@ -33,7 +33,7 @@ const isCurrent = (href: string) => current === href || current === href.replace
 ---
 <header class="site-header">
   <div class="wrap hd">
-    <a href={homeHref} class="logo-link" aria-label="SugarCARE Clinics home">
+    <a href={homeHref} class="logo-link" aria-label="SugarCARE Clinics home" lang={isMl ? 'en' : undefined}>
       <img class="logo" src={site.logo} alt="SugarCARE Clinics" width="183" height="44" />
     </a>
 
@@ -56,19 +56,19 @@ const isCurrent = (href: string) => current === href || current === href.replace
       <a class="btn btn-primary btn-sm btn-book" href={bookHref} hreflang={isMl ? 'en' : undefined} aria-current={isCurrent(bookHref) ? 'page' : undefined}>{T('Book a visit')}</a>
       <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-panel">
         <Icon name="menu" size={24} />
-        <span class="sr-only">Menu</span>
+        <span class="sr-only" id="menu-label" lang={isMl ? 'en' : undefined}>Menu</span>
       </button>
     </div>
   </div>
 
-  <dialog id="menu-panel" class="menu-panel" aria-label="Menu">
+  <dialog id="menu-panel" class="menu-panel" aria-labelledby="menu-label">
     <div class="menu-top">
-      <a href={homeHref} class="logo-link" aria-label="SugarCARE Clinics home">
+      <a href={homeHref} class="logo-link" aria-label="SugarCARE Clinics home" lang={isMl ? 'en' : undefined}>
         <img class="logo" src={site.logo} alt="SugarCARE Clinics" width="183" height="44" />
       </a>
       <button type="button" class="menu-close">
         <Icon name="close" size={24} />
-        <span class="sr-only">Close menu</span>
+        <span class="sr-only" lang={isMl ? 'en' : undefined}>Close menu</span>
       </button>
     </div>
     {malayalamOn && (

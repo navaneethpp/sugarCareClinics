@@ -1,5 +1,5 @@
 // Malayalam pages (Phase 4, task 4.5) — built ONLY when the `malayalam` switch is ON (src/data/flags.ts; test build:
-// TEST_MALAYALAM=1 → dist-malayalam/). EVERY Malayalam string here is copied word for word from demo v16
+// TEST_SWITCHES=malayalam → dist-switches/). EVERY Malayalam string here is copied word for word from demo v16
 // (design-source/demo-v16/index.html, the `<span class="m">` next to its English `<span class="e">`) by
 // a script — nothing is machine-translated, nothing is written by us. `en` is the demo's English line: it is shown
 // NOWHERE on a /ml/ page (never Malayalam and English in one visible state); it is here so a reviewer and the tests can

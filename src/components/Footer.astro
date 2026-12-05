@@ -8,7 +8,7 @@ import { cookieBanner } from '../data/copy';
 import { footerColumns, visible } from '../data/nav';
 import { formatPhone, telHref, waHref } from '../lib/format';
 import { tap } from '../lib/tap';
-import { isExcluded } from '../lib/track-events';
+import { excludedHere } from '../lib/excluded';
 import { mlChrome } from '../data/ml';
 
 // Malayalam page (lang="ml"): only the labels the demo has Malayalam for (src/data/ml.ts); the Legal column, the legal
@@ -35,7 +35,7 @@ const licence = site.pharmacyLicence ? `Pharmacy drug licence: ${site.pharmacyLi
 const columns = footerColumns
   .filter((c) => !isMl || labels[c.title])
   .map((c) => ({ ...c, links: visible(c.links).filter((l) => !isMl || labels[l.label]) }));
-const cookieButton = trackingOn && !isMl && !isExcluded(Astro.url.pathname);
+const cookieButton = trackingOn && !isMl && !excludedHere(Astro.url.pathname);
 ---
 <footer class="site-footer">
   <div class="wrap">

@@ -20,7 +20,7 @@ export const glp1 = {
   draftText: 'Not yet reviewed by our lawyer or Dr. Rakesh. This page may change.',
   lead: 'GLP-1 medicines can help some adults whose weight is affecting their health, including people with type 2 diabetes. They work well with close care: the dose goes up slowly, side effects are handled early, and food and muscle are looked after. A specialist decides who qualifies after tests, and our care team stays with you for 12 months.',
   leadFine: 'Not everyone qualifies. Individual results may vary.',
-  callBack: { call: 'Call 799 4884 799', whatsapp: 'WhatsApp us', waText: 'Hi, I would like to talk to your team about the GLP-1 care programme.' },
+  callBack: { whatsapp: 'WhatsApp us', waText: 'Hi, I would like to talk to your team about the GLP-1 care programme.' },
 
   year: {
     title: 'Not one prescription. A year of care.',

@@ -3,6 +3,9 @@
 // the site's layout. Nothing is shown in English (never Malayalam and English in one visible state). No prices, no
 // patient numbers, no names: the demo's Malayalam for those has numbers or names that live in src/data/, so those lines
 // are left out. The page makes no events (no banner, no tap hooks): src/lib/track-events.ts EXCLUDED_PREFIXES.
+// Malayalam, self-hosted — loaded only by these pages, which exist only when the `malayalam` switch is ON
+import '@fontsource/noto-sans-malayalam/400.css';
+import '@fontsource/noto-sans-malayalam/700.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from './Icon.astro';
 import { mlChrome, mlPage, mlAddress, type MlPage } from '../data/ml';

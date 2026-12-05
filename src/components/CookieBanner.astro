@@ -13,9 +13,10 @@
 import { cookiePolicy } from '../lib/tracking';
 import { cookieBanner as words } from '../data/copy';
 ---
-<section id="cookie-banner" class="cookie" aria-label={words.region} data-version={cookiePolicy.version} hidden>
+<section id="cookie-banner" class="cookie" aria-label={words.region} data-version={cookiePolicy.version} tabindex="-1" hidden>
   <p class="cookie-h">{words.title}</p>
-  <p class="cookie-text">{words.text} <a href="/cookies.html">{words.policy}</a></p>
+  <p class="cookie-text">{words.text}</p>
+  <a class="cookie-link" href="/cookies.html">{words.policy}</a>
   <div class="cookie-row">
     <button type="button" class="btn btn-secondary" data-consent="accepted">{words.accept}</button>
     <button type="button" class="btn btn-secondary" data-consent="rejected">{words.reject}</button>
@@ -34,8 +35,23 @@ import { cookieBanner as words } from '../data/copy';
     let choice: Choice | null = load();
 
     const fit = () => document.documentElement.style.setProperty('--cookie-h', `${banner.offsetHeight + 24}px`);
-    const show = () => { banner.hidden = false; document.body.classList.add('cookie-open'); fit(); };
-    const hide = () => { banner.hidden = true; document.body.classList.remove('cookie-open'); };
+    // keyboard / screen reader: "Cookie settings" moves focus into the banner; after a choice focus goes back to where it came from
+    // (the footer button, or the page itself when the banner opened on its own — it never takes focus then)
+    let opener: HTMLElement | null = null;
+    const show = (from?: HTMLElement) => {
+      banner.hidden = false; document.body.classList.add('cookie-open'); fit();
+      if (from) { opener = from; banner.focus({ preventScroll: true }); }
+    };
+    const hide = () => {
+      const had = banner.contains(document.activeElement) || document.activeElement === document.body;
+      banner.hidden = true; document.body.classList.remove('cookie-open');
+      if (!had) { opener = null; return; }
+      const main = document.getElementById('main');
+      const back = opener && opener.isConnected ? opener : main;
+      if (back === main && main && !main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+      back?.focus({ preventScroll: true });
+      opener = null;
+    };
     addEventListener('resize', () => { if (!banner.hidden) fit(); });
 
     // adapters register themselves in window.scAdapters (none ships in Phase 4)
@@ -45,7 +61,8 @@ import { cookieBanner as words } from '../data/copy';
       if (!adapters.length) return;
       const e = buildEvent(name, { path: location.pathname, clinic, pageType: document.body.dataset.pageType ?? 'other' });
       if (!e) return;
-      for (const a of adapters) { try { a(e); } catch { /* an adapter must never break the page */ } }
+      // each adapter gets its own frozen copy: one cannot change what the next one receives
+      for (const a of adapters) { try { a(Object.freeze({ ...e })); } catch { /* an adapter must never break the page */ } }
     };
 
     const decide = (c: Choice) => {
@@ -62,7 +79,8 @@ import { cookieBanner as words } from '../data/copy';
     });
     document.addEventListener('click', (ev) => {
       const el = ev.target as Element;
-      if (el.closest('[data-cookie-open]')) { show(); return; }
+      const opens = el.closest<HTMLElement>('[data-cookie-open]');
+      if (opens) { show(opens); return; }
       const a = el.closest<HTMLElement>('a[data-track]');
       if (a) track(a.dataset.track === 'call' ? 'call_tap' : 'whatsapp_tap', a.dataset.clinic);
     }, true);
@@ -92,8 +110,8 @@ import { cookieBanner as words } from '../data/copy';
   /* phones: above the Call / WhatsApp bar */
   @media (max-width: 768px) { .cookie { bottom: calc(var(--ab-h) + env(safe-area-inset-bottom) + 12px); } }
   .cookie-h { margin: 0 0 4px; font-size: 16px; font-weight: 800; }
-  .cookie-text { margin: 0 0 14px; font-size: 15px; }
-  .cookie-text a { font-weight: 700; }
+  .cookie-text { margin: 0 0 4px; font-size: 15px; }
+  .cookie-link { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 6px; font-weight: 700; }
   .cookie-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .cookie-row .btn { min-height: 44px; width: 100%; }
   /* phones: stacked, Reject never hidden */

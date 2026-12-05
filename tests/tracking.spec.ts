@@ -18,12 +18,24 @@ const html = (f: string) => readFileSync(path.join(DIST, f), 'utf8');
 const urlOf = (f: string) => (f === 'index.html' ? '/' : `/${f}`);
 const once = () => test.beforeEach(({}, info) => test.skip(info.project.name !== 'mobile-390', 'reads files — once is enough'));
 
-test.describe('tap hooks (every build)', () => {
+test.describe('tap hooks (tracking ON build only; the normal build has none)', () => {
   once();
-  test('every Call and WhatsApp link carries data-track, data-clinic and data-page-type', () => {
-    const bad: string[] = [];
+  test('normal build: no data-track, data-clinic or data-page-type anywhere (nothing about measuring is in the HTML)', () => {
+    test.skip(ON, 'normal build only');
     let n = 0;
     for (const f of files()) {
+      const h = html(f);
+      n += (h.match(/href="(tel:|https:\/\/wa\.me\/)/g) ?? []).length;
+      expect(h, f).not.toMatch(/data-track|data-page-type|<a\b[^>]*data-clinic/);
+    }
+    expect(n).toBeGreaterThan(300);
+  });
+
+  test('every Call and WhatsApp link carries data-track, data-clinic and data-page-type', () => {
+    test.skip(!ON, 'run with npm run test:tracking');
+    const bad: string[] = [];
+    let n = 0;
+    for (const f of files().filter((x) => x !== '404.html')) { // the 404 page makes no events (tested below)
       for (const m of html(f).matchAll(/<a\b[^>]*href="(tel:[^"]*|https:\/\/wa\.me\/[^"]*)"[^>]*>/g)) {
         n++;
         const tag = m[0];
@@ -41,6 +53,7 @@ test.describe('tap hooks (every build)', () => {
   });
 
   test('clinic cards and clinic pages name their clinic; health-topic pages say only "health-info"', () => {
+    test.skip(!ON, 'run with npm run test:tracking');
     const clinic = html('calicut.html');
     expect(clinic).toMatch(/href="tel:[^"]*"[^>]*data-clinic="calicut"/);
     expect(clinic).toMatch(/href="https:\/\/wa\.me\/[^"]*"[^>]*data-clinic="calicut"/);
@@ -81,8 +94,8 @@ test.describe('tracking OFF (normal build)', () => {
     const away = offHosts(page, baseURL!);
     await withTestAdapter(page);
     await page.goto('/calicut.html');
-    await tapFirst(page, 'main a[data-track="call"]');
-    await tapFirst(page, 'main a[data-track="whatsapp"]');
+    await tapFirst(page, 'main a[href^="tel:"]');
+    await tapFirst(page, 'main a[href^="https://wa.me/"]');
     expect(await events(page)).toEqual([]);
     expect(await stored(page)).toBeNull();
     expect(away).toEqual([]);
@@ -114,7 +127,7 @@ test.describe('tracking ON (TEST_TRACKING=1 build)', () => {
     expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
     const sizes = await banner(page).locator('p, a, button').evaluateAll((els) => els.map((e) => parseFloat(getComputedStyle(e).fontSize)));
     expect(Math.min(...sizes)).toBeGreaterThanOrEqual(14);
-    for (const b of await banner(page).locator('button').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    for (const b of await banner(page).locator('button, a').all()) expect((await b.boundingBox())!.height, await b.innerText()).toBeGreaterThanOrEqual(44);
   });
 
   for (const vp of [{ width: 360, height: 780 }, { width: 390, height: 844 }, { width: 1440, height: 900 }, { width: 844, height: 390 }]) {
@@ -272,6 +285,50 @@ test.describe('tracking ON (TEST_TRACKING=1 build)', () => {
     await banner(page).getByRole('button', { name: 'Reject' }).click();
     for (const f of files()) { if (f === '404.html') continue; await page.goto(urlOf(f)); await page.waitForLoadState('networkidle'); }
     expect(away).toEqual([]);
+  });
+
+  test('404 page: no banner, no tap hooks, no events — its address is whatever the visitor typed', async ({ page }) => {
+    expect(html('404.html')).not.toMatch(/cookie-banner|data-track|data-cookie-open/);
+    await withTestAdapter(page);
+    await page.goto('/diabetes-foot-ulcer-treatment');
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(banner(page)).toHaveCount(0);
+    expect(await events(page)).toEqual([]);
+    expect(await stored(page)).toBeNull();
+  });
+
+  test('keyboard focus: "Cookie settings" moves focus into the banner; a choice returns it to the button; an automatic banner never takes focus, and a choice puts focus on the page', async ({ page }) => {
+    await page.goto('/');
+    await banner(page).getByRole('button', { name: 'Reject' }).click();
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('main');
+    const settings = page.locator('.site-footer button[data-cookie-open]');
+    await settings.focus();
+    await page.keyboard.press('Enter');
+    await expect(banner(page)).toBeVisible();
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe('cookie-banner');
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('href'))).toBe('/cookies.html');
+    await banner(page).getByRole('button', { name: 'Accept' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(banner(page)).toBeHidden();
+    expect(await page.evaluate(() => document.activeElement?.matches('button[data-cookie-open]'))).toBe(true);
+  });
+
+  test('an adapter cannot change what the next adapter receives (each gets its own frozen copy)', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __seen: unknown[]; scAdapters: ((e: Record<string, string>) => void)[] };
+      w.__seen = [];
+      w.scAdapters = [(e) => { try { e.condition = 'diabetes'; } catch { /* frozen */ } }, (e) => w.__seen.push({ ...e })];
+    });
+    await page.goto('/');
+    await banner(page).getByRole('button', { name: 'Accept' }).click();
+    expect(await page.evaluate(() => (window as unknown as { __seen: unknown[] }).__seen)).toEqual([{ event: 'page_view', path: '/', clinic: 'site', pageType: 'home' }]);
+  });
+
+  test('the tracker and every page of this build say nothing of the GLP-1 page while its own switch is OFF', () => {
+    const assets = readdirSync(path.join(DIST, '_astro')).filter((f) => /\.(js|css)$/.test(f));
+    for (const a of assets) expect(readFileSync(path.join(DIST, '_astro', a), 'utf8'), a).not.toMatch(/glp-?1/i);
+    for (const f of files()) expect(html(f), f).not.toMatch(/glp-?1/i);
   });
 
   test('asked again after 6 months or a new policy version; Reject first = no events', async ({ page }) => {

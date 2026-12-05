@@ -73,3 +73,36 @@ test('normal (hidden) build passes', () => {
     rmSync(r.out, { recursive: true, force: true });
   }
 });
+
+// Phase 4: the guard on a real LIVE build with every switch forced on — test builds are refused, and each Phase 4 sign-off
+// that is still false is named. (The logic is unit-tested in go-live.test.ts; this one catches a dropped option in astro.config.mjs.)
+test('live build with the Phase 4 switches forced on: refused, every reason listed', () => {
+  const r = build({ PUBLIC_SITE_LIVE: 'true', TEST_TRACKING: '1', TEST_SWITCHES: 'malayalam,glp1' });
+  try {
+    assert.notEqual(r.status, 0);
+    assert.match(r.text, /TEST_TRACKING=1 forces the tracking switch on/);
+    assert.match(r.text, /TEST_SWITCHES=malayalam,glp1 forces switches on/);
+    assert.match(r.text, /legal\/cookies: Cookie policy not reviewed by the lawyer/);
+    assert.match(r.text, /ml\/index: Malayalam text not signed off by a native reader/);
+    assert.match(r.text, /ml\/our-story: Malayalam text not signed off by a native reader/);
+    assert.match(r.text, /glp1: the GLP-1 page is not reviewed by the lawyer/);
+    assert.match(r.text, /glp1: the GLP-1 page is not signed off by Dr\. Rakesh/);
+    assert.match(r.text, /videos\/kerala-diabetes-capital: .*YouTube id not verified/);
+    assert.match(r.text, /videos\/kerala-diabetes-capital: .*sound not checked/);
+    assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');
+  } finally {
+    rmSync(r.out, { recursive: true, force: true });
+  }
+});
+
+test('live build, the shipped switches (all OFF): no Phase 4 switch problem is listed (nothing to sign off for a page that is not built)', () => {
+  const r = build({ PUBLIC_SITE_LIVE: 'true' });
+  try {
+    assert.notEqual(r.status, 0);
+    assert.doesNotMatch(r.text, /glp1:|ml\/|TEST_TRACKING|TEST_SWITCHES|allow-list file/);
+    assert.match(r.text, /legal\/cookies: Cookie policy not reviewed by the lawyer/); // the cookie policy page is always built
+    assert.match(r.text, /videos\/kerala-diabetes-capital: /); // shown videos are always listed until checked
+  } finally {
+    rmSync(r.out, { recursive: true, force: true });
+  }
+});

@@ -5,9 +5,6 @@ import '@fontsource/plus-jakarta-sans/400.css';
 import '@fontsource/plus-jakarta-sans/600.css';
 import '@fontsource/plus-jakarta-sans/700.css';
 import '@fontsource/plus-jakarta-sans/800.css';
-// Malayalam (the Malayalam pages, flag OFF): self-hosted; the browser fetches it only on pages that show Malayalam text
-import '@fontsource/noto-sans-malayalam/400.css';
-import '@fontsource/noto-sans-malayalam/700.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/buttons.css';
@@ -19,7 +16,7 @@ import ActionBar from '../components/ActionBar.astro';
 import CookieBanner from '../components/CookieBanner.astro';
 import { trackingOn } from '../lib/tracking';
 import { pageType } from '../lib/tap';
-import { isExcluded } from '../lib/track-events';
+import { excludedHere } from '../lib/excluded';
 
 import { malayalamOn } from '../lib/switches';
 import { mlPathFor } from '../data/ml';
@@ -38,7 +35,7 @@ const alternates = malayalamOn && pair ? [
   { hreflang: 'ml' as const, href: `${site.url}${isMl ? selfPath : pair}` },
 ] : [];
 const props = { ...seoProps, alternates };
-const excluded = isExcluded(Astro.url.pathname);
+const excluded = excludedHere(Astro.url.pathname);
 ---
 <!doctype html>
 <html lang={lang}>
@@ -52,7 +49,7 @@ const excluded = isExcluded(Astro.url.pathname);
     <Seo {...props} />
     <slot name="head" />
   </head>
-  <body data-page-type={pageType(Astro.url)}>
+  <body data-page-type={trackingOn ? pageType(Astro.url) : undefined}>
     <a class="skip-link" href="#main" lang="en">Skip to content</a>
     {/* measuring OFF (switch `tracking`): no banner, no tracker in the HTML at all. Never on a page excluded from every event. (A JS comment, not an HTML one: nothing about a switch that is OFF may reach the built HTML.) */}
     {trackingOn && !excluded && <CookieBanner />}

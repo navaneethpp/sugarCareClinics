@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  EVENTS, FIELDS, PAGE_TYPES, isExcluded, HEALTH_TOPIC_PATHS, isHealthTopic, pageTypeFor, buildEvent, readChoice, choiceRecord, CONSENT,
+  EVENTS, FIELDS, PAGE_TYPES, isExcluded, normPath, isHealthTopic, pageTypeFor, buildEvent, readChoice, choiceRecord, CONSENT,
 } from '../src/lib/track-events.ts';
 
 // Phase 4, task 4.2. Breaks caught: an event or field outside the allow-list reaching an adapter; a page view sent
@@ -13,12 +13,11 @@ test('allow-list: three events, three fields — nothing else', () => {
   assert.deepEqual([...FIELDS], ['path', 'clinic', 'pageType']);
 });
 
-test('health-topic pages: what we treat, weight care, programmes, Metabolic Health Check, GLP-1, every blog post', () => {
-  for (const p of ['/what-we-treat.html', '/weight-care.html', '/programmes.html', '/metabolic-check.html', '/glp1-care.html', '/blog/gulf-parents.html']) {
+test('health-topic pages: what we treat, weight care, programmes, Metabolic Health Check, every blog post', () => {
+  for (const p of ['/what-we-treat.html', '/weight-care.html', '/programmes.html', '/metabolic-check.html', '/blog/gulf-parents.html']) {
     assert.equal(isHealthTopic(p), true, p);
   }
   for (const p of ['/', '/calicut.html', '/blog.html', '/contact.html', '/pricing.html']) assert.equal(isHealthTopic(p), false, p);
-  assert.ok(HEALTH_TOPIC_PATHS.includes('/glp1-care.html'));
 });
 
 test('pageTypeFor: generic types only, never a condition', () => {
@@ -69,14 +68,30 @@ test('health-topic path: the page type is always "health-info", whatever type is
   assert.deepEqual([...PAGE_TYPES], ['home', 'clinic', 'clinics', 'health-info', 'blog', 'people', 'company', 'legal', 'pricing', 'other']);
 });
 
-test('excluded pages (GLP-1, every /ml/ page): no event of any kind, a tap included; /ml/ pages also count as health-info', () => {
-  for (const p of ['/glp1-care.html', '/glp1-care.html?x=1', '/ml.html', '/ml/our-story.html', '/ml/metabolic-check.html']) {
-    assert.equal(isExcluded(p), true, p);
-    for (const ev of ['page_view', 'call_tap', 'whatsapp_tap']) assert.equal(buildEvent(ev, { path: p, clinic: 'site', pageType: 'health-info' }), null, `${ev} ${p}`);
+const GLP1 = ['/glp1-care.html']; // the build passes it only when its switch is ON (src/lib/excluded.ts); the shipped tracker never names it
+
+test('excluded pages (GLP-1 when built, every /ml/ page, the 404 page): no event of any kind, a tap included; /ml/ pages also count as health-info', () => {
+  for (const p of ['/glp1-care.html', '/glp1-care.html?x=1', '/GLP1-care.html', '/glp1-care', '//glp1-care.html', '/glp1-care/', '/ml.html', '/ml', '/ml/', '/ML.html', '/ml/our-story.html', '/ml/metabolic-check.html', '/404.html', '/404']) {
+    assert.equal(isExcluded(p, GLP1), true, p);
+    for (const ev of ['page_view', 'call_tap', 'whatsapp_tap']) assert.equal(buildEvent(ev, { path: p, clinic: 'site', pageType: 'health-info' }, GLP1), null, `${ev} ${p}`);
   }
+  assert.equal(isExcluded('/glp1-care.html'), false, 'without the build\'s list the shipped code knows nothing of the GLP-1 page');
   for (const p of ['/', '/weight-care.html', '/calicut.html', '/blog/gulf-parents.html']) assert.equal(isExcluded(p), false, p);
   assert.equal(pageTypeFor('/ml/metabolic-check.html', clinics), 'health-info');
   assert.equal(pageTypeFor('/ml.html', clinics), 'health-info');
+});
+
+test('one spelling of an address: query, hash, case, doubled and trailing slashes, ".html"', () => {
+  for (const p of ['/weight-care.html', '/weight-care', '/Weight-Care.html?x=1#y', '//weight-care/', '/weight-care/']) assert.equal(normPath(p), '/weight-care', p);
+  for (const p of ['/', '/index.html', '/index', '', '/?a=1']) assert.equal(normPath(p), '/', JSON.stringify(p));
+  for (const p of ['/weight-care', '/WEIGHT-CARE.html', '/blog/Gulf-Parents', '/ml/x']) assert.equal(isHealthTopic(p), true, p);
+  assert.equal(pageTypeFor('/calicut', clinics), 'clinic'); // astro dev has no ".html"
+  assert.equal(pageTypeFor('/Clinics/', clinics), 'clinics');
+});
+
+test('a page of an unknown type ("other") never sends its path — the address could be anything', () => {
+  assert.deepEqual(buildEvent('call_tap', { path: '/diabetes-foot-ulcer-treatment', clinic: 'site', pageType: 'other' }), { event: 'call_tap', clinic: 'site', pageType: 'other' });
+  assert.deepEqual(buildEvent('page_view', { path: '/calicut.html', clinic: 'calicut', pageType: 'clinic' }), { event: 'page_view', path: '/calicut.html', clinic: 'calicut', pageType: 'clinic' });
 });
 
 test('stored choice: kept 6 months and for one policy version; anything else = no choice', () => {
