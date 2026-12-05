@@ -47,7 +47,7 @@ test('same data → same output (no dates or times in the file)', () => {
 
 test('company facts: unverified call-line hours get a row (who: Jithin)', async () => {
   const { siteRows } = await import('../scripts/to-confirm.mjs');
-  const rows = siteRows({ cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievance: { name: 'X', email: 'X', phone: 'X' }, investorEmail: 'X', courtsCity: 'X', refunds: { appointmentNoticeHours: 'X', medicineReturnDays: 'X', refundWorkingDays: 'X' }, delivery: { areas: 'X', time: 'X', charges: 'X' }, patients: { text: '', verified: false }, callHours: { text: '9 am to 5 pm', verified: false } });
+  const rows = siteRows({ cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievance: { name: 'X', email: 'X', phone: 'X' }, investorEmail: 'X', analyticsTool: 'X', courtsCity: 'X', refunds: { appointmentNoticeHours: 'X', medicineReturnDays: 'X', refundWorkingDays: 'X' }, delivery: { areas: 'X', time: 'X', charges: 'X' }, patients: { text: '', verified: false }, callHours: { text: '9 am to 5 pm', verified: false } });
   assert.deepEqual(rows.map((r) => [r.field, r.value, r.status, r.who]), [['Call-line hours', '9 am to 5 pm', 'unverified', 'Jithin']]);
 });
 
@@ -66,7 +66,7 @@ test('a verified clinic still lists its untapped map link and every CONFIRM note
 
 test('company facts: verified call-line hours drop out', async () => {
   const { siteRows } = await import('../scripts/to-confirm.mjs');
-  assert.deepEqual(siteRows({ cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievance: { name: 'X', email: 'X', phone: 'X' }, investorEmail: 'X', courtsCity: 'X', refunds: { appointmentNoticeHours: 'X', medicineReturnDays: 'X', refundWorkingDays: 'X' }, delivery: { areas: 'X', time: 'X', charges: 'X' }, patients: { text: '', verified: false }, callHours: { text: '8 am – 8 pm, all 7 days', verified: true } }), []);
+  assert.deepEqual(siteRows({ cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X', grievance: { name: 'X', email: 'X', phone: 'X' }, investorEmail: 'X', analyticsTool: 'X', courtsCity: 'X', refunds: { appointmentNoticeHours: 'X', medicineReturnDays: 'X', refundWorkingDays: 'X' }, delivery: { areas: 'X', time: 'X', charges: 'X' }, patients: { text: '', verified: false }, callHours: { text: '8 am – 8 pm, all 7 days', verified: true } }), []);
 });
 
 test('names not confirmed are listed at the TOP (same list as the go-live warning); notes are listed but not counted as problems', () => {
@@ -121,7 +121,7 @@ test('Phase 3: news, team, backers and posts from the demo get rows; hidden peop
 
 test('Phase 3 company facts: every empty one is a row with who can confirm (Nirmal; investor email: Jithin)', async () => {
   const { siteRows } = await import('../scripts/to-confirm.mjs');
-  const empty = { cin: '', gstin: '', registeredOffice: '', pharmacyLicence: '', grievance: { name: '', email: '', phone: '' }, investorEmail: '', courtsCity: '', refunds: { appointmentNoticeHours: '', medicineReturnDays: '', refundWorkingDays: '' }, delivery: { areas: '', time: '', charges: '' }, callHours: { text: '', verified: false }, patients: { text: '60,000+', verified: false } };
+  const empty = { cin: '', gstin: '', registeredOffice: '', pharmacyLicence: '', grievance: { name: '', email: '', phone: '' }, investorEmail: '', analyticsTool: '', courtsCity: '', refunds: { appointmentNoticeHours: '', medicineReturnDays: '', refundWorkingDays: '' }, delivery: { areas: '', time: '', charges: '' }, callHours: { text: '', verified: false }, patients: { text: '60,000+', verified: false } };
   const rows = siteRows(empty);
   const by = Object.fromEntries(rows.map((r) => [r.field, r.who]));
   assert.equal(by['Investor and partner email (Our Story; empty → link to Contact)'], 'Jithin');
@@ -129,7 +129,9 @@ test('Phase 3 company facts: every empty one is a row with who can confirm (Nirm
   assert.equal(by['Courts’ city for disputes (terms of use)'], 'Nirmal (wording: lawyer)');
   assert.equal(by['Delivery charges'], 'Nirmal (wording: lawyer)');
   assert.equal(by['Patients (Our Story)'], 'Jithin');
-  assert.equal(rows.length, 16);
+  // Phase 4: the analytics tool (cookie policy, tracking switch ON) — Jithin
+  assert.equal(by['Analytics tool (cookie policy; shown only when the tracking switch is ON)'], 'Jithin');
+  assert.equal(rows.length, 17);
 });
 
 test('legal pages not reviewed are listed for the lawyer', async () => {

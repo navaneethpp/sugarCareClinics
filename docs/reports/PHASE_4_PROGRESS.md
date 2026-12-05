@@ -20,5 +20,13 @@ Branch: `claude/confident-tesla-9l92gf` (session branch, = main da4b4e5 at start
 - [x] Full suite after 4.1 + review fixes (82f3133): unit 187/0 · Playwright 461 passed, 0 failed, 234 skipped · links 0 broken · gallery 38 · people 92.
 - [x] Break-once (scratch worktree /tmp/sc-break, removed): every 4.0/4.1 test failed under its break.
 - [x] Review sub-agent: 1 must-fix (paragraph width) fixed in 82f3133; nice-to-haves done except noted ones.
-- [ ] STOPPED: the brief ends at "10. [2] Data: Nirmal's title "Co-founder and CEO";" — tasks for consent banner,
-  cookie policy, tap hooks, videos, `tracking` switch, Malayalam scaffold, GLP-1 page, screenshots branch not received.
+- [x] Part 2 received (rest of 4.1, 4.2, 4.3). 4.1.11 menu order (c031635) · 4.1.12 Rakesh's title (a465537)
+  · 4.1.13 post crumbs (23e8a6b) · sweep timeouts (cac9830) · 4.1.14 kicker (5b2635a) · our-story h2 (3cb4873)
+  · 4.1.15 title wrap (913e7a2) · news note width (0aebad3)
+- [x] 4.2 consent banner + tap hooks behind `tracking` (OFF) — 0a276f4. Normal build: Playwright 478 passed (1 failure,
+  the clinic-card markup comparison now ignores data-page-type, then 15/15) · links 0 broken · gallery 38 · people 92 ·
+  test:tracking 20 passed.
+- [x] 4.3 /cookies.html + privacy text by switch (OFF/ON, tested in both builds); pending-links.txt empty; analytics
+  tool row (Jithin); 12 claims rows (Nirmal + lawyer). Targeted: tracking.spec OFF 10 / ON 24 passed, unit 194/0,
+  links 0 broken (36 pages). Full suite re-run in progress at commit time.
+- [ ] Break-once for Part 2, full suite, screenshots (orphan `shots/phase-4`), review, report

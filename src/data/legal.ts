@@ -16,7 +16,8 @@ export const draftNotice = 'For lawyer review. This page may change.';
 
 export const legalPages: LegalPage[] = [
   { slug: 'terms', title: 'Terms of use', description: 'Terms for using the SugarCARE Clinics website and WhatsApp services, run by HomoRx Healthtech Private Limited. Draft for lawyer review.', lastUpdated: '2026-12-04', legalReviewed: false },
-  { slug: 'privacy', title: 'Privacy policy', description: 'What personal data SugarCARE Clinics (HomoRx Healthtech Private Limited) keeps, why, who sees it and your rights. Draft for lawyer review.', lastUpdated: '2026-12-04', legalReviewed: false },
+  { slug: 'privacy', title: 'Privacy policy', description: 'What personal data SugarCARE Clinics (HomoRx Healthtech Private Limited) keeps, why, who sees it and your rights. Draft for lawyer review.', lastUpdated: '2026-12-05', legalReviewed: false },
+  { slug: 'cookies', title: 'Cookie policy', description: 'What the SugarCARE Clinics website stores in your browser, what it measures and how to change your choice. Draft for lawyer review.', lastUpdated: '2026-12-05', legalReviewed: false },
   { slug: 'refunds', title: 'Cancellation and refunds', description: 'How to cancel a SugarCARE programme, appointment, lab test or medicine order, and how to ask for a refund. Draft for lawyer review.', lastUpdated: '2026-12-04', legalReviewed: false },
   { slug: 'shipping', title: 'Shipping and delivery', description: 'How SugarCARE’s licensed pharmacy delivers prescribed medicines, and what to do if a parcel is late or damaged. Draft for lawyer review.', lastUpdated: '2026-12-04', legalReviewed: false },
   { slug: 'disclaimer', title: 'Medical disclaimer', description: 'The SugarCARE Clinics website gives general information, not a diagnosis. In an emergency call 108. Draft for lawyer review.', lastUpdated: '2026-12-04', legalReviewed: false },

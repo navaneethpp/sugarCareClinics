@@ -203,8 +203,9 @@ for (const p of posts) {
 }
 
 // ---------- 3.4: legal pages, contact, sitemap ----------
-const LEGAL = [
-  { slug: 'terms', title: 'Terms of use' }, { slug: 'privacy', title: 'Privacy policy' },
+const LEGAL: { slug: string; title: string; updated?: string }[] = [
+  { slug: 'terms', title: 'Terms of use' }, { slug: 'privacy', title: 'Privacy policy', updated: '5 December 2026' },
+  { slug: 'cookies', title: 'Cookie policy', updated: '5 December 2026' },
   { slug: 'refunds', title: 'Cancellation and refunds' }, { slug: 'shipping', title: 'Shipping and delivery' },
   { slug: 'disclaimer', title: 'Medical disclaimer' }, { slug: 'ai-use', title: 'How we use AI' },
   { slug: 'grievance', title: 'Grievance officer' }, { slug: 'accessibility', title: 'Accessibility' },
@@ -232,7 +233,7 @@ for (const l of LEGAL) {
     await expect(draft).toHaveAttribute('role', 'note');
     await expect(draft.locator('.notice-label')).toHaveText('Draft');
     await expect(draft).toContainText('For lawyer review. This page may change.'); // the label says Draft; the text does not repeat it
-    await expect(main).toContainText('Last updated 4 December 2026');
+    await expect(main).toContainText(`Last updated ${l.updated ?? '4 December 2026'}`);
     const text = await main.innerText();
     expect(text).not.toMatch(PLACEHOLDER);
     expect(text).not.toMatch(OFF_SWITCH);

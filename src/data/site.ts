@@ -43,6 +43,9 @@ export const site = {
   grievance: { name: '', email: '', phone: '' },
   /** investor / partner contact: an email link only (Phase 3). Empty → Our Story links to /contact.html */
   investorEmail: '',
+  /** cookie policy (only while the `tracking` switch is ON): the analytics tool's name. Not chosen yet (5 Dec 2026)
+   *  → empty → the line is hidden; a live build with tracking ON fails while it is empty */
+  analyticsTool: '',
   /** terms of use: "Courts at <city>, Kerala have jurisdiction" — line hidden while empty */
   courtsCity: '',
   /** refund terms (demo: "to add") — each line hidden while its value is empty */

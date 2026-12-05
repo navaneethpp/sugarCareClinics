@@ -242,3 +242,71 @@ test.describe('tracking ON (TEST_TRACKING=1 build)', () => {
     expect(errors).toEqual([]);
   });
 });
+
+// Phase 4, task 4.3: /cookies.html and the privacy policy's "This website" follow the switch. Runs in both builds:
+// `npx playwright test` (OFF, dist/) and `npm run test:tracking` (ON, dist-tracking/).
+test.describe('cookie policy and privacy text by switch', () => {
+  test.beforeEach(({}, info) => test.skip(info.project.name !== 'mobile-390', 'text only — once is enough'));
+  const YT = 'When a page shows a video, it loads from youtube-nocookie.com only after you tap play. After that tap, YouTube may store its own data in your browser.';
+  const MEASURE = /What we measure|It measures|we measure|Cookie settings|Accept|6 months|count them/; // ON-only words
+
+  test('/cookies.html: one h1, amber DRAFT, Last updated from data, OFF or ON text, YouTube only after a tap, no tool line while the tool is empty', async ({ page }) => {
+    await page.goto('/cookies.html');
+    const main = page.locator('main');
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveText('Cookie policy');
+    await expect(main.locator('.notice.legal-draft .notice-label')).toHaveText('Draft');
+    await expect(main).toContainText('Last updated 5 December 2026');
+    await expect(main).toContainText(YT);
+    await expect(main.locator('form, input')).toHaveCount(0);
+    const text = await main.innerText();
+    expect(text).not.toMatch(/We use .+ to count them/); // analytics tool: empty → hidden (docs/data-to-confirm.md)
+    expect(text).not.toMatch(/\bads?\b|advertis(?!ing cookies)|Meta|Google|pixel/i);
+    if (ON) {
+      for (const s of ['Your cookie choice (Accept or Reject) and the date you made it, in your browser, for 6 months.', 'Visits to some pages of this website.', 'Taps on the Call and WhatsApp buttons.', 'We never send health details.', 'Use Cookie settings at the bottom of any page']) await expect(main).toContainText(s);
+      await expect(main).not.toContainText('does not measure your visits');
+    } else {
+      await expect(main).toContainText('This website uses no tracking or advertising cookies, and it does not measure your visits.');
+      expect(text).not.toMatch(MEASURE);
+    }
+  });
+
+  test('privacy "This website": OFF = no cookies or tracking + YouTube line; ON = only after Accept + link to the cookie policy', async ({ page }) => {
+    await page.goto('/privacy.html');
+    const h2 = page.locator('main h2', { hasText: 'This website' });
+    await expect(h2).toHaveCount(1);
+    // the section = everything between this h2 and the next
+    const section = await h2.evaluate((el) => {
+      const out: string[] = []; const links: string[] = [];
+      for (let n = el.nextElementSibling; n && n.tagName !== 'H2'; n = n.nextElementSibling) {
+        out.push((n as HTMLElement).innerText);
+        n.querySelectorAll('a').forEach((a) => links.push(a.getAttribute('href')!));
+      }
+      return { text: out.join('\n'), links };
+    });
+    expect(section.text).toContain(YT);
+    if (ON) {
+      expect(section.text).toContain('only after you choose Accept in the cookie banner, and it never sends health details.');
+      expect(section.links).toEqual(['/cookies.html']);
+      expect(section.text).not.toContain('uses no cookies or tracking');
+    } else {
+      expect(section.text).toContain('This website has no forms, and it uses no cookies or tracking.');
+      expect(section.text).not.toMatch(MEASURE);
+    }
+  });
+
+  test('claims list: every cookie / privacy / banner sentence of this build is on a page; the other state\'s sentences are not', async () => {
+    const { claimPages, CLAIMS } = await import('../scripts/claims-to-review.mjs');
+    const where: Map<string, string[]> = claimPages(DIST, ON ? 'on' : 'off');
+    expect([...where].filter(([, l]) => l.length === 0).map(([t]) => t)).toEqual([]);
+    const other = (CLAIMS as { text: string; when?: string }[]).filter((c) => c.when === (ON ? 'off' : 'on')).map((c) => c.text);
+    expect(other.length).toBeGreaterThan(0);
+    const all = files().map((f) => html(f).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).join('\n');
+    for (const t of other) expect(all, t).not.toContain(t);
+  });
+
+  test('data to confirm: "Analytics tool — Jithin" while the tool is empty', () => {
+    const md = readFileSync(path.join(process.cwd(), 'docs/data-to-confirm.md'), 'utf8');
+    expect(md).toMatch(/\| Analytics tool \(cookie policy; shown only when the tracking switch is ON\) \| — \| empty \| Jithin \|/);
+  });
+});

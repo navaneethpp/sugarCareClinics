@@ -4,9 +4,10 @@
 //   Each empty fact is on docs/data-to-confirm.md (Nirmal; wording: lawyer).
 // - The demo's bold lead-ins ("Programmes:") are h2 headings here. Links are rows of links, never inside a sentence.
 // - Left out because their switch is OFF or they describe something this site does not do: report check and upload
-//   lines, cookie consent, the Malayalam version, patient stories. See docs/reports/PHASE_3_REPORT.md.
+//   lines, the Malayalam version, patient stories. See docs/reports/PHASE_3_REPORT.md.
 import { site } from './site';
 import { formatPhone } from '../lib/format';
+import { trackingOn } from '../lib/tracking';
 
 export type Line = string | null;
 export type Block = { p: Line } | { ul: Line[] } | { ol: Line[] } | { links: { label: string; href: string }[] };
@@ -16,6 +17,41 @@ const call = formatPhone(site.call.digits, site.call.groups);
 const wa = formatPhone(site.whatsapp.digits);
 /** the line only when every fact is filled */
 const when = (facts: string[], line: () => string): Line => (facts.every((f) => f.trim()) ? line() : null);
+
+// Measuring (Phase 4, tasks 4.2–4.3): the cookie policy and the privacy policy's "This website" follow the `tracking`
+// switch (src/data/flags.ts, OFF). OFF = what this build does: nothing measured, no tracking or advertising cookies.
+// ON = only after the visitor accepts in the cookie banner (src/components/CookieBanner.astro; allow-list
+// src/lib/track-events.ts). Every sentence is on docs/claims-to-review.md (Nirmal + lawyer).
+const youtube = 'When a page shows a video, it loads from youtube-nocookie.com only after you tap play. After that tap, YouTube may store its own data in your browser.';
+const cookiesOff: Section[] = [
+  { blocks: [{ p: 'Cookies are small files a website saves in your browser.' }] },
+  { h2: 'What this website stores', blocks: [{ p: 'This website uses no tracking or advertising cookies, and it does not measure your visits.' }] },
+  { h2: 'Videos', blocks: [{ p: youtube }] },
+  { h2: 'Questions', blocks: [{ links: [{ label: 'Privacy policy', href: '/privacy.html' }, { label: 'Contact us', href: '/contact.html' }] }] },
+];
+const cookiesOn: Section[] = [
+  { blocks: [{ p: 'Cookies are small files a website saves in your browser.' }] },
+  { h2: 'What we store', blocks: [{ p: 'Your cookie choice (Accept or Reject) and the date you made it, in your browser, for 6 months. After 6 months, or when this policy changes, we ask again.' }] },
+  { h2: 'What we measure, only after you accept', blocks: [
+    { ul: ['Visits to some pages of this website.', 'Taps on the Call and WhatsApp buttons.'] },
+    { p: when([site.analyticsTool], () => `We use ${site.analyticsTool} to count them.`) },
+    { p: 'If you reject, nothing is measured.' },
+  ] },
+  { h2: 'What we never send', blocks: [{ p: 'We never send health details. Visits to pages about health topics and blog articles are not counted, and a tap on those pages is sent without the page address.' }] },
+  { h2: 'Change your choice', blocks: [{ p: 'Use Cookie settings at the bottom of any page to change your choice at any time.' }] },
+  { h2: 'Videos', blocks: [{ p: youtube }] },
+  { h2: 'Questions', blocks: [{ links: [{ label: 'Privacy policy', href: '/privacy.html' }, { label: 'Contact us', href: '/contact.html' }] }] },
+];
+const privacyWebsite: Section = trackingOn
+  ? { h2: 'This website', blocks: [
+    { p: 'This website has no forms. It measures visits to some pages and taps on Call and WhatsApp only after you choose Accept in the cookie banner, and it never sends health details. When you call us or send a WhatsApp message, the details below apply.' },
+    { p: youtube },
+    { links: [{ label: 'Cookie policy', href: '/cookies.html' }] },
+  ] }
+  : { h2: 'This website', blocks: [
+    { p: 'This website has no forms, and it uses no cookies or tracking. When you call us or send a WhatsApp message, the details below apply.' },
+    { p: youtube },
+  ] };
 
 export const legalText: Record<string, Section[]> = {
   terms: [
@@ -31,7 +67,7 @@ export const legalText: Record<string, Section[]> = {
 
   privacy: [
     { blocks: [{ p: `This notice explains what personal data ${site.legalName} (SugarCARE Clinics) collects, why, and your rights under the Digital Personal Data Protection Act, 2023 and the IT Rules.` }] },
-    { h2: 'This website', blocks: [{ p: 'This website has no forms, and it uses no cookies or tracking. When you call us or send a WhatsApp message, the details below apply.' }] },
+    privacyWebsite,
     { h2: 'What we collect', blocks: [{ ul: [
       'Contact details: name, phone, WhatsApp number, email, address for delivery.',
       'Health information you or your doctor give us: history, readings, reports, prescriptions.',
@@ -101,6 +137,8 @@ export const legalText: Record<string, Section[]> = {
     ] }] },
     { h2: 'If you are not satisfied', blocks: [{ p: 'You may approach the Data Protection Board of India.' }] },
   ],
+
+  cookies: trackingOn ? cookiesOn : cookiesOff,
 
   accessibility: [
     { blocks: [{ p: 'We want everyone to be able to use this site, including older patients and people using screen readers.' }] },

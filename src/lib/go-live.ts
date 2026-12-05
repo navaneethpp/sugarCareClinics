@@ -26,6 +26,8 @@ interface CompanyFacts {
   patients: { text: string; verified: boolean };
   /** legal-page facts: each line is hidden while empty, so a live build needs them filled */
   courtsCity: string;
+  /** cookie policy: the analytics tool's name (needed only while the tracking switch is ON) */
+  analyticsTool: string;
   refunds: { appointmentNoticeHours: string; medicineReturnDays: string; refundWorkingDays: string };
   delivery: { areas: string; time: string; charges: string };
 }
@@ -64,6 +66,8 @@ export function goLiveProblems(
     previewAllPeople?: boolean;
     /** TEST_TRACKING=1: the tracking switch forced on for a test build */
     testTracking?: boolean;
+    /** the `tracking` switch (src/data/flags.ts): ON needs the analytics tool named in the cookie policy */
+    tracking?: boolean;
     claims?: readonly { text: string; approved: boolean }[];
     /** legal pages (src/data/legal.ts): each needs the lawyer's review */
     legal?: readonly { slug: string; title: string; legalReviewed: boolean }[];
@@ -126,11 +130,12 @@ export function goLiveProblems(
   }
   for (const l of opts.legal ?? []) if (!l.legalReviewed) out.push(`legal/${l.slug}: ${l.title} not reviewed by the lawyer (legalReviewed false)`);
 
-  const company: [Exclude<keyof CompanyFacts, 'callHours' | 'grievance' | 'patients' | 'courtsCity' | 'refunds' | 'delivery'>, string][] = [['cin', 'CIN'], ['gstin', 'GSTIN'], ['registeredOffice', 'registered office'], ['pharmacyLicence', 'pharmacy drug licence']];
+  const company: [Exclude<keyof CompanyFacts, 'callHours' | 'grievance' | 'patients' | 'courtsCity' | 'analyticsTool' | 'refunds' | 'delivery'>, string][] = [['cin', 'CIN'], ['gstin', 'GSTIN'], ['registeredOffice', 'registered office'], ['pharmacyLicence', 'pharmacy drug licence']];
   for (const [k, label] of company) if (!site[k]) out.push(`site: ${label} is empty`);
   if (!site.grievance.name) out.push('site: grievance officer name is empty');
   if (!site.grievance.email && !site.grievance.phone) out.push('site: grievance officer email or phone is empty');
   if (!site.courtsCity) out.push("site: courts' city (terms) is empty");
+  if (opts.tracking && !site.analyticsTool) out.push('site: analytics tool (cookie policy) is empty while the tracking switch is ON');
   const refunds: [keyof CompanyFacts['refunds'], string][] = [['appointmentNoticeHours', 'appointment notice hours'], ['medicineReturnDays', 'medicine return days'], ['refundWorkingDays', 'refund working days']];
   for (const [k, label] of refunds) if (!site.refunds[k]) out.push(`site: refunds — ${label} is empty`);
   const delivery: [keyof CompanyFacts['delivery'], string][] = [['areas', 'areas'], ['time', 'time'], ['charges', 'charges']];

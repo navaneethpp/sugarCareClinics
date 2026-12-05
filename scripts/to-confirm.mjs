@@ -131,6 +131,7 @@ export function siteRows(site) {
     ['grievance.email', 'Grievance officer email', WHO.nirmal],
     ['grievance.phone', 'Grievance officer phone', WHO.nirmal],
     ['investorEmail', 'Investor and partner email (Our Story; empty → link to Contact)', WHO.jithin],
+    ['analyticsTool', 'Analytics tool (cookie policy; shown only when the tracking switch is ON)', WHO.jithin],
     ['courtsCity', 'Courts’ city for disputes (terms of use)', WHO.nirmal],
     ['refunds.appointmentNoticeHours', 'Refunds: free cancellation up to … hours before an appointment', WHO.nirmal],
     ['refunds.medicineReturnDays', 'Refunds: wrong or damaged medicines reported within … days', WHO.nirmal],

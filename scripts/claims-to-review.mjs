@@ -97,7 +97,7 @@ export const CLAIMS = [
   { text: 'WhatsApp: AI may sort and translate messages so the right person replies sooner.', why: 'where AI is used (is this live?)', who: 'Nirmal', approved: false },
   { text: 'Do not start, stop or change any medicine without speaking to your doctor.', why: 'medicine safety line', approved: false },
   { text: 'Very low or very high sugar with symptoms, chest pain, breathlessness, confusion — call 108 or go to the nearest hospital now.', why: 'emergency signs and number', approved: false },
-  { text: 'This website has no forms, and it uses no cookies or tracking.', why: 'privacy: what this website does (true for this build)', who: 'Nirmal', approved: false },
+  { text: 'This website has no forms, and it uses no cookies or tracking.', why: 'privacy: what this website does (tracking switch OFF)', who: 'Nirmal + lawyer', when: 'off', approved: false },
   { text: 'We do not sell your data. Health details are never used for ads.', why: 'privacy promise', who: 'Nirmal', approved: false },
   { text: 'We use access controls, encryption and logs, and keep logs for at least one year.', why: 'security promise', who: 'Nirmal', approved: false },
   { text: 'reply “DELETE” on WhatsApp', why: 'consent withdrawal process (does the WhatsApp desk act on it?)', who: 'Nirmal', approved: false },
@@ -107,6 +107,19 @@ export const CLAIMS = [
   { text: 'Medicines are delivered by our licensed pharmacy only against a valid prescription.', why: 'pharmacy licence and delivery (areas, time, charges empty)', who: 'Nirmal', approved: false },
   { text: 'Payment: online or on delivery.', why: 'delivery payment options', who: 'Nirmal', approved: false },
   { text: 'Every page is checked with automated accessibility tests before it is published.', why: 'accessibility process (true for this build)', who: 'Nirmal', approved: false },
+  // Phase 4 — cookie policy, privacy "This website" and the consent banner (tasks 4.2–4.3). `when`: shown only with
+  // the tracking switch OFF ('off', the normal build) or ON ('on', the TEST_TRACKING=1 build); none = both.
+  { text: 'Cookies are small files a website saves in your browser.', why: 'cookie policy: definition', who: 'Nirmal + lawyer', approved: false },
+  { text: 'When a page shows a video, it loads from youtube-nocookie.com only after you tap play. After that tap, YouTube may store its own data in your browser.', why: 'cookie + privacy policy: YouTube only after a tap', who: 'Nirmal + lawyer', approved: false },
+  { text: 'This website uses no tracking or advertising cookies, and it does not measure your visits.', why: 'cookie policy: nothing measured (tracking switch OFF)', who: 'Nirmal + lawyer', when: 'off', approved: false },
+  { text: 'Your cookie choice (Accept or Reject) and the date you made it, in your browser, for 6 months. After 6 months, or when this policy changes, we ask again.', why: 'cookie policy: what is stored and for how long', who: 'Nirmal + lawyer', when: 'on', approved: false },
+  { text: 'Visits to some pages of this website.', why: 'cookie policy: what is measured', who: 'Nirmal + lawyer', when: 'on', approved: false },
+  { text: 'Taps on the Call and WhatsApp buttons.', why: 'cookie policy: what is measured', who: 'Nirmal + lawyer', when: 'on', approved: false },
+  { text: 'If you reject, nothing is measured.', why: 'cookie policy: Reject', who: 'Nirmal + lawyer', when: 'on', approved: false },
+  { text: 'We never send health details. Visits to pages about health topics and blog articles are not counted, and a tap on those pages is sent without the page address.', why: 'cookie policy: no health data (src/lib/track-events.ts)', who: 'Nirmal + lawyer', when: 'on', approved: false },
+  { text: 'Use Cookie settings at the bottom of any page to change your choice at any time.', why: 'cookie policy: how to change the choice', who: 'Nirmal + lawyer', when: 'on', approved: false },
+  { text: 'This website has no forms. It measures visits to some pages and taps on Call and WhatsApp only after you choose Accept in the cookie banner, and it never sends health details.', why: 'privacy: what this website does (tracking switch ON)', who: 'Nirmal + lawyer', when: 'on', approved: false },
+  { text: 'With your OK we measure visits to some pages and taps on Call and WhatsApp, to learn what helps people. We never send health details.', why: 'consent banner text (tracking switch ON)', who: 'Nirmal + lawyer', when: 'on', approved: false },
 ];
 
 const strip = (html) =>
@@ -124,10 +137,12 @@ function htmlFiles(dir, base = dir) {
   });
 }
 
-/** claim text → list of page paths ("/clinics.html") in distDir that show it */
-export function claimPages(distDir) {
+/** claim text → list of page paths ("/clinics.html") in distDir that show it. `build`: 'off' = the normal build
+ *  (claims with when 'on' are left out), 'on' = the TEST_TRACKING=1 build (only claims with when 'on'). */
+export function claimPages(distDir, build = 'off') {
   const pages = htmlFiles(distDir).filter((f) => f !== '404.html').map((f) => [`/${f === 'index.html' ? '' : f}`, strip(readFileSync(path.join(distDir, f), 'utf8'))]);
-  return new Map(CLAIMS.map((c) => [c.text, pages.filter(([, text]) => text.includes(c.text)).map(([p]) => p)]));
+  const list = CLAIMS.filter((c) => (build === 'on' ? c.when === 'on' : c.when !== 'on'));
+  return new Map(list.map((c) => [c.text, pages.filter(([, text]) => text.includes(c.text)).map(([p]) => p)]));
 }
 
 const shortList = (list) => {
@@ -136,8 +151,12 @@ const shortList = (list) => {
   return [...named, ...(clinicPages.length > 2 ? [`every clinic page (${clinicPages.length})`] : clinicPages)].join(', ');
 };
 
-export function claimsMarkdown(distDir) {
+export function claimsMarkdown(distDir, trackingDir) {
   const where = claimPages(distDir);
+  const whereOn = trackingDir && existsSync(trackingDir) ? claimPages(trackingDir, 'on') : new Map();
+  const pagesOf = (c) => c.when === 'on'
+    ? (whereOn.has(c.text) ? `${shortList(whereOn.get(c.text)) || '— (not on a page yet)'} (tracking switch ON only)` : '— (tracking switch ON only: run `npm run test:tracking` first to list pages)')
+    : `${shortList(where.get(c.text)) || '— (not on a page yet)'}${c.when === 'off' ? ' (tracking switch OFF only)' : ''}`;
   return [
     '# Claims to review (Dr. Rakesh: health claims · Jithin / Nirmal: business terms)',
     '',
@@ -149,7 +168,7 @@ export function claimsMarkdown(distDir) {
     '',
     '| # | Exact sentence | Pages | What to check | Who | Approved |',
     '|---|---|---|---|---|---|',
-    ...CLAIMS.map((c, i) => `| ${i + 1} | ${c.text.replace(/\|/g, '\\|')} | ${shortList(where.get(c.text)) || '— (not on a page yet)'} | ${c.why} | ${c.who ?? 'Dr. Rakesh'} | ${c.approved ? 'yes' : 'no'} |`),
+    ...CLAIMS.map((c, i) => `| ${i + 1} | ${c.text.replace(/\|/g, '\\|')} | ${pagesOf(c)} | ${c.why} | ${c.who ?? 'Dr. Rakesh'} | ${c.approved ? 'yes' : 'no'} |`),
     '',
     'Doctor and dietitian profiles (built only with `PREVIEW_ALL_PEOPLE=1`, not published) also carry the demo’s',
     '"Conditions cared for" and "Helps with" paragraphs — see `people` in `src/data/copy.ts`.',
@@ -161,6 +180,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const dist = path.join(root, process.argv[2] || 'dist');
   if (!existsSync(dist)) throw new Error(`no ${dist} — run npm run build first`);
-  writeFileSync(path.join(root, 'docs/claims-to-review.md'), claimsMarkdown(dist));
+  writeFileSync(path.join(root, 'docs/claims-to-review.md'), claimsMarkdown(dist, path.join(root, 'dist-tracking')));
   console.log('wrote docs/claims-to-review.md');
 }

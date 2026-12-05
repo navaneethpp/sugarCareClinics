@@ -15,6 +15,7 @@ const fullSite = {
   callHours: { text: '9 am to 5 pm', verified: true },
   patients: { text: '1,000+', verified: true },
   courtsCity: 'X',
+  analyticsTool: '',
   refunds: { appointmentNoticeHours: '1', medicineReturnDays: '1', refundWorkingDays: '1' },
   delivery: { areas: 'X', time: 'X', charges: 'X' },
 };
@@ -89,6 +90,12 @@ test('PREVIEW_ALL_PEOPLE is never allowed in a live build', () => {
   assert.match(goLiveProblems(allGood(), fullSite, { previewAllPeople: true }).join('\n'), /PREVIEW_ALL_PEOPLE/);
   // Phase 4: the measuring test build is never live either
   assert.match(goLiveProblems(allGood(), fullSite, { testTracking: true }).join('\n'), /TEST_TRACKING/);
+});
+
+test('tracking switch ON: the cookie policy must name the analytics tool (OFF: empty is fine)', () => {
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { tracking: false }), []);
+  assert.match(goLiveProblems(allGood(), fullSite, { tracking: true }).join('\n'), /analytics tool \(cookie policy\) is empty/);
+  assert.deepEqual(goLiveProblems(allGood(), { ...fullSite, analyticsTool: 'Example Tool' }, { tracking: true }), []);
 });
 
 test('call-line hours: shown on the site, so they must be verified (or left empty → not shown, no problem)', () => {

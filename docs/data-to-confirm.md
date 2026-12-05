@@ -24,7 +24,7 @@ Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list a
 
 ## Summary
 
-Rows: **269** (unverified 70, empty 176, to confirm 19, to decide 1, notes 3).
+Rows: **271** (unverified 71, empty 177, to confirm 19, to decide 1, notes 3).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -86,8 +86,8 @@ Rows: **269** (unverified 70, empty 176, to confirm 19, to decide 1, notes 3).
 | Blog post: Diabetes, BP and kidneys: why we check them together | 1 | 4 | 0 |
 | Blog post: Looking after a parent’s diabetes from the Gulf | 1 | 4 | 0 |
 | Price: Metabolic Health Check | 3 | 0 | 0 |
-| Company facts | 1 | 15 | 0 |
-| Legal pages | 8 | 0 | 0 |
+| Company facts | 1 | 16 | 0 |
+| Legal pages | 9 | 0 | 0 |
 
 ## Details
 
@@ -638,6 +638,7 @@ Rows: **269** (unverified 70, empty 176, to confirm 19, to decide 1, notes 3).
 | Grievance officer email | — | empty | Nirmal (wording: lawyer) |
 | Grievance officer phone | — | empty | Nirmal (wording: lawyer) |
 | Investor and partner email (Our Story; empty → link to Contact) | — | empty | Jithin |
+| Analytics tool (cookie policy; shown only when the tracking switch is ON) | — | empty | Jithin |
 | Courts’ city for disputes (terms of use) | — | empty | Nirmal (wording: lawyer) |
 | Refunds: free cancellation up to … hours before an appointment | — | empty | Nirmal (wording: lawyer) |
 | Refunds: wrong or damaged medicines reported within … days | — | empty | Nirmal (wording: lawyer) |
@@ -653,6 +654,7 @@ Rows: **269** (unverified 70, empty 176, to confirm 19, to decide 1, notes 3).
 |---|---|---|---|
 | Terms of use (/terms.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
 | Privacy policy (/privacy.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
+| Cookie policy (/cookies.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
 | Cancellation and refunds (/refunds.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
 | Shipping and delivery (/shipping.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
 | Medical disclaimer (/disclaimer.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |

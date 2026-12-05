@@ -80,7 +80,7 @@ or `src/content/` (one place each). When a row is signed off, set `approved: tru
 | 70 | WhatsApp: AI may sort and translate messages so the right person replies sooner. | /ai-use.html | where AI is used (is this live?) | Nirmal | no |
 | 71 | Do not start, stop or change any medicine without speaking to your doctor. | /disclaimer.html | medicine safety line | Dr. Rakesh | no |
 | 72 | Very low or very high sugar with symptoms, chest pain, breathlessness, confusion — call 108 or go to the nearest hospital now. | /disclaimer.html | emergency signs and number | Dr. Rakesh | no |
-| 73 | This website has no forms, and it uses no cookies or tracking. | /privacy.html | privacy: what this website does (true for this build) | Nirmal | no |
+| 73 | This website has no forms, and it uses no cookies or tracking. | /privacy.html (tracking switch OFF only) | privacy: what this website does (tracking switch OFF) | Nirmal + lawyer | no |
 | 74 | We do not sell your data. Health details are never used for ads. | /privacy.html | privacy promise | Nirmal | no |
 | 75 | We use access controls, encryption and logs, and keep logs for at least one year. | /privacy.html | security promise | Nirmal | no |
 | 76 | reply “DELETE” on WhatsApp | /privacy.html | consent withdrawal process (does the WhatsApp desk act on it?) | Nirmal | no |
@@ -90,6 +90,17 @@ or `src/content/` (one place each). When a row is signed off, set `approved: tru
 | 80 | Medicines are delivered by our licensed pharmacy only against a valid prescription. | /shipping.html | pharmacy licence and delivery (areas, time, charges empty) | Nirmal | no |
 | 81 | Payment: online or on delivery. | /shipping.html | delivery payment options | Nirmal | no |
 | 82 | Every page is checked with automated accessibility tests before it is published. | /accessibility.html | accessibility process (true for this build) | Nirmal | no |
+| 83 | Cookies are small files a website saves in your browser. | /cookies.html | cookie policy: definition | Nirmal + lawyer | no |
+| 84 | When a page shows a video, it loads from youtube-nocookie.com only after you tap play. After that tap, YouTube may store its own data in your browser. | /cookies.html, /privacy.html | cookie + privacy policy: YouTube only after a tap | Nirmal + lawyer | no |
+| 85 | This website uses no tracking or advertising cookies, and it does not measure your visits. | /cookies.html (tracking switch OFF only) | cookie policy: nothing measured (tracking switch OFF) | Nirmal + lawyer | no |
+| 86 | Your cookie choice (Accept or Reject) and the date you made it, in your browser, for 6 months. After 6 months, or when this policy changes, we ask again. | /cookies.html (tracking switch ON only) | cookie policy: what is stored and for how long | Nirmal + lawyer | no |
+| 87 | Visits to some pages of this website. | /cookies.html (tracking switch ON only) | cookie policy: what is measured | Nirmal + lawyer | no |
+| 88 | Taps on the Call and WhatsApp buttons. | /cookies.html (tracking switch ON only) | cookie policy: what is measured | Nirmal + lawyer | no |
+| 89 | If you reject, nothing is measured. | /cookies.html (tracking switch ON only) | cookie policy: Reject | Nirmal + lawyer | no |
+| 90 | We never send health details. Visits to pages about health topics and blog articles are not counted, and a tap on those pages is sent without the page address. | /cookies.html (tracking switch ON only) | cookie policy: no health data (src/lib/track-events.ts) | Nirmal + lawyer | no |
+| 91 | Use Cookie settings at the bottom of any page to change your choice at any time. | /cookies.html (tracking switch ON only) | cookie policy: how to change the choice | Nirmal + lawyer | no |
+| 92 | This website has no forms. It measures visits to some pages and taps on Call and WhatsApp only after you choose Accept in the cookie banner, and it never sends health details. | /privacy.html (tracking switch ON only) | privacy: what this website does (tracking switch ON) | Nirmal + lawyer | no |
+| 93 | With your OK we measure visits to some pages and taps on Call and WhatsApp, to learn what helps people. We never send health details. | /clinics.html, /dietitians.html, /doctors.html, /, /metabolic-check.html, /pricing.html, /programmes.html, /weight-care.html, /what-we-treat.html, every clinic page (26) (tracking switch ON only) | consent banner text (tracking switch ON) | Nirmal + lawyer | no |
 
 Doctor and dietitian profiles (built only with `PREVIEW_ALL_PEOPLE=1`, not published) also carry the demo’s
 "Conditions cared for" and "Helps with" paragraphs — see `people` in `src/data/copy.ts`.

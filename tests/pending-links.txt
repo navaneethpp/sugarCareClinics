@@ -1,4 +1,3 @@
 # Pages that header/footer link to but which are not built yet.
 # One path per line. The link check fails on any broken link NOT listed here.
 # Phase 5 requires this file to be empty (every page built, or the link removed).
-/cookies.html
