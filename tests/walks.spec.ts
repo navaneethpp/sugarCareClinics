@@ -64,9 +64,10 @@ test('walk 4: every header and footer link that is not pending opens a real page
   await page.goto('/');
   const hrefs = [...new Set(await page.locator('.site-header a[href^="/"], footer a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!)))];
   const live = hrefs.filter((h) => !PENDING.has(h));
-  // Phase 3 built the company, blog and legal pages: only /cookies.html is still pending (Phase 4)
+  // Phase 3 built the company, blog and legal pages; Phase 4 (task 4.3) built /cookies.html — nothing is pending
+  expect(PENDING.size).toBe(0);
   expect(live.sort()).toEqual([
-    '/', '/about.html', '/accessibility.html', '/ai-use.html', '/blog.html', '/clinics.html', '/contact.html',
+    '/', '/about.html', '/accessibility.html', '/ai-use.html', '/blog.html', '/clinics.html', '/contact.html', '/cookies.html',
     '/dietitians.html', '/disclaimer.html', '/doctors.html', '/grievance.html', '/in-the-news.html', '/metabolic-check.html',
     '/online-consultation.html', '/our-story.html', '/pricing.html', '/privacy.html', '/programmes.html', '/refunds.html',
     '/shipping.html', '/sitemap.html', '/terms.html', '/weight-care.html', '/what-we-treat.html',

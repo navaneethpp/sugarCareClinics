@@ -28,5 +28,5 @@ Branch: `claude/confident-tesla-9l92gf` (session branch, = main da4b4e5 at start
   test:tracking 20 passed.
 - [x] 4.3 /cookies.html + privacy text by switch (OFF/ON, tested in both builds); pending-links.txt empty; analytics
   tool row (Jithin); 12 claims rows (Nirmal + lawyer). Targeted: tracking.spec OFF 10 / ON 24 passed, unit 194/0,
-  links 0 broken (36 pages). Full suite re-run in progress at commit time.
+  links 0 broken (36 pages). Full suite after 4.3: unit 194/0 · Playwright 488 passed + walk-4 fix (16/16) · links 0 broken (36 pages, pending list empty) · gallery 38 · people 92 · tracking-ON 24.
 - [ ] Break-once for Part 2, full suite, screenshots (orphan `shots/phase-4`), review, report
