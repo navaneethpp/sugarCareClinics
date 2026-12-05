@@ -101,3 +101,19 @@ test.describe('4.1.4 1440: hero starts on the logo\'s left edge; one container w
     expect(bad).toEqual([]);
   });
 });
+
+test('4.1.5 Backed by: PedalStart tile 320–400px, left-aligned; subtitle for partners only (no person backer shown)', async ({ page }, info) => {
+  await page.goto('/our-story.html');
+  const sec = page.locator('#backers');
+  await expect(sec.locator('h2 + p')).toHaveText('Partners who believe small-town Kerala deserves better diabetes care.');
+  await expect(sec).not.toContainText('People and partners');
+  const tile = await sec.locator('.bk-logo').boundingBox();
+  const h2 = await sec.locator('h2').boundingBox();
+  expect(Math.abs(tile!.x - h2!.x)).toBeLessThanOrEqual(1); // left edge = the heading's
+  if (info.project.name === 'desktop-1440') {
+    expect(tile!.width).toBeGreaterThanOrEqual(320);
+    expect(tile!.width).toBeLessThanOrEqual(400);
+  } else {
+    expect(tile!.width).toBeLessThanOrEqual(400);
+  }
+});

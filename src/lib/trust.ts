@@ -24,3 +24,7 @@ export const backersShown = <T extends { kind: 'organisation' | 'person'; consen
 /** "Dr. Sample Name" → "SN" (initials on a tile, never a photo without consent) */
 export const initials = (name: string) =>
   name.replace(/^D[rt]\.\s*/, '').split(/\s+/).filter(Boolean).map((w) => w[0].toUpperCase()).slice(0, 2).join('');
+
+/** Backed by subtitle: the demo's "People and partners…" only when a person backer is shown (Phase 3 design review) */
+export const backersLead = (shown: { kind: 'organisation' | 'person' }[], words: { people: string; partners: string }) =>
+  shown.some((b) => b.kind === 'person') ? words.people : words.partners;

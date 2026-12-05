@@ -10,7 +10,7 @@ import { site } from '../data/site';
 import { story as words, people } from '../data/copy';
 import { breadcrumbList, organization } from '../lib/jsonld';
 import { getTeam, getBackers } from '../lib/content';
-import { initials } from '../lib/trust';
+import { initials, backersLead } from '../lib/trust';
 
 const team = await getTeam();
 const backers = await getBackers();
@@ -67,7 +67,7 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
     <div class="wrap">
       <hr class="sc-rule-short" />
       <h2 id="backers-h">{words.backersTitle}</h2>
-      <p class="muted big">{words.backersLead}</p>
+      <p class="muted big">{backersLead(backers, { people: words.backersLead, partners: words.backersLeadPartners })}</p>
       <ul class="backers" role="list">
         {backers.map((b) => (
           <li class={b.logo ? 'bk bk-logo' : 'bk'}>
@@ -110,7 +110,8 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
   .team-initials { display: inline-grid; place-items: center; width: 64px; height: 64px; margin-bottom: 12px; border-radius: var(--r-pill); background: var(--lav); color: var(--brand-fg); font-size: 22px; font-weight: 800; }
   .bk { display: flex; flex-direction: column; justify-content: center; gap: 4px; min-height: 120px; }
   .bk strong { font-size: 18px; }
-  .bk-logo { align-items: center; background: #fff; padding: 0; }
+  /* a logo tile is sized to its content (about 360px), left-aligned — not a full-width card (Phase 3 design review) */
+  .bk-logo { align-items: center; background: #fff; padding: 0; justify-self: start; width: min(100%, 360px); }
   /* the <a> comes from ExternalLink (no scope attribute here), so these rules are :global under .bk-logo:
      logo on the first row, then the domain with the new-tab icon beside it */
   .bk-logo :global(.bk-link) { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; align-items: center; gap: 8px 6px; width: 100%; min-height: 120px; padding: 22px; color: var(--brand-fg); text-decoration: none; border-radius: inherit; }

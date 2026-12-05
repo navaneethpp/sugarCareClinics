@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { teamShown, backersShown, initials } from '../src/lib/trust.ts';
+import { teamShown, backersShown, initials, backersLead } from '../src/lib/trust.ts';
 
 // Breaks caught: a person without consent on a page; a doctor's name typed twice; a hidden backer shown.
 const doctors = [{ slug: 'sample-name', name: 'Dr. Sample Name', consent: false }, { slug: 'other-doc', name: 'Dr. Other Doc', consent: true }];
@@ -34,4 +34,12 @@ test('backersShown: organisations always, people only with consent, in order', (
 test('initials: drops "Dr.", two letters', () => {
   assert.equal(initials('Dr. Sample Name'), 'SN');
   assert.equal(initials('Sample N R'), 'SN');
+});
+
+// Phase 4 review 4.1.5: "People and partners…" only when a person backer is on the page.
+test('backersLead: partners-only words when no person is shown; the demo line when one is', () => {
+  const words = { people: 'People line', partners: 'Partners line' };
+  assert.equal(backersLead([{ kind: 'organisation' }], words), 'Partners line');
+  assert.equal(backersLead([], words), 'Partners line');
+  assert.equal(backersLead([{ kind: 'organisation' }, { kind: 'person' }], words), 'People line');
 });

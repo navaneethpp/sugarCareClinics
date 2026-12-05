@@ -226,7 +226,10 @@ export const story = {
   /** new words: the demo has no team section (shown only with consent) */
   teamTitle: 'Our team',
   backersTitle: 'Backed by',
+  /** demo line — only when a person backer is shown */
   backersLead: 'People and partners who believe small-town Kerala deserves better diabetes care.',
+  /** new words (Phase 3 design review, 5 Dec): when only organisations are shown */
+  backersLeadPartners: 'Partners who believe small-town Kerala deserves better diabetes care.',
   backersFine: 'Our backers are investors and advisers. They do not endorse any treatment.',
   investorsTitle: 'Investors and partners',
   /** new words: the demo has a form here (no forms on this site) */
