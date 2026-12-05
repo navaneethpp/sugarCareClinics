@@ -142,3 +142,36 @@ test('4.1.6 home blog cards: a visible "Read article" line with an arrow inside 
   await page.mouse.click(t.x + 10, t.y + t.height / 2);
   await expect(page).toHaveURL(new RegExp(href!.replace(/\./g, '\\.') + '$'));
 });
+
+test.describe('4.1.7 phone menu: a short secondary list under Book a visit / Call', () => {
+  phoneOnly();
+  test('Our doctors, Pricing, Our story, Blog, Contact us — 44px rows, lighter than the main items, built pages only', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.menu-btn').click();
+    const panel = page.locator('#menu-panel');
+    await expect(panel).toBeVisible();
+    const more = panel.locator('.menu-more a');
+    await expect(more).toHaveText(['Our doctors', 'Pricing', 'Our story', 'Blog', 'Contact us']);
+    await expect(more.nth(0)).toHaveAttribute('href', '/doctors.html');
+    await expect(more.nth(4)).toHaveAttribute('href', '/contact.html');
+    const actions = (await panel.locator('.menu-actions').boundingBox())!;
+    const first = (await more.first().boundingBox())!;
+    expect(first.y).toBeGreaterThanOrEqual(actions.y + actions.height); // under Book a visit / Call
+    const style = (sel: string) => panel.locator(sel).first().evaluate((e) => ({ size: parseFloat(getComputedStyle(e).fontSize), weight: +getComputedStyle(e).fontWeight }));
+    const main = await style('.menu-nav a');
+    for (let i = 0; i < 5; i++) {
+      const b = (await more.nth(i).boundingBox())!;
+      expect(b.height).toBeGreaterThanOrEqual(44);
+      const s = await more.nth(i).evaluate((e) => ({ size: parseFloat(getComputedStyle(e).fontSize), weight: +getComputedStyle(e).fontWeight }));
+      expect(s.size).toBeGreaterThanOrEqual(14);
+      expect(s.size).toBeLessThan(main.size);
+      expect(s.weight).toBeLessThan(main.weight);
+    }
+    // built pages only: none of them is on the pending list
+    const { readFileSync } = await import('node:fs');
+    const pending = readFileSync('tests/pending-links.txt', 'utf8').split('\n').filter((l) => l.startsWith('/'));
+    for (const h of await more.evaluateAll((as) => as.map((a) => a.getAttribute('href')))) expect(pending).not.toContain(h);
+    // its own labelled list, not part of the main nav
+    await expect(panel.locator('nav.menu-more')).toHaveAttribute('aria-label', 'More');
+  });
+});

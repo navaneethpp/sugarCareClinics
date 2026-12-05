@@ -4,10 +4,11 @@
 import Icon from './Icon.astro';
 import { site } from '../data/site';
 import { flags } from '../data/flags';
-import { headerNav, visible } from '../data/nav';
+import { headerNav, menuMore, visible } from '../data/nav';
 import { formatPhone, telHref } from '../lib/format';
 
 const nav = visible(headerNav);
+const more = visible(menuMore);
 const callText = formatPhone(site.call.digits, site.call.groups);
 const callHref = telHref(site.call.digits);
 // Book a visit → the clinics page first: the family picks a clinic, and that clinic's WhatsApp message names the town
@@ -66,6 +67,9 @@ const isCurrent = (href: string) => current === href || current === href.replace
       <a class="btn btn-primary menu-book" href={bookHref}>Book a visit</a>
       <a class="btn btn-secondary" href={callHref}><Icon name="phone" />Call {callText}</a>
     </div>
+    <nav aria-label="More" class="menu-more">
+      {more.map((l) => <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
   </dialog>
 </header>
 
@@ -268,4 +272,8 @@ const isCurrent = (href: string) => current === href || current === href.replace
   .menu-nav a :global(.ico) { color: var(--brand-fg); }
   .menu-nav a[aria-current='page'] { color: var(--brand-fg); }
   .menu-actions { display: grid; gap: 10px; margin-top: 24px; }
+  /* secondary list: lighter than the 4 main items (smaller, normal weight, muted), still 44px rows */
+  .menu-more { display: grid; margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--sc-border); }
+  .menu-more a { display: flex; align-items: center; min-height: 44px; color: var(--sc-muted); font-size: 16px; font-weight: 500; text-decoration: none; }
+  .menu-more a[aria-current='page'] { color: var(--brand-fg); }
 </style>
