@@ -214,3 +214,11 @@ test('4.1.9 footer: "Online consultation" sits in Care (it opens the clinic page
   await expect(col('Legal').locator('a[href="/online-consultation.html"]')).toHaveCount(0);
   await expect(page.locator('.site-footer a[href="/online-consultation.html"]')).toHaveCount(1);
 });
+
+test('4.1.10 data: Nirmal\'s title is "Co-founder and CEO" (still hidden: consent false)', async ({}, info) => {
+  test.skip(info.project.name !== 'mobile-390', 'reads files — once is enough');
+  const { readFileSync } = await import('node:fs');
+  const t = JSON.parse(readFileSync('src/content/team/nirmal-n-r.json', 'utf8'));
+  expect(t.title).toBe('Co-founder and CEO');
+  expect(t.consent).toBe(false); // the name and title stay off every page (tests/pages.spec.ts checks the build)
+});

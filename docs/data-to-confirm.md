@@ -557,7 +557,7 @@ Rows: **269** (unverified 70, empty 176, to confirm 19, to decide 1, notes 3).
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
-| Name and title | Nirmal N R — Co-founder | unverified | Jithin |
+| Name and title | Nirmal N R — Co-founder and CEO | unverified | Jithin |
 | Consent (name and title on Our Story) | no | empty | Jithin |
 
 ### Backer: PedalStart (pedalstart)
