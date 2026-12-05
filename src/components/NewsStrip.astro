@@ -6,6 +6,11 @@ import { news as words } from '../data/copy';
 import { getNews } from '../lib/content';
 import { stripNews } from '../lib/news';
 
+interface Props {
+  /** phones (≤600px) show only the first N cards, then "See all news coverage" (home: 3 — Phase 3 design review) */
+  phoneCount?: number;
+}
+const { phoneCount } = Astro.props;
 const items = stripNews(await getNews());
 ---
 <section class="blk" aria-labelledby="news-h">
@@ -14,9 +19,13 @@ const items = stripNews(await getNews());
     <h2 id="news-h">{words.title}</h2>
     <p class="muted big">{words.preventify.before}<strong>{words.preventify.name}</strong>{words.preventify.after}</p>
     <ul class="news-grid" role="list">
-      {items.map((n) => <li><NewsCard outlet={n.outlet} date={n.date} kind={n.kind} summary={n.summary} url={n.url} /></li>)}
+      {items.map((n, i) => <li class:list={[phoneCount !== undefined && i >= phoneCount && 'nw-desktop-only']}><NewsCard outlet={n.outlet} date={n.date} kind={n.kind} summary={n.summary} url={n.url} /></li>)}
     </ul>
     <Notice label={words.noteLabel} class="news-note">{words.note}</Notice>
     <div class="cta-row"><a class="btn btn-secondary" href="/in-the-news.html">{words.seeAll}</a></div>
   </div>
 </section>
+
+<style>
+  @media (max-width: 600px) { .nw-desktop-only { display: none; } }
+</style>

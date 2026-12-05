@@ -47,3 +47,17 @@ test.describe('4.1.2 dated news note: shorter, normal weight, amber, the word NO
     });
   }
 });
+
+test('4.1.3 home news strip: 3 items on a phone (390), 6 on desktop (1440), always "See all news coverage"', async ({ page }, info) => {
+  const phone = info.project.name === 'mobile-390';
+  await page.goto('/');
+  const sec = page.locator('main section', { has: page.locator('h2', { hasText: /^In the news$/ }) });
+  const visible = await sec.locator('.news-card').evaluateAll((els) => els.filter((e) => (e as HTMLElement).checkVisibility()).length);
+  expect(visible).toBe(phone ? 3 : 6);
+  await expect(sec.locator('a[href="/in-the-news.html"]')).toBeVisible();
+  await expect(sec.locator('a[href="/in-the-news.html"]')).toHaveText('See all news coverage');
+  // Our story keeps all 6 on a phone (the review named the home strip only)
+  await page.goto('/our-story.html');
+  const story = await page.locator('main .news-card').evaluateAll((els) => els.filter((e) => (e as HTMLElement).checkVisibility()).length);
+  expect(story).toBe(6);
+});

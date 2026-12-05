@@ -300,6 +300,9 @@ test('sitemap.html lists exactly the pages in sitemap.xml', async ({ page }) => 
 
 // ---------- 3.5: home strips ----------
 test('home: news strip (the 6 demo items, note, all-news link) then the blog strip (care-team heading, both posts)', async ({ page }) => {
+  // all 6 cards are in the page; phones show the first 3 (Phase 4 review fix — tests/review-fixes.spec.ts 4.1.3),
+  // so the names of all 6 are checked at desktop width
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const newsSec = page.locator('main section', { has: page.locator('h2', { hasText: /^In the news$/ }) });
   await checkCards(page, featured, 'h3');
