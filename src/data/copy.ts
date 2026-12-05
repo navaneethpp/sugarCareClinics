@@ -203,7 +203,8 @@ export const news = {
   preventify: { before: 'Most coverage uses the name ', name: 'Preventify', after: ' — the company behind SugarCARE Clinics (HomoRx Healthtech Private Limited).' },
   pageLead: 'Articles about SugarCARE Clinics and Preventify, newest first.',
   noteLabel: 'Note',
-  note: 'Each article describes us on the day it was published. Numbers in the February 2026 funding news, such as three clinics and over 40,000 patients served, were correct then. We have grown since.',
+  /** shorter, new words (Phase 3 design review, 5 Dec 2026) */
+  note: 'Each article shows us as we were on its date. February 2026 numbers (three clinics, 40,000 patients) were correct then.',
   seeAll: 'See all news coverage',
   fine: 'Links go to the publishers’ websites. Summaries are ours. Are you a journalist?',
   writeTo: (email: string) => `Write to ${email}`,

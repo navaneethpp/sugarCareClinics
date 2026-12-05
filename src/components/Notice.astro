@@ -36,4 +36,6 @@ const { label, icon = 'info', class: extra } = Astro.props;
   .notice-label { margin: 0 0 2px; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
   .notice-body { font-weight: 600; }
   .notice-body > :last-child { margin-bottom: 0; }
+  /* the dated news note is a quiet aside, not a warning: normal weight (Phase 3 design review) */
+  .notice.news-note .notice-body { font-weight: 400; }
 </style>

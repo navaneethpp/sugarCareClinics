@@ -27,3 +27,23 @@ test.describe('4.1.1 phone headings: h2 clearly smaller than h1', () => {
     });
   }
 });
+
+test.describe('4.1.2 dated news note: shorter, normal weight, amber, the word NOTE', () => {
+  const NOTE = 'Each article shows us as we were on its date. February 2026 numbers (three clinics, 40,000 patients) were correct then.';
+  for (const url of ['/', '/our-story.html', '/in-the-news.html']) {
+    test(`${url}: one note, new words, weight 400, amber box labelled NOTE`, async ({ page }) => {
+      await page.goto(url);
+      const note = page.locator('main .news-note');
+      await expect(note).toHaveCount(1);
+      await expect(note).toHaveAttribute('role', 'note');
+      await expect(note.locator('.notice-body')).toHaveText(NOTE);
+      await expect(note.locator('.notice-label')).toHaveText('Note');
+      expect(await note.locator('.notice-label').evaluate((e) => getComputedStyle(e).textTransform)).toBe('uppercase');
+      expect(await note.locator('.notice-body').evaluate((e) => getComputedStyle(e).fontWeight)).toBe('400');
+      // amber, never orange: the warn tokens
+      const [bg, warn] = await note.evaluate((e) => [getComputedStyle(e).backgroundColor,
+        (() => { const d = document.createElement('div'); d.style.background = 'var(--sc-warn-bg)'; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; })()]);
+      expect(bg).toBe(warn);
+    });
+  }
+});
