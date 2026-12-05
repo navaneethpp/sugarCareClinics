@@ -31,3 +31,6 @@ Branch: `claude/confident-tesla-9l92gf` (session branch, = main da4b4e5 at start
   links 0 broken (36 pages). Full suite after 4.3: unit 194/0 · Playwright 488 passed + walk-4 fix (16/16) · links 0 broken (36 pages, pending list empty) · gallery 38 · people 92 · tracking-ON 24.
 - [ ] Break-once for Part 2, full suite, screenshots (orphan `shots/phase-4`), review, report
 - [x] Part 2 review changes: health-info page type (fc0a968), break-once in /tmp (A: unit fails; B: unit + hook test fail), worktree removed.
+- [x] Part 3 (5 Dec 2026): 4.4 videos (b1aaefb) · 4.5 Malayalam + 4.6 GLP-1 (25440d6) · walks 1–4 (04daba1) · review fixes (782eb37).
+  Fresh clone of 782eb37, `npm ci && npm test`: unit 212/0 · Playwright 513 passed, 0 failed · links 0 broken (36 pages) · gallery 38 · people 92 · tracking 36 · switches 257. Break-once 1–5 + A–C done in /tmp worktree, removed.
+  Screenshots on `shots/phase-4`. Final report: PHASE_4_REPORT.md. STOPPED — no merge, no tag, no Phase 5.
