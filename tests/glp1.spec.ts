@@ -68,7 +68,7 @@ test.describe('glp1 ON (test build)', () => {
     expect(html).toMatch(/<html lang="en"/);
     expect(html).toMatch(/<meta name="robots" content="noindex, nofollow"/);
     expect(html).toMatch(/class="notice[^"]*"[^>]*role="note"/);
-    expect(humanText(html)).toMatch(/Draft — not yet reviewed by our lawyer or Dr\. Rakesh/);
+    expect(humanText(html)).toMatch(/Draft\s+Not yet reviewed by our lawyer or Dr\. Rakesh/);
     expect(html).not.toMatch(/<(form|input|select|textarea)\b/i);
     expect(html).not.toMatch(/data-tap|data-sc-|cookie-banner|id="cookie-banner"/i);
     // the page itself is English only (the header's EN | മലയാളം toggle is in the header, not in <main>)

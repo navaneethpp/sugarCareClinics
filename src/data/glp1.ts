@@ -17,7 +17,7 @@ export const glp1 = {
   title: 'GLP-1 care, supervised for a full year',
   description: 'A year of supervised care for adults considering a GLP-1 medicine: doctor visits, pharmacist calls and dietitian sessions. A specialist decides who qualifies after tests.',
   draftLabel: 'Draft',
-  draftText: 'Draft — not yet reviewed by our lawyer or Dr. Rakesh',
+  draftText: 'Not yet reviewed by our lawyer or Dr. Rakesh. This page may change.',
   lead: 'GLP-1 medicines can help some adults whose weight is affecting their health, including people with type 2 diabetes. They work well with close care: the dose goes up slowly, side effects are handled early, and food and muscle are looked after. A specialist decides who qualifies after tests, and our care team stays with you for 12 months.',
   leadFine: 'Not everyone qualifies. Individual results may vary.',
   callBack: { call: 'Call 799 4884 799', whatsapp: 'WhatsApp us', waText: 'Hi, I would like to talk to your team about the GLP-1 care programme.' },
@@ -80,7 +80,7 @@ export const glp1 = {
     { q: 'Will I lose weight?', a: 'It varies from person to person, and we cannot promise a result. The programme looks at more than weight: sugar control, keeping your muscle, and your heart, kidneys and liver. Individual results may vary.' },
     { q: 'What happens after 12 months?', a: 'Stopping often brings sugar and weight back. At month 12 your doctor plans the next step with you.' },
     { q: 'Can the medicine be delivered home?', a: 'Yes. Our pharmacy delivers to enrolled patients with a specialist’s prescription, packed cold.' },
-    { q: 'What if I don’t qualify?', a: 'There are other proven ways to treat sugar, BP and weight, and many people do better with them. Our regular diabetes and weight care covers medicines your doctor chooses, a Kerala meal plan, exercise and regular checks.' },
+    { q: 'What if I don’t qualify?', a: 'There are other proven ways to treat sugar, BP and weight. Our regular diabetes and weight care covers medicines your doctor chooses, a Kerala meal plan, exercise and regular checks.' },
   ],
   foot: 'General information, not medical advice. Medicines are prescribed only after a specialist’s assessment.',
 

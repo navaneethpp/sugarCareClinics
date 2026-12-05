@@ -36,6 +36,7 @@ const cookiesOn: Section[] = [
     { ul: ['Visits to some pages of this website.', 'Taps on the Call and WhatsApp buttons.'] },
     { p: when([site.analyticsTool], () => `We use ${site.analyticsTool} to count them.`) },
     { p: 'If you reject, nothing is measured.' },
+    { p: 'Call and WhatsApp work the same whichever you choose.' },
   ] },
   { h2: 'What we never send', blocks: [{ p: 'We never send health details. Visits to pages about health topics and blog articles are not counted, and a tap on those pages is sent without the page address.' }] },
   { h2: 'Change your choice', blocks: [{ p: 'Use Cookie settings at the bottom of any page to change your choice at any time.' }] },

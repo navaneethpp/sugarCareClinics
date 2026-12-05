@@ -118,6 +118,7 @@ export const CLAIMS = [
   { text: 'Visits to some pages of this website.', why: 'cookie policy: what is measured', who: 'Nirmal + lawyer', when: 'on', approved: false },
   { text: 'Taps on the Call and WhatsApp buttons.', why: 'cookie policy: what is measured', who: 'Nirmal + lawyer', when: 'on', approved: false },
   { text: 'If you reject, nothing is measured.', why: 'cookie policy: Reject', who: 'Nirmal + lawyer', when: 'on', approved: false },
+  { text: 'Call and WhatsApp work the same whichever you choose.', why: 'cookie policy: Reject changes nothing for the visitor (B24 "Can I still WhatsApp you if I say no?")', who: 'Nirmal + lawyer', when: 'on', approved: false },
   { text: 'We never send health details. Visits to pages about health topics and blog articles are not counted, and a tap on those pages is sent without the page address.', why: 'cookie policy: no health data (src/lib/track-events.ts)', who: 'Nirmal + lawyer', when: 'on', approved: false },
   { text: 'Use Cookie settings at the bottom of any page to change your choice at any time.', why: 'cookie policy: how to change the choice', who: 'Nirmal + lawyer', when: 'on', approved: false },
   { text: 'This website has no forms. It measures visits to some pages and taps on Call and WhatsApp only after you choose Accept in the cookie banner, and it never sends health details.', why: 'privacy: what this website does (tracking switch ON)', who: 'Nirmal + lawyer', when: 'on', approved: false },
