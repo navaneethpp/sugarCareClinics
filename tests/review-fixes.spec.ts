@@ -297,3 +297,28 @@ test('4.1.13 Our story: headings never skip a level (h1 → h2 → h3)', async (
   const jumps = levels.flatMap((l, i) => (i > 0 && l > levels[i - 1] + 1 ? [`h${levels[i - 1]} → h${l}`] : []));
   expect(jumps).toEqual([]);
 });
+
+test('4.1.14 home blog card titles: no forced line break — a line breaks only when the next word does not fit', async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    const early = await page.locator('main .post-card h3').evaluateAll((hs) => hs.flatMap((h) => {
+      const text = h.firstChild as Text;
+      const words: { top: number; left: number; right: number }[] = [];
+      for (const m of text.data.matchAll(/\S+/g)) {
+        const r = document.createRange(); r.setStart(text, m.index!); r.setEnd(text, m.index! + m[0].length);
+        const b = r.getBoundingClientRect(); words.push({ top: Math.round(b.top), left: b.left, right: b.right });
+      }
+      const box = h.getBoundingClientRect();
+      const out: string[] = [];
+      for (let i = 1; i < words.length; i++) {
+        if (words[i].top === words[i - 1].top) continue;
+        // word i starts a new line: it must not have fitted after word i-1 (a space ≈ 6px)
+        const need = words[i - 1].right + 6 + (words[i].right - words[i].left);
+        if (need <= box.right) out.push(`${text.data.slice(0, 40)}… breaks early (${Math.round(need)} ≤ ${Math.round(box.right)})`);
+      }
+      return out;
+    }));
+    expect(early, `@${width}`).toEqual([]);
+  }
+});

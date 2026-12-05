@@ -28,7 +28,8 @@ const H = headingLevel;
   }
   .post-card:hover { border-color: var(--brand-fg); }
   .post-card:focus-within { outline: 2px solid var(--brand-fg); outline-offset: 2px; }
-  .pc-title { margin: 0; font-size: 20px; }
+  /* plain wrapping: headings balance their lines, which broke card titles early (Phase 3 review) */
+  .pc-title { margin: 0; font-size: 20px; text-wrap: wrap; }
   .pc-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: auto; color: var(--brand-fg); font-weight: 700; font-size: 15px; text-decoration: none; }
   .pc-link:focus-visible { outline: none; }
   .pc-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
