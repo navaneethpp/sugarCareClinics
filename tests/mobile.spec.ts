@@ -76,6 +76,7 @@ test.describe('phones', () => {
   }
 
   test('no big empty gap between the header and the first content (phones and landscape)', async ({ page }) => {
+    test.setTimeout(120_000); // every page × several sizes in one test: ~25 s alone, over 30 s under a parallel run
     test.skip(PREVIEW, 'once is enough');
     for (const s of [SIZES[0], SIZES[4], SIZES[5]]) {
       await page.setViewportSize({ width: s.width, height: s.height });
@@ -94,6 +95,7 @@ test.describe('phones', () => {
   });
 
   test('page title (H1) is phone-sized and fits the screen at 360–430 and in landscape', async ({ page }) => {
+    test.setTimeout(120_000); // every page × several sizes in one test: ~25 s alone, over 30 s under a parallel run
     test.skip(PREVIEW, 'once is enough');
     for (const s of SIZES) {
       const max = s.width > 600 ? 44 : 36; // landscape 844 × 390: page-title size (42px), not hero size (56px)
@@ -119,6 +121,7 @@ test.describe('phones', () => {
   // spaces, so it can only wrap if the link allows breaks anywhere. Every page shows an email (footer); Contact, In the
   // news and the legal pages show one in main as well.
   test('email links wrap inside their column at 320, 360 and 390 (every page)', async ({ page }) => {
+    test.setTimeout(120_000); // every page × several sizes in one test: ~25 s alone, over 30 s under a parallel run
     test.skip(PREVIEW, 'once is enough');
     for (const width of [320, 360, 390]) {
       await page.setViewportSize({ width, height: 700 });
