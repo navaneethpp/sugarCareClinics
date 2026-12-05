@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { distDir } from './helpers/dist';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 
@@ -13,7 +14,7 @@ const PREVIEW = process.env.PREVIEW_ALL_PEOPLE === '1';
 test.skip(process.env.INCLUDE_GALLERY === '1', 'gallery build: not a site page');
 test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop-1440', 'desktop only: phones have the action bar'));
 
-const DIST = path.join(process.cwd(), PREVIEW ? 'dist-preview' : 'dist');
+const DIST = distDir(PREVIEW);
 function html(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? html(path.join(dir, e.name)) : e.name.endsWith('.html') ? [path.relative(DIST, path.join(dir, e.name)).split(path.sep).join('/')] : []);

@@ -15,9 +15,19 @@ export const FIELDS = ['path', 'clinic', 'pageType'] as const;
 export const PAGE_TYPES = ['home', 'clinic', 'clinics', 'health-info', 'blog', 'people', 'company', 'legal', 'pricing', 'other'] as const;
 export type PageType = (typeof PAGE_TYPES)[number];
 
-/** health-topic pages: never a page_view; a tap there carries no path and the page type "health-info". Every blog post (/blog/…) counts too. */
-export const HEALTH_TOPIC_PATHS = ['/what-we-treat.html', '/weight-care.html', '/programmes.html', '/metabolic-check.html', '/glp1-care.html'] as const;
-export const HEALTH_TOPIC_PREFIXES = ['/blog/'] as const;
+/** health-topic pages (every /ml/ page too): never a page_view; a tap there carries no path and the page type "health-info". Every blog post (/blog/…) counts too. */
+export const HEALTH_TOPIC_PATHS = ['/what-we-treat.html', '/weight-care.html', '/programmes.html', '/metabolic-check.html', '/glp1-care.html', '/ml.html'] as const;
+export const HEALTH_TOPIC_PREFIXES = ['/blog/', '/ml/'] as const;
+
+/** pages EXCLUDED from every event (Phase 4): no page_view and no tap either — the GLP-1 page and the Malayalam pages
+ *  (they show no consent banner: the demo has no Malayalam for it, and an English banner on a Malayalam page would mix
+ *  two languages). A tap there is never sent, whatever the visitor chose elsewhere. */
+export const EXCLUDED_PATHS = ['/glp1-care.html', '/ml.html'] as const;
+export const EXCLUDED_PREFIXES = ['/ml/'] as const;
+export const isExcluded = (path: string) => {
+  const p = path.split(/[?#]/)[0];
+  return (EXCLUDED_PATHS as readonly string[]).includes(p) || EXCLUDED_PREFIXES.some((x) => p.startsWith(x));
+};
 
 const clean = (path: string) => path.split(/[?#]/)[0];
 
@@ -51,6 +61,7 @@ export type EventPayload = { event: TrackEvent; path?: string; clinic: string; p
 /** the only way to make an event: null when anything is outside the allow-list */
 export function buildEvent(name: string, input: EventInput): EventPayload | null {
   if (!(EVENTS as readonly string[]).includes(name)) return null;
+  if (isExcluded(input.path)) return null;
   if (!(PAGE_TYPES as readonly string[]).includes(input.pageType)) return null;
   if (!/^[a-z0-9-]+$/.test(input.clinic)) return null;
   const path = clean(input.path);

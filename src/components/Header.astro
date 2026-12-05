@@ -3,13 +3,27 @@
 // Phone (< 1040px): the nav moves into a menu panel opened by a 44px menu button.
 import Icon from './Icon.astro';
 import { site } from '../data/site';
-import { flags } from '../data/flags';
+import { malayalamOn } from '../lib/switches';
+import { mlChrome } from '../data/ml';
 import { headerNav, menuMore, visible } from '../data/nav';
 import { formatPhone, telHref } from '../lib/format';
 import { tap } from '../lib/tap';
 
-const nav = visible(headerNav);
-const more = visible(menuMore);
+// Malayalam page (lang="ml", switch ON): the labels the demo has Malayalam for, from src/data/ml.ts — a link the demo
+// has no Malayalam for is left out, so a Malayalam page never shows an English label.
+interface Props { lang?: 'en' | 'ml'; pairHref?: string | null }
+const { lang = 'en', pairHref = null } = Astro.props;
+const isMl = lang === 'ml';
+const labels: Record<string, string> = Object.fromEntries([...Object.entries(mlChrome.nav), ...Object.entries(mlChrome.foot)].map(([k, v]) => [k, v.ml]));
+const T = (label: string) => (isMl ? labels[label] ?? label : label);
+const H = (href: string) => (isMl && href === '/our-story.html' ? '/ml/our-story.html' : href);
+const shown = (links: ReturnType<typeof visible>) => (isMl ? links.filter((l) => labels[l.label]) : links);
+const nav = shown(visible(headerNav));
+const more = shown(visible(menuMore));
+const homeHref = isMl ? '/ml.html' : '/';
+// EN | മലയാളം: this page's pair, or the other language's home when the demo gave no Malayalam for this page
+const enHref = isMl ? pairHref ?? '/' : '/';
+const mlHref = isMl ? Astro.url.pathname : pairHref ?? '/ml.html';
 const callText = formatPhone(site.call.digits, site.call.groups);
 const callHref = telHref(site.call.digits);
 // Book a visit → the clinics page first: the family picks a clinic, and that clinic's WhatsApp message names the town
@@ -19,27 +33,27 @@ const isCurrent = (href: string) => current === href || current === href.replace
 ---
 <header class="site-header">
   <div class="wrap hd">
-    <a href="/" class="logo-link" aria-label="SugarCARE Clinics home">
+    <a href={homeHref} class="logo-link" aria-label="SugarCARE Clinics home">
       <img class="logo" src={site.logo} alt="SugarCARE Clinics" width="183" height="44" />
     </a>
 
     <nav class="main-nav" aria-label="Main">
-      {nav.map((l) => <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>)}
+      {nav.map((l) => <a href={H(l.href)} hreflang={isMl && H(l.href) === l.href ? 'en' : undefined} aria-current={isCurrent(l.href) ? 'page' : undefined}>{T(l.label)}</a>)}
     </nav>
 
     <div class="hd-actions">
-      {flags.malayalam && (
-        <div class="lang" role="group" aria-label="Language">
-          <button type="button" data-lang="en" aria-pressed="true">EN</button>
-          <button type="button" data-lang="ml" aria-pressed="false" lang="ml">മല</button>
-        </div>
+      {malayalamOn && (
+        <nav class="lang lang-desktop" aria-label="Language">
+          <a href={enHref} lang="en" aria-current={isMl ? undefined : 'true'}>EN</a>
+          <a href={mlHref} lang="ml" aria-current={isMl ? 'true' : undefined}>മലയാളം</a>
+        </nav>
       )}
-      <a class="hcall" href={callHref} {...tap(Astro.url, callHref)} aria-label={`Call ${callText}`}>
+      <a class="hcall" href={callHref} {...tap(Astro.url, callHref)} aria-label={`${T('Call')} ${callText}`}>
         <Icon name="phone" />
-        <span class="hcall-num">{callText}</span>
-        <span class="hcall-word" aria-hidden="true">Call</span>
+        <span class="hcall-num num">{callText}</span>
+        <span class="hcall-word" aria-hidden="true">{T('Call')}</span>
       </a>
-      <a class="btn btn-primary btn-sm btn-book" href={bookHref} aria-current={isCurrent(bookHref) ? 'page' : undefined}>Book a visit</a>
+      <a class="btn btn-primary btn-sm btn-book" href={bookHref} hreflang={isMl ? 'en' : undefined} aria-current={isCurrent(bookHref) ? 'page' : undefined}>{T('Book a visit')}</a>
       <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-panel">
         <Icon name="menu" size={24} />
         <span class="sr-only">Menu</span>
@@ -49,7 +63,7 @@ const isCurrent = (href: string) => current === href || current === href.replace
 
   <dialog id="menu-panel" class="menu-panel" aria-label="Menu">
     <div class="menu-top">
-      <a href="/" class="logo-link" aria-label="SugarCARE Clinics home">
+      <a href={homeHref} class="logo-link" aria-label="SugarCARE Clinics home">
         <img class="logo" src={site.logo} alt="SugarCARE Clinics" width="183" height="44" />
       </a>
       <button type="button" class="menu-close">
@@ -57,19 +71,25 @@ const isCurrent = (href: string) => current === href || current === href.replace
         <span class="sr-only">Close menu</span>
       </button>
     </div>
+    {malayalamOn && (
+      <nav class="lang lang-menu" aria-label="Language">
+        <a href={enHref} lang="en" aria-current={isMl ? undefined : 'true'}>EN</a>
+        <a href={mlHref} lang="ml" aria-current={isMl ? 'true' : undefined}>മലയാളം</a>
+      </nav>
+    )}
     <nav aria-label="Main" class="menu-nav">
       {nav.map((l) => (
-        <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>
-          {l.label}<Icon name="chevron-right" />
+        <a href={H(l.href)} hreflang={isMl && H(l.href) === l.href ? 'en' : undefined} aria-current={isCurrent(l.href) ? 'page' : undefined}>
+          {T(l.label)}<Icon name="chevron-right" />
         </a>
       ))}
     </nav>
     <div class="menu-actions">
-      <a class="btn btn-primary menu-book" href={bookHref}>Book a visit</a>
-      <a class="btn btn-secondary" href={callHref} {...tap(Astro.url, callHref)}><Icon name="phone" />Call {callText}</a>
+      <a class="btn btn-primary menu-book" href={bookHref} hreflang={isMl ? 'en' : undefined}>{T('Book a visit')}</a>
+      <a class="btn btn-secondary" href={callHref} {...tap(Astro.url, callHref)}><Icon name="phone" />{T('Call')} <span class="num">{callText}</span></a>
     </div>
     <nav aria-label="More pages" class="menu-more">
-      {more.map((l) => <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>)}
+      {more.map((l) => <a href={H(l.href)} hreflang={isMl && H(l.href) === l.href ? 'en' : undefined} aria-current={isCurrent(l.href) ? 'page' : undefined}>{T(l.label)}</a>)}
     </nav>
   </dialog>
 </header>
@@ -185,13 +205,19 @@ const isCurrent = (href: string) => current === href || current === href.replace
 
   .hd-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
 
-  .lang { display: flex; border-radius: var(--r-pill); box-shadow: inset 0 0 0 1.5px var(--sc-border); padding: 3px; }
-  .lang button {
-    border: 0; background: none; color: var(--sc-muted);
-    font: 700 14px/1 var(--font-ml);
-    border-radius: var(--r-pill); min-height: 44px; min-width: 44px; padding: 0 10px; cursor: pointer;
+  /* EN | മലയാളം (switch `malayalam`): two links, the current one filled. Desktop: in the header; phone: top of the menu */
+  .lang { display: flex; width: max-content; border-radius: var(--r-pill); box-shadow: inset 0 0 0 1.5px var(--sc-border); padding: 3px; }
+  .lang a {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: var(--r-pill);
+    color: var(--brand-fg); font: 700 15px/1 var(--font); text-decoration: none;
   }
-  .lang button[aria-pressed='true'] { background: var(--sc-purple); color: var(--on-fill); }
+  .lang a[lang='ml'] { font-family: var(--font-ml); }
+  .lang a[aria-current='true'] { background: var(--sc-purple); color: var(--on-fill); }
+  .lang-desktop { display: none; }
+  @media (min-width: 1040px) { .lang-desktop { display: flex; } }
+  .lang-menu { margin: 4px 0 8px; }
+  .num { font-family: var(--font); }
 
   .hcall {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -231,6 +257,11 @@ const isCurrent = (href: string) => current === href || current === href.replace
   @media (max-width: 359px) {
     .hcall { width: 44px; padding: 0; border-radius: 50%; }
     .hcall-word { display: none; }
+  }
+  /* Malayalam pages: the word "വിളിക്കൂ" is longer than "Call" — on phones the Call pill becomes the round icon button sooner */
+  @media (max-width: 440px) {
+    :global(html:lang(ml)) .hcall { width: 44px; padding: 0; border-radius: 50%; }
+    :global(html:lang(ml)) .hcall-word { display: none; }
   }
   @media (min-width: 1040px) {
     .main-nav { display: flex; }

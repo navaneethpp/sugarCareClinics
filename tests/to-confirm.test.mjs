@@ -139,6 +139,25 @@ test('legal pages not reviewed are listed for the lawyer', async () => {
   assert.deepEqual(legalRows([{ slug: 'terms', title: 'Terms of use', legalReviewed: false }, { slug: 'privacy', title: 'Privacy policy', legalReviewed: true }]).map((r) => [r.field, r.status]), [['Terms of use (/terms.html)', 'unverified — lawyer to review']]);
 });
 
+test('Malayalam pages: one note per page not read by a native reader, plus the missing-disclaimer note (never a blocker while the switch is OFF)', async () => {
+  const { mlRows } = await import('../scripts/to-confirm.mjs');
+  const rows = mlRows([{ slug: 'index', nativeReaderSignedOff: false }, { slug: 'our-story', nativeReaderSignedOff: true }]);
+  assert.deepEqual(rows.map((r) => r.status), ['note', 'note']);
+  assert.match(rows[0].field, /^\/ml\/ — a native Malayalam reader/);
+  assert.match(rows[1].field, /not a substitute for a doctor/);
+});
+
+test('GLP-1 page: notes for the lawyer, Dr. Rakesh and the demo prices — only the guard blocks, and only when the switch is ON', async () => {
+  const { glp1Rows } = await import('../scripts/to-confirm.mjs');
+  const g = { lawyerReviewed: false, signedOff: false, pricesAsOn: '2026-11-30', prices: { detailedTests: 3499, programme: 19999 } };
+  const rows = glp1Rows(g);
+  assert.deepEqual(rows.map((r) => r.who), ['lawyer', 'Dr. Rakesh', 'Jithin']);
+  assert.ok(rows.every((r) => r.status === 'note'));
+  assert.match(rows[2].field, /3,499/);
+  assert.match(rows[2].field, /19,999/);
+  assert.deepEqual(glp1Rows({ ...g, lawyerReviewed: true, signedOff: true, prices: { detailedTests: 3499, programme: 19999 } }).map((r) => r.who), ['Jithin']);
+});
+
 test('videos: an unchecked id and unchecked sound are two rows each (Jithin; Jithin / Dr. Rakesh); a checked video drops out', async () => {
   const { videoRows } = await import('../scripts/to-confirm.mjs');
   const v = { id: 'a', title: 'A made-up video', youtubeId: 'AAAAAAAAAAA', verified: false, audioChecked: false };

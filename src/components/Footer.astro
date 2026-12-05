@@ -8,6 +8,17 @@ import { cookieBanner } from '../data/copy';
 import { footerColumns, visible } from '../data/nav';
 import { formatPhone, telHref, waHref } from '../lib/format';
 import { tap } from '../lib/tap';
+import { isExcluded } from '../lib/track-events';
+import { mlChrome } from '../data/ml';
+
+// Malayalam page (lang="ml"): only the labels the demo has Malayalam for (src/data/ml.ts); the Legal column, the legal
+// lines and the doctor's-advice sentence have none in the demo, so they are NOT shown on a /ml/ page (see the report).
+interface Props { lang?: 'en' | 'ml' }
+const { lang = 'en' } = Astro.props;
+const isMl = lang === 'ml';
+const labels: Record<string, string> = Object.fromEntries([...Object.entries(mlChrome.nav), ...Object.entries(mlChrome.foot)].map(([k, v]) => [k, v.ml]));
+const T = (label: string) => (isMl ? labels[label] ?? label : label);
+const H = (href: string) => (isMl && href === '/our-story.html' ? '/ml/our-story.html' : isMl && href === '/metabolic-check.html' ? '/ml/metabolic-check.html' : href);
 
 const callText = formatPhone(site.call.digits, site.call.groups);
 const waText = formatPhone(site.whatsapp.digits, site.whatsapp.groups);
@@ -21,16 +32,19 @@ const factLine = [
   site.registeredOffice && `Registered office: ${site.registeredOffice}`,
 ].filter(Boolean).join(' · ');
 const licence = site.pharmacyLicence ? `Pharmacy drug licence: ${site.pharmacyLicence} · ` : '';
-const columns = footerColumns.map((c) => ({ ...c, links: visible(c.links) }));
+const columns = footerColumns
+  .filter((c) => !isMl || labels[c.title])
+  .map((c) => ({ ...c, links: visible(c.links).filter((l) => !isMl || labels[l.label]) }));
+const cookieButton = trackingOn && !isMl && !isExcluded(Astro.url.pathname);
 ---
 <footer class="site-footer">
   <div class="wrap">
     <div class="fgrid">
       <div class="brandcol">
         <span class="logo-tile"><img class="logo" src={site.logo} alt="SugarCARE Clinics" width="183" height="44" loading="lazy" /></span>
-        <p class="brandline">{site.brandLine}</p>
+        <p class="brandline">{isMl ? labels[site.brandLine] ?? '' : site.brandLine}</p>
         <ul class="contact" role="list">
-          <li><a class="call" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}>{callText}</a></li>
+          <li><a class="call num" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}>{callText}</a></li>
           <li><a href={waHref(site.whatsapp.digits)} {...tap(Astro.url, waHref(site.whatsapp.digits))} rel="noopener">WhatsApp {waText}</a></li>
           <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
         </ul>
@@ -47,18 +61,22 @@ const columns = footerColumns.map((c) => ({ ...c, links: visible(c.links) }));
       </div>
       {columns.map((col) => (
         <div class:list={[col.title === 'Legal' && 'fcol-legal']}>
-          <h2 class="fhead">{col.title}</h2>
+          <h2 class="fhead">{T(col.title)}</h2>
           <ul role="list">
-            {col.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-            {col.title === 'Legal' && trackingOn && <li><button type="button" class="cookie-settings" data-cookie-open>{cookieBanner.settings}</button></li>}
+            {col.links.map((l) => <li><a href={H(l.href)} hreflang={isMl && H(l.href) === l.href ? 'en' : undefined}>{T(l.label)}</a></li>)}
+            {col.title === 'Legal' && cookieButton && <li><button type="button" class="cookie-settings" data-cookie-open>{cookieBanner.settings}</button></li>}
           </ul>
         </div>
       ))}
     </div>
     <div class="legal">
-      <p>© {year} {site.legalName}. All rights reserved. SugarCARE is a brand of {site.legalName}.</p>
-      {factLine && <p>{factLine}</p>}
-      <p>{licence}This website gives general information and is not a substitute for a doctor's advice.</p>
+      {isMl ? <p>© {year} {site.legalName}</p> : (
+        <>
+          <p>© {year} {site.legalName}. All rights reserved. SugarCARE is a brand of {site.legalName}.</p>
+          {factLine && <p>{factLine}</p>}
+          <p>{licence}This website gives general information and is not a substitute for a doctor's advice.</p>
+        </>
+      )}
     </div>
   </div>
 </footer>

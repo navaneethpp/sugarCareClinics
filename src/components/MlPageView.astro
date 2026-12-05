@@ -1,0 +1,93 @@
+---
+// One Malayalam page (switch `malayalam`; built only when it is ON): the demo's Malayalam text from src/data/ml.ts, in
+// the site's layout. Nothing is shown in English (never Malayalam and English in one visible state). No prices, no
+// patient numbers, no names: the demo's Malayalam for those has numbers or names that live in src/data/, so those lines
+// are left out. The page makes no events (no banner, no tap hooks): src/lib/track-events.ts EXCLUDED_PREFIXES.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from './Icon.astro';
+import { mlChrome, mlPage, mlAddress, type MlPage } from '../data/ml';
+import { site } from '../data/site';
+import { formatPhone, telHref, waHref } from '../lib/format';
+import { tap } from '../lib/tap';
+
+interface Props { page: MlPage }
+const { page } = Astro.props;
+const callText = formatPhone(site.call.digits, site.call.groups);
+const description = page.lead?.ml ?? page.sections.find((s) => s.lead)?.lead?.ml ?? [page.h1.ml, page.sections[0]?.items?.[0]?.p?.ml].filter(Boolean).join(' — ');
+const checkLink = mlPage('metabolic-check');
+---
+<BaseLayout lang="ml" pair={page.enPath} title={page.h1.ml} {description}>
+  <section class="blk ml-hero">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h1 class="page-h1">{page.h1.ml}</h1>
+      {page.lead && <p class="muted big">{page.lead.ml}</p>}
+      {page.trust && (
+        <ul class="ml-trust" role="list">
+          {page.trust.map((t, i) => <li><Icon name={i === 0 ? 'users' : 'shield-check'} size={20} />{t.ml}</li>)}
+        </ul>
+      )}
+      {page.slug === 'index' && (
+        <div class="cta-row ml-cta">
+          <a class="btn btn-primary" href="/clinics.html" hreflang="en">{mlChrome.nav['Book a visit'].ml}</a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {page.sections.map((s, i) => (
+    <section class:list={['blk', i % 2 === 0 && 'blk-lav']} id={`ml-${s.id}`} aria-labelledby={s.h2 ? `ml-${s.id}-h` : undefined}>
+      <div class="wrap">
+        {s.h2 && <hr class="sc-rule-short" />}
+        {s.h2 && <h2 id={`ml-${s.id}-h`}>{s.h2.ml}</h2>}
+        {s.lead && <p class="muted big">{s.lead.ml}</p>}
+        {s.items && (
+          <ul class="ml-items" role="list">
+            {s.items.map((it) => (
+              <li class="ml-item">
+                {it.h && <h3>{it.h.ml}</h3>}
+                {it.p && <p>{it.p.ml}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {s.fine && <p class="fine">{s.fine.ml}</p>}
+        {page.slug === 'index' && s.id === 'check' && <p class="ml-more"><a href={mlAddress(checkLink.slug)}>{checkLink.h1.ml}</a></p>}
+        {page.slug === 'index' && s.id === 'clinics' && <p class="ml-more"><a href="/clinics.html" hreflang="en">{mlChrome.nav.Clinics.ml}</a></p>}
+      </div>
+    </section>
+  ))}
+
+  <section class="blk ml-strip">
+    <div class="wrap">
+      <div class="cta-row">
+        <a class="btn btn-primary" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}><Icon name="phone" />{mlChrome.nav.Call.ml} <span class="num">{callText}</span></a>
+        <a class="btn btn-secondary" href={waHref(site.whatsapp.digits)} {...tap(Astro.url, waHref(site.whatsapp.digits))} rel="noopener"><Icon name="whatsapp" />{mlChrome.wa.ml}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  /* Malayalam display scale (design system): phone 26 / 22 / 19 px, taller lines for the loops; wider screens 40 / 30 / 21 */
+  :lang(ml) main h1 { font-size: 40px; line-height: 1.4; letter-spacing: 0; font-weight: 700; }
+  :lang(ml) main h2 { font-size: 30px; line-height: 1.4; letter-spacing: 0; font-weight: 700; }
+  :lang(ml) main h3 { font-size: 21px; line-height: 1.5; letter-spacing: 0; font-weight: 700; }
+  :lang(ml) main p, :lang(ml) main li { line-height: 1.7; }
+  @media (max-width: 600px) {
+    :lang(ml) main h1 { font-size: 26px; }
+    :lang(ml) main h2 { font-size: 22px; }
+    :lang(ml) main h3 { font-size: 19px; }
+  }
+  .ml-trust { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 20px 0 0; padding: 0; list-style: none; color: var(--sc-muted); font-size: 15px; font-weight: 600; }
+  .ml-trust li { display: inline-flex; align-items: center; gap: 8px; }
+  .ml-trust svg { color: var(--brand-fg); }
+  .ml-cta { margin-top: 24px; }
+  .ml-items { display: grid; gap: 16px; margin: 28px 0 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+  .ml-item { background: var(--surface-2); border: 1px solid var(--sc-border); border-radius: var(--r-xl); padding: 20px; }
+  .ml-item h3 { margin: 0 0 8px; }
+  .ml-item p { margin: 0; }
+  .ml-more { margin: 16px 0 0; }
+  .ml-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-fg); font-weight: 700; }
+  .ml-strip .cta-row { margin: 0; }
+</style>

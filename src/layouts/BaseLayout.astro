@@ -7,6 +7,7 @@ import '@fontsource/plus-jakarta-sans/700.css';
 import '@fontsource/plus-jakarta-sans/800.css';
 // Malayalam (the Malayalam pages, flag OFF): self-hosted; the browser fetches it only on pages that show Malayalam text
 import '@fontsource/noto-sans-malayalam/400.css';
+import '@fontsource/noto-sans-malayalam/700.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/buttons.css';
@@ -18,12 +19,29 @@ import ActionBar from '../components/ActionBar.astro';
 import CookieBanner from '../components/CookieBanner.astro';
 import { trackingOn } from '../lib/tracking';
 import { pageType } from '../lib/tap';
+import { isExcluded } from '../lib/track-events';
 
-type Props = SeoProps;
-const props = Astro.props;
+import { malayalamOn } from '../lib/switches';
+import { mlPathFor } from '../data/ml';
+import { site } from '../data/site';
+
+// lang="ml": a /ml/ page (switch `malayalam`). pair = the address of the same page in the other language.
+type Props = Omit<SeoProps, 'alternates'> & { lang?: 'en' | 'ml'; pair?: string | null };
+const { lang = 'en', pair: givenPair, ...seoProps } = Astro.props;
+const isMl = lang === 'ml';
+// this page's own address, as built (name.html; the home is /)
+const selfPath = Astro.url.pathname === '/' ? '/' : /\.html$/.test(Astro.url.pathname) ? Astro.url.pathname : `${Astro.url.pathname.replace(/\/$/, '')}.html`;
+// English page: its Malayalam pair, when there is one; Malayalam page: the English page it was made from
+const pair = malayalamOn ? (isMl ? givenPair ?? null : mlPathFor(selfPath)) : null;
+const alternates = malayalamOn && pair ? [
+  { hreflang: 'en' as const, href: `${site.url}${isMl ? pair : selfPath}` },
+  { hreflang: 'ml' as const, href: `${site.url}${isMl ? selfPath : pair}` },
+] : [];
+const props = { ...seoProps, alternates };
+const excluded = isExcluded(Astro.url.pathname);
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <!-- viewport-fit=cover: the phone action bar pads by the safe area (iPhone home bar); .wrap pads by the side insets -->
@@ -35,15 +53,15 @@ const props = Astro.props;
     <slot name="head" />
   </head>
   <body data-page-type={pageType(Astro.url)}>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <!-- measuring OFF (switch `tracking`): no banner, no tracker in the HTML at all -->
-    {trackingOn && <CookieBanner />}
-    <Header />
+    <a class="skip-link" href="#main" lang="en">Skip to content</a>
+    {/* measuring OFF (switch `tracking`): no banner, no tracker in the HTML at all. Never on a page excluded from every event. (A JS comment, not an HTML one: nothing about a switch that is OFF may reach the built HTML.) */}
+    {trackingOn && !excluded && <CookieBanner />}
+    <Header lang={lang} pairHref={pair} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
-    <ActionBar />
-    <FloatingWhatsApp />
+    <Footer lang={lang} />
+    <ActionBar lang={lang} />
+    <FloatingWhatsApp lang={lang} />
   </body>
 </html>

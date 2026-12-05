@@ -160,6 +160,25 @@ export function videoRows(videos) {
   ]);
 }
 
+/** Malayalam pages (src/data/ml.ts, switch `malayalam`): rows are notes while the switch is OFF; the go-live guard blocks when it is ON. */
+export function mlRows(pages) {
+  const section = 'Malayalam pages (src/data/ml.ts, switch OFF)';
+  return [
+    ...(pages ?? []).filter((p) => !p.nativeReaderSignedOff).map((p) => ({ section, field: `/ml/${p.slug === 'index' ? '' : p.slug} — a native Malayalam reader reads the whole page (nativeReaderSignedOff)`, value: 'demo v16 text, not read', status: 'note', who: 'Jithin (names the reader)' })),
+    { section, field: 'Malayalam for the "not a substitute for a doctor’s advice" line, the legal links and the cookie banner — the demo has none, so /ml/ pages leave them out', value: '—', status: 'note', who: 'Nirmal (wording: lawyer) + native reader' },
+  ];
+}
+
+/** GLP-1 page (src/data/glp1.ts, switch `glp1`): notes while the switch is OFF; the go-live guard blocks when it is ON. */
+export function glp1Rows(g) {
+  const section = 'GLP-1 care page (src/data/glp1.ts, switch OFF)';
+  return [
+    ...(g.lawyerReviewed ? [] : [{ section, field: 'The lawyer reads the WHOLE /glp1-care.html (advertising a prescription-only medicine class; lawyerReviewed)', value: 'DRAFT, demo v16 text', status: 'note', who: 'lawyer' }]),
+    ...(g.signedOff ? [] : [{ section, field: 'Dr. Rakesh signs off every clinical line: conditions, safety list, side effects, tests, year table, FAQs (signedOff)', value: 'demo v16 text, not read', status: 'note', who: WHO.rakesh }]),
+    { section, field: `Programme prices ${formatPrice(g.prices.detailedTests)} (detailed tests) and ${formatPrice(g.prices.programme)} (one year), "prices as on ${g.pricesAsOn}", and the counts (7 doctor visits, 12 weekly calls, 13 dietitian sessions, 23 pharmacist contacts, 7 exercise reviews)`, value: 'from demo v16', status: 'note', who: WHO.jithin },
+  ];
+}
+
 export function toConfirmMarkdown(data, site, legal, extraRows = []) {
   const rows = [...toConfirmRows(data), ...(site ? siteRows(site) : []), ...legalRows(legal), ...extraRows];
   const sections = [...new Set(rows.map((r) => r.section))];
@@ -214,5 +233,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const { site } = await import('../src/data/site.ts');
   const { legalPages } = await import('../src/data/legal.ts');
   const { shownVideos } = await import('../src/data/videos.ts');
-  console.log(`wrote ${path.relative(root, writeToConfirm(root, site, legalPages, videoRows(shownVideos())))}`);
+  const { mlPages } = await import('../src/data/ml.ts');
+  const { glp1 } = await import('../src/data/glp1.ts');
+  console.log(`wrote ${path.relative(root, writeToConfirm(root, site, legalPages, [...videoRows(shownVideos()), ...mlRows(mlPages), ...glp1Rows(glp1)]))}`);
 }

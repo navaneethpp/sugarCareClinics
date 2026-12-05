@@ -15,9 +15,11 @@ export interface SeoProps {
   notFound?: boolean;
   /** JSON-LD blocks built with src/lib/jsonld.ts */
   jsonLd?: Record<string, unknown>[];
+  /** Malayalam switch ON, page with a pair: <link rel="alternate" hreflang="en|ml"> (absolute addresses) */
+  alternates?: { hreflang: 'en' | 'ml'; href: string }[];
 }
 
-const { title, description, noindex = false, notFound = false, jsonLd = [] } = Astro.props as SeoProps;
+const { title, description, noindex = false, notFound = false, jsonLd = [], alternates = [] } = Astro.props as SeoProps;
 const page = Astro.url.pathname;
 
 if (!description || !description.trim()) {
@@ -37,6 +39,7 @@ jsonLd.forEach((b, i) => assertNoEmptyOrRatings(b, `${page} jsonLd[${i}]`));
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
 {!notFound && <link rel="canonical" href={canonical} />}
+{alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 {robots && <meta name="robots" content={robots} />}
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content={site.brand} />

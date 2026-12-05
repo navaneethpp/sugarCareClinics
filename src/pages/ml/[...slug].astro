@@ -1,0 +1,14 @@
+---
+// /ml/… — the Malayalam pages (Phase 4, task 4.5). Built ONLY when the `malayalam` switch is ON (or a TEST_SWITCHES
+// test build): with the switch OFF getStaticPaths is empty, so no /ml/ page exists at all.
+import MlPageView from '../../components/MlPageView.astro';
+import { mlPages } from '../../data/ml';
+import { malayalamOn } from '../../lib/switches';
+
+export function getStaticPaths() {
+  if (!malayalamOn) return [];
+  return mlPages.map((page) => ({ params: { slug: page.slug === 'index' ? undefined : page.slug }, props: { page } }));
+}
+const { page } = Astro.props;
+---
+<MlPageView page={page} />

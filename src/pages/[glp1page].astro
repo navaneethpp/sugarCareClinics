@@ -1,0 +1,162 @@
+---
+// /glp1-care.html — the GLP-1 care page (demo v16 #glp1-care), Phase 4 task 4.6. Built ONLY when the `glp1` switch is ON (or a
+// TEST_SWITCHES test build): with it OFF getStaticPaths is empty, so there is no page, no link, no sitemap line, no "GLP-1" anywhere.
+// A DRAFT in English only, noindex even when live, left out of every event (src/lib/track-events.ts), no form.
+// Text and the list of changes from the demo: src/data/glp1.ts. Step 1 price: src/content/packages (never typed here).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Notice from '../components/Notice.astro';
+import Faq from '../components/Faq.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { glp1 } from '../data/glp1';
+import { glp1On } from '../lib/switches';
+import { formatPhone, formatPrice, formatDate, telHref, waHref } from '../lib/format';
+import { breadcrumbList } from '../lib/jsonld';
+import { getPackage } from '../lib/content';
+
+export function getStaticPaths() {
+  return glp1On ? [{ params: { glp1page: 'glp1-care' } }] : [];
+}
+const pkg = await getPackage('metabolic-health-check');
+const price = (p: 'package' | number) => formatPrice(p === 'package' ? pkg.price.rupees : p);
+const callText = formatPhone(site.call.digits, site.call.groups);
+const crumbs = [{ name: 'Home', path: '/' }, { name: 'GLP-1 care', path: glp1.path }];
+---
+<BaseLayout title="GLP-1 care" description={glp1.description} noindex jsonLd={[breadcrumbList(crumbs, site)]}>
+  <section class="blk">
+    <div class="wrap narrow">
+      <Breadcrumbs items={crumbs} />
+      <Notice label={glp1.draftLabel} icon="alert" class="glp1-draft">{glp1.draftText}</Notice>
+      <hr class="sc-rule-short" />
+      <h1 class="page-h1">{glp1.title}</h1>
+      <p class="muted big">{glp1.lead}</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href={telHref(site.call.digits)}><Icon name="phone" />Call {callText}</a>
+        <a class="btn btn-secondary" href={waHref(site.whatsapp.digits, glp1.callBack.waText)} rel="noopener"><Icon name="whatsapp" />{glp1.callBack.whatsapp}</a>
+      </div>
+      <p class="fine">{glp1.leadFine}</p>
+    </div>
+  </section>
+
+  <section class="blk blk-lav" aria-labelledby="glp1-year-h">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2 id="glp1-year-h">{glp1.year.title}</h2>
+      <p class="muted big">{glp1.year.lead}</p>
+      <ul class="gstat">
+        {glp1.year.stats.map((s) => <li><b>{s.n}</b><span>{s.label}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="blk" aria-labelledby="glp1-how-h">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2 id="glp1-how-h">{glp1.how.title}</h2>
+      <ol class="gsteps">
+        {glp1.how.steps.map((s) => (
+          <li>
+            <h3>{s.title}</h3>
+            <p class="price">{price(s.price)}</p>
+            <p class="muted">{s.text}</p>
+            <ul>{s.list.map((l) => <li>{l}</li>)}</ul>
+          </li>
+        ))}
+      </ol>
+      <Notice icon="info">{glp1.how.warn}</Notice>
+      <p class="fine">Prices as on {formatDate(glp1.pricesAsOn)}.</p>
+    </div>
+  </section>
+
+  <section class="blk blk-lav" aria-labelledby="glp1-year-table-h">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2 id="glp1-year-table-h">{glp1.table.title}</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label={glp1.table.title}>
+        <table class="yr">
+          <thead><tr><th scope="col">When</th><th scope="col">What happens</th></tr></thead>
+          <tbody>
+            {glp1.table.rows.map((r) => <tr><th scope="row">{r.when}</th><td>{r.what}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+      <div class="incl">
+        <div>
+          <h3>{glp1.table.includedTitle}</h3>
+          <ul>{glp1.table.included.map((i) => <li>{i}</li>)}</ul>
+          <p class="fine">{glp1.table.gstLine}</p>
+        </div>
+        <div class="nobox">
+          <h3>{glp1.table.notTitle}</h3>
+          <p class="muted">{glp1.table.notText}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" aria-labelledby="glp1-safety-h">
+    <div class="wrap narrow">
+      <hr class="sc-rule-short" />
+      <h2 id="glp1-safety-h">{glp1.safety.title}</h2>
+      <p class="muted">{glp1.safety.lead}</p>
+      <ul class="safety">{glp1.safety.list.map((l) => <li>{l}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="blk blk-lav" aria-labelledby="glp1-q-h">
+    <div class="wrap narrow">
+      <hr class="sc-rule-short" />
+      <h2 id="glp1-q-h">Questions</h2>
+      <Faq items={[...glp1.faqs]} />
+      <p class="fine">{glp1.foot}</p>
+      <p class="foot-links"><a href="/disclaimer.html">Medical disclaimer</a><a href="/">Back to home</a></p>
+    </div>
+  </section>
+
+  <section class="blk" aria-labelledby="glp1-talk-h">
+    <div class="wrap narrow">
+      <hr class="sc-rule-short" />
+      <h2 id="glp1-talk-h">Talk to our team</h2>
+      <p class="muted big">A call or a WhatsApp message is enough. We do not collect your details on this page.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href={telHref(site.call.digits)}><Icon name="phone" />Call {callText}</a>
+        <a class="btn btn-secondary" href={waHref(site.whatsapp.digits, glp1.callBack.waText)} rel="noopener"><Icon name="whatsapp" />{glp1.callBack.whatsapp}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  .glp1-draft { margin-top: 0; }
+  .gstat { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+  @media (min-width: 900px) { .gstat { grid-template-columns: repeat(4, 1fr); } }
+  .gstat li { padding: 20px; border: 1px solid var(--sc-border); border-radius: var(--r-xl); background: var(--surface-2); }
+  .gstat b { display: block; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; color: var(--brand-fg); font-weight: 800; }
+  .gstat span { display: block; margin-top: 6px; color: var(--sc-muted); font-size: 16px; }
+  .gsteps { display: grid; gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; }
+  @media (min-width: 900px) { .gsteps { grid-template-columns: repeat(3, 1fr); } }
+  .gsteps > li { padding: 22px; border: 1px solid var(--sc-border); border-radius: var(--r-xl); background: var(--surface-2); }
+  .gsteps h3 { margin: 0 0 4px; font-size: 20px; }
+  .gsteps .price { margin: 0 0 8px; font-size: 24px; font-weight: 800; color: var(--brand-fg); }
+  .gsteps .muted { margin: 0; }
+  .gsteps ul { margin: 12px 0 0; padding-left: 20px; }
+  .gsteps ul li { margin-bottom: 6px; }
+  .tbl-wrap { overflow-x: auto; margin-top: 20px; border: 1px solid var(--sc-border); border-radius: var(--r-xl); background: var(--surface); }
+  table.yr { width: 100%; min-width: 520px; border-collapse: collapse; }
+  table.yr th, table.yr td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--sc-border); font-size: 16px; }
+  table.yr thead th { font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--sc-muted); }
+  table.yr tbody th { width: 28%; font-weight: 800; color: var(--brand-fg); }
+  table.yr tbody tr:last-child > * { border-bottom: 0; }
+  .incl { display: grid; gap: 14px; margin-top: 24px; }
+  @media (min-width: 900px) { .incl { grid-template-columns: 3fr 2fr; } }
+  .incl > div { padding: 22px; border: 1px solid var(--sc-border); border-radius: var(--r-xl); background: var(--surface); }
+  .incl h3 { margin: 0 0 10px; font-size: 20px; }
+  .incl ul { margin: 0 0 8px; padding-left: 20px; }
+  .incl li { margin-bottom: 6px; }
+  .nobox .muted { margin: 0; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; }
+  .foot-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-fg); font-weight: 700; }
+  .safety { margin: 16px 0 0; padding-left: 22px; }
+  .safety li { margin-bottom: 10px; }
+</style>

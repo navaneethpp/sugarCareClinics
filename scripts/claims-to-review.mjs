@@ -8,6 +8,7 @@ import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { videos } from '../src/data/videos.ts';
+import { glp1, glp1Claims } from '../src/data/glp1.ts';
 
 /** { text: exact words as shown, why: what to check, approved: set true only when signed off (who: Dr. Rakesh for
  *  health claims, Jithin for business terms) — a live build FAILS while any row is not approved (go-live guard) } */
@@ -123,6 +124,10 @@ export const CLAIMS = [
   { text: 'With your OK we measure visits to some pages and taps on Call and WhatsApp, to learn what helps people. We never send health details.', why: 'consent banner text (tracking switch ON)', who: 'Nirmal + lawyer', when: 'on', approved: false },
   // Phase 4 (task 4.4) — one row per video: our tests cannot hear it, so a person watches it WITH SOUND.
   ...videos.map((v) => ({ text: v.title, why: `Watch with sound (YouTube ${v.youtubeId}): no cure / reversal claim, no patient shown without consent`, who: 'Jithin / Dr. Rakesh', approved: false })),
+  // Phase 4 (task 4.6) — the GLP-1 care page (switch `glp1`, OFF; `when: 'glp1'` = shown only in the switch test build
+  // TEST_SWITCHES=…glp1 → dist-switches/). Dr. Rakesh: the clinical lines; the lawyer: the whole page.
+  ...glp1Claims.map((c) => ({ text: c.text, why: `GLP-1 page, ${c.area}: demo v16 wording, unverified`, who: c.who, when: 'glp1', approved: false })),
+  { text: glp1.title, why: 'GLP-1 page: the WHOLE page — advertising a prescription-only medicine class, no promise, DRAFT label, nothing named', who: 'Lawyer', when: 'glp1', approved: false },
 ];
 
 const strip = (html) =>
@@ -144,7 +149,7 @@ function htmlFiles(dir, base = dir) {
  *  (claims with when 'on' are left out), 'on' = the TEST_TRACKING=1 build (only claims with when 'on'). */
 export function claimPages(distDir, build = 'off') {
   const pages = htmlFiles(distDir).filter((f) => f !== '404.html').map((f) => [`/${f === 'index.html' ? '' : f}`, strip(readFileSync(path.join(distDir, f), 'utf8'))]);
-  const list = CLAIMS.filter((c) => (build === 'on' ? c.when === 'on' : c.when !== 'on'));
+  const list = CLAIMS.filter((c) => (build === 'on' ? c.when === 'on' : build === 'glp1' ? c.when === 'glp1' : c.when !== 'on' && c.when !== 'glp1'));
   return new Map(list.map((c) => [c.text, pages.filter(([, text]) => text.includes(c.text)).map(([p]) => p)]));
 }
 
@@ -154,10 +159,13 @@ const shortList = (list) => {
   return [...named, ...(clinicPages.length > 2 ? [`every clinic page (${clinicPages.length})`] : clinicPages)].join(', ');
 };
 
-export function claimsMarkdown(distDir, trackingDir) {
+export function claimsMarkdown(distDir, trackingDir, switchesDir) {
   const where = claimPages(distDir);
+  const whereGlp1 = switchesDir && existsSync(path.join(switchesDir, 'glp1-care.html')) ? claimPages(switchesDir, 'glp1') : new Map();
   const whereOn = trackingDir && existsSync(trackingDir) ? claimPages(trackingDir, 'on') : new Map();
-  const pagesOf = (c) => c.when === 'on'
+  const pagesOf = (c) => c.when === 'glp1'
+    ? (whereGlp1.has(c.text) ? `${shortList(whereGlp1.get(c.text)) || '— (not on a page yet)'} (glp1 switch ON only)` : '— (glp1 switch ON only: run `npm run test:switches` first to list pages)')
+    : c.when === 'on'
     ? (whereOn.has(c.text) ? `${shortList(whereOn.get(c.text)) || '— (not on a page yet)'} (tracking switch ON only)` : '— (tracking switch ON only: run `npm run test:tracking` first to list pages)')
     : `${shortList(where.get(c.text)) || '— (not on a page yet)'}${c.when === 'off' ? ' (tracking switch OFF only)' : ''}`;
   return [
@@ -183,6 +191,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const dist = path.join(root, process.argv[2] || 'dist');
   if (!existsSync(dist)) throw new Error(`no ${dist} — run npm run build first`);
-  writeFileSync(path.join(root, 'docs/claims-to-review.md'), claimsMarkdown(dist, path.join(root, 'dist-tracking')));
+  writeFileSync(path.join(root, 'docs/claims-to-review.md'), claimsMarkdown(dist, path.join(root, 'dist-tracking'), path.join(root, 'dist-switches')));
   console.log('wrote docs/claims-to-review.md');
 }

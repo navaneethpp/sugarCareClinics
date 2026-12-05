@@ -66,6 +66,8 @@ export function goLiveProblems(
     previewAllPeople?: boolean;
     /** TEST_TRACKING=1: the tracking switch forced on for a test build */
     testTracking?: boolean;
+    /** TEST_SWITCHES=…: switches forced on for a test build */
+    testSwitches?: readonly string[];
     /** the `tracking` switch (src/data/flags.ts): ON needs the analytics tool named in the cookie policy */
     tracking?: boolean;
     /** src/lib/track-events.ts exists (the event allow-list); checked only while tracking is ON */
@@ -83,6 +85,7 @@ export function goLiveProblems(
 ): string[] {
   const out: string[] = [];
   if (opts.previewAllPeople) out.push('PREVIEW_ALL_PEOPLE=1 builds profiles without consent — local review only, never live');
+  if (opts.testSwitches?.length) out.push(`TEST_SWITCHES=${opts.testSwitches.join(',')} forces switches on — test builds only, never live`);
   if (opts.testTracking) out.push('TEST_TRACKING=1 forces the tracking switch on — test builds only, never live');
 
   for (const c of data.clinics) {

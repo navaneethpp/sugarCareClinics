@@ -4,8 +4,10 @@ import sitemap from '@astrojs/sitemap';
 import { loadEnv } from 'vite';
 import { loadDir, validateData } from './src/lib/schemas.ts';
 import { site as siteFacts } from './src/data/site.ts';
-import { writeToConfirm, videoRows } from './scripts/to-confirm.mjs';
+import { writeToConfirm, videoRows, mlRows, glp1Rows } from './scripts/to-confirm.mjs';
 import { shownVideos } from './src/data/videos.ts';
+import { mlPages } from './src/data/ml.ts';
+import { glp1 } from './src/data/glp1.ts';
 import { existsSync } from 'node:fs';
 import { goLiveProblems, goLiveWarnings, astroMode } from './src/lib/go-live.ts';
 import { CLAIMS } from './scripts/claims-to-review.mjs';
@@ -43,13 +45,13 @@ const dataCheck = {
       if (errors.length) throw new Error(`data check FAILED:\n  ${errors.join('\n  ')}`);
       logger.info(`data check passed: ${Object.entries(data).map(([k, v]) => `${k} ${v.length}`).join(', ')}`);
       // docs/data-to-confirm.md: every unverified / empty fact and who can confirm it (no dates: changes only with the data)
-      writeToConfirm(process.cwd(), siteFacts, legalPages, videoRows(shownVideos()));
+      writeToConfirm(process.cwd(), siteFacts, legalPages, [...videoRows(shownVideos()), ...mlRows(mlPages), ...glp1Rows(glp1)]);
       // go-live guard: a live build must not show an unchecked fact or leave a required field empty
       if (live) {
         // warning first (never fails the build): full names still unconfirmed (Jithin, 3 Dec 2026)
         const warnings = goLiveWarnings(data);
         if (warnings.length) logger.warn(`go-live WARNING — ${warnings.length} people's full names are not confirmed (see docs/data-to-confirm.md):\n  ${warnings.join('\n  ')}`);
-        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), videos: shownVideos(), claims: CLAIMS, legal: legalPages });
+        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, testSwitches: TEST_SWITCHES, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), malayalam: { on: flags.malayalam || TEST_SWITCHES.includes('malayalam'), pages: mlPages }, glp1: { on: flags.glp1 || TEST_SWITCHES.includes('glp1'), lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff }, videos: shownVideos(), claims: CLAIMS, legal: legalPages });
         if (problems.length) throw new Error(`go-live check FAILED — ${problems.length} problem(s) (see docs/data-to-confirm.md):\n  ${problems.join('\n  ')}`);
         logger.info('go-live check passed');
       }
@@ -66,7 +68,10 @@ if (PREVIEW) console.log('[site] PREVIEW_ALL_PEOPLE=1 — every profile, with a 
 const TEST_TRACKING = process.env.TEST_TRACKING === '1';
 if (TEST_TRACKING) console.log('[site] TEST_TRACKING=1 — tracking switch ON for a test build, into dist-tracking/ (never live)');
 // SC_OUT_DIR: tests build into a temp folder (go-live guard test) so they never touch dist/
-const OUT_DIR = process.env.SC_OUT_DIR || (GALLERY ? './dist-gallery' : PREVIEW ? './dist-preview' : TEST_TRACKING ? './dist-tracking' : './dist');
+// Switch test build: TEST_SWITCHES=malayalam,glp1 turns those switches on for a test build ONLY, into dist-switches/
+const TEST_SWITCHES = (process.env.TEST_SWITCHES ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+if (TEST_SWITCHES.length) console.log(`[site] TEST_SWITCHES=${TEST_SWITCHES.join(',')} — switches ON for a test build, into dist-switches/ (never live)`);
+const OUT_DIR = process.env.SC_OUT_DIR || (GALLERY ? './dist-gallery' : PREVIEW ? './dist-preview' : TEST_TRACKING ? './dist-tracking' : TEST_SWITCHES.length ? './dist-switches' : './dist');
 
 export default defineConfig({
   outDir: OUT_DIR,
@@ -86,11 +91,11 @@ export default defineConfig({
     sitemap({
       // never list the error page in the sitemap
       // and never a profile in the preview build (people without consent)
-      filter: (page) => !/\/404(\.html)?$/.test(page) && !/\/components(\.html)?$/.test(page) && !(PREVIEW && /\/(doctors|dietitians)\//.test(page)),
+      filter: (page) => !/\/404(\.html)?$/.test(page) && !/\/glp1-care(\.html)?$/.test(page) && !/\/components(\.html)?$/.test(page) && !(PREVIEW && /\/(doctors|dietitians)\//.test(page)),
       // build.format 'file' serves pages as name.html (the live addresses); list them that way
       serialize: (item) => {
         const u = new URL(item.url);
-        if (u.pathname !== '/' && !/\.[a-z0-9]+$/i.test(u.pathname)) u.pathname += '.html';
+        if (!u.pathname.endsWith('/') && !/\.[a-z0-9]+$/i.test(u.pathname)) u.pathname += '.html';
         return { ...item, url: u.href };
       },
     }),

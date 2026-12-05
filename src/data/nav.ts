@@ -2,6 +2,7 @@
 // Paths follow the live site's name.html addresses. Pages that do not exist yet are
 // listed in tests/pending-links.txt (the link check fails on any other broken link).
 import { flags, type Flag } from './flags.ts';
+import { malayalamOn, glp1On } from '../lib/switches.ts';
 
 export interface NavLink {
   label: string;
@@ -77,4 +78,4 @@ export const menuMore: NavLink[] = [
 ];
 
 /** Drop links whose flag is OFF. */
-export const visible = (links: NavLink[]) => links.filter((l) => !l.flag || flags[l.flag]);
+export const visible = (links: NavLink[]) => links.filter((l) => !l.flag || (l.flag === 'glp1' ? glp1On : l.flag === 'malayalam' ? malayalamOn : flags[l.flag]));

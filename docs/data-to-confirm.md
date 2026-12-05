@@ -24,7 +24,7 @@ Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list a
 
 ## Summary
 
-Rows: **291** (unverified 91, empty 177, to confirm 19, to decide 1, notes 3).
+Rows: **298** (unverified 91, empty 177, to confirm 19, to decide 1, notes 10).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -89,6 +89,8 @@ Rows: **291** (unverified 91, empty 177, to confirm 19, to decide 1, notes 3).
 | Company facts | 1 | 16 | 0 |
 | Legal pages | 9 | 0 | 0 |
 | Videos | 20 | 0 | 0 |
+| Malayalam pages | 0 | 0 | 0 |
+| GLP-1 care page | 0 | 0 | 0 |
 
 ## Details
 
@@ -687,3 +689,20 @@ Rows: **291** (unverified 91, empty 177, to confirm 19, to decide 1, notes 3).
 | The tests that measure diabetes properly — watched with sound: no cure / reversal claim, nobody shown without consent | not watched | unverified | Jithin / Dr. Rakesh |
 | Can’t feel a thorn in your foot? — YouTube id mDCNkb3-lZI opens this video on the SugarCARE channel | from demo v16 | unverified | Jithin |
 | Can’t feel a thorn in your foot? — watched with sound: no cure / reversal claim, nobody shown without consent | not watched | unverified | Jithin / Dr. Rakesh |
+
+### Malayalam pages (src/data/ml.ts, switch OFF)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| /ml/ — a native Malayalam reader reads the whole page (nativeReaderSignedOff) | demo v16 text, not read | note | Jithin (names the reader) |
+| /ml/metabolic-check — a native Malayalam reader reads the whole page (nativeReaderSignedOff) | demo v16 text, not read | note | Jithin (names the reader) |
+| /ml/our-story — a native Malayalam reader reads the whole page (nativeReaderSignedOff) | demo v16 text, not read | note | Jithin (names the reader) |
+| Malayalam for the "not a substitute for a doctor’s advice" line, the legal links and the cookie banner — the demo has none, so /ml/ pages leave them out | — | note | Nirmal (wording: lawyer) + native reader |
+
+### GLP-1 care page (src/data/glp1.ts, switch OFF)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| The lawyer reads the WHOLE /glp1-care.html (advertising a prescription-only medicine class; lawyerReviewed) | DRAFT, demo v16 text | note | lawyer |
+| Dr. Rakesh signs off every clinical line: conditions, safety list, side effects, tests, year table, FAQs (signedOff) | demo v16 text, not read | note | Dr. Rakesh |
+| Programme prices ₹3,499 (detailed tests) and ₹19,999 (one year), "prices as on 2026-11-30", and the counts (7 doctor visits, 12 weekly calls, 13 dietitian sessions, 23 pharmacist contacts, 7 exercise reviews) | from demo v16 | note | Jithin |

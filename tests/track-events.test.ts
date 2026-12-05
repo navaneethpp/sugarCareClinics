@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  EVENTS, FIELDS, PAGE_TYPES, HEALTH_TOPIC_PATHS, isHealthTopic, pageTypeFor, buildEvent, readChoice, choiceRecord, CONSENT,
+  EVENTS, FIELDS, PAGE_TYPES, isExcluded, HEALTH_TOPIC_PATHS, isHealthTopic, pageTypeFor, buildEvent, readChoice, choiceRecord, CONSENT,
 } from '../src/lib/track-events.ts';
 
 // Phase 4, task 4.2. Breaks caught: an event or field outside the allow-list reaching an adapter; a page view sent
@@ -59,7 +59,7 @@ test('buildEvent: no page_view on a health-topic page; a tap there carries no pa
 });
 
 test('health-topic path: the page type is always "health-info", whatever type is passed, and never the topic', () => {
-  for (const p of ['/what-we-treat.html', '/weight-care.html', '/programmes.html', '/metabolic-check.html', '/glp1-care.html', '/blog/gulf-parents.html']) {
+  for (const p of ['/what-we-treat.html', '/weight-care.html', '/programmes.html', '/metabolic-check.html', '/blog/gulf-parents.html']) { // GLP-1 and /ml/: excluded altogether (next test)
     for (const t of ['home', 'other', 'blog', 'health-info']) {
       const e = buildEvent('whatsapp_tap', { path: p, clinic: 'site', pageType: t });
       assert.deepEqual(e, { event: 'whatsapp_tap', clinic: 'site', pageType: 'health-info' }, `${p} as ${t}`);
@@ -67,6 +67,16 @@ test('health-topic path: the page type is always "health-info", whatever type is
   }
   // no page type is named after a condition, a test, a programme or a medicine
   assert.deepEqual([...PAGE_TYPES], ['home', 'clinic', 'clinics', 'health-info', 'blog', 'people', 'company', 'legal', 'pricing', 'other']);
+});
+
+test('excluded pages (GLP-1, every /ml/ page): no event of any kind, a tap included; /ml/ pages also count as health-info', () => {
+  for (const p of ['/glp1-care.html', '/glp1-care.html?x=1', '/ml.html', '/ml/our-story.html', '/ml/metabolic-check.html']) {
+    assert.equal(isExcluded(p), true, p);
+    for (const ev of ['page_view', 'call_tap', 'whatsapp_tap']) assert.equal(buildEvent(ev, { path: p, clinic: 'site', pageType: 'health-info' }), null, `${ev} ${p}`);
+  }
+  for (const p of ['/', '/weight-care.html', '/calicut.html', '/blog/gulf-parents.html']) assert.equal(isExcluded(p), false, p);
+  assert.equal(pageTypeFor('/ml/metabolic-check.html', clinics), 'health-info');
+  assert.equal(pageTypeFor('/ml.html', clinics), 'health-info');
 });
 
 test('stored choice: kept 6 months and for one policy version; anything else = no choice', () => {

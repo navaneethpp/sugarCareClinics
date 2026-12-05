@@ -8,10 +8,14 @@ import Icon from './Icon.astro';
 import { site } from '../data/site';
 import { formatPhone, telHref, waHref } from '../lib/format';
 import { tap } from '../lib/tap';
+import { mlChrome } from '../data/ml';
+interface Props { lang?: 'en' | 'ml' }
+const { lang = 'en' } = Astro.props;
+const callWord = lang === 'ml' ? mlChrome.nav.Call.ml : 'Call';
 const callText = formatPhone(site.call.digits, site.call.groups);
 ---
-<aside class="action-bar" aria-label="Call or WhatsApp to book">
-  <a class="ab-call" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}><Icon name="phone" size={18} /><span>Call <span class="nowrap">{callText}</span></span></a>
+<aside class="action-bar" aria-label={lang === 'ml' ? `${callWord} / WhatsApp` : 'Call or WhatsApp to book'}>
+  <a class="ab-call" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}><Icon name="phone" size={18} /><span>{callWord} <span class="nowrap num">{callText}</span></span></a>
   <a class="ab-wa" href={waHref(site.whatsapp.digits)} {...tap(Astro.url, waHref(site.whatsapp.digits))} rel="noopener"><Icon name="whatsapp" size={20} /><span>WhatsApp</span></a>
 </aside>
 

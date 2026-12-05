@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { distDir } from './helpers/dist';
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { tooSmall, seriousAxe } from './helpers/checks';
@@ -7,7 +8,7 @@ import { tooSmall, seriousAxe } from './helpers/checks';
 // taps ≥44px, and no request to any other host (fonts self-hosted, no analytics, pixels or map embeds).
 test.skip(process.env.PREVIEW_ALL_PEOPLE === '1', 'normal build only');
 
-const DIST = path.join(process.cwd(), 'dist');
+const DIST = distDir(false);
 function html(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? html(path.join(dir, e.name)) : e.name.endsWith('.html') ? [path.relative(DIST, path.join(dir, e.name)).split(path.sep).join('/')] : []);

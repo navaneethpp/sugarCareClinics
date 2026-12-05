@@ -99,6 +99,11 @@ test('tracking switch ON: the cookie policy must name the analytics tool (OFF: e
   assert.deepEqual(goLiveProblems(allGood(), { ...fullSite, analyticsTool: 'Example Tool' }, { tracking: true, legal: reviewed }), []);
 });
 
+test('TEST_SWITCHES (a test build with switches forced on) is never allowed in a live build', () => {
+  assert.match(goLiveProblems(allGood(), fullSite, { testSwitches: ['malayalam', 'glp1'] }).join('\n'), /TEST_SWITCHES=malayalam,glp1/);
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { testSwitches: [] }), []);
+});
+
 test('call-line hours: shown on the site, so they must be verified (or left empty → not shown, no problem)', () => {
   const d = allGood();
   assert.match(goLiveProblems(d, { ...fullSite, callHours: { text: '9 am to 5 pm', verified: false } }).join('\n'), /site: call-line hours not verified/);
