@@ -44,6 +44,9 @@ test.describe('4.1.2 dated news note: shorter, normal weight, amber, the word NO
       const [bg, warn] = await note.evaluate((e) => [getComputedStyle(e).backgroundColor,
         (() => { const d = document.createElement('div'); d.style.background = 'var(--sc-warn-bg)'; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; })()]);
       expect(bg).toBe(warn);
+      // the February 2026 figures appear nowhere else on the page
+      const rest = await page.locator('main').evaluate((m) => { const c = m.cloneNode(true) as HTMLElement; c.querySelectorAll('.news-note').forEach((n) => n.remove()); return c.innerText; });
+      expect(rest).not.toMatch(/40,000|three clinics/i);
     });
   }
 });
@@ -56,6 +59,13 @@ test('4.1.3 home news strip: 3 items on a phone (390), 6 on desktop (1440), alwa
   expect(visible).toBe(phone ? 3 : 6);
   await expect(sec.locator('a[href="/in-the-news.html"]')).toBeVisible();
   await expect(sec.locator('a[href="/in-the-news.html"]')).toHaveText('See all news coverage');
+  // the breakpoint: 3 up to 600px, 6 from 601px
+  if (phone) {
+    for (const [w, n] of [[600, 3], [601, 6]] as const) {
+      await page.setViewportSize({ width: w, height: 900 });
+      expect(await sec.locator('.news-card').evaluateAll((els) => els.filter((e) => (e as HTMLElement).checkVisibility()).length), `@${w}`).toBe(n);
+    }
+  }
   // Our story keeps all 6 on a phone (the review named the home strip only)
   await page.goto('/our-story.html');
   const story = await page.locator('main .news-card').evaluateAll((els) => els.filter((e) => (e as HTMLElement).checkVisibility()).length);
@@ -100,6 +110,18 @@ test.describe('4.1.4 1440: hero starts on the logo\'s left edge; one container w
     expect(heroes).toBeGreaterThan(25);
     expect(bad).toEqual([]);
   });
+
+  // review finding: the 820px column cap must not widen paragraphs past their 60ch reading width
+  test('paragraphs on text pages keep their 60ch reading width (legal, About, Contact, Pricing)', async ({ page }) => {
+    for (const url of ['/privacy.html', '/about.html', '/contact.html', '/pricing.html']) {
+      await page.goto(url);
+      const wide = await page.locator('main .wrap.narrow > p').evaluateAll((ps) => ps.map((p) => {
+        const ch = (() => { const s = document.createElement('span'); s.textContent = '0'; p.append(s); const w = s.getBoundingClientRect().width; s.remove(); return w; })();
+        return { text: p.textContent!.trim().slice(0, 30), width: p.getBoundingClientRect().width, max: 60 * ch };
+      }).filter((x) => x.width > x.max + 1));
+      expect(wide, url).toEqual([]);
+    }
+  });
 });
 
 test('4.1.5 Backed by: PedalStart tile 320–400px, left-aligned; subtitle for partners only (no person backer shown)', async ({ page }, info) => {
@@ -128,12 +150,19 @@ test('4.1.6 home blog cards: a visible "Read article" line with an arrow inside 
     await expect(a).toHaveCount(1);
     const title = (await cards.nth(i).locator('h3').innerText()).trim();
     await expect(a).toBeVisible();
-    // visible words only (the sr-only part is for screen readers)
+    // visible words only (the full name, with the title, is the aria-label)
     expect(await a.evaluate((el) => { const c = el.cloneNode(true) as HTMLElement; c.querySelectorAll('.sr-only').forEach((x) => x.remove()); return c.textContent!.trim(); })).toBe('Read article');
     await expect(a.locator('svg')).toHaveCount(1);
     await expect(a).toHaveAccessibleName(`Read article: ${title}`);
     await expect(a).toHaveAttribute('href', /^\/blog\/[a-z0-9-]+\.html$/);
   }
+  // the same card on /blog.html (h2 titles there)
+  await page.goto('/blog.html');
+  for (const c of await page.locator('main .post-card').all()) {
+    const title = (await c.locator('h2').innerText()).trim();
+    await expect(c.locator('a')).toHaveAccessibleName(`Read article: ${title}`);
+  }
+  await page.goto('/');
   // a tap on the card's title (not the link line) still opens the post
   const href = await cards.first().locator('a').getAttribute('href');
   // (the link's ::after covers the card, so tap the spot on screen where the title is)
@@ -172,7 +201,7 @@ test.describe('4.1.7 phone menu: a short secondary list under Book a visit / Cal
     const pending = readFileSync('tests/pending-links.txt', 'utf8').split('\n').filter((l) => l.startsWith('/'));
     for (const h of await more.evaluateAll((as) => as.map((a) => a.getAttribute('href')))) expect(pending).not.toContain(h);
     // its own labelled list, not part of the main nav
-    await expect(panel.locator('nav.menu-more')).toHaveAttribute('aria-label', 'More');
+    await expect(panel.locator('nav.menu-more')).toHaveAttribute('aria-label', 'More pages');
   });
 });
 

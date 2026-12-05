@@ -67,7 +67,7 @@ const isCurrent = (href: string) => current === href || current === href.replace
       <a class="btn btn-primary menu-book" href={bookHref}>Book a visit</a>
       <a class="btn btn-secondary" href={callHref}><Icon name="phone" />Call {callText}</a>
     </div>
-    <nav aria-label="More" class="menu-more">
+    <nav aria-label="More pages" class="menu-more">
       {more.map((l) => <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>)}
     </nav>
   </dialog>
