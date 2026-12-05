@@ -62,6 +62,8 @@ export function goLiveProblems(
   site: CompanyFacts,
   opts: {
     previewAllPeople?: boolean;
+    /** TEST_TRACKING=1: the tracking switch forced on for a test build */
+    testTracking?: boolean;
     claims?: readonly { text: string; approved: boolean }[];
     /** legal pages (src/data/legal.ts): each needs the lawyer's review */
     legal?: readonly { slug: string; title: string; legalReviewed: boolean }[];
@@ -69,6 +71,7 @@ export function goLiveProblems(
 ): string[] {
   const out: string[] = [];
   if (opts.previewAllPeople) out.push('PREVIEW_ALL_PEOPLE=1 builds profiles without consent — local review only, never live');
+  if (opts.testTracking) out.push('TEST_TRACKING=1 forces the tracking switch on — test builds only, never live');
 
   for (const c of data.clinics) {
     const at = `clinics/${c.slug}`;

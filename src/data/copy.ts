@@ -254,3 +254,16 @@ export const about = {
   readStory: 'Read our story',
   contact: 'Contact us',
 };
+
+/** consent banner (demo v16 .cookie): heading from the demo; the text names what is really measured (Phase 4 — no
+ *  ads tool, no tool chosen: the demo's "show our ads" and "Choose" step are left out). Shown only with tracking ON. */
+export const cookieBanner = {
+  region: 'Cookie choice',
+  title: 'We use cookies',
+  text: 'With your OK we measure visits to some pages and taps on Call and WhatsApp, to learn what helps people. We never send health details.',
+  policy: 'Cookie policy',
+  accept: 'Accept',
+  reject: 'Reject',
+  /** footer button that opens the banner again */
+  settings: 'Cookie settings',
+};

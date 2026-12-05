@@ -5,6 +5,7 @@ import Icon from './Icon.astro';
 import { site, callUsToBook } from '../data/site';
 import { clinicsIntro } from '../data/copy';
 import { formatPhone, telHref } from '../lib/format';
+import { tap } from '../lib/tap';
 interface Props {
   title?: string;
   lead?: string;
@@ -28,11 +29,11 @@ const ext = (h: string) => /^https?:/.test(h);
     <h2 id="book-end-h">{title}</h2>
     <p class="muted big">{lead}</p>
     <div class="cta-row">
-      <a class="btn btn-primary" href={primary.href} rel={ext(primary.href) ? 'noopener' : undefined}>{primary.icon && <Icon name={primary.icon} />}{primary.label}</a>
+      <a class="btn btn-primary" href={primary.href} {...tap(Astro.url, primary.href)} rel={ext(primary.href) ? 'noopener' : undefined}>{primary.icon && <Icon name={primary.icon} />}{primary.label}</a>
       {secondary && (
         <a class="btn btn-secondary" href={secondary.href} target={secondary.external ? '_blank' : undefined} rel={ext(secondary.href) ? 'noopener' : undefined}>{secondary.label}{secondary.external && <span class="sr-only"> (opens in a new tab)</span>}</a>
       )}
     </div>
-    <a class="callline" href={telHref(site.call.digits)}><Icon name="phone" size={24} /><span>{callText}<small>{callNote}</small></span></a>
+    <a class="callline" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}><Icon name="phone" size={24} /><span>{callText}<small>{callNote}</small></span></a>
   </div>
 </section>

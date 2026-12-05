@@ -1,0 +1,103 @@
+---
+// Consent banner (demo v16 .cookie: look and heading). Rendered ONLY when measuring is on (src/lib/tracking.ts —
+// the `tracking` switch, OFF; or a TEST_TRACKING=1 test build). With the switch OFF there is nothing to consent to,
+// so none of this is in the HTML.
+// - A labelled region at the bottom, above the phone action bar / the floating WhatsApp button — never over them,
+//   never a page-blocking dialog. It does not take focus on load; Esc does nothing (never counts as Accept).
+// - Accept and Reject: same size and weight, side by side (stacked on narrow phones). No pre-ticked boxes.
+// - The choice is kept in localStorage (choice + date + policy version) for 6 months; a new policy version asks again.
+//   Storage blocked → no stored choice: the banner shows, the click still counts for this page, nothing crashes.
+// - "Cookie settings" (footer button, [data-cookie-open]) opens it again; Reject stops events at once.
+// - The tracker sends nothing unless the visitor accepted AND an adapter is registered (none ships: the tool is not
+//   chosen). Events, fields and health-topic pages: src/lib/track-events.ts (the allow-list).
+import { cookiePolicy } from '../lib/tracking';
+import { cookieBanner as words } from '../data/copy';
+---
+<section id="cookie-banner" class="cookie" aria-label={words.region} data-version={cookiePolicy.version} hidden>
+  <p class="cookie-h">{words.title}</p>
+  <p class="cookie-text">{words.text} <a href="/cookies.html">{words.policy}</a></p>
+  <div class="cookie-row">
+    <button type="button" class="btn btn-secondary" data-consent="accepted">{words.accept}</button>
+    <button type="button" class="btn btn-secondary" data-consent="rejected">{words.reject}</button>
+  </div>
+</section>
+
+<script>
+  import { buildEvent, readChoice, choiceRecord, CONSENT, type Choice, type EventPayload } from '../lib/track-events';
+
+  type Adapter = (e: EventPayload) => void;
+  const w = window as unknown as { scAdapters?: Adapter[] };
+  const banner = document.getElementById('cookie-banner') as HTMLElement | null;
+  if (banner) {
+    const version = banner.dataset.version ?? '';
+    const load = (): Choice | null => { try { return readChoice(localStorage.getItem(CONSENT.key), Date.now(), version); } catch { return null; } };
+    let choice: Choice | null = load();
+
+    const fit = () => document.documentElement.style.setProperty('--cookie-h', `${banner.offsetHeight + 24}px`);
+    const show = () => { banner.hidden = false; document.body.classList.add('cookie-open'); fit(); };
+    const hide = () => { banner.hidden = true; document.body.classList.remove('cookie-open'); };
+    addEventListener('resize', () => { if (!banner.hidden) fit(); });
+
+    // adapters register themselves in window.scAdapters (none ships in Phase 4)
+    const track = (name: string, clinic = 'site') => {
+      if (choice !== 'accepted') return;
+      const adapters = w.scAdapters ?? [];
+      if (!adapters.length) return;
+      const e = buildEvent(name, { path: location.pathname, clinic, pageType: document.body.dataset.pageType ?? 'other' });
+      if (!e) return;
+      for (const a of adapters) { try { a(e); } catch { /* an adapter must never break the page */ } }
+    };
+
+    const decide = (c: Choice) => {
+      const was = choice;
+      choice = c;
+      try { localStorage.setItem(CONSENT.key, choiceRecord(c, Date.now(), version)); } catch { /* storage blocked: this page only */ }
+      hide();
+      if (c === 'accepted' && was !== 'accepted') track('page_view');
+    };
+
+    banner.addEventListener('click', (ev) => {
+      const b = (ev.target as Element).closest<HTMLButtonElement>('[data-consent]');
+      if (b) decide(b.dataset.consent as Choice);
+    });
+    document.addEventListener('click', (ev) => {
+      const el = ev.target as Element;
+      if (el.closest('[data-cookie-open]')) { show(); return; }
+      const a = el.closest<HTMLElement>('a[data-track]');
+      if (a) track(a.dataset.track === 'call' ? 'call_tap' : 'whatsapp_tap', a.dataset.clinic);
+    }, true);
+
+    if (choice) track('page_view');
+    else show();
+  }
+</script>
+
+<style is:global>
+  .cookie {
+    position: fixed;
+    z-index: 65; /* above the action bar and the floating button (60), never over them: it sits above them */
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(18px + 60px + 12px + env(safe-area-inset-bottom)); /* above the floating WhatsApp button */
+    max-width: 560px;
+    padding: 18px;
+    background: var(--surface-2);
+    color: var(--sc-ink);
+    border: 1px solid var(--sc-border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--sh-3);
+  }
+  .cookie[hidden] { display: none; }
+  @media (min-width: 769px) { .cookie { left: 20px; right: 20px; } }
+  /* phones: above the Call / WhatsApp bar */
+  @media (max-width: 768px) { .cookie { bottom: calc(var(--ab-h) + env(safe-area-inset-bottom) + 12px); } }
+  .cookie-h { margin: 0 0 4px; font-size: 16px; font-weight: 800; }
+  .cookie-text { margin: 0 0 14px; font-size: 15px; }
+  .cookie-text a { font-weight: 700; }
+  .cookie-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cookie-row .btn { min-height: 44px; width: 100%; }
+  /* phones: stacked, Reject never hidden */
+  @media (max-width: 600px) { .cookie-row { grid-template-columns: 1fr; } }
+  /* while it shows, the page can scroll its last content clear of it */
+  body.cookie-open { padding-bottom: var(--cookie-h, 0); }
+</style>

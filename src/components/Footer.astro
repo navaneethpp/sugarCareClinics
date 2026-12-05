@@ -3,9 +3,11 @@
 // Company facts come from src/data/site.ts; empty facts are simply not shown.
 import Icon from './Icon.astro';
 import { site } from '../data/site';
-import { flags } from '../data/flags';
+import { trackingOn } from '../lib/tracking';
+import { cookieBanner } from '../data/copy';
 import { footerColumns, visible } from '../data/nav';
 import { formatPhone, telHref, waHref } from '../lib/format';
+import { tap } from '../lib/tap';
 
 const callText = formatPhone(site.call.digits, site.call.groups);
 const waText = formatPhone(site.whatsapp.digits, site.whatsapp.groups);
@@ -28,8 +30,8 @@ const columns = footerColumns.map((c) => ({ ...c, links: visible(c.links) }));
         <span class="logo-tile"><img class="logo" src={site.logo} alt="SugarCARE Clinics" width="183" height="44" loading="lazy" /></span>
         <p class="brandline">{site.brandLine}</p>
         <ul class="contact" role="list">
-          <li><a class="call" href={telHref(site.call.digits)}>{callText}</a></li>
-          <li><a href={waHref(site.whatsapp.digits)} rel="noopener">WhatsApp {waText}</a></li>
+          <li><a class="call" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}>{callText}</a></li>
+          <li><a href={waHref(site.whatsapp.digits)} {...tap(Astro.url, waHref(site.whatsapp.digits))} rel="noopener">WhatsApp {waText}</a></li>
           <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
         </ul>
         <div class="social" aria-label="SugarCARE on social media" role="group">
@@ -38,7 +40,7 @@ const columns = footerColumns.map((c) => ({ ...c, links: visible(c.links) }));
               <Icon name={socialIcon[s.name]} />
             </a>
           ))}
-          <a href={waHref(site.whatsapp.digits)} rel="noopener" target="_blank" aria-label="Chat with SugarCARE on WhatsApp (opens in a new tab)">
+          <a href={waHref(site.whatsapp.digits)} {...tap(Astro.url, waHref(site.whatsapp.digits))} rel="noopener" target="_blank" aria-label="Chat with SugarCARE on WhatsApp (opens in a new tab)">
             <Icon name="whatsapp" />
           </a>
         </div>
@@ -48,7 +50,7 @@ const columns = footerColumns.map((c) => ({ ...c, links: visible(c.links) }));
           <h2 class="fhead">{col.title}</h2>
           <ul role="list">
             {col.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
-            {col.title === 'Legal' && flags.cookieSettings && <li><a href="/cookies.html#settings">Cookie settings</a></li>}
+            {col.title === 'Legal' && trackingOn && <li><button type="button" class="cookie-settings" data-cookie-open>{cookieBanner.settings}</button></li>}
           </ul>
         </div>
       ))}
@@ -90,6 +92,9 @@ const columns = footerColumns.map((c) => ({ ...c, links: visible(c.links) }));
   .site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; }
   .site-footer li a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
   .contact .call { font-weight: 800; font-size: 18px; }
+  /* Cookie settings: a button (it opens the banner, it goes nowhere) that looks like the links around it */
+  .cookie-settings { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--toast-fg); font: inherit; cursor: pointer; text-align: left; }
+  .cookie-settings:hover { text-decoration: underline; }
   .social { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
   .social a {
     width: 44px; height: 44px; border-radius: 50%;

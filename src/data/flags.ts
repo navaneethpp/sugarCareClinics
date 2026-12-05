@@ -7,8 +7,11 @@ export const flags = {
   glp1: false,
   /** "Check your report" page and its header/footer links */
   reportCheck: false,
-  /** footer "Cookie settings" link — hidden until the site sets cookies beyond the needed ones (Jithin, 2 Dec 2026) */
-  cookieSettings: false,
+  /** measuring (Phase 4): the consent banner, the footer "Cookie settings" button, the tracker and the ON texts of the
+   *  cookie policy and privacy notice. OFF = none of it is in the HTML. No tool is chosen yet (Jithin decides after all
+   *  builds), so even ON nothing is sent until an adapter is added. Test builds: TEST_TRACKING=1 (dist-tracking/).
+   *  (Replaces the old `cookieSettings` switch, which only showed the footer link.) */
+  tracking: false,
 } as const;
 
 export type Flag = keyof typeof flags;

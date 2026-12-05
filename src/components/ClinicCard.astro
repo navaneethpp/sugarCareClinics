@@ -11,6 +11,7 @@
 import Icon from './Icon.astro';
 import { site, waText } from '../data/site';
 import { formatPhone, placeMapUrl, telHref, waHref } from '../lib/format';
+import { tap } from '../lib/tap';
 
 interface Props {
   clinic: {
@@ -49,10 +50,10 @@ const n = online || maps ? 3 : 2;
   {line && <p class="cc-addr">{line}</p>}
   <p class="cc-timings">Timings and doctor days: call <span class="nowrap">{bookingCall}</span></p>
   <div class="cc-acts" style={`--n:${n}`}>
-    <a class="cc-p" href={call} aria-label={`Call to book at SugarCARE ${clinic.name}`}><Icon name="phone" /><span class="cc-label">Call</span></a>
-    <a href={wa} rel="noopener" aria-label={`WhatsApp — SugarCARE ${clinic.name}`}><Icon name="whatsapp" /><span class="cc-label">WhatsApp</span></a>
+    <a class="cc-p" href={call} {...tap(Astro.url, call, clinic.slug)} aria-label={`Call to book at SugarCARE ${clinic.name}`}><Icon name="phone" /><span class="cc-label">Call</span></a>
+    <a href={wa} {...tap(Astro.url, wa, clinic.slug)} rel="noopener" aria-label={`WhatsApp — SugarCARE ${clinic.name}`}><Icon name="whatsapp" /><span class="cc-label">WhatsApp</span></a>
     {online && (
-      <a href={wa} rel="noopener" aria-label={`Video consultation on WhatsApp — SugarCARE ${clinic.name}`}><Icon name="video" /><span class="cc-label">Video</span></a>
+      <a href={wa} {...tap(Astro.url, wa, clinic.slug)} rel="noopener" aria-label={`Video consultation on WhatsApp — SugarCARE ${clinic.name}`}><Icon name="video" /><span class="cc-label">Video</span></a>
     )}
     {maps && (
       <a href={maps} target="_blank" rel="noopener" aria-label={`Directions to SugarCARE ${clinic.name}`}><Icon name="directions" /><span class="cc-label">Directions</span></a>

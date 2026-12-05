@@ -20,6 +20,7 @@ import { breadcrumbList, clinicDisplayName, faqPage, medicalClinic } from '../li
 import { getClinics, getDoctors, getPackage, type ClinicView } from '../lib/content';
 import type { Clinic } from '../lib/schemas';
 import type { Day } from '../lib/hours';
+import { tap } from '../lib/tap';
 
 export async function getStaticPaths() {
   return (await getClinics()).filter((c) => c.ownPage).map((clinic) => ({ params: { clinic: clinic.slug }, props: { clinic } }));
@@ -54,8 +55,8 @@ const description = online
       <p class="muted big cp-lead">{online ? `${clinic.tagline}. ${f.parents.a.replace(/^Yes\. /, '')}` : clinicLead(clinic.town)}</p>
 
       <div class="cta-row cp-acts">
-        <a class="btn btn-primary cp-call" href={telHref(phoneDigits)}><Icon name="phone" />Call {callText}</a>
-        <a class="btn btn-secondary cp-wa" href={wa} rel="noopener"><Icon name="whatsapp" />Chat on WhatsApp</a>
+        <a class="btn btn-primary cp-call" href={telHref(phoneDigits)} {...tap(Astro.url, telHref(phoneDigits), clinic.slug)}><Icon name="phone" />Call {callText}</a>
+        <a class="btn btn-secondary cp-wa" href={wa} {...tap(Astro.url, wa, clinic.slug)} rel="noopener"><Icon name="whatsapp" />Chat on WhatsApp</a>
         {maps && (
           <a class="btn btn-secondary cp-maps" href={maps} target="_blank" rel="noopener"><Icon name="directions" />Get directions<span class="sr-only"> (opens in a new tab)</span></a>
         )}

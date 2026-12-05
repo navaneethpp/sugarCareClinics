@@ -46,7 +46,7 @@ const dataCheck = {
         // warning first (never fails the build): full names still unconfirmed (Jithin, 3 Dec 2026)
         const warnings = goLiveWarnings(data);
         if (warnings.length) logger.warn(`go-live WARNING — ${warnings.length} people's full names are not confirmed (see docs/data-to-confirm.md):\n  ${warnings.join('\n  ')}`);
-        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, claims: CLAIMS, legal: legalPages });
+        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, claims: CLAIMS, legal: legalPages });
         if (problems.length) throw new Error(`go-live check FAILED — ${problems.length} problem(s) (see docs/data-to-confirm.md):\n  ${problems.join('\n  ')}`);
         logger.info('go-live check passed');
       }
@@ -58,8 +58,12 @@ if (GALLERY) console.log('[site] INCLUDE_GALLERY=1 — building the component ga
 // red "Preview — not published" bar and noindex, into dist-preview/ — never dist/. Read in src/lib/people.ts.
 const PREVIEW = process.env.PREVIEW_ALL_PEOPLE === '1';
 if (PREVIEW) console.log('[site] PREVIEW_ALL_PEOPLE=1 — every profile, with a preview bar, into dist-preview/ (local review only)');
+// Measuring test build: TEST_TRACKING=1 turns the `tracking` switch on for a test build ONLY, into dist-tracking/
+// (consent banner, Cookie settings, tracker, ON texts). The go-live guard refuses it. Read in src/lib/tracking.ts.
+const TEST_TRACKING = process.env.TEST_TRACKING === '1';
+if (TEST_TRACKING) console.log('[site] TEST_TRACKING=1 — tracking switch ON for a test build, into dist-tracking/ (never live)');
 // SC_OUT_DIR: tests build into a temp folder (go-live guard test) so they never touch dist/
-const OUT_DIR = process.env.SC_OUT_DIR || (GALLERY ? './dist-gallery' : PREVIEW ? './dist-preview' : './dist');
+const OUT_DIR = process.env.SC_OUT_DIR || (GALLERY ? './dist-gallery' : PREVIEW ? './dist-preview' : TEST_TRACKING ? './dist-tracking' : './dist');
 
 export default defineConfig({
   outDir: OUT_DIR,

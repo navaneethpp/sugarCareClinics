@@ -12,12 +12,13 @@
     "preview": "astro preview --port 4322 --ignore-lock",
     "astro": "astro",
     "urlmap": "node scripts/crawl-live-urls.mjs",
-    "test": "npm run test:unit && playwright test && node scripts/check-links.mjs && npm run test:gallery && npm run test:people",
+    "test": "npm run test:unit && playwright test && node scripts/check-links.mjs && npm run test:gallery && npm run test:people && npm run test:tracking",
     "test:quick": "playwright test --project=mobile-390",
     "links": "npm run build && node scripts/check-links.mjs",
     "lh": "npm run build && node scripts/lighthouse.mjs",
     "test:unit": "node --test tests/*.test.mjs tests/*.test.ts",
     "test:gallery": "INCLUDE_GALLERY=1 playwright test tests/gallery.spec.ts",
+    "test:tracking": "TEST_TRACKING=1 playwright test tests/tracking.spec.ts",
     "test:people": "PREVIEW_ALL_PEOPLE=1 playwright test tests/people-preview.spec.ts tests/float.spec.ts tests/action-bar.spec.ts tests/mobile.spec.ts"
   },
   "dependencies": {

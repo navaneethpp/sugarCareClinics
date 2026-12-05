@@ -11,6 +11,7 @@ import { people as words } from '../data/copy';
 import { formatPhone, telHref } from '../lib/format';
 import { PREVIEW_ALL_PEOPLE, getClinics, withProfile } from '../lib/content';
 import type { Doctor, Dietitian } from '../lib/schemas';
+import { tap } from '../lib/tap';
 
 interface Props {
   kind: 'doctors' | 'dietitians';
@@ -45,7 +46,7 @@ const [before, after] = w.empty(call).split(call);
         <p class="big">{before}<span class="nowrap">{call}</span>{after}</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/clinics.html">Find your nearest clinic</a>
-          <a class="btn btn-secondary" href={telHref(site.call.digits)}><Icon name="phone" />Call {call}</a>
+          <a class="btn btn-secondary" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}><Icon name="phone" />Call {call}</a>
         </div>
       </div>
     )}

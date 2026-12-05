@@ -28,8 +28,9 @@ test.describe('one card, every clinic, demo content', () => {
       return page.locator('main article.clinic-card').evaluateAll((els) => els.map((el) => ({
         id: el.id,
         cls: el.className,
-        // the heading level differs (home h3 under the section h2; /clinics h2 under the page h1) — nothing else may
-        html: el.innerHTML.replace(/<(\/?)h[23]\b/g, '<$1h'),
+        // the heading level differs (home h3 under the section h2; /clinics h2 under the page h1), and the tap hook's
+        // page type (home / clinics, Phase 4 task 4.2) — nothing else may
+        html: el.innerHTML.replace(/<(\/?)h[23]\b/g, '<$1h').replace(/ data-page-type="[a-z-]+"/g, ''),
       })));
     };
     const home = await cards('/');

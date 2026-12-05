@@ -9,6 +9,7 @@ import Icon from '../components/Icon.astro';
 import { site, callLine } from '../data/site';
 import { formatPhone, telHref, waHref } from '../lib/format';
 import { breadcrumbList, organization } from '../lib/jsonld';
+import { tap } from '../lib/tap';
 
 const call = formatPhone(site.call.digits, site.call.groups);
 const wa = formatPhone(site.whatsapp.digits);
@@ -30,8 +31,8 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Contact us', path: '/conta
       <h2>Call or WhatsApp</h2>
       {callLine && <p>{callLine}</p>}
       <ul class="link-row" role="list">
-        <li><a href={telHref(site.call.digits)}><Icon name="phone" size={16} />Call {call}</a></li>
-        <li><a href={waHref(site.whatsapp.digits)} rel="noopener"><Icon name="whatsapp" size={16} />WhatsApp {wa}</a></li>
+        <li><a href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}><Icon name="phone" size={16} />Call {call}</a></li>
+        <li><a href={waHref(site.whatsapp.digits)} {...tap(Astro.url, waHref(site.whatsapp.digits))} rel="noopener"><Icon name="whatsapp" size={16} />WhatsApp {wa}</a></li>
       </ul>
 
       {site.email && (

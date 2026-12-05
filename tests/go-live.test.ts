@@ -87,6 +87,8 @@ test('people: only consented (shown) people count; they need verification, quali
 
 test('PREVIEW_ALL_PEOPLE is never allowed in a live build', () => {
   assert.match(goLiveProblems(allGood(), fullSite, { previewAllPeople: true }).join('\n'), /PREVIEW_ALL_PEOPLE/);
+  // Phase 4: the measuring test build is never live either
+  assert.match(goLiveProblems(allGood(), fullSite, { testTracking: true }).join('\n'), /TEST_TRACKING/);
 });
 
 test('call-line hours: shown on the site, so they must be verified (or left empty → not shown, no problem)', () => {

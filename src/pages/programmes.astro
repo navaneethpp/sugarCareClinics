@@ -13,6 +13,7 @@ import { faqs } from '../data/faq';
 import { formatPhone, formatPrice, telHref } from '../lib/format';
 import { breadcrumbList, faqPage } from '../lib/jsonld';
 import { getProgrammes, getPackage } from '../lib/content';
+import { tap } from '../lib/tap';
 
 const programmes = await getProgrammes();
 const pkg = await getPackage('metabolic-health-check');
@@ -34,7 +35,7 @@ const from = formatPrice(programmes[0].pricePerMonth.rupees);
       <h1 class="page-h1">{plans.title}</h1>
       <p class="muted big">{plans.lead}</p>
       <ProgrammeCards programmes={programmes} level="h2" />
-      <a class="callline" href={telHref(site.call.digits)}><Icon name="phone" size={24} /><span>{callText}<small>{plans.callNote}</small></span></a>
+      <a class="callline" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}><Icon name="phone" size={24} /><span>{callText}<small>{plans.callNote}</small></span></a>
       <p class="see-prices"><a href="/pricing.html">See all prices</a></p>
     </div>
   </section>

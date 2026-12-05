@@ -5,6 +5,7 @@ import Icon from './Icon.astro';
 import { site } from '../data/site';
 import { weight } from '../data/copy';
 import { formatPhone, telHref, waHref } from '../lib/format';
+import { tap } from '../lib/tap';
 interface Props { level?: 'h1' | 'h2' }
 const { level = 'h2' } = Astro.props;
 const H = level;
@@ -18,10 +19,10 @@ const callText = formatPhone(site.call.digits, site.call.groups);
     <H>{weight.title}</H>
     <p class="muted big">{weight.lead}</p>
     <div class="cta-row">
-      <a class="btn btn-primary" href={waHref(site.whatsapp.digits, weight.waText)} rel="noopener"><Icon name="whatsapp" />Book a weight check</a>
+      <a class="btn btn-primary" href={waHref(site.whatsapp.digits, weight.waText)} {...tap(Astro.url, waHref(site.whatsapp.digits, weight.waText))} rel="noopener"><Icon name="whatsapp" />Book a weight check</a>
       <a class="btn btn-secondary" href="/metabolic-check.html">Start with the metabolic check</a>
     </div>
-    <a class="callline" href={telHref(site.call.digits)}><Icon name="phone" size={24} /><span>{callText}<small>Call to book a weight check</small></span></a>
+    <a class="callline" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}><Icon name="phone" size={24} /><span>{callText}<small>Call to book a weight check</small></span></a>
     <p class="fine wl-fine">{weight.fine}</p>
   </div>
   <ul class="pts" role="list">

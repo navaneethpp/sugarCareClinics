@@ -4,6 +4,7 @@
 import Icon from './Icon.astro';
 import { site, callUsToBook } from '../data/site';
 import { formatPhone, telHref } from '../lib/format';
+import { tap } from '../lib/tap';
 
 interface Props {
   /** defaults to "Book a visit" on WhatsApp */
@@ -20,11 +21,11 @@ const callText = formatPhone(site.call.digits, site.call.groups);
 ---
 <div class="cta-strip">
   <div class="cta-row">
-    <a class="btn btn-primary" href={primary.href} rel={/^https?:/.test(primary.href) ? 'noopener' : undefined}>{primary.label}</a>
+    <a class="btn btn-primary" href={primary.href} {...tap(Astro.url, primary.href)} rel={/^https?:/.test(primary.href) ? 'noopener' : undefined}>{primary.label}</a>
     {secondary && <a class="btn btn-secondary" href={secondary.href}>{secondary.label}</a>}
   </div>
   {showCall && (
-    <a class="callline" href={telHref(site.call.digits)}>
+    <a class="callline" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}>
       <Icon name="phone" size={24} />
       <span>{callText}<small>{callUsToBook}</small></span>
     </a>

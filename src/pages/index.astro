@@ -22,6 +22,7 @@ import { faqs } from '../data/faq';
 import { formatPhone, telHref } from '../lib/format';
 import { organization, faqPage } from '../lib/jsonld';
 import { getClinics, getProgrammes, getPackage } from '../lib/content';
+import { tap } from '../lib/tap';
 
 const clinics = await getClinics();
 const programmes = await getProgrammes();
@@ -41,7 +42,7 @@ const callText = formatPhone(site.call.digits, site.call.groups);
       <div class="cta-row">
         <a class="btn btn-primary" href="/clinics.html">Book a visit</a>
       </div>
-      <a class="callline" href={telHref(site.call.digits)}><Icon name="phone" size={24} /><span>{callText}<small>{callUsToBook}</small></span></a>
+      <a class="callline" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}><Icon name="phone" size={24} /><span>{callText}<small>{callUsToBook}</small></span></a>
       <ul class="trust" role="list">
         <li><Icon name="users" size={20} />Doctor-led</li>
         <li><Icon name="shield-check" size={20} />Evidence-based modern medicine</li>
@@ -119,7 +120,7 @@ const callText = formatPhone(site.call.digits, site.call.groups);
       <h2>{plans.title}</h2>
       <p class="muted big">{plans.lead}</p>
       <ProgrammeCards programmes={programmes} />
-      <a class="callline" href={telHref(site.call.digits)}><Icon name="phone" size={24} /><span>{callText}<small>{plans.callNote}</small></span></a>
+      <a class="callline" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}><Icon name="phone" size={24} /><span>{callText}<small>{plans.callNote}</small></span></a>
       <p class="more"><a href="/programmes.html">See the programmes</a></p>
     </div>
   </section>

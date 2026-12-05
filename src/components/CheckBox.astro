@@ -7,6 +7,7 @@ import { site } from '../data/site';
 import { check } from '../data/copy';
 import { formatPrice, formatPhone, telHref, waHref } from '../lib/format';
 import type { Package } from '../lib/schemas';
+import { tap } from '../lib/tap';
 interface Props { pkg: Package; howLink?: boolean; level?: 'h2' | 'h3' }
 const { pkg, howLink = false, level = 'h3' } = Astro.props;
 const H = level;
@@ -31,8 +32,8 @@ const callText = formatPhone(site.call.digits, site.call.groups);
       {check.includes.map((i) => <li><Icon name="check" size={18} />{i}</li>)}
     </ul>
     <div class="pkg-acts">
-      <a class="btn btn-primary pkg-book" href={waHref(site.whatsapp.digits, check.waText(pkg.price.rupees))} rel="noopener"><Icon name="whatsapp" />Book on WhatsApp</a>
-      <a class="btn btn-secondary" href={telHref(site.call.digits)}><Icon name="phone" />Call {callText}</a>
+      <a class="btn btn-primary pkg-book" href={waHref(site.whatsapp.digits, check.waText(pkg.price.rupees))} {...tap(Astro.url, waHref(site.whatsapp.digits, check.waText(pkg.price.rupees)))} rel="noopener"><Icon name="whatsapp" />Book on WhatsApp</a>
+      <a class="btn btn-secondary" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}><Icon name="phone" />Call {callText}</a>
       {howLink && <a class="btn btn-secondary" href="/metabolic-check.html">See how it works</a>}
     </div>
   </div>

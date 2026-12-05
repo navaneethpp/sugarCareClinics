@@ -6,6 +6,7 @@ import { site } from '../data/site';
 import { flags } from '../data/flags';
 import { headerNav, menuMore, visible } from '../data/nav';
 import { formatPhone, telHref } from '../lib/format';
+import { tap } from '../lib/tap';
 
 const nav = visible(headerNav);
 const more = visible(menuMore);
@@ -33,7 +34,7 @@ const isCurrent = (href: string) => current === href || current === href.replace
           <button type="button" data-lang="ml" aria-pressed="false" lang="ml">മല</button>
         </div>
       )}
-      <a class="hcall" href={callHref} aria-label={`Call ${callText}`}>
+      <a class="hcall" href={callHref} {...tap(Astro.url, callHref)} aria-label={`Call ${callText}`}>
         <Icon name="phone" />
         <span class="hcall-num">{callText}</span>
         <span class="hcall-word" aria-hidden="true">Call</span>
@@ -65,7 +66,7 @@ const isCurrent = (href: string) => current === href || current === href.replace
     </nav>
     <div class="menu-actions">
       <a class="btn btn-primary menu-book" href={bookHref}>Book a visit</a>
-      <a class="btn btn-secondary" href={callHref}><Icon name="phone" />Call {callText}</a>
+      <a class="btn btn-secondary" href={callHref} {...tap(Astro.url, callHref)}><Icon name="phone" />Call {callText}</a>
     </div>
     <nav aria-label="More pages" class="menu-more">
       {more.map((l) => <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>{l.label}</a>)}

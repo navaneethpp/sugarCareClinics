@@ -13,6 +13,7 @@ import { formatPhone, telHref, waHref } from '../lib/format';
 import { breadcrumbList, physician } from '../lib/jsonld';
 import { getClinics } from '../lib/content';
 import type { Doctor, Dietitian } from '../lib/schemas';
+import { tap } from '../lib/tap';
 
 interface Props {
   kind: 'doctors' | 'dietitians';
@@ -74,8 +75,8 @@ const jsonLd = [...(isDoctor ? [physician(p, site)] : []), breadcrumbList(crumbs
         {bookable.length > 0
           ? bookable.map((c, i) => <a class={`btn ${i === 0 ? 'btn-primary' : 'btn-secondary'}`} href={`/${c.slug}.html`}>{c.type === 'online' ? 'Book an online consultation' : `Book at ${c.town}`}</a>)
           : <a class="btn btn-primary" href="/clinics.html">Choose your clinic</a>}
-        <a class="btn btn-secondary pp-wa" href={wa} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp to book</a>
-        <a class="btn btn-secondary" href={telHref(site.call.digits)}><Icon name="phone" />Call {call}</a>
+        <a class="btn btn-secondary pp-wa" href={wa} {...tap(Astro.url, wa)} target="_blank" rel="noopener"><Icon name="whatsapp" />WhatsApp to book</a>
+        <a class="btn btn-secondary" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}><Icon name="phone" />Call {call}</a>
       </div>
       {p.about && (<><h2>About</h2><p class="pp-about">{p.about}</p></>)}
       <h2>{w.sectionTitle}</h2>

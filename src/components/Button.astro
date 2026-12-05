@@ -2,6 +2,7 @@
 // Button: primary (purple fill), secondary (outline), link-style, WhatsApp. Sizes 48px (md) / 44px (sm).
 // Never orange. Label starts with a verb and says the result ("Book a visit", "Get directions").
 import Icon, { type IconName } from './Icon.astro';
+import { tap } from '../lib/tap';
 
 interface Props {
   variant?: 'primary' | 'secondary' | 'link' | 'wa';
@@ -19,7 +20,7 @@ const { variant = 'primary', size = 'md', href, type = 'button', icon, external 
 const classes = ['btn', `btn-${variant}`, size === 'sm' && 'btn-sm', block && 'btn-block', cls];
 ---
 {href ? (
-  <a class:list={classes} href={href} aria-label={label} target={external ? '_blank' : undefined} rel={external || /^https?:/.test(href) ? 'noopener' : undefined}>
+  <a class:list={classes} href={href} {...tap(Astro.url, href)} aria-label={label} target={external ? '_blank' : undefined} rel={external || /^https?:/.test(href) ? 'noopener' : undefined}>
     {icon && <Icon name={icon} />}<slot />{external && <span class="sr-only"> (opens in a new tab)</span>}
   </a>
 ) : (

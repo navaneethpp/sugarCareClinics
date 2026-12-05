@@ -31,5 +31,9 @@ export const legalPage = (slug: string): LegalPage => {
   return p;
 };
 
+/** cookie policy version: the consent banner asks every visitor again when this changes (and after 6 months).
+ *  Change it whenever what the site measures, or the cookie policy's meaning, changes. */
+export const cookiePolicy = { version: '2026-12-05' };
+
 /** "In the news" page: when the list was last checked (demo: "Coverage found on 30 Nov 2026") */
 export const newsPage = { lastUpdated: '2026-11-30' };
