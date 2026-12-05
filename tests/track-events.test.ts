@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  EVENTS, FIELDS, HEALTH_TOPIC_PATHS, isHealthTopic, pageTypeFor, buildEvent, readChoice, choiceRecord, CONSENT,
+  EVENTS, FIELDS, PAGE_TYPES, HEALTH_TOPIC_PATHS, isHealthTopic, pageTypeFor, buildEvent, readChoice, choiceRecord, CONSENT,
 } from '../src/lib/track-events.ts';
 
 // Phase 4, task 4.2. Breaks caught: an event or field outside the allow-list reaching an adapter; a page view sent
@@ -26,8 +26,8 @@ test('pageTypeFor: generic types only, never a condition', () => {
   assert.equal(pageTypeFor('/calicut.html', clinics), 'clinic');
   assert.equal(pageTypeFor('/online-consultation.html', clinics), 'clinic');
   assert.equal(pageTypeFor('/clinics.html', clinics), 'clinics');
-  assert.equal(pageTypeFor('/weight-care.html', clinics), 'health-topic');
-  assert.equal(pageTypeFor('/blog/gulf-parents.html', clinics), 'health-topic');
+  assert.equal(pageTypeFor('/weight-care.html', clinics), 'health-info');
+  assert.equal(pageTypeFor('/blog/gulf-parents.html', clinics), 'health-info');
   assert.equal(pageTypeFor('/blog.html', clinics), 'blog');
   assert.equal(pageTypeFor('/doctors/sample.html', clinics), 'people');
   assert.equal(pageTypeFor('/privacy.html', clinics), 'legal');
@@ -50,12 +50,23 @@ test('buildEvent: only allowed events and fields; path without query or hash', (
 });
 
 test('buildEvent: no page_view on a health-topic page; a tap there carries no path', () => {
-  assert.equal(buildEvent('page_view', { path: '/weight-care.html', clinic: 'site', pageType: 'health-topic' }), null);
-  assert.equal(buildEvent('page_view', { path: '/blog/gulf-parents.html?x=1', clinic: 'site', pageType: 'health-topic' }), null);
-  assert.deepEqual(buildEvent('call_tap', { path: '/weight-care.html', clinic: 'site', pageType: 'health-topic' }),
-    { event: 'call_tap', clinic: 'site', pageType: 'health-topic' });
+  assert.equal(buildEvent('page_view', { path: '/weight-care.html', clinic: 'site', pageType: 'health-info' }), null);
+  assert.equal(buildEvent('page_view', { path: '/blog/gulf-parents.html?x=1', clinic: 'site', pageType: 'health-info' }), null);
+  assert.deepEqual(buildEvent('call_tap', { path: '/weight-care.html', clinic: 'site', pageType: 'health-info' }),
+    { event: 'call_tap', clinic: 'site', pageType: 'health-info' });
   assert.deepEqual(buildEvent('page_view', { path: '/clinics.html', clinic: 'site', pageType: 'clinics' }),
     { event: 'page_view', path: '/clinics.html', clinic: 'site', pageType: 'clinics' });
+});
+
+test('health-topic path: the page type is always "health-info", whatever type is passed, and never the topic', () => {
+  for (const p of ['/what-we-treat.html', '/weight-care.html', '/programmes.html', '/metabolic-check.html', '/glp1-care.html', '/blog/gulf-parents.html']) {
+    for (const t of ['home', 'other', 'blog', 'health-info']) {
+      const e = buildEvent('whatsapp_tap', { path: p, clinic: 'site', pageType: t });
+      assert.deepEqual(e, { event: 'whatsapp_tap', clinic: 'site', pageType: 'health-info' }, `${p} as ${t}`);
+    }
+  }
+  // no page type is named after a condition, a test, a programme or a medicine
+  assert.deepEqual([...PAGE_TYPES], ['home', 'clinic', 'clinics', 'health-info', 'blog', 'people', 'company', 'legal', 'pricing', 'other']);
 });
 
 test('stored choice: kept 6 months and for one policy version; anything else = no choice', () => {

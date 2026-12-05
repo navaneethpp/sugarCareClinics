@@ -3,7 +3,8 @@
 // - Events: page_view, call_tap, whatsapp_tap. Nothing else.
 // - Fields: path (no query string, no hash), clinic (a clinic slug or "site"), pageType (a generic page type).
 // - Never a condition, symptom, test, result, programme, blog topic or anything GLP-1: page types are generic, and
-//   on a health-topic page no page_view is sent and a tap carries no path.
+//   on a health-topic page no page_view is sent, a tap carries no path, and the page type is always "health-info"
+//   (never the topic, never the page's own type).
 // The tracker sends NOTHING unless the `tracking` switch is ON, the visitor accepted, and an adapter is registered
 // (none ships in Phase 4 — the tool is not chosen yet).
 
@@ -11,10 +12,10 @@ export const EVENTS = ['page_view', 'call_tap', 'whatsapp_tap'] as const;
 export type TrackEvent = (typeof EVENTS)[number];
 export const FIELDS = ['path', 'clinic', 'pageType'] as const;
 
-export const PAGE_TYPES = ['home', 'clinic', 'clinics', 'health-topic', 'blog', 'people', 'company', 'legal', 'pricing', 'other'] as const;
+export const PAGE_TYPES = ['home', 'clinic', 'clinics', 'health-info', 'blog', 'people', 'company', 'legal', 'pricing', 'other'] as const;
 export type PageType = (typeof PAGE_TYPES)[number];
 
-/** health-topic pages: never a page_view; a tap there carries no path. Every blog post (/blog/…) counts too. */
+/** health-topic pages: never a page_view; a tap there carries no path and the page type "health-info". Every blog post (/blog/…) counts too. */
 export const HEALTH_TOPIC_PATHS = ['/what-we-treat.html', '/weight-care.html', '/programmes.html', '/metabolic-check.html', '/glp1-care.html'] as const;
 export const HEALTH_TOPIC_PREFIXES = ['/blog/'] as const;
 
@@ -32,7 +33,7 @@ const LEGAL = ['/terms.html', '/privacy.html', '/cookies.html', '/refunds.html',
 export function pageTypeFor(path: string, clinicSlugs: readonly string[]): PageType {
   const p = clean(path);
   if (p === '/' || p === '/index.html') return 'home';
-  if (isHealthTopic(p)) return 'health-topic';
+  if (isHealthTopic(p)) return 'health-info';
   if (p === '/clinics.html') return 'clinics';
   if (p === '/blog.html') return 'blog';
   if (p === '/pricing.html') return 'pricing';
@@ -54,9 +55,10 @@ export function buildEvent(name: string, input: EventInput): EventPayload | null
   if (!/^[a-z0-9-]+$/.test(input.clinic)) return null;
   const path = clean(input.path);
   if (!/^\/[a-z0-9\-/]*(\.html)?$/.test(path)) return null;
-  const health = isHealthTopic(path) || input.pageType === 'health-topic';
+  const health = isHealthTopic(path) || input.pageType === 'health-info';
   if (name === 'page_view' && health) return null;
-  const out: EventPayload = { event: name as TrackEvent, clinic: input.clinic, pageType: input.pageType as PageType };
+  // a health-topic path always says "health-info", whatever type the caller passed; the type alone never names the topic
+  const out: EventPayload = { event: name as TrackEvent, clinic: input.clinic, pageType: health ? 'health-info' : (input.pageType as PageType) };
   if (!health) out.path = path;
   return out;
 }

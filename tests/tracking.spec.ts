@@ -2,7 +2,8 @@ import { test, expect, type Page } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { PAGE_TYPES } from '../src/lib/track-events';
+import { cookiePolicy } from '../src/data/legal';
+import { PAGE_TYPES, isHealthTopic } from '../src/lib/track-events';
 
 // Phase 4, task 4.2: consent banner, tap hooks, tracker.
 // Normal build (dist/, switch OFF): hooks on every Call/WhatsApp link; no banner, no Cookie settings, no tracker.
@@ -39,12 +40,12 @@ test.describe('tap hooks (every build)', () => {
     expect(bad).toEqual([]);
   });
 
-  test('clinic cards and clinic pages name their clinic; health-topic pages say only "health-topic"', () => {
+  test('clinic cards and clinic pages name their clinic; health-topic pages say only "health-info"', () => {
     const clinic = html('calicut.html');
     expect(clinic).toMatch(/href="tel:[^"]*"[^>]*data-clinic="calicut"/);
     expect(clinic).toMatch(/href="https:\/\/wa\.me\/[^"]*"[^>]*data-clinic="calicut"/);
     expect(clinic).toMatch(/data-page-type="clinic"/);
-    expect(html('weight-care.html')).not.toMatch(/data-page-type="(?!health-topic")/);
+    expect(html('weight-care.html')).not.toMatch(/data-page-type="(?!health-info")/);
   });
 });
 
@@ -175,7 +176,7 @@ test.describe('tracking ON (TEST_TRACKING=1 build)', () => {
     expect(ev[1]).toEqual({ event: 'call_tap', path: '/calicut.html', clinic: 'calicut', pageType: 'clinic' });
     await page.goto('/weight-care.html?utm_source=x');
     await tapFirst(page, 'main a[data-track="call"]');
-    expect(await events(page)).toEqual([{ event: 'call_tap', clinic: 'site', pageType: 'health-topic' }]);
+    expect(await events(page)).toEqual([{ event: 'call_tap', clinic: 'site', pageType: 'health-info' }]);
     for (const url of ['/', '/blog/gulf-parents.html']) {
       await page.goto(url);
       for (const e of await events(page)) {
@@ -185,6 +186,30 @@ test.describe('tracking ON (TEST_TRACKING=1 build)', () => {
     }
     expect((await events(page)).filter((e) => e.event === 'page_view')).toEqual([]); // the blog post: none
     expect(away).toEqual([]);
+  });
+
+  test('every health-topic page (what we treat, weight care, programmes, Metabolic Health Check, every blog post, GLP-1 if built): no event carries any page type but "health-info", none a path, no page view', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile-390', 'reads files — once is enough');
+    const pages = files().map(urlOf).filter((u) => isHealthTopic(u));
+    for (const u of ['/what-we-treat.html', '/weight-care.html', '/programmes.html', '/metabolic-check.html']) expect(pages, 'built').toContain(u);
+    expect(pages.some((u) => u.startsWith('/blog/'))).toBe(true);
+    await withTestAdapter(page);
+    await page.addInitScript(([v]) => localStorage.setItem('sc-consent', JSON.stringify({ choice: 'accepted', date: new Date().toISOString(), version: v })), [cookiePolicy.version]);
+    for (const u of pages) {
+      await page.goto(u);
+      for (const sel of ['a[data-track="call"]', 'a[data-track="whatsapp"]']) {
+        const link = page.locator(`main ${sel}:visible`).first();
+        if (await link.count()) await tapFirst(page, `main ${sel}:visible`);
+      }
+      const ev = await events(page);
+      expect(ev.length, u).toBeGreaterThan(0); // a tap was sent
+      for (const e of ev) {
+        expect(e.pageType, u).toBe('health-info');
+        expect(e.event, u).not.toBe('page_view');
+        expect(Object.keys(e).sort(), u).toEqual(['clinic', 'event', 'pageType']);
+        expect(e.clinic, u).toBe('site');
+      }
+    }
   });
 
   test('Cookie settings (keyboard) reopens the banner; Reject stops events at once', async ({ page, baseURL }) => {
