@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Resolve theme before first paint: saved preference -> OS setting -> light. Prevents flash-of-wrong-theme. -->
+<script>(function(){try{var t=localStorage.getItem("dmpro.theme")||(window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);document.documentElement.style.colorScheme=t;}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<title>Invoice Preview · SugarCARE DM Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .doc-layout { display: grid; grid-template-columns: minmax(0,1fr) 292px; gap: 20px; align-items: start; }
+  @media (max-width: 1080px) { .doc-layout { grid-template-columns: minmax(0,1fr); } }
+</style>
+</head>
+<body data-page="invoice-preview" data-crumb="Laboratory|Billing|Invoice">
+
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+
+    <main class="page">
+
+      <div class="page-head no-print">
+        <div>
+          <h1 class="page-title">Invoice</h1>
+          <p class="page-sub" id="sub"></p>
+        </div>
+        <div class="page-head-actions">
+          <a class="btn btn-ghost" href="billing.html" id="backBtn"></a>
+          <button class="btn btn-primary" onclick="window.print()" id="printBtn"></button>
+        </div>
+      </div>
+
+      <div class="doc-layout">
+
+        <div>
+          <!-- Toolbar -->
+          <div class="doc-toolbar no-print">
+            <button class="btn btn-quiet btn-sm btn-icon" id="zOut" title="Zoom out"></button>
+            <span class="zoom-val" id="zVal">100%</span>
+            <button class="btn btn-quiet btn-sm btn-icon" id="zIn" title="Zoom in"></button>
+            <button class="btn btn-quiet btn-sm" id="zFit">Fit width</button>
+            <div class="divider-v" style="height:20px"></div>
+            <span class="t12 faint fw6">A4 · 1 page</span>
+            <div class="spacer" style="flex:1"></div>
+            <span class="chip chip-ok" id="paidChip"></span>
+          </div>
+
+          <!-- Paper -->
+          <div class="doc-stage">
+            <article class="paper" id="paper"></article>
+          </div>
+        </div>
+
+        <!-- Action rail -->
+        <div class="sticky-col no-print">
+          <div class="act-rail" id="rail"></div>
+
+          <section class="card mt-16">
+            <div class="card-head" style="padding:13px 15px"><h3 style="font-size:13px">Payment</h3></div>
+            <div class="card-body" id="payBox"></div>
+          </section>
+
+          <div class="future mt-12" data-soon="PDF generator">
+            <span class="future-ico" id="pdfIco"></span>
+            <span><span class="future-title" style="display:block">Server PDF generator</span>
+            <span class="future-sub" style="display:block">Signed, archived invoices — V2</span></span>
+            <span class="badge-soon">V2</span>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+(function () {
+  var I = DMPro.ico;
+
+  document.getElementById('backBtn').innerHTML = I('chevLeft', 16) + 'Back to billing';
+  document.getElementById('printBtn').innerHTML = I('printer', 16) + 'Print';
+  document.getElementById('zOut').innerHTML = I('minus', 15);
+  document.getElementById('zIn').innerHTML = I('plus', 15);
+  document.getElementById('pdfIco').innerHTML = I('file', 17);
+
+  /* ---------------- data ---------------- */
+  var wanted = DMPro.qs('sample');
+  var current = (wanted && DMPro.sample(wanted)) || DMPro.samples()[0];
+  var pt = DMPro.patient(current.patientId);
+  var centre = DMPro.CENTRES.find(function (c) { return c.id === current.centre; }) || DMPro.CENTRES[0];
+
+  var credit = DMPro.planCredit(pt, current.tests);
+  var gross = current.tests.reduce(function (a, c) { return a + (DMPro.test(c) || {}).price; }, 0);
+  var planAmt = Math.min(credit.amount, gross);
+  var disc = Math.max(0, (current.discount || 0) - planAmt);
+  var net = Math.max(0, gross - planAmt - disc);
+
+  var invNo = 'SC/LAB/26-27/' + current.id.replace('LAB-', '').replace('-', '');
+
+  document.getElementById('sub').textContent =
+    invNo + ' · ' + pt.name + ' · ' + DMPro.dateLabel(current.registeredAt);
+  document.getElementById('paidChip').textContent = current.paid ? 'Paid' : 'Payment pending';
+  document.getElementById('paidChip').className = 'chip ' + (current.paid ? 'chip-ok' : 'chip-warn');
+
+  /* ---------------- amount in words (Indian system) ---------------- */
+  function words(n) {
+    var ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+      'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    var tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    function two(x) {
+      if (x < 20) return ones[x];
+      return tens[Math.floor(x / 10)] + (x % 10 ? ' ' + ones[x % 10] : '');
+    }
+    function three(x) {
+      return (x >= 100 ? ones[Math.floor(x / 100)] + ' Hundred' + (x % 100 ? ' ' : '') : '') + two(x % 100);
+    }
+    if (n === 0) return 'Zero';
+    var out = '';
+    var crore = Math.floor(n / 10000000); n %= 10000000;
+    var lakh  = Math.floor(n / 100000);   n %= 100000;
+    var thou  = Math.floor(n / 1000);     n %= 1000;
+    if (crore) out += three(crore) + ' Crore ';
+    if (lakh)  out += three(lakh) + ' Lakh ';
+    if (thou)  out += three(thou) + ' Thousand ';
+    if (n)     out += three(n);
+    return out.trim();
+  }
+
+  /* ---------------- the invoice ---------------- */
+  function paintPaper() {
+    var rows = current.tests.map(function (c, i) {
+      var t = DMPro.test(c);
+      var covered = credit.covered.indexOf(c) !== -1;
+      return '<tr>' +
+        '<td class="tnum">' + (i + 1) + '</td>' +
+        '<td><b>' + t.name + '</b><br><span style="font-size:9.5px;color:var(--sc-faint)">' +
+          t.code + ' · ' + t.method + ' · ' + t.sample + '</span></td>' +
+        '<td style="font-size:10px">9993</td>' +
+        '<td class="num tnum">' + DMPro.money(t.price) + '</td>' +
+        '<td class="num tnum">' + (covered ? '<span style="color:var(--sc-ok-fg)">Plan</span>' : '—') + '</td>' +
+        '<td class="num tnum"><b>' + (covered ? '₹0' : DMPro.money(t.price)) + '</b></td>' +
+      '</tr>';
+    }).join('');
+
+    document.getElementById('paper').innerHTML =
+
+      /* --- Header --- */
+      '<header class="doc-head">' +
+        '<div class="doc-logo">S</div>' +
+        '<div>' +
+          '<div class="doc-brand"><span class="sc-brand">Sugar<span>CARE</span></span></div>' +
+          '<div class="doc-tagline">Diabetes Care Clinics</div>' +
+          '<div class="doc-addr">' + centre.name + ' · Kerala 691001<br>' +
+            'HomoRx Healthtech Pvt Ltd · CIN U85100KL2023PTC000000<br>' +
+            'GSTIN 32AABCH0000A1Z5 · +91 474 000 0000</div>' +
+        '</div>' +
+        '<div class="doc-meta">' +
+          '<div class="doc-type">Invoice</div>' +
+          '<div class="doc-no">' + invNo + '</div>' +
+          '<div style="font-size:10.5px;color:var(--sc-muted);margin-top:6px">' +
+            'Date · ' + DMPro.dateLabel(current.registeredAt) + '<br>' +
+            'Time · ' + DMPro.clock(current.registeredAt) + '</div>' +
+          '<div style="margin-top:8px">' +
+            '<span class="chip ' + (current.paid ? 'chip-ok' : 'chip-warn') + '">' +
+              (current.paid ? 'PAID' : 'PAYMENT DUE') + '</span></div>' +
+        '</div>' +
+      '</header>' +
+
+      '<hr class="sc-rule" style="margin:18px 0">' +
+
+      /* --- Party block --- */
+      '<div class="doc-grid">' +
+        '<div class="doc-cell"><div class="doc-k">Billed to</div><div class="doc-v">' + pt.name + '</div></div>' +
+        '<div class="doc-cell"><div class="doc-k">UHID</div><div class="doc-v">' + pt.uhid + '</div></div>' +
+        '<div class="doc-cell"><div class="doc-k">Age / Sex</div><div class="doc-v">' +
+          pt.age + ' Yrs / ' + (pt.sex === 'M' ? 'Male' : pt.sex === 'F' ? 'Female' : pt.sex) + '</div></div>' +
+        '<div class="doc-cell"><div class="doc-k">Mobile</div><div class="doc-v">' + pt.phone + '</div></div>' +
+        '<div class="doc-cell row2"><div class="doc-k">Referred by</div><div class="doc-v">' + current.doctor + '</div></div>' +
+        '<div class="doc-cell row2"><div class="doc-k">Sample / Accession</div>' +
+          '<div class="doc-v" style="font-family:var(--font-mono);font-size:11px">' + current.id + '</div></div>' +
+        '<div class="doc-cell row2"><div class="doc-k">Centre</div><div class="doc-v">' + centre.short + '</div></div>' +
+        '<div class="doc-cell row2"><div class="doc-k">Care plan</div><div class="doc-v">' +
+          (pt.plan === 'None' ? '—' : pt.plan) + '</div></div>' +
+      '</div>' +
+
+      /* --- Line items --- */
+      '<div style="margin-top:20px">' +
+        '<div class="doc-sec-title">Investigations billed</div>' +
+        '<table class="doc-tbl">' +
+          '<thead><tr>' +
+            '<th style="width:6%">#</th><th style="width:48%">Particulars</th>' +
+            '<th style="width:10%">SAC</th><th style="width:12%" class="num">Rate</th>' +
+            '<th style="width:12%" class="num">Plan</th><th style="width:12%" class="num">Amount</th>' +
+          '</tr></thead>' +
+          '<tbody>' + rows + '</tbody>' +
+        '</table>' +
+      '</div>' +
+
+      /* --- Totals --- */
+      '<div style="display:flex;gap:22px;margin-top:20px;align-items:flex-start">' +
+        '<div style="flex:1">' +
+          '<div class="doc-sec-title">Amount in words</div>' +
+          '<div style="font-size:11.5px;font-weight:700;line-height:1.5">' +
+            'Indian Rupees ' + words(net) + ' Only</div>' +
+
+          '<div class="doc-sec-title" style="margin-top:16px">Payment</div>' +
+          '<table style="width:100%;font-size:11px">' +
+            '<tr><td style="padding:2px 0;color:var(--sc-muted)">Mode</td>' +
+              '<td style="font-weight:700">' + (current.paid
+                ? (current.payMode || 'upi').toUpperCase() : 'Pending') + '</td></tr>' +
+            '<tr><td style="padding:2px 0;color:var(--sc-muted)">Reference</td>' +
+              '<td style="font-weight:700;font-family:var(--font-mono)">TXN' +
+                current.barcode.slice(-8) + '</td></tr>' +
+            '<tr><td style="padding:2px 0;color:var(--sc-muted)">Received by</td>' +
+              '<td style="font-weight:700">' + current.by + '</td></tr>' +
+          '</table>' +
+
+          '<div class="doc-sec-title" style="margin-top:16px">Notes</div>' +
+          '<div style="font-size:10px;color:var(--sc-muted);line-height:1.7">' +
+            'Diagnostic services are exempt from GST under Notification 12/2017-CT(R).<br>' +
+            'Reports are released only after pathologist approval.<br>' +
+            'This invoice is generated by <span class="sc-brand">Sugar<span>CARE</span></span> DM Pro and is valid without signature.' +
+          '</div>' +
+        '</div>' +
+
+        '<div style="width:250px;flex-shrink:0">' +
+          '<table style="width:100%;font-size:11.5px">' +
+            '<tr><td style="padding:5px 0;color:var(--sc-muted)">Gross amount</td>' +
+              '<td class="num tnum" style="font-weight:700">' + DMPro.money(gross) + '</td></tr>' +
+            (planAmt ? '<tr><td style="padding:5px 0;color:var(--sc-ok-fg)">' + pt.plan + ' credit</td>' +
+              '<td class="num tnum" style="font-weight:700;color:var(--sc-ok-fg)">− ' +
+              DMPro.money(planAmt) + '</td></tr>' : '') +
+            (disc ? '<tr><td style="padding:5px 0;color:var(--sc-ok-fg)">Discount</td>' +
+              '<td class="num tnum" style="font-weight:700;color:var(--sc-ok-fg)">− ' +
+              DMPro.money(disc) + '</td></tr>' : '') +
+            '<tr><td style="padding:5px 0;color:var(--sc-muted)">Taxable value</td>' +
+              '<td class="num tnum" style="font-weight:700">' + DMPro.money(net) + '</td></tr>' +
+            '<tr><td style="padding:5px 0;color:var(--sc-muted)">CGST / SGST</td>' +
+              '<td class="num tnum" style="font-weight:700">Exempt</td></tr>' +
+          '</table>' +
+          '<div style="border-top:2.5px solid var(--sc-orange);margin-top:8px;padding-top:9px;' +
+            'display:flex;justify-content:space-between;align-items:baseline">' +
+            '<span style="font-size:11.5px;font-weight:700">Net Payable</span>' +
+            '<span style="font-size:22px;font-weight:800;letter-spacing:-.03em">' + DMPro.money(net) + '</span>' +
+          '</div>' +
+          '<div style="display:flex;gap:11px;margin-top:16px;align-items:center">' +
+            '<div class="qr-box">' + DMPro.qrSvg(invNo, 58) + '</div>' +
+            '<div style="font-size:9.5px;color:var(--sc-muted);line-height:1.6">' +
+              '<b style="color:var(--sc-ink)">Verify this invoice</b><br>' +
+              'Scan to confirm authenticity on the SugarCARE patient portal.<br>' +
+              '<span style="color:var(--sc-faint)">QR verification — V2</span></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      /* --- Footer --- */
+      '<div class="doc-foot">' +
+        '<div style="flex:1">' +
+          '<span class="sc-brand">Sugar<span>CARE</span></span> Clinics · HomoRx Healthtech Pvt Ltd · Kerala<br>' +
+          'care@sugarcareclinics.com · www.sugarcareclinics.com' +
+        '</div>' +
+        '<div class="doc-sign">' +
+          '<div class="doc-sign-line">Authorised Signatory</div>' +
+          '<div class="doc-sign-role">For HomoRx Healthtech Pvt Ltd</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ---------------- action rail ---------------- */
+  var ACTIONS = [
+    { i: 'printer',  t: 'Print invoice',   d: 'A4 · opens the print dialog', tone: 'tone-purple', act: 'print' },
+    { i: 'download', t: 'Download PDF',    d: 'Server-rendered PDF — V2',    tone: 'tone-slate',  soon: 'PDF download' },
+    { i: 'whatsapp', t: 'Send on WhatsApp',d: pt.phone + ' · Business API',  tone: 'tone-ok',     act: 'whatsapp' },
+    { i: 'mail',     t: 'Email invoice',   d: 'Patient email on file',       tone: 'tone-collect',act: 'email' },
+    { i: 'copy',     t: 'Copy invoice link', d: 'Shareable patient-portal link', tone: 'tone-slate', act: 'copy' },
+    { i: 'edit',     t: 'Edit bill',       d: 'Reopen in billing',           tone: 'tone-orange', act: 'edit' }
+  ];
+
+  document.getElementById('rail').innerHTML = ACTIONS.map(function (a) {
+    return '<button class="act-btn"' + (a.soon ? ' data-soon="' + a.soon + '"' : ' data-a="' + a.act + '"') + '>' +
+      '<span class="act-ico ' + a.tone + '">' + I(a.i, 16) + '</span>' +
+      '<span style="min-width:0"><span class="act-title" style="display:block">' + a.t + '</span>' +
+      '<span class="act-sub" style="display:block">' + a.d + '</span></span></button>';
+  }).join('');
+
+  document.querySelectorAll('#rail [data-a]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      switch (b.dataset.a) {
+        case 'print': window.print(); break;
+        case 'whatsapp':
+          DMPro.toast('Invoice queued for WhatsApp to ' + pt.phone + ' — delivery is a V2 placeholder', 'info'); break;
+        case 'email':
+          DMPro.toast('Invoice emailed to the address on file — V2 placeholder', 'info'); break;
+        case 'copy':
+          DMPro.toast('Patient-portal link copied to clipboard', 'ok'); break;
+        case 'edit':
+          location.href = 'billing.html?sample=' + current.id; break;
+      }
+    });
+  });
+
+  /* ---------------- payment box ---------------- */
+  document.getElementById('payBox').innerHTML =
+    '<div class="bill-line"><span class="k">Net payable</span><span class="v">' + DMPro.money(net) + '</span></div>' +
+    '<div class="bill-line"><span class="k">Received</span><span class="v">' +
+      DMPro.money(current.paid ? net : 0) + '</span></div>' +
+    '<div class="bill-line"><span class="k">Balance</span><span class="v"' +
+      (current.paid ? '' : ' style="color:var(--sc-danger-fg)"') + '>' +
+      DMPro.money(current.paid ? 0 : net) + '</span></div>' +
+    '<div class="divider"></div>' +
+    (current.paid
+      ? '<div class="flex items-center gap-8"><span class="chip chip-ok">' + I('check', 12) +
+        'Settled</span><span class="t12 faint fw6">' + (current.payMode || 'upi').toUpperCase() + '</span></div>'
+      : '<a class="btn btn-accent btn-block" href="billing.html?sample=' + current.id + '">' +
+        I('wallet', 16) + 'Collect payment</a>');
+
+  /* ---------------- zoom ---------------- */
+  var zoom = 100;
+  function applyZoom() {
+    var p = document.getElementById('paper');
+    var s = zoom / 100;
+    p.style.transform = 'scale(' + s + ')';
+    /* transform does not affect layout, so the stage would keep reserving the
+       unscaled height. Compensate so the page sits flush at any zoom. */
+    p.style.marginBottom = ((s - 1) * p.offsetHeight) + 'px';
+    document.getElementById('zVal').textContent = zoom + '%';
+  }
+  function fitWidth() {
+    var stage = document.querySelector('.doc-stage');
+    if (!stage || !stage.clientWidth) return;
+    zoom = Math.max(50, Math.min(140, Math.floor(((stage.clientWidth - 56) / 794) * 100)));
+    applyZoom();
+  }
+  document.getElementById('zIn').addEventListener('click', function () { zoom = Math.min(160, zoom + 10); applyZoom(); });
+  document.getElementById('zOut').addEventListener('click', function () { zoom = Math.max(50, zoom - 10); applyZoom(); });
+  document.getElementById('zFit').addEventListener('click', fitWidth);
+  window.addEventListener('resize', fitWidth);
+
+  paintPaper();
+  /* Measure after layout has settled — measuring inline yields a stale width. */
+  requestAnimationFrame(function () { requestAnimationFrame(fitWidth); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+/* SugarCARE — dark theme token overrides.
+   Extracted from lab-module-v1.css §1b. Apply on :root[data-theme="dark"].
+   Resolve theme in an inline <head> script before first paint to avoid flash. */
+:root[data-theme="dark"] {
+  /* Brand — the fill/ink split earns its keep here */
+  --sc-purple:        #6D4FD6;   /* fill: white text on this passes AA (5.6:1) */
+  --brand-fg:         #B9A5FF;   /* ink: readable on every dark surface       */
+  --sc-purple-hover:  #7C60E0;
+  --sc-purple-soft:   #8B72E4;
+  --sc-orange:        #F08A44;   /* lifted so it survives on dark             */
+  --sc-orange-hover:  #F79A57;
+  --accent-ink:       #F5A05F;
+
+  /* Surface ladder — L0 canvas → L4 floating */
+  --surface-0:        #131120;
+  --surface-1:        #1A1728;
+  --surface-2:        #201C30;
+  --surface-3:        #262138;
+  --surface-4:        #2E2842;
+  --surface-nav:      #171422;
+
+  --sc-bg:            var(--surface-0);
+  --sc-surface:       var(--surface-2);
+  --sc-row-alt:       #241F35;
+  --sc-sunken:        #1E1A2C;
+
+  /* Ink — deliberately short of pure white */
+  --sc-ink:           #E9E6F5;
+  --sc-muted:         #B4ADCE;
+  /* lifted from the first-pass #7D7599: it measured 3.6:1 on row surfaces,
+     under AA for 12px metadata (LAB IDs, doctor names, TAT captions) */
+  --sc-faint:         #ABA3C6;
+
+  --sc-border:        #2F2942;
+  --sc-border-strong: #413A5C;
+
+  --sc-purple-10:     rgba(139, 114, 246, 0.16);
+  --sc-purple-06:     rgba(139, 114, 246, 0.10);
+  --sc-orange-10:     rgba(240, 138,  68, 0.14);
+
+  /* Semantic tints — container surfaces, still restrained */
+  --tint-brand:       rgba(139, 114, 246, 0.10);
+  --tint-brand-lift:  rgba(139, 114, 246, 0.15);
+  --tint-violet:      rgba(167, 139, 250, 0.11);
+  --tint-amber:       rgba(245, 158,  11, 0.10);
+  --tint-mint:        rgba( 52, 211, 153, 0.09);
+  --tint-green:       rgba( 74, 222, 128, 0.09);
+  --tint-red:         rgba(248, 113, 113, 0.10);
+  --tint-red-lift:    rgba(248, 113, 113, 0.16);
+  --tint-blue:        rgba( 96, 165, 250, 0.10);
+  --tint-slate:       rgba(148, 163, 184, 0.08);
+
+  --edge-brand:       rgba(139, 114, 246, 0.26);
+  --edge-violet:      rgba(167, 139, 250, 0.28);
+  --edge-amber:       rgba(245, 158,  11, 0.28);
+  --edge-mint:        rgba( 52, 211, 153, 0.26);
+  --edge-green:       rgba( 74, 222, 128, 0.24);
+  --edge-red:         rgba(248, 113, 113, 0.28);
+  --edge-blue:        rgba( 96, 165, 250, 0.26);
+  --edge-slate:       rgba(148, 163, 184, 0.20);
+
+  /* Status — same six families, dark-native values */
+  --st-pending-fg:    #FCD34D;  --st-pending-bg:    rgba(217, 119,   6, 0.18);
+  --st-pending-dot:   #F59E0B;  --st-pending-edge:  rgba(245, 158,  11, 0.34);
+  --st-collected-fg:  #A5C9FF;  --st-collected-bg:  rgba( 37,  99, 235, 0.20);
+  --st-collected-dot: #60A5FA;  --st-collected-edge:rgba( 96, 165, 250, 0.34);
+  --st-processing-fg: #CBBAFF;  --st-processing-bg: rgba(124,  92, 230, 0.22);
+  --st-processing-dot:#A78BFA;  --st-processing-edge:rgba(167, 139, 250, 0.34);
+  --st-ready-fg:      #6EE7B7;  --st-ready-bg:      rgba( 16, 185, 129, 0.18);
+  --st-ready-dot:     #34D399;  --st-ready-edge:    rgba( 52, 211, 153, 0.32);
+  --st-approved-fg:   #86EFAC;  --st-approved-bg:   rgba( 22, 163,  74, 0.20);
+  --st-approved-dot:  #4ADE80;  --st-approved-edge: rgba( 74, 222, 128, 0.30);
+  --st-delivered-fg:  #CBD5E1;  --st-delivered-bg:  rgba(148, 163, 184, 0.16);
+  --st-delivered-dot: #94A3B8;  --st-delivered-edge:rgba(148, 163, 184, 0.28);
+
+  --sc-danger-fg:     #FCA5A5;  --sc-danger-bg:     rgba(220,  38,  38, 0.20);
+  --sc-danger-dot:    #F87171;  --sc-danger-edge:   rgba(248, 113, 113, 0.32);
+
+  --field-abn-bg:     rgba(220,  38,  38, 0.13);
+  --field-abn-edge:   rgba(248, 113, 113, 0.45);
+  --field-crit-bg:    rgba(240, 138,  68, 0.15);
+  --field-crit-fg:    var(--accent-ink);
+  --field-ok-bg:      rgba( 22, 163,  74, 0.11);
+  --field-ok-edge:    rgba( 74, 222, 128, 0.38);
+
+  --tat-ok-fg:        #4ADE80;
+  --tat-warn-fg:      #FBBF24;
+  --tat-late-fg:      #F87171;
+
+  /* Chrome */
+  --scroll-thumb:     #3A3352;
+  --scroll-thumb-hi:  #4A4268;
+  --overlay-veil:     rgba(6, 4, 14, .62);
+  --glass:            rgba(23, 20, 34, 0.86);
+  --glass-solid:      rgba(23, 20, 34, 0.94);
+  --lane-bg:          rgba(255, 255, 255, .028);
+  --stage-bg:         #0E0C17;
+  --toast-bg:         #322B47;
+  --toast-fg:         #F2EFFA;
+
+  /* Shadows read as depth-by-darkness, not by spread */
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --sh-2: 0 2px 10px rgba(0, 0, 0, 0.34);
+  --sh-3: 0 10px 32px rgba(0, 0, 0, 0.48);
+}
+:root[data-theme="dark"] .kbd-dark {
+  background: rgba(0, 0, 0, .26); border-color: rgba(255, 255, 255, .30);
+}
+:root[data-theme="dark"] .flag-hh { background: #D6303B; color: #FFFFFF; }
+:root[data-theme="dark"] .flag-ll { background: #2563EB; color: #FFFFFF; }
+
+/* The select chevron is a data-URI, so its stroke cannot inherit a token. */
+:root[data-theme="dark"] .select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23A9A2C4' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+}
+:root[data-theme="dark"] .paper {
+  --sc-ink:            #1A0E50;
+  --sc-muted:          #5C5478;
+  --sc-faint:          #8B84A3;
+  --sc-border:         #E8E5F1;
+  --sc-border-strong:  #D9D5E8;
+  --sc-row-alt:        #F8F7FB;
+  --sc-sunken:         #F2F3F9;
+  --sc-surface:        #FFFFFF;
+  --surface-1:         #FAFAFD;
+  --surface-2:         #FFFFFF;
+  --surface-3:         #FFFFFF;
+  --sc-purple:         #4A2FA0;
+  --brand-fg:          #4A2FA0;
+  --sc-orange:         #E86A1A;
+  --sc-purple-10:      rgba(74, 47, 160, 0.10);
+  --sc-purple-06:      rgba(74, 47, 160, 0.06);
+
+  --st-pending-fg:     #92400E;  --st-pending-bg:     #FEF3C7;
+  --st-collected-fg:   #1E40AF;  --st-collected-bg:   #DBEAFE;
+  --st-processing-fg:  #4A2FA0;  --st-processing-bg:  #EDE9F9;
+  --st-ready-fg:       #047857;  --st-ready-bg:       #D1FAE5;
+  --st-approved-fg:    #14532D;  --st-approved-bg:    #DCFCE7;
+  --st-delivered-fg:   #475569;  --st-delivered-bg:   #E9EDF3;
+  --sc-danger-fg:      #B91C1C;  --sc-danger-bg:      #FEE2E2;
+  --sc-warn-fg:        #92400E;  --sc-warn-bg:        #FEF3C7;
+  --sc-ok-fg:          #14532D;  --sc-ok-bg:          #DCFCE7;
+
+  color: var(--sc-ink);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, .55);
+}
