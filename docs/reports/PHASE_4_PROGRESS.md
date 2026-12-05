@@ -30,3 +30,4 @@ Branch: `claude/confident-tesla-9l92gf` (session branch, = main da4b4e5 at start
   tool row (Jithin); 12 claims rows (Nirmal + lawyer). Targeted: tracking.spec OFF 10 / ON 24 passed, unit 194/0,
   links 0 broken (36 pages). Full suite after 4.3: unit 194/0 · Playwright 488 passed + walk-4 fix (16/16) · links 0 broken (36 pages, pending list empty) · gallery 38 · people 92 · tracking-ON 24.
 - [ ] Break-once for Part 2, full suite, screenshots (orphan `shots/phase-4`), review, report
+- [x] Part 2 review changes: health-info page type (fc0a968), break-once in /tmp (A: unit fails; B: unit + hook test fail), worktree removed.
