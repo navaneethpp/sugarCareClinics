@@ -93,9 +93,10 @@ test('PREVIEW_ALL_PEOPLE is never allowed in a live build', () => {
 });
 
 test('tracking switch ON: the cookie policy must name the analytics tool (OFF: empty is fine)', () => {
+  const reviewed = [{ slug: 'cookies', title: 'Cookie policy', legalReviewed: true }];
   assert.deepEqual(goLiveProblems(allGood(), fullSite, { tracking: false }), []);
-  assert.match(goLiveProblems(allGood(), fullSite, { tracking: true }).join('\n'), /analytics tool \(cookie policy\) is empty/);
-  assert.deepEqual(goLiveProblems(allGood(), { ...fullSite, analyticsTool: 'Example Tool' }, { tracking: true }), []);
+  assert.match(goLiveProblems(allGood(), fullSite, { tracking: true, legal: reviewed }).join('\n'), /analytics tool \(cookie policy\) is empty/);
+  assert.deepEqual(goLiveProblems(allGood(), { ...fullSite, analyticsTool: 'Example Tool' }, { tracking: true, legal: reviewed }), []);
 });
 
 test('call-line hours: shown on the site, so they must be verified (or left empty → not shown, no problem)', () => {
@@ -258,4 +259,56 @@ test('team: a shown person (consent ON — their own, or the doctor entry\'s) ne
 test('the patient count shown on Our Story must be verified', () => {
   assert.deepEqual(goLiveProblems(allGood(), { ...fullSite, patients: { text: '1,000+', verified: false } }), ['site: patient count "1,000+" not verified']);
   assert.deepEqual(goLiveProblems(allGood(), { ...fullSite, patients: { text: '', verified: false } }), []);
+});
+
+// ---- Phase 4 (task 4.x guard): cookie policy, tracking, Malayalam, GLP-1, videos ----
+const allLegal = [{ slug: 'cookies', title: 'Cookie policy', legalReviewed: true }, ...legal];
+const okVideo = { id: 'v1', title: 'A video', verified: true, audioChecked: true };
+
+test('guard: the cookie policy not reviewed blocks go-live (switch OFF or ON)', () => {
+  const l = allLegal.map((x) => (x.slug === 'cookies' ? { ...x, legalReviewed: false } : x));
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { legal: l }), ['legal/cookies: Cookie policy not reviewed by the lawyer (legalReviewed false)']);
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { legal: allLegal }), []);
+});
+
+test('guard: tracking ON needs the analytics tool, a reviewed cookie policy and the event allow-list file — every reason listed', () => {
+  const l = allLegal.map((x) => (x.slug === 'cookies' ? { ...x, legalReviewed: false } : x));
+  const p = goLiveProblems(allGood(), fullSite, { tracking: true, legal: l, allowListPresent: false });
+  assert.deepEqual(p, [
+    'legal/cookies: Cookie policy not reviewed by the lawyer (legalReviewed false)',
+    'site: analytics tool (cookie policy) is empty while the tracking switch is ON',
+    'tracking is ON but the cookie policy is not reviewed by the lawyer',
+    'tracking is ON but the event allow-list file (src/lib/track-events.ts) is missing',
+  ]);
+  assert.deepEqual(goLiveProblems(allGood(), { ...fullSite, analyticsTool: 'Example Tool' }, { tracking: true, legal: allLegal, allowListPresent: true }), []);
+  // OFF: none of the three matters
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { tracking: false, legal: allLegal, allowListPresent: false }), []);
+});
+
+test('guard: Malayalam ON needs every /ml/ page signed off by a native reader (OFF: ignored)', () => {
+  const pages = [{ slug: 'index', nativeReaderSignedOff: true }, { slug: 'pricing', nativeReaderSignedOff: false }, { slug: 'contact', nativeReaderSignedOff: false }];
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { malayalam: { on: true, pages } }), [
+    'ml/pricing: Malayalam text not signed off by a native reader (nativeReaderSignedOff false)',
+    'ml/contact: Malayalam text not signed off by a native reader (nativeReaderSignedOff false)',
+  ]);
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { malayalam: { on: false, pages } }), []);
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { malayalam: { on: true, pages: pages.map((p) => ({ ...p, nativeReaderSignedOff: true })) } }), []);
+});
+
+test('guard: GLP-1 ON needs the lawyer AND Dr. Rakesh to have signed the page (OFF: ignored)', () => {
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { glp1: { on: true, lawyerReviewed: false, signedOff: false } }), [
+    'glp1: the GLP-1 page is not reviewed by the lawyer (lawyerReviewed false)',
+    'glp1: the GLP-1 page is not signed off by Dr. Rakesh (signedOff false)',
+  ]);
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { glp1: { on: true, lawyerReviewed: true, signedOff: false } }), ['glp1: the GLP-1 page is not signed off by Dr. Rakesh (signedOff false)']);
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { glp1: { on: true, lawyerReviewed: true, signedOff: true } }), []);
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { glp1: { on: false, lawyerReviewed: false, signedOff: false } }), []);
+});
+
+test('guard: a shown video must be verified (id opens the right video) AND have its sound checked', () => {
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { videos: [okVideo] }), []);
+  assert.deepEqual(goLiveProblems(allGood(), fullSite, { videos: [{ ...okVideo, verified: false }, { ...okVideo, id: 'v2', title: 'Two', audioChecked: false }] }), [
+    'videos/v1: A video — YouTube id not verified (verified false)',
+    'videos/v2: Two — sound not checked (audioChecked false)',
+  ]);
 });

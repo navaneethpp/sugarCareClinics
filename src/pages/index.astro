@@ -2,7 +2,7 @@
 // Home — the demo's home sections in the demo's order, using only what exists (see docs/reports/PHASE_2_PLAN.md).
 // Left out: hero photo (demo banner has AI faces), "Check your report" button and teaser (switch OFF), the
 // "60,000+ patients" line (no source), evidence box, Kerala plate, care-team rail (no consent), why we started,
-// in the news, blog strip, videos, backers.
+// backers.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import ClinicCard from '../components/ClinicCard.astro';
@@ -16,6 +16,7 @@ import Faq from '../components/Faq.astro';
 import BookEnd from '../components/BookEnd.astro';
 import NewsStrip from '../components/NewsStrip.astro';
 import BlogStrip from '../components/BlogStrip.astro';
+import VideoStrip from '../components/VideoStrip.astro';
 import { site, callUsToBook } from '../data/site';
 import { hero, clinicsIntro, treat, check, care, chats, tests, plans } from '../data/copy';
 import { faqs } from '../data/faq';
@@ -128,6 +129,7 @@ const callText = formatPhone(site.call.digits, site.call.groups);
   <!-- demo order: news, then the blog strip, before Questions (Phase 3) -->
   <NewsStrip phoneCount={3} />
   <BlogStrip />
+  <VideoStrip />
 
   <section class="blk">
     <div class="wrap narrow">

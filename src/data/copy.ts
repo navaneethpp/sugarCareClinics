@@ -267,3 +267,16 @@ export const cookieBanner = {
   /** footer button that opens the banner again */
   settings: 'Cookie settings',
 };
+
+// Videos (Phase 4, task 4.4) — the demo's words (demo #home-videos, #metabolic-check "Why these tests matter").
+export const videoStrip = {
+  title: 'Watch our doctors explain',
+  lead: 'Short, plain-language videos in Malayalam from the SugarCARE care team.',
+  rowLabel: 'Videos — use arrow keys to scroll',
+  more: 'More videos on YouTube',
+  fine: 'Videos play from YouTube only when you tap them.',
+};
+export const checkVideos = {
+  title: 'Why these tests matter',
+  rowLabel: 'Videos — use arrow keys to scroll',
+};

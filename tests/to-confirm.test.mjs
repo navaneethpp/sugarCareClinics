@@ -138,3 +138,11 @@ test('legal pages not reviewed are listed for the lawyer', async () => {
   const { legalRows } = await import('../scripts/to-confirm.mjs');
   assert.deepEqual(legalRows([{ slug: 'terms', title: 'Terms of use', legalReviewed: false }, { slug: 'privacy', title: 'Privacy policy', legalReviewed: true }]).map((r) => [r.field, r.status]), [['Terms of use (/terms.html)', 'unverified — lawyer to review']]);
 });
+
+test('videos: an unchecked id and unchecked sound are two rows each (Jithin; Jithin / Dr. Rakesh); a checked video drops out', async () => {
+  const { videoRows } = await import('../scripts/to-confirm.mjs');
+  const v = { id: 'a', title: 'A made-up video', youtubeId: 'AAAAAAAAAAA', verified: false, audioChecked: false };
+  const rows = videoRows([v, { ...v, id: 'b', title: 'Checked one', verified: true, audioChecked: true }, { ...v, id: 'c', title: 'Sound only', verified: true }]);
+  assert.deepEqual(rows.map((r) => [r.field.split(' — ')[0], r.who]), [['A made-up video', 'Jithin'], ['A made-up video', 'Jithin / Dr. Rakesh'], ['Sound only', 'Jithin / Dr. Rakesh']]);
+  assert.match(toConfirmMarkdown(data, undefined, undefined, rows), /### Videos \(src\/data\/videos.ts\)/);
+});

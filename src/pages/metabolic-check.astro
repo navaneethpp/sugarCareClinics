@@ -1,14 +1,16 @@
 ---
 // /metabolic-check.html — demo #metabolic-check view. Price, test-by-test price and "prices as on" from
-// src/content/packages. Left out: the GLP-1 "next step" box (switch OFF) and the videos (Phase 2 scope).
+// src/content/packages. Left out: the GLP-1 "next step" box (switch OFF). Videos (Phase 4): click to play.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import CheckBox from '../components/CheckBox.astro';
 import Steps from '../components/Steps.astro';
 import Faq from '../components/Faq.astro';
 import BookEnd from '../components/BookEnd.astro';
+import VideoPlayer from '../components/VideoPlayer.astro';
 import { site } from '../data/site';
-import { check } from '../data/copy';
+import { check, checkVideos } from '../data/copy';
+import { videoById, videoSets } from '../data/videos';
 import { faqs } from '../data/faq';
 import { formatDate, waHref } from '../lib/format';
 import { breadcrumbList, faqPage } from '../lib/jsonld';
@@ -17,6 +19,7 @@ import { getPackage } from '../lib/content';
 const pkg = await getPackage('metabolic-health-check');
 const f = faqs({ check: pkg.price.rupees, checkSeparate: pkg.separatePrice?.rupees });
 const questions = [f.whoFor, ...('whyPrice' in f ? [f.whyPrice] : []), f.herbalShort];
+const clips = videoSets.metabolicCheck.map(videoById);
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Metabolic Health Check', path: '/metabolic-check.html' }];
 ---
 <BaseLayout title="Metabolic Health Check" description={check.pageLead(pkg.price.rupees)} jsonLd={[breadcrumbList(crumbs, site), faqPage(questions)]}>
@@ -38,7 +41,19 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Metabolic Health Check', p
     </div>
   </section>
 
-  <section class="blk">
+  <section class="blk" aria-labelledby="check-videos-h">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2 id="check-videos-h">{checkVideos.title}</h2>
+      <div class="shorts" tabindex="0" role="region" aria-label={checkVideos.rowLabel}>
+        {clips.map((v) => (
+          <div class="short"><VideoPlayer video={v} /></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="blk blk-lav">
     <div class="wrap narrow">
       <hr class="sc-rule-short" />
       <h2>Questions</h2>
@@ -52,6 +67,9 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Metabolic Health Check', p
 </BaseLayout>
 
 <style>
+  .shorts { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 46%); gap: 12px; margin-top: 24px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 12px; border-radius: var(--r-xl); }
+  .short { scroll-snap-align: start; }
+  @media (min-width: 900px) { .shorts { grid-auto-columns: minmax(150px, 31%); } }
   .back-home { margin: 0; }
   .back-home a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-fg); font-weight: 700; }
 </style>

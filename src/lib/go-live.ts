@@ -68,6 +68,14 @@ export function goLiveProblems(
     testTracking?: boolean;
     /** the `tracking` switch (src/data/flags.ts): ON needs the analytics tool named in the cookie policy */
     tracking?: boolean;
+    /** src/lib/track-events.ts exists (the event allow-list); checked only while tracking is ON */
+    allowListPresent?: boolean;
+    /** the `malayalam` switch and the /ml/ pages the build makes (src/data/ml.ts) */
+    malayalam?: { on: boolean; pages: readonly { slug: string; nativeReaderSignedOff: boolean }[] };
+    /** the `glp1` switch and the page's two sign-offs */
+    glp1?: { on: boolean; lawyerReviewed: boolean; signedOff: boolean };
+    /** the videos the site shows (src/data/videos.ts) */
+    videos?: readonly { id: string; title: string; verified: boolean; audioChecked: boolean }[];
     claims?: readonly { text: string; approved: boolean }[];
     /** legal pages (src/data/legal.ts): each needs the lawyer's review */
     legal?: readonly { slug: string; title: string; legalReviewed: boolean }[];
@@ -136,6 +144,22 @@ export function goLiveProblems(
   if (!site.grievance.email && !site.grievance.phone) out.push('site: grievance officer email or phone is empty');
   if (!site.courtsCity) out.push("site: courts' city (terms) is empty");
   if (opts.tracking && !site.analyticsTool) out.push('site: analytics tool (cookie policy) is empty while the tracking switch is ON');
+  if (opts.tracking) {
+    const cookies = (opts.legal ?? []).find((l) => l.slug === 'cookies');
+    if (!cookies || !cookies.legalReviewed) out.push('tracking is ON but the cookie policy is not reviewed by the lawyer');
+    if (opts.allowListPresent === false) out.push('tracking is ON but the event allow-list file (src/lib/track-events.ts) is missing');
+  }
+  if (opts.malayalam?.on) {
+    for (const p of opts.malayalam.pages) if (!p.nativeReaderSignedOff) out.push(`ml/${p.slug}: Malayalam text not signed off by a native reader (nativeReaderSignedOff false)`);
+  }
+  if (opts.glp1?.on) {
+    if (!opts.glp1.lawyerReviewed) out.push('glp1: the GLP-1 page is not reviewed by the lawyer (lawyerReviewed false)');
+    if (!opts.glp1.signedOff) out.push('glp1: the GLP-1 page is not signed off by Dr. Rakesh (signedOff false)');
+  }
+  for (const v of opts.videos ?? []) {
+    if (!v.verified) out.push(`videos/${v.id}: ${v.title} — YouTube id not verified (verified false)`);
+    if (!v.audioChecked) out.push(`videos/${v.id}: ${v.title} — sound not checked (audioChecked false)`);
+  }
   const refunds: [keyof CompanyFacts['refunds'], string][] = [['appointmentNoticeHours', 'appointment notice hours'], ['medicineReturnDays', 'medicine return days'], ['refundWorkingDays', 'refund working days']];
   for (const [k, label] of refunds) if (!site.refunds[k]) out.push(`site: refunds — ${label} is empty`);
   const delivery: [keyof CompanyFacts['delivery'], string][] = [['areas', 'areas'], ['time', 'time'], ['charges', 'charges']];

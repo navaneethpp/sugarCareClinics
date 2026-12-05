@@ -1,0 +1,47 @@
+---
+// Home "Watch our doctors explain" (demo #home-videos): the podcast episode large, then a row of short videos that
+// scrolls sideways (focusable region: arrow keys scroll it). Words are the demo's. The demo's "‹ ›" buttons are not
+// built (swipe, scroll and arrow keys work). Every video is click-to-play (VideoPlayer).
+import VideoPlayer from './VideoPlayer.astro';
+import ExternalLink from './ExternalLink.astro';
+import { videoById, videoSets } from '../data/videos';
+import { videoStrip as words } from '../data/copy';
+import { site } from '../data/site';
+
+const main = videoSets.home.main.map(videoById);
+const shorts = videoSets.home.shorts.map(videoById);
+const channel = site.social.find((s) => s.name === 'YouTube')?.url;
+---
+<section class="blk blk-lav" id="home-videos" aria-labelledby="home-videos-h">
+  <div class="wrap">
+    <hr class="sc-rule-short" />
+    <h2 id="home-videos-h">{words.title}</h2>
+    <p class="muted big">{words.lead}</p>
+    <div class="vids">
+      {main.map((v) => (
+        <figure class="vfig">
+          <VideoPlayer video={v} />
+          <figcaption>{v.caption}</figcaption>
+          {v.tag && <p class="vtag">{v.tag}</p>}
+        </figure>
+      ))}
+      <div class="shorts" tabindex="0" role="region" aria-label={words.rowLabel}>
+        {shorts.map((v) => <div class="short"><VideoPlayer video={v} /></div>)}
+      </div>
+    </div>
+    {channel && <div class="cta-row vids-cta"><ExternalLink href={channel} class="btn btn-secondary">{words.more}</ExternalLink></div>}
+    <p class="fine">{words.fine}</p>
+  </div>
+</section>
+
+<style>
+  .vids { display: grid; gap: 24px; margin-top: 28px; }
+  @media (min-width: 900px) { .vids { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } }
+  .vfig { margin: 0; }
+  .vfig figcaption { margin-top: 10px; font-size: 16px; font-weight: 600; }
+  .vtag { margin: 4px 0 0; font-size: 15px; color: var(--sc-muted); }
+  .shorts { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 46%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 12px; border-radius: var(--r-xl); }
+  .short { scroll-snap-align: start; }
+  @media (min-width: 900px) { .shorts { grid-auto-columns: minmax(150px, 31%); } }
+  .vids-cta { margin-top: 24px; }
+</style>

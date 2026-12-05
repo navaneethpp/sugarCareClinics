@@ -151,8 +151,17 @@ export function legalRows(legal) {
   return (legal ?? []).filter((l) => !l.legalReviewed).map((l) => ({ section: 'Legal pages (src/data/legal.ts)', field: `${l.title} (/${l.slug}.html)`, value: 'DRAFT', status: 'unverified — lawyer to review', who: 'lawyer (business terms: Nirmal)' }));
 }
 
-export function toConfirmMarkdown(data, site, legal) {
-  const rows = [...toConfirmRows(data), ...(site ? siteRows(site) : []), ...legalRows(legal)];
+/** Videos (src/data/videos.ts): the id must be checked on the channel (Jithin) and the sound watched (Jithin + Dr. Rakesh). */
+export function videoRows(videos) {
+  const section = 'Videos (src/data/videos.ts)';
+  return (videos ?? []).flatMap((v) => [
+    ...(v.verified ? [] : [{ section, field: `${v.title} — YouTube id ${v.youtubeId} opens this video on the SugarCARE channel`, value: 'from demo v16', status: 'unverified', who: WHO.jithin }]),
+    ...(v.audioChecked ? [] : [{ section, field: `${v.title} — watched with sound: no cure / reversal claim, nobody shown without consent`, value: 'not watched', status: 'unverified', who: 'Jithin / Dr. Rakesh' }]),
+  ]);
+}
+
+export function toConfirmMarkdown(data, site, legal, extraRows = []) {
+  const rows = [...toConfirmRows(data), ...(site ? siteRows(site) : []), ...legalRows(legal), ...extraRows];
   const sections = [...new Set(rows.map((r) => r.section))];
   // same list as the go-live warning, as "- Name (doctors/slug): why"
   const names = nameWarnings(data).map((w) => `- ${w.name} (${w.ref}): ${w.why}`);
@@ -193,10 +202,10 @@ export function toConfirmMarkdown(data, site, legal) {
 }
 
 /** Write docs/data-to-confirm.md from src/content (+ company facts). Returns the file path. */
-export function writeToConfirm(root, site, legal) {
+export function writeToConfirm(root, site, legal, extraRows = []) {
   const { data } = validateData(loadDir(path.join(root, 'src/content')));
   const file = path.join(root, 'docs/data-to-confirm.md');
-  writeFileSync(file, toConfirmMarkdown(data, site, legal));
+  writeFileSync(file, toConfirmMarkdown(data, site, legal, extraRows));
   return file;
 }
 
@@ -204,5 +213,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const { site } = await import('../src/data/site.ts');
   const { legalPages } = await import('../src/data/legal.ts');
-  console.log(`wrote ${path.relative(root, writeToConfirm(root, site, legalPages))}`);
+  const { shownVideos } = await import('../src/data/videos.ts');
+  console.log(`wrote ${path.relative(root, writeToConfirm(root, site, legalPages, videoRows(shownVideos())))}`);
 }

@@ -24,7 +24,7 @@ Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list a
 
 ## Summary
 
-Rows: **271** (unverified 71, empty 177, to confirm 19, to decide 1, notes 3).
+Rows: **291** (unverified 91, empty 177, to confirm 19, to decide 1, notes 3).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -88,6 +88,7 @@ Rows: **271** (unverified 71, empty 177, to confirm 19, to decide 1, notes 3).
 | Price: Metabolic Health Check | 3 | 0 | 0 |
 | Company facts | 1 | 16 | 0 |
 | Legal pages | 9 | 0 | 0 |
+| Videos | 20 | 0 | 0 |
 
 ## Details
 
@@ -661,3 +662,28 @@ Rows: **271** (unverified 71, empty 177, to confirm 19, to decide 1, notes 3).
 | How we use AI (/ai-use.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
 | Grievance officer (/grievance.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
 | Accessibility (/accessibility.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
+
+### Videos (src/data/videos.ts)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Is Kerala India’s diabetes capital? — YouTube id 6S_UKGg2bIk opens this video on the SugarCARE channel | from demo v16 | unverified | Jithin |
+| Is Kerala India’s diabetes capital? — watched with sound: no cure / reversal claim, nobody shown without consent | not watched | unverified | Jithin / Dr. Rakesh |
+| Do diabetes medicines damage the kidneys? — YouTube id -IKvcmZqM5g opens this video on the SugarCARE channel | from demo v16 | unverified | Jithin |
+| Do diabetes medicines damage the kidneys? — watched with sound: no cure / reversal claim, nobody shown without consent | not watched | unverified | Jithin / Dr. Rakesh |
+| What is the HbA1c test? — YouTube id Aed6Mc_c3J4 opens this video on the SugarCARE channel | from demo v16 | unverified | Jithin |
+| What is the HbA1c test? — watched with sound: no cure / reversal claim, nobody shown without consent | not watched | unverified | Jithin / Dr. Rakesh |
+| Can thin people get diabetes? — YouTube id kx-64drINd8 opens this video on the SugarCARE channel | from demo v16 | unverified | Jithin |
+| Can thin people get diabetes? — watched with sound: no cure / reversal claim, nobody shown without consent | not watched | unverified | Jithin / Dr. Rakesh |
+| How diabetes affects the whole body — YouTube id SeuaUGuklfc opens this video on the SugarCARE channel | from demo v16 | unverified | Jithin |
+| How diabetes affects the whole body — watched with sound: no cure / reversal claim, nobody shown without consent | not watched | unverified | Jithin / Dr. Rakesh |
+| Sugar normal? Keep your medicines and tests — YouTube id 2G2nqkWz2H8 opens this video on the SugarCARE channel | from demo v16 | unverified | Jithin |
+| Sugar normal? Keep your medicines and tests — watched with sound: no cure / reversal claim, nobody shown without consent | not watched | unverified | Jithin / Dr. Rakesh |
+| Can you eat laddu with diabetes? — YouTube id vSkGv-Luflo opens this video on the SugarCARE channel | from demo v16 | unverified | Jithin |
+| Can you eat laddu with diabetes? — watched with sound: no cure / reversal claim, nobody shown without consent | not watched | unverified | Jithin / Dr. Rakesh |
+| Tea, coffee, soda — how much hidden sugar? — YouTube id Oe1iLm8wIVE opens this video on the SugarCARE channel | from demo v16 | unverified | Jithin |
+| Tea, coffee, soda — how much hidden sugar? — watched with sound: no cure / reversal claim, nobody shown without consent | not watched | unverified | Jithin / Dr. Rakesh |
+| The tests that measure diabetes properly — YouTube id Z0CX4_Thjks opens this video on the SugarCARE channel | from demo v16 | unverified | Jithin |
+| The tests that measure diabetes properly — watched with sound: no cure / reversal claim, nobody shown without consent | not watched | unverified | Jithin / Dr. Rakesh |
+| Can’t feel a thorn in your foot? — YouTube id mDCNkb3-lZI opens this video on the SugarCARE channel | from demo v16 | unverified | Jithin |
+| Can’t feel a thorn in your foot? — watched with sound: no cure / reversal claim, nobody shown without consent | not watched | unverified | Jithin / Dr. Rakesh |

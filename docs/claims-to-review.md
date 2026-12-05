@@ -101,6 +101,16 @@ or `src/content/` (one place each). When a row is signed off, set `approved: tru
 | 91 | Use Cookie settings at the bottom of any page to change your choice at any time. | /cookies.html (tracking switch ON only) | cookie policy: how to change the choice | Nirmal + lawyer | no |
 | 92 | This website has no forms. It measures visits to some pages and taps on Call and WhatsApp only after you choose Accept in the cookie banner, and it never sends health details. | /privacy.html (tracking switch ON only) | privacy: what this website does (tracking switch ON) | Nirmal + lawyer | no |
 | 93 | With your OK we measure visits to some pages and taps on Call and WhatsApp, to learn what helps people. We never send health details. | /clinics.html, /dietitians.html, /doctors.html, /, /metabolic-check.html, /pricing.html, /programmes.html, /weight-care.html, /what-we-treat.html, every clinic page (26) (tracking switch ON only) | consent banner text (tracking switch ON) | Nirmal + lawyer | no |
+| 94 | Is Kerala India’s diabetes capital? | / | Watch with sound (YouTube 6S_UKGg2bIk): no cure / reversal claim, no patient shown without consent | Jithin / Dr. Rakesh | no |
+| 95 | Do diabetes medicines damage the kidneys? | /, /metabolic-check.html | Watch with sound (YouTube -IKvcmZqM5g): no cure / reversal claim, no patient shown without consent | Jithin / Dr. Rakesh | no |
+| 96 | What is the HbA1c test? | / | Watch with sound (YouTube Aed6Mc_c3J4): no cure / reversal claim, no patient shown without consent | Jithin / Dr. Rakesh | no |
+| 97 | Can thin people get diabetes? | / | Watch with sound (YouTube kx-64drINd8): no cure / reversal claim, no patient shown without consent | Jithin / Dr. Rakesh | no |
+| 98 | How diabetes affects the whole body | / | Watch with sound (YouTube SeuaUGuklfc): no cure / reversal claim, no patient shown without consent | Jithin / Dr. Rakesh | no |
+| 99 | Sugar normal? Keep your medicines and tests | / | Watch with sound (YouTube 2G2nqkWz2H8): no cure / reversal claim, no patient shown without consent | Jithin / Dr. Rakesh | no |
+| 100 | Can you eat laddu with diabetes? | / | Watch with sound (YouTube vSkGv-Luflo): no cure / reversal claim, no patient shown without consent | Jithin / Dr. Rakesh | no |
+| 101 | Tea, coffee, soda — how much hidden sugar? | / | Watch with sound (YouTube Oe1iLm8wIVE): no cure / reversal claim, no patient shown without consent | Jithin / Dr. Rakesh | no |
+| 102 | The tests that measure diabetes properly | /metabolic-check.html | Watch with sound (YouTube Z0CX4_Thjks): no cure / reversal claim, no patient shown without consent | Jithin / Dr. Rakesh | no |
+| 103 | Can’t feel a thorn in your foot? | /metabolic-check.html | Watch with sound (YouTube mDCNkb3-lZI): no cure / reversal claim, no patient shown without consent | Jithin / Dr. Rakesh | no |
 
 Doctor and dietitian profiles (built only with `PREVIEW_ALL_PEOPLE=1`, not published) also carry the demo’s
 "Conditions cared for" and "Helps with" paragraphs — see `people` in `src/data/copy.ts`.

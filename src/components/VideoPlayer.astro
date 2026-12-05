@@ -1,0 +1,68 @@
+---
+// One video, click to play (Phase 4, task 4.4; demo v16 .yt). Until a tap: a self-hosted poster, the title as real text
+// and a play button — NO request to YouTube or Google (no thumbnail, no script, no iframe). After the tap the poster is
+// replaced by an iframe from youtube-nocookie.com (src/lib/video.ts) with a title, and "Open on YouTube" appears.
+// The demo's dark gradient over the picture is not used (no gradients): the title sits on the plain poster.
+import type { Video } from '../data/videos';
+import { isYoutubeId } from '../lib/video';
+
+interface Props { video: Video }
+const { video: v } = Astro.props;
+// a video without a valid id is a build error, never a dead button on the page
+if (!isYoutubeId(v.youtubeId)) throw new Error(`video "${v.id}" has no valid YouTube id in src/data/videos.ts`);
+---
+<div class={`yt-box yt-${v.shape}`}>
+  <button type="button" class="yt" data-yt={v.youtubeId} data-title={v.title} aria-label={`Play video: ${v.title}`}>
+    <img src={v.poster} alt="" width={v.shape === 'wide' ? 1280 : 720} height={v.shape === 'wide' ? 720 : 1280} loading="lazy" decoding="async" />
+    <span class="yt-title" aria-hidden="true">{v.title}</span>
+    <span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" /></svg></span>
+  </button>
+</div>
+
+<script>
+  import { embedUrl, watchUrl } from '../lib/video';
+
+  // one listener for every video on the page (the script is bundled once, however many players there are)
+  document.addEventListener('click', (ev) => {
+    const b = (ev.target as Element).closest<HTMLButtonElement>('button.yt[data-yt]');
+    if (!b) return;
+    const id = b.dataset.yt;
+    const src = embedUrl(id);
+    const box = b.parentElement;
+    if (!src || !box) return; // no valid id: do nothing
+    const title = b.dataset.title ?? 'Video';
+    const f = document.createElement('iframe');
+    f.src = src;
+    f.title = `Video: ${title}`;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    f.referrerPolicy = 'strict-origin-when-cross-origin';
+    box.replaceChildren(f);
+    box.classList.add('yt-on');
+    const watch = watchUrl(id);
+    if (watch) {
+      const a = document.createElement('a');
+      a.href = watch; a.target = '_blank'; a.rel = 'noopener'; a.className = 'yt-open';
+      a.textContent = 'Open on YouTube';
+      box.after(a);
+    }
+    f.focus();
+  });
+</script>
+
+<style is:global>
+  .yt-box { position: relative; width: 100%; border-radius: var(--r-xl); overflow: hidden; background: #EDE9F9; }
+  .yt-wide { aspect-ratio: 16 / 9; }
+  .yt-tall { aspect-ratio: 9 / 16; }
+  .yt { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; width: 100%; height: 100%; padding: 14px; border: 0; background: transparent; color: var(--sc-ink); font: inherit; text-align: left; cursor: pointer; }
+  .yt img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .yt-title { position: relative; font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--brand-fg); }
+  .yt-play { position: relative; align-self: center; display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 4px; border-radius: 50%; background: var(--sc-purple); color: #fff; }
+  .yt-wide .yt { justify-content: center; align-items: center; gap: 12px; text-align: center; }
+  .yt-wide .yt-title { font-size: 18px; }
+  .yt-play svg { width: 26px; height: 26px; margin-left: 3px; fill: currentColor; }
+  .yt:hover .yt-play { background: var(--brand-fg); }
+  .yt:focus-visible { outline: 3px solid var(--brand-fg); outline-offset: -5px; }
+  .yt-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .yt-open { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--brand-fg); }
+</style>

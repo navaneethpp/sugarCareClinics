@@ -7,6 +7,7 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { videos } from '../src/data/videos.ts';
 
 /** { text: exact words as shown, why: what to check, approved: set true only when signed off (who: Dr. Rakesh for
  *  health claims, Jithin for business terms) — a live build FAILS while any row is not approved (go-live guard) } */
@@ -120,6 +121,8 @@ export const CLAIMS = [
   { text: 'Use Cookie settings at the bottom of any page to change your choice at any time.', why: 'cookie policy: how to change the choice', who: 'Nirmal + lawyer', when: 'on', approved: false },
   { text: 'This website has no forms. It measures visits to some pages and taps on Call and WhatsApp only after you choose Accept in the cookie banner, and it never sends health details.', why: 'privacy: what this website does (tracking switch ON)', who: 'Nirmal + lawyer', when: 'on', approved: false },
   { text: 'With your OK we measure visits to some pages and taps on Call and WhatsApp, to learn what helps people. We never send health details.', why: 'consent banner text (tracking switch ON)', who: 'Nirmal + lawyer', when: 'on', approved: false },
+  // Phase 4 (task 4.4) — one row per video: our tests cannot hear it, so a person watches it WITH SOUND.
+  ...videos.map((v) => ({ text: v.title, why: `Watch with sound (YouTube ${v.youtubeId}): no cure / reversal claim, no patient shown without consent`, who: 'Jithin / Dr. Rakesh', approved: false })),
 ];
 
 const strip = (html) =>
