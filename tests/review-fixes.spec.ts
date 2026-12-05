@@ -274,3 +274,18 @@ test('4.1.11 blog post breadcrumb: Home › Blog only, both links (the post titl
   const trail = ld.flatMap((t) => { const j = JSON.parse(t); return Array.isArray(j) ? j : [j]; }).find((b) => b['@type'] === 'BreadcrumbList');
   expect(trail.itemListElement).toHaveLength(3);
 });
+
+test('4.1.12 post kicker: same colour (--brand-fg), size and weight on the card and on the post page', async ({ page }) => {
+  const look = () => page.locator('main .pc-kicker').first().evaluate((e) => {
+    const d = document.createElement('div'); d.style.color = 'var(--brand-fg)'; document.body.append(d);
+    const brand = getComputedStyle(d).color; d.remove();
+    const cs = getComputedStyle(e);
+    return { color: cs.color, brand, size: cs.fontSize, weight: cs.fontWeight };
+  });
+  await page.goto('/blog.html');
+  const card = await look();
+  await page.goto('/blog/diabetes-bp-kidneys.html');
+  const post = await look();
+  expect(card.color).toBe(card.brand);
+  expect(post).toEqual(card);
+});

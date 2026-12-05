@@ -134,6 +134,9 @@ color: var(--sc-ink); font-size: 20px; font-weight: 800; text-decoration: none;
 .callline .ico { color: var(--brand-fg); }
 .callline small { display: block; font-size: 14px; font-weight: 600; color: var(--sc-muted); }
 
+/* blog kicker ("Beyond sugar"): the same on the card and the post page — it was ink on the page (Phase 3 review) */
+.pc-kicker { margin: 0; color: var(--brand-fg); font-weight: 700; font-size: 14px; }
+
 /* ---- signature rule + wordmark: the ONLY places orange is allowed ---- */
 .sc-rule { border: 0; border-top: 2.5px solid var(--sc-orange); margin: 20px 0; }
 /* a row of text links, each a 44px tap (never a small link inside a sentence) */
