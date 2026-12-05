@@ -206,3 +206,11 @@ test.describe('4.1.8 icon-only links: 44×44 and a name', () => {
     }
   });
 });
+
+test('4.1.9 footer: "Online consultation" sits in Care (it opens the clinic page), not in Legal', async ({ page }) => {
+  await page.goto('/');
+  const col = (title: string) => page.locator('.site-footer .fgrid > div', { has: page.locator('h2.fhead', { hasText: new RegExp(`^${title}$`) }) });
+  await expect(col('Care').locator('a[href="/online-consultation.html"]')).toHaveText('Online consultation');
+  await expect(col('Legal').locator('a[href="/online-consultation.html"]')).toHaveCount(0);
+  await expect(page.locator('.site-footer a[href="/online-consultation.html"]')).toHaveCount(1);
+});

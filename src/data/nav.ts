@@ -33,6 +33,9 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
       { label: 'Programmes', href: '/programmes.html' },
       { label: 'Pricing', href: '/pricing.html' },
       { label: 'Clinics', href: '/clinics.html' },
+      // was "Online consultation terms" → /online-consult.html (not a page, not a live address); Navaneeth, 4 Dec 2026.
+      // In Care, not Legal: it opens the online clinic's page, not a policy (Phase 3 design review, 5 Dec 2026)
+      { label: 'Online consultation', href: '/online-consultation.html', clinicPage: true },
       { label: 'Check your report', href: '/report-check.html', flag: 'reportCheck' },
       { label: 'Blog', href: '/blog.html' },
     ],
@@ -56,8 +59,6 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
       { label: 'Cancellation and refunds', href: '/refunds.html' },
       { label: 'Shipping and delivery', href: '/shipping.html' },
       { label: 'Medical disclaimer', href: '/disclaimer.html' },
-      // was "Online consultation terms" → /online-consult.html (not a page, not a live address); Navaneeth, 4 Dec 2026
-      { label: 'Online consultation', href: '/online-consultation.html', clinicPage: true },
       { label: 'How we use AI', href: '/ai-use.html' },
       { label: 'Accessibility', href: '/accessibility.html' },
       { label: 'Sitemap', href: '/sitemap.html' },
