@@ -175,3 +175,34 @@ test.describe('4.1.7 phone menu: a short secondary list under Book a visit / Cal
     await expect(panel.locator('nav.menu-more')).toHaveAttribute('aria-label', 'More');
   });
 });
+
+test.describe('4.1.8 icon-only links: 44×44 and a name', () => {
+  phoneOnly();
+  test('footer social icons (390, 1440) and the icon-only header call button (phone held sideways 844×390, and 320)', async ({ page }) => {
+    for (const vp of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(vp);
+      await page.goto('/');
+      const icons = page.locator('.site-footer .social a');
+      const names = ['YouTube', 'Instagram', 'LinkedIn', 'Facebook'];
+      for (const [i, n] of names.entries()) await expect(icons.nth(i)).toHaveAccessibleName(new RegExp(`^SugarCARE on ${n}\\b`));
+      await expect(icons.nth(4)).toHaveAccessibleName(/^Chat with SugarCARE on WhatsApp\b/);
+      for (const b of await icons.evaluateAll((as) => as.map((a) => a.getBoundingClientRect()).map((r) => [r.width, r.height]))) {
+        expect(b[0]).toBeGreaterThanOrEqual(44); expect(b[1]).toBeGreaterThanOrEqual(44);
+      }
+    }
+    for (const vp of [{ width: 844, height: 390 }, { width: 320, height: 640 }]) {
+      await page.setViewportSize(vp);
+      await page.goto('/');
+      const call = page.locator('.site-header .hcall');
+      await expect(call).toBeVisible();
+      // icon only: no visible number or word
+      await expect(call.locator('.hcall-num')).toBeHidden();
+      await expect(call.locator('.hcall-word')).toBeHidden();
+      await expect(call).toHaveAccessibleName('Call 799 4884 799');
+      await expect(call).toHaveAttribute('href', 'tel:+917994884799');
+      const r = (await call.boundingBox())!;
+      expect(r.width, `${vp.width}`).toBeGreaterThanOrEqual(44);
+      expect(r.height, `${vp.width}`).toBeGreaterThanOrEqual(44);
+    }
+  });
+});
