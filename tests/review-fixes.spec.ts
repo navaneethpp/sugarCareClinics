@@ -322,3 +322,16 @@ test('4.1.14 home blog card titles: no forced line break — a line breaks only 
     expect(early, `@${width}`).toEqual([]);
   }
 });
+
+test.describe('4.1.15 1440: the dated news note is as wide as the card grid', () => {
+  desktopOnly();
+  for (const url of ['/', '/our-story.html', '/in-the-news.html']) {
+    test(url, async ({ page }) => {
+      await page.goto(url);
+      const note = (await page.locator('main .news-note').boundingBox())!;
+      const grid = (await page.locator('main .news-grid').first().boundingBox())!;
+      expect(Math.abs(note.x - grid.x)).toBeLessThanOrEqual(1);
+      expect(Math.abs(note.width - grid.width)).toBeLessThanOrEqual(1);
+    });
+  }
+});

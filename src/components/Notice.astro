@@ -38,4 +38,6 @@ const { label, icon = 'info', class: extra } = Astro.props;
   .notice-body > :last-child { margin-bottom: 0; }
   /* the dated news note is a quiet aside, not a warning: normal weight (Phase 3 design review) */
   .notice.news-note .notice-body { font-weight: 400; }
+  /* …and as wide as the news cards above it (1440 review) */
+  .notice.news-note { max-width: none; }
 </style>
