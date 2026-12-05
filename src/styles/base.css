@@ -91,6 +91,10 @@ main:focus { outline: none; }
   border: 0;
 }
 
+/* an email has no spaces, so it may break anywhere: on a 320px phone it wraps inside its column instead of sticking out
+   (contact, footer, legal, In the news — Phase 4) */
+a[href^='mailto:'] { overflow-wrap: anywhere; }
+
 /* phone numbers never break across lines */
 .nowrap { white-space: nowrap; }
 

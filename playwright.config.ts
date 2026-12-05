@@ -18,6 +18,9 @@ export default defineConfig({
     colorScheme: 'light',
     screenshot: 'only-on-failure',
     trace: 'off',
+    // cloud sessions: Playwright's own Chromium build does not match the machine, so point at the
+    // installed Chrome. Without CHROME_PATH (the laptop) nothing changes.
+    ...(process.env.CHROME_PATH ? { launchOptions: { executablePath: process.env.CHROME_PATH } } : {}),
   },
   projects: [
     {

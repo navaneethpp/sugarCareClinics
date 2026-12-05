@@ -115,6 +115,30 @@ test.describe('phones', () => {
     }
   });
 
+  // Phase 4 (task 4.0): on /contact.html at 320 the email (301px of text) stuck out of its 280px column. An email has no
+  // spaces, so it can only wrap if the link allows breaks anywhere. Every page shows an email (footer); Contact, In the
+  // news and the legal pages show one in main as well.
+  test('email links wrap inside their column at 320, 360 and 390 (every page)', async ({ page }) => {
+    test.skip(PREVIEW, 'once is enough');
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 700 });
+      for (const url of PAGES) {
+        await page.goto(url);
+        await page.evaluate(() => document.fonts.ready);
+        const bad = await page.locator('a[href^="mailto:"]').evaluateAll((as) => as.flatMap((a) => {
+          if (!(a as HTMLElement).checkVisibility()) return [];
+          const W = document.documentElement.clientWidth;
+          const box = a.parentElement!.getBoundingClientRect();
+          const r = document.createRange(); r.selectNodeContents(a);
+          const right = Math.max(...[...r.getClientRects()].map((x) => x.right));
+          const wraps = getComputedStyle(a).overflowWrap === 'anywhere';
+          return right > Math.min(W, box.right) + 1 || !wraps ? [`${a.textContent?.trim()} ends at ${Math.round(right)} (column ${Math.round(box.right)}, screen ${W}, overflow-wrap ${getComputedStyle(a).overflowWrap})`] : [];
+        }));
+        expect(bad, `${url} @${width}`).toEqual([]);
+      }
+    }
+  });
+
   // clinic card buttons: one row at every width — tests/clinic-card.spec.ts (follow-up 4 Dec replaced the 2-line rule)
 
   test('footer legal links get the full width on phones (no needless wrapping)', async ({ page }) => {
