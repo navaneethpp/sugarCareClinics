@@ -262,3 +262,15 @@ test('4.1.10 casing: "Co-founder", never "Co-Founder", in any source or built fi
   expect(files.length).toBeGreaterThan(50);
   expect(files.filter((f) => readFileSync(f, 'utf8').includes('Co-Founder'))).toEqual([]);
 });
+
+test('4.1.11 blog post breadcrumb: Home › Blog only, both links (the post title is the h1); JSON-LD keeps the full trail', async ({ page }) => {
+  await page.goto('/blog/gulf-parents.html');
+  const crumbs = page.locator('main nav[aria-label="Breadcrumb"] li');
+  await expect(crumbs).toHaveText(['Home', 'Blog']);
+  await expect(crumbs.locator('a')).toHaveCount(2);
+  await expect(crumbs.nth(1).locator('a')).toHaveAttribute('href', '/blog.html');
+  await expect(page.locator('main nav[aria-label="Breadcrumb"] [aria-current]')).toHaveCount(0);
+  const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const trail = ld.flatMap((t) => { const j = JSON.parse(t); return Array.isArray(j) ? j : [j]; }).find((b) => b['@type'] === 'BreadcrumbList');
+  expect(trail.itemListElement).toHaveLength(3);
+});

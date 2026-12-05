@@ -28,7 +28,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog.html' 
 >
   <article class="blk">
     <div class="wrap narrow">
-      <Breadcrumbs items={crumbs} />
+      <Breadcrumbs items={crumbs.slice(0, 2)} endsAtCurrent={false} />
       <hr class="sc-rule-short" />
       {post.kicker && <p class="pc-kicker">{post.kicker}</p>}
       <h1 class="page-h1">{post.title}</h1>

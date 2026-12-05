@@ -3,14 +3,16 @@
 // Pair with breadcrumbList() from src/lib/jsonld.ts on the page.
 interface Props {
   items: { name: string; path?: string }[];
+  /** false: the trail stops at the parent (e.g. a blog post: Home › Blog — its title is the h1), so every item is a link */
+  endsAtCurrent?: boolean;
 }
-const { items } = Astro.props;
+const { items, endsAtCurrent = true } = Astro.props;
 ---
 <nav class="crumbs" aria-label="Breadcrumb">
   <ol>
     {items.map((i, n) => (
       <li>
-        {n < items.length - 1 && i.path ? <a href={i.path}>{i.name}</a> : <span aria-current="page">{i.name}</span>}
+        {(n < items.length - 1 || !endsAtCurrent) && i.path ? <a href={i.path}>{i.name}</a> : <span aria-current="page">{i.name}</span>}
       </li>
     ))}
   </ol>
