@@ -51,6 +51,7 @@ const privacyWebsite: Section = trackingOn
   : { h2: 'This website', blocks: [
     { p: 'This website has no forms, and it uses no cookies or tracking. When you call us or send a WhatsApp message, the details below apply.' },
     { p: youtube },
+    { links: [{ label: 'Cookie policy', href: '/cookies.html' }] },
   ] };
 
 export const legalText: Record<string, Section[]> = {

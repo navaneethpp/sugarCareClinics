@@ -139,3 +139,48 @@ test('phase 3 walk 4: Home → Privacy policy (footer) → Grievance officer →
   await page.locator('.contact-strip a[href^="https://wa.me/919292025379"]').click();
   await expect(page).toHaveURL(/^https:\/\/wa\.me\/919292025379/);
 });
+
+// ---------- Phase 4 walks (videos, cookie policy, phone menu) ----------
+test('phase 4 walk 1: Home → tap play → a youtube-nocookie.com iframe is requested (stubbed) — and nothing from YouTube before the tap', async ({ page, baseURL }) => {
+  const asked: string[] = [];
+  await page.route(/^https:\/\/www\.youtube-nocookie\.com\//, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>embed stub</title>' }));
+  page.on('request', (r) => { const u = new URL(r.url()); if (['http:', 'https:'].includes(u.protocol) && u.origin !== new URL(baseURL!).origin) asked.push(r.url()); });
+  await page.goto('/');
+  await page.locator('#home-videos').scrollIntoViewIfNeeded();
+  await page.waitForLoadState('networkidle');
+  expect(asked, 'before the tap').toEqual([]);
+  await page.locator('#home-videos button.yt').first().click();
+  await expect(page.locator('#home-videos iframe')).toHaveCount(1);
+  await expect.poll(() => asked.length).toBeGreaterThan(0);
+  expect(asked.every((u) => u.startsWith('https://www.youtube-nocookie.com/embed/'))).toBe(true);
+});
+
+test('phase 4 walk 2: Home → footer Cookie policy → back → footer Privacy → the cookie policy link on that page', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('footer a[href="/cookies.html"]').click();
+  await expect(page).toHaveURL(/\/cookies\.html$/);
+  await expect(page.locator('h1')).toHaveText('Cookie policy');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await page.locator('footer a[href="/privacy.html"]').click();
+  await expect(page).toHaveURL(/\/privacy\.html$/);
+  await page.locator('main a[href="/cookies.html"]').first().click();
+  await expect(page).toHaveURL(/\/cookies\.html$/);
+  await expect(page.locator('h1')).toHaveText('Cookie policy');
+});
+
+test('phase 4 walk 4: Home → phone menu → Our story (secondary list) → Backed by → a backer’s own site (new tab)', async ({ page }) => {
+  await stubSites(page, ['www.pedalstart.com']);
+  await page.goto('/');
+  const menu = page.locator('.menu-btn');
+  if (await menu.isVisible()) {
+    await menu.click();
+    await page.locator('.menu-more a', { hasText: 'Our story' }).click(); // the lighter secondary list under the four main items
+  } else {
+    await page.locator('footer a[href="/our-story.html"]').click(); // desktop: no phone menu; the footer has it
+  }
+  await expect(page).toHaveURL(/\/our-story\.html$/);
+  await expect(page.locator('#backers h2')).toBeVisible();
+  const [tab] = await Promise.all([page.waitForEvent('popup'), page.locator('#backers a[href="https://www.pedalstart.com"]').click()]);
+  await expect(tab).toHaveURL(/^https:\/\/www\.pedalstart\.com\//);
+});

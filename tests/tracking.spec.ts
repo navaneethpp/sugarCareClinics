@@ -233,6 +233,47 @@ test.describe('tracking ON (TEST_TRACKING=1 build)', () => {
     expect(away).toEqual([]);
   });
 
+  test('phase 4 walk 3 (taps only): Home → Reject → footer Cookie settings → Accept → a clinic page → tap Call → the adapter gets call_tap {path, clinic, page type} and nothing more', async ({ page }) => {
+    await withTestAdapter(page);
+    await page.goto('/');
+    await banner(page).getByRole('button', { name: 'Reject' }).click();
+    expect(await events(page)).toEqual([]);
+    await page.locator('.site-footer button[data-cookie-open]').click();
+    await banner(page).getByRole('button', { name: 'Accept' }).click();
+    expect(JSON.parse((await stored(page))!).choice).toBe('accepted');
+    // a clinic page by taps: Clinics (header or phone menu) → the clinic's name
+    const nav = page.locator('.main-nav a', { hasText: 'Clinics' });
+    if (await nav.isVisible()) await nav.click();
+    else { await page.locator('.menu-btn').click(); await page.locator('.menu-nav a', { hasText: 'Clinics' }).click(); }
+    await page.locator('#clinic-calicut .cc-name a').click();
+    await expect(page).toHaveURL(/\/calicut\.html$/);
+    await expect(banner(page)).toBeHidden(); // the choice was made: not asked again
+    await tapFirst(page, 'main a.cp-call');
+    expect(await events(page)).toEqual([
+      { event: 'page_view', path: '/calicut.html', clinic: 'site', pageType: 'clinic' },
+      { event: 'call_tap', path: '/calicut.html', clinic: 'calicut', pageType: 'clinic' },
+    ]);
+  });
+
+  test('no third-party request on load, on any page: before a choice, after Accept, after Reject (the banner and the tracker add none)', async ({ page, baseURL }, info) => {
+    test.skip(info.project.name !== 'mobile-390', 'one size is enough: the same files load');
+    test.setTimeout(180_000);
+    const away = offHosts(page, baseURL!);
+    await withTestAdapter(page);
+    for (const f of files()) {
+      if (f === '404.html') continue;
+      await page.goto(urlOf(f));
+      await page.waitForLoadState('networkidle');
+    }
+    await page.goto('/');
+    await banner(page).getByRole('button', { name: 'Accept' }).click();
+    for (const f of files()) { if (f === '404.html') continue; await page.goto(urlOf(f)); await page.waitForLoadState('networkidle'); }
+    await page.locator('.site-footer button[data-cookie-open]').click();
+    await banner(page).getByRole('button', { name: 'Reject' }).click();
+    for (const f of files()) { if (f === '404.html') continue; await page.goto(urlOf(f)); await page.waitForLoadState('networkidle'); }
+    expect(away).toEqual([]);
+  });
+
   test('asked again after 6 months or a new policy version; Reject first = no events', async ({ page }) => {
     await withTestAdapter(page);
     await page.goto('/');
