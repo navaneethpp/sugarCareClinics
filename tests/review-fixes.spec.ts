@@ -117,3 +117,28 @@ test('4.1.5 Backed by: PedalStart tile 320–400px, left-aligned; subtitle for p
     expect(tile!.width).toBeLessThanOrEqual(400);
   }
 });
+
+test('4.1.6 home blog cards: a visible "Read article" line with an arrow inside each card link; the whole card taps through', async ({ page }) => {
+  await page.goto('/');
+  const cards = page.locator('main .post-card');
+  const n = await cards.count();
+  expect(n).toBeGreaterThan(0);
+  for (let i = 0; i < n; i++) {
+    const a = cards.nth(i).locator('a');
+    await expect(a).toHaveCount(1);
+    const title = (await cards.nth(i).locator('h3').innerText()).trim();
+    await expect(a).toBeVisible();
+    // visible words only (the sr-only part is for screen readers)
+    expect(await a.evaluate((el) => { const c = el.cloneNode(true) as HTMLElement; c.querySelectorAll('.sr-only').forEach((x) => x.remove()); return c.textContent!.trim(); })).toBe('Read article');
+    await expect(a.locator('svg')).toHaveCount(1);
+    await expect(a).toHaveAccessibleName(`Read article: ${title}`);
+    await expect(a).toHaveAttribute('href', /^\/blog\/[a-z0-9-]+\.html$/);
+  }
+  // a tap on the card's title (not the link line) still opens the post
+  const href = await cards.first().locator('a').getAttribute('href');
+  // (the link's ::after covers the card, so tap the spot on screen where the title is)
+  await cards.first().scrollIntoViewIfNeeded();
+  const t = (await cards.first().locator('h3').boundingBox())!;
+  await page.mouse.click(t.x + 10, t.y + t.height / 2);
+  await expect(page).toHaveURL(new RegExp(href!.replace(/\./g, '\\.') + '$'));
+});

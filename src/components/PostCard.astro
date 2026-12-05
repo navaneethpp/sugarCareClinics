@@ -1,6 +1,8 @@
 ---
-// Blog post card (demo .post): kicker · title (the link; the whole card taps through) · one-line description.
-// No food photos.
+// Blog post card (demo .post): kicker · title · one-line description · "Read article →".
+// Same pattern as NewsCard: only "Read article" is a link, its ::after covers the card so the whole card taps
+// through; screen readers hear "Read article: <title>" (Phase 3 design review, 5 Dec). No food photos.
+import Icon from './Icon.astro';
 import type { Post } from '../lib/schemas';
 interface Props { post: Post; headingLevel?: 'h2' | 'h3' }
 const { post, headingLevel = 'h3' } = Astro.props;
@@ -8,8 +10,9 @@ const H = headingLevel;
 ---
 <div class="post-card">
   {post.kicker && <p class="pc-kicker">{post.kicker}</p>}
-  <H class="pc-title"><a class="pc-link" href={`/blog/${post.slug}.html`}>{post.title}</a></H>
+  <H class="pc-title">{post.title}</H>
   <p class="pc-desc">{post.description}</p>
+  <a class="pc-link" href={`/blog/${post.slug}.html`} aria-label={`Read article: ${post.title}`}>Read article<Icon name="arrow-right" size={16} /></a>
 </div>
 
 <style is:global>
@@ -27,7 +30,7 @@ const H = headingLevel;
   .post-card:focus-within { outline: 2px solid var(--brand-fg); outline-offset: 2px; }
   .pc-kicker { margin: 0; color: var(--brand-fg); font-weight: 700; font-size: 14px; }
   .pc-title { margin: 0; font-size: 20px; }
-  .pc-link { display: block; min-height: 44px; color: var(--sc-ink); text-decoration: none; }
+  .pc-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: auto; color: var(--brand-fg); font-weight: 700; font-size: 15px; text-decoration: none; }
   .pc-link:focus-visible { outline: none; }
   .pc-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
   .pc-desc { margin: 0; color: var(--sc-muted); }
