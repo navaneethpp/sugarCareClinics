@@ -77,7 +77,7 @@ export const CLAIMS = [
   { text: 'We provide doctor-led diabetes and metabolic care through clinics inside partner hospitals and clinics across Malabar, with a coordinator who stays in touch on WhatsApp between visits.', why: 'what we provide, where', who: 'Nirmal', approved: false },
   { text: 'Our care team includes doctors, dietitians, coordinators, lab staff and a licensed pharmacy.', why: 'team and pharmacy licence (fact to confirm)', who: 'Nirmal', approved: false },
   { text: 'Our backers are investors and advisers. They do not endorse any treatment.', why: 'backers’ role (PedalStart OK to be named)', who: 'Nirmal', approved: false },
-  { text: 'Numbers in the February 2026 funding news, such as three clinics and over 40,000 patients served, were correct then.', why: 'past figures quoted in the dated news note', who: 'Nirmal', approved: false },
+  { text: 'February 2026 numbers (three clinics, 40,000 patients) were correct then.', why: 'past figures quoted in the dated news note', who: 'Nirmal', approved: false },
   // Phase 3 — blog (demo v16 posts 1 and 4). One row per post (Dr. Rakesh signs off the whole post: signedOff) and one
   // row per health / outcome sentence.
   { text: 'Diabetes, BP and kidneys: why we check them together', why: 'whole post — sign off (set signedOff: true in src/content/posts/diabetes-bp-kidneys.json)', approved: false },
