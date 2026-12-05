@@ -174,13 +174,13 @@ test('4.1.6 home blog cards: a visible "Read article" line with an arrow inside 
 
 test.describe('4.1.7 phone menu: a short secondary list under Book a visit / Call', () => {
   phoneOnly();
-  test('Our doctors, Pricing, Our story, Blog, Contact us — 44px rows, lighter than the main items, built pages only', async ({ page }) => {
+  test('Our doctors, Pricing, Blog, Our story, Contact us — 44px rows, lighter than the main items, built pages only', async ({ page }) => {
     await page.goto('/');
     await page.locator('.menu-btn').click();
     const panel = page.locator('#menu-panel');
     await expect(panel).toBeVisible();
     const more = panel.locator('.menu-more a');
-    await expect(more).toHaveText(['Our doctors', 'Pricing', 'Our story', 'Blog', 'Contact us']);
+    await expect(more).toHaveText(['Our doctors', 'Pricing', 'Blog', 'Our story', 'Contact us']); // footer order (Jithin, 5 Dec)
     await expect(more.nth(0)).toHaveAttribute('href', '/doctors.html');
     await expect(more.nth(4)).toHaveAttribute('href', '/contact.html');
     const actions = (await panel.locator('.menu-actions').boundingBox())!;

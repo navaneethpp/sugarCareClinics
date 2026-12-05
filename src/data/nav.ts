@@ -66,13 +66,13 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
   },
 ];
 
-/** Phone menu, under Book a visit / Call: a short, lighter secondary list (Phase 3 design review, 5 Dec 2026).
+/** Phone menu, under Book a visit / Call: a short, lighter secondary list in footer order (Phase 3 design review, 5 Dec 2026).
  *  Built pages only — never a page from tests/pending-links.txt (tested). */
 export const menuMore: NavLink[] = [
   { label: 'Our doctors', href: '/doctors.html' },
   { label: 'Pricing', href: '/pricing.html' },
-  { label: 'Our story', href: '/our-story.html' },
   { label: 'Blog', href: '/blog.html' },
+  { label: 'Our story', href: '/our-story.html' },
   { label: 'Contact us', href: '/contact.html' },
 ];
 
