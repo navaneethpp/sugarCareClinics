@@ -38,6 +38,8 @@ h1 { font-size: clamp(34px, 6.6vw, 72px); font-weight: 800; }
 /* phones on their side (short screen): page-title size, not hero size */
 @media (max-height: 500px) and (max-width: 950px) { h1 { font-size: clamp(34px, 5vw, 56px); } }
 h2 { font-size: clamp(32px, 4.4vw, 52px); font-weight: 800; }
+/* phones: h2 clearly smaller than the 34px h1 — sugarcare-design phone scale 26 (Phase 3 design review, 5 Dec) */
+@media (max-width: 600px) { h2 { font-size: 26px; } }
 h3 { font-size: 20px; font-weight: 700; line-height: 1.25; }
 h4 { font-size: 17px; font-weight: 700; line-height: 1.3; }
 p { margin: 0 0 14px; max-width: 60ch; }
