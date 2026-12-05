@@ -289,3 +289,11 @@ test('4.1.12 post kicker: same colour (--brand-fg), size and weight on the card 
   expect(card.color).toBe(card.brand);
   expect(post).toEqual(card);
 });
+
+test('4.1.13 Our story: headings never skip a level (h1 → h2 → h3)', async ({ page }) => {
+  await page.goto('/our-story.html');
+  const levels = await page.locator('main :is(h1, h2, h3, h4, h5, h6)').evaluateAll((hs) => hs.map((h) => +h.tagName[1]));
+  expect(levels[0]).toBe(1);
+  const jumps = levels.flatMap((l, i) => (i > 0 && l > levels[i - 1] + 1 ? [`h${levels[i - 1]} → h${l}`] : []));
+  expect(jumps).toEqual([]);
+});

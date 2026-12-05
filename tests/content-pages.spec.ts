@@ -116,7 +116,9 @@ test('in the news: all 11 items newest first, accessible names, the amber dated 
 test('our story: demo sections in order, 6-item news strip, PedalStart only, no team without consent, investors → contact', async ({ page }) => {
   await page.goto('/our-story.html');
   const main = page.locator('main');
-  await expect(main.locator('h2')).toHaveText(['Backed by', 'In the news', 'Investors and partners', 'Book a visit']);
+  // 'How we work' is a screen-reader heading (Phase 4, 4.1.13: no h1 → h3 jump)
+  await expect(main.locator('h2')).toHaveText(['How we work', 'Backed by', 'In the news', 'Investors and partners', 'Book a visit']);
+  await expect(main.locator('h2#how-h')).toHaveClass(/sr-only/);
   await expect(main.locator('h3').first()).toHaveText('Clinic-in-Clinic');
   await expect(main).toContainText('60,000+');
   // every card has a heading with words (an empty fact hides its card, never leaves a blank heading)

@@ -32,8 +32,10 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
     </div>
   </section>
 
-  <section class="blk blk-lav" aria-label="How we work">
+  <section class="blk blk-lav" aria-labelledby="how-h">
     <div class="wrap">
+      <!-- the section's name (it was its aria-label) as a heading for screen readers, so the cards' h3 follow an h2 -->
+      <h2 class="sr-only" id="how-h">How we work</h2>
       <ul class="story-cards" role="list">
         {words.cards.map((c) => <li class="story-card"><h3>{c.title}</h3><p class="muted">{c.text}</p></li>)}
         {site.patients.text && <li class="story-card"><h3>{site.patients.text}</h3><p class="muted">{words.patients}</p></li>}
