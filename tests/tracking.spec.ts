@@ -164,7 +164,8 @@ test.describe('tracking ON (TEST_TRACKING=1 build)', () => {
 
   // Phase 4 FIX-1, task 2: a phone held sideways. The banner is a compact row (words left, link + buttons right), never over the
   // home h1, the floating WhatsApp button or the Call / WhatsApp bar.
-  for (const vp of [{ width: 844, height: 390, maxH: 156 }, { width: 667, height: 375, maxH: 150 }]) {
+  // Phase 5 A6: 568×320 joins (≤ 40% = 128px); 844×390 and 667×375 may not get taller than they are now (110px / 118px, FIX-1 measured).
+  for (const vp of [{ width: 844, height: 390, maxH: 110, h1Free: true }, { width: 667, height: 375, maxH: 118, h1Free: true }, { width: 568, height: 320, maxH: 128, h1Free: false }]) {
     test(`${vp.width}×${vp.height} (phone on its side): banner ≤ 40% of the screen, home h1's first line visible, nothing fixed covered, Accept = Reject, targets 44px, text 14px, Esc is not Accept`, async ({ page }, info) => {
       test.skip(info.project.name !== 'mobile-390', 'sizes set here');
       await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -201,7 +202,9 @@ test.describe('tracking ON (TEST_TRACKING=1 build)', () => {
       expect(m.box.h / m.vh, label).toBeLessThanOrEqual(0.4);
       expect(m.h1line.top, 'h1 first line under the header').toBeGreaterThanOrEqual(m.headerBottom);
       expect(m.h1line.bottom, 'h1 first line inside the screen').toBeLessThanOrEqual(m.vh);
-      expect(m.h1Hit, 'h1 first line under the banner').toBe(false);
+      // at 568×320 the header (64px) + the Call / WhatsApp bar (73px) leave 183px: the banner (≤ 128px) cannot also keep the h1 clear.
+      // The brief for that size is height, Accept = Reject, both visible without scrolling, 44px targets, 14px text — all below.
+      if (vp.h1Free) expect(m.h1Hit, 'h1 first line under the banner').toBe(false);
       expect(m.covered, 'banner over a fixed button or the Call / WhatsApp bar').toEqual([]);
       // same words, same reading order for screen readers: heading, text, policy link, Accept, Reject
       expect(m.order).toEqual([cookieWords.title, cookieWords.text, cookieWords.policy, cookieWords.accept, cookieWords.reject]);

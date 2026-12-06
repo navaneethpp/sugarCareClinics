@@ -131,6 +131,13 @@ import { cookieBanner as words } from '../data/copy';
     .cookie-link { margin: 0; justify-content: center; }
     .cookie-row { grid-template-columns: 1fr 1fr; }
   }
+  /* the smallest phones held sideways (568×320 and narrower — Phase 5 A6): the words get tighter lines so the banner is at most
+     40% of the screen height (128px of 320; it was 142px). Text stays at the 14px minimum; buttons and link keep their 44px
+     targets and the same size for Accept and Reject. 667×375 and 844×390 are not touched (wider than 600px). */
+  @media (orientation: landscape) and (max-height: 500px) and (max-width: 600px) {
+    .cookie-h { font-size: 16px; line-height: 20px; margin-bottom: 0; }
+    .cookie-text { font-size: 14px; line-height: 20px; }
+  }
   /* while it shows, the page can scroll its last content clear of it */
   body.cookie-open { padding-bottom: var(--cookie-h, 0); }
 </style>
