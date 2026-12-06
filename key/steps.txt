@@ -1,0 +1,28 @@
+Key pictures — normal build (dist/). Light mode only. Made-up data only.
+1. home-390.png — open / at 390 px, first screen (hero lead: no one-word last line, A3)
+2. clinic-edappal-390.png — open /edappal.html (a clinic page) at 390 px, first screen
+3. programmes-390.png — open /programmes.html (a programme page) at 390 px, first screen (hero lead: A3)
+4. our-story-390.png — open /our-story.html at 390 px, first screen (hero lead: A3; the normal build, no team preview)
+5. what-we-treat-390.png — open /what-we-treat.html (a service page) at 390 px, first screen (hero lead: A3)
+6. legal-disclaimer-390.png — open /disclaimer.html (a legal page) at 390 px, first screen
+7. home-videos-390.png — open / at 390 px: the "Videos" section — a row of small video cards, each with its play button at the card centre and the title 12px above it (A1), one frame only (A5) (this section only; the sticky header and floating buttons are hidden for the picture)
+8. metabolic-check-videos-390.png — open /metabolic-check.html at 390 px: "Why these tests matter" — small video cards (A1, A5) (this section only; the sticky header and floating buttons are hidden for the picture)
+9. section-lead-390.png — open /what-we-treat.html at 390 px: an h2 with its lead under it; at 1440 the lead is as wide as the content area (A4)
+10. home-1440.png — open / at 1440 px, first screen (hero lead: no one-word last line, A3)
+11. clinic-edappal-1440.png — open /edappal.html (a clinic page) at 1440 px, first screen
+12. programmes-1440.png — open /programmes.html (a programme page) at 1440 px, first screen (hero lead: A3)
+13. our-story-1440.png — open /our-story.html at 1440 px, first screen (hero lead: A3; the normal build, no team preview)
+14. what-we-treat-1440.png — open /what-we-treat.html (a service page) at 1440 px, first screen (hero lead: A3)
+15. legal-disclaimer-1440.png — open /disclaimer.html (a legal page) at 1440 px, first screen
+16. home-videos-1440.png — open / at 1440 px: the "Videos" section — a row of small video cards, each with its play button at the card centre and the title 12px above it (A1), one frame only (A5) (this section only; the sticky header and floating buttons are hidden for the picture)
+17. metabolic-check-videos-1440.png — open /metabolic-check.html at 1440 px: "Why these tests matter" — small video cards (A1, A5) (this section only; the sticky header and floating buttons are hidden for the picture)
+18. section-lead-1440.png — open /what-we-treat.html at 1440 px: an h2 with its lead under it; at 1440 the lead is as wide as the content area (A4)
+19. home-320.png — open / at 320 px (smallest phone), first screen: the hero lead does not end on one word (A3)
+
+Key pictures — TEST BUILD, TEST_TRACKING=1 (dist-tracking/): the consent banner is built; never live. Light mode only. Made-up data only.
+1. banner-390-on.png — TEST BUILD (TEST_TRACKING=1): open / at 390 px with no stored choice — the consent banner: heading, short text, link to the cookie policy, Accept and Reject the same size, both visible
+2. banner-568x320-on.png — TEST BUILD: open / on a phone held sideways (568 × 320) — the consent banner: heading, short text, link to the cookie policy, Accept and Reject the same size, both visible. The banner is 118 px high = 37% of the screen (limit 40%)
+3. banner-667x375-on.png — TEST BUILD: open / on a phone held sideways (667 × 375) — the consent banner: heading, short text, link to the cookie policy, Accept and Reject the same size, both visible. The banner is 118 px high = 31% of the screen
+4. banner-844x390-on.png — TEST BUILD: open / on a phone held sideways (844 × 390) — the consent banner: heading, short text, link to the cookie policy, Accept and Reject the same size, both visible. The banner is 110 px high = 28% of the screen
+5. banner-1440-on.png — TEST BUILD: open / at 1440 px with no stored choice — the consent banner: heading, short text, link to the cookie policy, Accept and Reject the same size, both visible
+
