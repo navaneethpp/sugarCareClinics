@@ -226,3 +226,49 @@ test.describe('Metabolic Health Check › Why these tests matter: ‹ › button
     await expect.poll(() => row.evaluate((e) => e.scrollLeft)).toBeGreaterThan(50);
   });
 });
+
+// ---------- order and counts for the whole home page (demo v16 vs the built site) ----------
+test.describe('home › section order and counts', () => {
+  test('sections in the demo order (report check and GLP-1 left out on purpose: DD3, DD6)', async ({ page }) => {
+    await page.goto('/');
+    const ids = await page.locator('main section[id^="home-"]').evaluateAll((els) => els.map((e) => e.id));
+    expect(ids).toEqual([
+      'home-clinics', 'home-treat', 'home-check', 'home-care', 'home-evidence', 'home-how', 'home-tests', 'home-weight',
+      'home-plate', 'home-plans', 'home-team', 'home-why', 'home-news', 'home-videos',
+    ]);
+  });
+
+  test('counts: 10 clinics, 8 treat tiles, 4 programmes, chats, 6 news, 4 articles, 8 videos, 11 questions', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#home-clinics .clinic-card')).toHaveCount(10);
+    await expect(page.locator('#home-treat .tile')).toHaveCount(8);
+    await expect(page.locator('#home-plans .plan')).toHaveCount(4);
+    // the demo has 6 chats; the site builds 4: the meal-photo chat (picture licence) and the Malayalam-reply chat (DD5) are
+    // left out — docs/demo-parity.md "Needs decision"
+    await expect(page.locator('#home-how .chat')).toHaveCount(4);
+    await expect(page.locator('.news-card')).toHaveCount(6); // all 6 are in the page; phones show the first 3 (Phase 3 design review)
+    await expect(page.locator('main .post-card')).toHaveCount(4);
+    await expect(page.locator('#home-videos .yt-box')).toHaveCount(8);
+    await expect(page.locator('main details')).toHaveCount(11);
+  });
+
+  test('In the news page: 11 items', async ({ page }) => {
+    await page.goto('/in-the-news.html');
+    await expect(page.locator('main .news-card')).toHaveCount(11);
+  });
+});
+
+test.describe('every footer link resolves', () => {
+  test('internal footer links return 200 (or a page that exists); external ones are https; none is empty', async ({ page, request, baseURL }) => {
+    await page.goto('/');
+    const links = await page.locator('footer a[href]').evaluateAll((as) => as.map((a) => ({ href: (a as HTMLAnchorElement).getAttribute('href')!, text: ((a.textContent ?? '').trim() || a.getAttribute('aria-label') || '') })));
+    expect(links.length).toBeGreaterThan(15);
+    for (const l of links) {
+      expect(l.text.length, l.href).toBeGreaterThan(0);
+      if (/^(tel:|mailto:)/.test(l.href)) continue;
+      if (/^https?:\/\//.test(l.href)) { expect(l.href, l.text).toMatch(/^https:\/\//); continue; }
+      const res = await request.get(new URL(l.href.split('#')[0], baseURL).toString());
+      expect(res.status(), `${l.text} → ${l.href}`).toBe(200);
+    }
+  });
+});
