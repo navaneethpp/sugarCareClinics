@@ -100,10 +100,10 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 
 | Who | Rows |
 |---|---|
-| Nirmal | 16 |
+| Nirmal | 17 |
 | Dr. Rakesh | 33 |
 | Lawyer | 16 |
-| Jithin | 165 |
+| Jithin | 164 |
 | Jithin (data held in DM Pro or the Google profile) | 94 |
 
 ## Details
@@ -757,12 +757,12 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
-| Home, hero trust row: "60,000+ patients in Kerala" is in the demo; the site left it out (no record behind the number; src/data/site.ts has it as not verified) | not on the home hero | decide | Jithin |
-| Home, "Modern medicine, backed by evidence": the demo's amber warning sentence uses the word "cure" — banned wording, so the warning is not built | section built without the warning | decide | Dr. Rakesh + lawyer |
-| Home, chats: the demo's meal-photo chat (picture licence not confirmed) and the Malayalam-reply chat (Malayalam switch OFF) are not built | 4 chats of the demo's 6 | decide | Jithin |
+| Home, hero trust row: "60,000+ patients in Kerala" is shown (Jithin, 6 Dec 2026). The number in src/data/site.ts has no record behind it (verified: false) | shown; needs a record before go-live | decide | Nirmal (wording: lawyer) |
+| Home, "Modern medicine, backed by evidence": the demo's amber warning is shown word for word, including the word "cure" in that one exact sentence (Jithin, 6 Dec 2026). Fallback: "Be careful of any product that promises to make diabetes go away, or tells you to stop medicines on your own. Ask your doctor first." | shown; sign-off needed before go-live | decide | Dr. Rakesh + lawyer |
+| Home, chats: the demo's meal-photo chat (photo cleared?) is not built; the Malayalam-reply (visit-confirm) chat comes when the Malayalam switch goes ON (Jithin, 6 Dec 2026) | 4 chats of the demo's 6 | decide | Jithin |
 | Home, "Why we started": the demo's patient quote "HbA1c from 11 to 6 in one year" (a patient from Vadakara, shared with consent) is not built — patient story needs consent on record | quote not shown | decide | Nirmal (consent) + lawyer |
-| Blog, "What your HbA1c number means": the demo's three readings (5.7%, 6.4%, 6.5%) are not built — the site-wide rule "no % figures" bans them. Allow these reference ranges, or keep them out? | article without the readings | decide | Dr. Rakesh + Jithin |
+| Blog, "What your HbA1c number means": the three readings (5.7%, 6.4%, 6.5%) are shown as the demo has them, as exact strings (Jithin, 6 Dec 2026) | shown; Dr. Rakesh signs off | decide | Dr. Rakesh |
 | Blog, "Is matta rice okay if you have diabetes?": the demo's fish-curry photo ("Photo: Athul Santhosh, Pexels") is under food/*, not allowed until the licence is confirmed | article without a photo | decide | Jithin |
 | Online consultation terms (demo page "online-consult"): Navaneeth said on 4 Dec that /online-consult.html is not a page; the demo has the terms text (Telemedicine Practice Guidelines, 2020). Build it as a page, or keep it out? | no page, no footer link | decide | Jithin + lawyer |
-| Home, "Meet your care team": shows the "profiles are coming soon" line until each doctor / dietitian has consent ON in src/content | no cards | decide | Nirmal (wording: lawyer) |
+| Home, "Meet your care team": the whole section is hidden until at least one doctor or dietitian has consent ON in src/content (Jithin, 6 Dec 2026) | section absent | decide | Nirmal (wording: lawyer) |
 | Home, "Why we started": "Kerala's diabetes rate is about twice India's average" — which source? (claims-to-review) | demo wording, unsourced | decide | Dr. Rakesh |

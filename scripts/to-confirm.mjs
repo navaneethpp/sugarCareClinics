@@ -197,14 +197,14 @@ export function parityRows() {
   const section = 'Demo parity — decisions (docs/reports/DEMO_PARITY_REPORT.md)';
   const d = (field, value, who = WHO.jithin) => ({ section, field, value, status: 'decide', who });
   return [
-    d('Home, hero trust row: "60,000+ patients in Kerala" is in the demo; the site left it out (no record behind the number; src/data/site.ts has it as not verified)', 'not on the home hero'),
-    d('Home, "Modern medicine, backed by evidence": the demo\'s amber warning sentence uses the word "cure" — banned wording, so the warning is not built', 'section built without the warning', 'Dr. Rakesh + lawyer'),
-    d('Home, chats: the demo\'s meal-photo chat (picture licence not confirmed) and the Malayalam-reply chat (Malayalam switch OFF) are not built', '4 chats of the demo\'s 6'),
+    d('Home, hero trust row: "60,000+ patients in Kerala" is shown (Jithin, 6 Dec 2026). The number in src/data/site.ts has no record behind it (verified: false)', 'shown; needs a record before go-live', WHO.nirmal),
+    d('Home, "Modern medicine, backed by evidence": the demo\'s amber warning is shown word for word, including the word "cure" in that one exact sentence (Jithin, 6 Dec 2026). Fallback: "Be careful of any product that promises to make diabetes go away, or tells you to stop medicines on your own. Ask your doctor first."', 'shown; sign-off needed before go-live', 'Dr. Rakesh + lawyer'),
+    d('Home, chats: the demo\'s meal-photo chat (photo cleared?) is not built; the Malayalam-reply (visit-confirm) chat comes when the Malayalam switch goes ON (Jithin, 6 Dec 2026)', '4 chats of the demo\'s 6'),
     d('Home, "Why we started": the demo\'s patient quote "HbA1c from 11 to 6 in one year" (a patient from Vadakara, shared with consent) is not built — patient story needs consent on record', 'quote not shown', 'Nirmal (consent) + lawyer'),
-    d('Blog, "What your HbA1c number means": the demo\'s three readings (5.7%, 6.4%, 6.5%) are not built — the site-wide rule "no % figures" bans them. Allow these reference ranges, or keep them out?', 'article without the readings', 'Dr. Rakesh + Jithin'),
+    d('Blog, "What your HbA1c number means": the three readings (5.7%, 6.4%, 6.5%) are shown as the demo has them, as exact strings (Jithin, 6 Dec 2026)', 'shown; Dr. Rakesh signs off', 'Dr. Rakesh'),
     d('Blog, "Is matta rice okay if you have diabetes?": the demo\'s fish-curry photo ("Photo: Athul Santhosh, Pexels") is under food/*, not allowed until the licence is confirmed', 'article without a photo'),
     d('Online consultation terms (demo page "online-consult"): Navaneeth said on 4 Dec that /online-consult.html is not a page; the demo has the terms text (Telemedicine Practice Guidelines, 2020). Build it as a page, or keep it out?', 'no page, no footer link', 'Jithin + lawyer'),
-    d('Home, "Meet your care team": shows the "profiles are coming soon" line until each doctor / dietitian has consent ON in src/content', 'no cards', WHO.nirmal),
+    d('Home, "Meet your care team": the whole section is hidden until at least one doctor or dietitian has consent ON in src/content (Jithin, 6 Dec 2026)', 'section absent', WHO.nirmal),
     d('Home, "Why we started": "Kerala\'s diabetes rate is about twice India\'s average" — which source? (claims-to-review)', 'demo wording, unsourced', 'Dr. Rakesh'),
   ];
 }
