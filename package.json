@@ -12,7 +12,7 @@
     "preview": "astro preview --port 4322 --ignore-lock",
     "astro": "astro",
     "urlmap": "node scripts/crawl-live-urls.mjs",
-    "test": "npm run test:unit && playwright test && node scripts/check-links.mjs && npm run test:gallery && npm run test:people && npm run test:tracking && npm run test:switches && npm run test:csp-all && npm run test:walks-all",
+    "test": "npm run test:unit && playwright test && node scripts/check-links.mjs && npm run test:gallery && npm run test:people && npm run test:tracking && npm run test:switches && npm run test:csp-all && npm run test:walks-all && npm run test:switches-all",
     "test:quick": "playwright test --project=mobile-390",
     "links": "npm run build && node scripts/check-links.mjs",
     "lh": "npm run build && node scripts/lighthouse.mjs",
@@ -23,7 +23,11 @@
     "test:people": "PREVIEW_ALL_PEOPLE=1 playwright test tests/people-preview.spec.ts tests/float.spec.ts tests/action-bar.spec.ts tests/mobile.spec.ts",
     "test:csp": "playwright test tests/csp.spec.ts",
     "test:csp-all": "CSP_ALL=1 PREVIEW_ALL_PEOPLE=1 TEST_TRACKING=1 TEST_SWITCHES=malayalam,glp1 SC_OUT_DIR=./dist-all playwright test tests/csp.spec.ts",
-    "test:walks-all": "WALKS_ALL=1 PREVIEW_ALL_PEOPLE=1 TEST_TRACKING=1 TEST_SWITCHES=malayalam,glp1 SC_OUT_DIR=./dist-all playwright test tests/walks-p5.spec.ts"
+    "test:walks-all": "WALKS_ALL=1 PREVIEW_ALL_PEOPLE=1 TEST_TRACKING=1 TEST_SWITCHES=malayalam,glp1 SC_OUT_DIR=./dist-all playwright test tests/walks-p5.spec.ts",
+    "test:switches-all": "SW_ALL=1 PREVIEW_ALL_PEOPLE=1 TEST_TRACKING=1 TEST_SWITCHES=malayalam,glp1 SC_OUT_DIR=./dist-all playwright test tests/switches-p5.spec.ts",
+    "test:switches-off": "playwright test tests/switches-p5.spec.ts",
+    "lh:pages": "node scripts/lighthouse-pages.mjs",
+    "scan:claims": "node scripts/compliance-scan.mjs dist dist-all"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",

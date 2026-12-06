@@ -8,6 +8,7 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -50,7 +51,8 @@ async function find(dir, pathname) {
 }
 
 /** start the server; resolves { server, url, close } */
-export function serve({ dir = path.join(ROOT, 'dist'), port = 0, config = loadConfig() } = {}) {
+/** gzip: compress text files when the browser accepts it, as the real host does (used by the Lighthouse script; off for the tests) */
+export function serve({ dir = path.join(ROOT, 'dist'), port = 0, config = loadConfig(), gzip = false } = {}) {
   const root = path.resolve(dir);
   const server = createServer(async (req, res) => {
     try {
@@ -64,8 +66,13 @@ export function serve({ dir = path.join(ROOT, 'dist'), port = 0, config = loadCo
       const headers = { ...headersFor(config, pathname) };
       if (!file) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', ...headers }).end('Not found'); return; }
       headers['Content-Type'] = TYPES[path.extname(file)] ?? 'application/octet-stream';
+      let body = await readFile(file);
+      if (gzip && /gzip/.test(String(req.headers['accept-encoding'] ?? '')) && /^(text\/|application\/(json|xml)|image\/svg)/.test(headers['Content-Type'])) {
+        body = gzipSync(body); headers['Content-Encoding'] = 'gzip'; headers.Vary = 'Accept-Encoding';
+      }
+      headers['Content-Length'] = String(body.length);
       res.writeHead(status, headers);
-      res.end(req.method === 'HEAD' ? undefined : await readFile(file));
+      res.end(req.method === 'HEAD' ? undefined : body);
     } catch (e) { res.writeHead(500).end(String(e)); }
   });
   return new Promise((resolve, reject) => {
