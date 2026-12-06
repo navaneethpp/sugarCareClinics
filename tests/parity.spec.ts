@@ -272,3 +272,50 @@ test.describe('every footer link resolves', () => {
     }
   });
 });
+
+// ---------- tap-only walk: every new link and button, reached by taps from the home page (one typed address) ----------
+test.describe('tap-only walk over the new parts', () => {
+  test('home → care team buttons, Read our story, both new articles, ‹ › buttons, a video — no typed address after the first', async ({ page }) => {
+    await page.context().route(/^https:\/\/www\.youtube-nocookie\.com\//, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<title>player stub</title>' }));
+    let typed = 0;
+    const stray: string[] = [];
+    let tapping = false;
+    page.on('framenavigated', (f) => { if (f === page.mainFrame() && typed > 0 && !tapping) stray.push(f.url()); });
+    typed++;
+    tapping = true; // the one typed address is not a stray navigation
+    await page.goto('/');
+    tapping = false;
+    const tap = async (what: string, loc: ReturnType<typeof page.locator>, navigates = true) => {
+      await loc.scrollIntoViewIfNeeded();
+      const box = (await loc.boundingBox())!;
+      expect(box.width >= 44 && box.height >= 44, `${what}: 44px tap target`).toBeTruthy();
+      const before = page.url();
+      tapping = true;
+      try { await loc.click(); if (navigates) await page.waitForURL((u) => u.href !== before, { waitUntil: 'domcontentloaded' }); } finally { tapping = false; }
+    };
+    const home = () => tap('logo', page.locator('.site-header a.logo, .site-header a[href="/"]').first());
+
+    // on the home page, buttons that do not leave it
+    await tap('Next chat', page.getByRole('button', { name: 'Next chat' }), false);
+    await tap('Next videos', page.getByRole('button', { name: 'Next videos' }), false);
+
+    await tap('See all doctors', page.locator('#home-team').getByRole('link', { name: 'See all doctors' }));
+    await expect(page).toHaveURL(/\/doctors\.html$/);
+    await home();
+    await tap('See all dietitians', page.locator('#home-team').getByRole('link', { name: 'See all dietitians' }));
+    await expect(page).toHaveURL(/\/dietitians\.html$/);
+    await home();
+    await tap('Read our story', page.locator('#home-why').getByRole('link', { name: 'Read our story' }));
+    await expect(page).toHaveURL(/\/our-story\.html$/);
+    await home();
+    await tap('matta rice card', page.getByRole('link', { name: 'Read article: Is matta rice okay if you have diabetes?' }));
+    await expect(page.locator('h1')).toHaveText('Is matta rice okay if you have diabetes?');
+    await home();
+    await tap('HbA1c card', page.getByRole('link', { name: 'Read article: What your HbA1c number means' }));
+    await expect(page.locator('h1')).toHaveText('What your HbA1c number means');
+    await tap('Play the HbA1c video', page.getByRole('button', { name: 'Play video: What is the HbA1c test?' }), false);
+    await expect(page.locator('.post-body iframe')).toHaveCount(1);
+    expect(typed).toBe(1);
+    expect(stray).toEqual([]);
+  });
+});
