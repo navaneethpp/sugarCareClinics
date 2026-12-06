@@ -13,6 +13,8 @@ import { goLiveProblems, goLiveWarnings, astroMode } from './src/lib/go-live.ts'
 import { CLAIMS } from './scripts/claims-to-review.mjs';
 import { legalPages } from './src/data/legal.ts';
 import { flags } from './src/data/flags.ts';
+import { pruneUnusedAssets } from './scripts/prune-unused-assets.mjs';
+import { fileURLToPath } from 'node:url';
 
 // Go-live switch PUBLIC_SITE_LIVE is read in src/lib/site-live.ts (default: not live).
 // Printed on every build so nobody ships indexable pages by accident (e.g. from a stray .env file).
@@ -58,6 +60,16 @@ const dataCheck = {
     },
   },
 };
+// Files Astro wrote for a page / component this build does not use (switch OFF) are deleted, so an OFF switch ships none of its code.
+const pruneAssets = {
+  name: 'sugarcare-prune-unused-assets',
+  hooks: {
+    'astro:build:done': ({ dir, logger }) => {
+      const removed = pruneUnusedAssets(fileURLToPath(dir));
+      if (removed.length) logger.info(`removed ${removed.length} unused file(s) from _astro/: ${removed.join(', ')}`);
+    },
+  },
+};
 if (GALLERY) console.log('[site] INCLUDE_GALLERY=1 — building the component gallery into dist-gallery/');
 // Local review of doctor/dietitian profiles WITHOUT consent: PREVIEW_ALL_PEOPLE=1 builds every profile, with a
 // red "Preview — not published" bar and noindex, into dist-preview/ — never dist/. Read in src/lib/people.ts.
@@ -91,6 +103,7 @@ export default defineConfig({
   vite: { server: { strictPort: true }, preview: { strictPort: true }, build: { assetsInlineLimit: 0 } },
   integrations: [
     dataCheck,
+    pruneAssets,
     ...(GALLERY ? [gallery] : []),
     sitemap({
       // never list the error page in the sitemap
