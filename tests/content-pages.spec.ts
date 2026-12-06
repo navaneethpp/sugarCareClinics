@@ -53,7 +53,7 @@ async function numbersOutsideAllowList(scope: import('@playwright/test').Locator
     /\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\b/g, /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\b/g,
     /\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/g,
     /tier-[23]/g, /₹2 crore/g, /HbA1c/g,
-    /3-month/g, // the HbA1c article's demo description: "The 3-month sugar test"
+    /The 3-month sugar test/g, // the HbA1c article's demo description, the whole phrase (not the bare "3-month" anywhere)
     new RegExp(site.callHours.text, 'g'),
   ];
   for (const re of ALLOWED) rest = rest.replace(re, ' ');
@@ -193,8 +193,8 @@ for (const p of posts) {
     await expect(main.locator('a[href="/disclaimer.html"]')).toHaveText('Medical disclaimer');
     await expect(main.locator('a[href="/clinics.html"]').first()).toBeVisible();
     await expect(main.locator('a[href="/blog.html"]').first()).toBeVisible();
-    // no photo; the only picture is the poster of a click-to-play video (HbA1c article)
-    await expect(main.locator('img')).toHaveCount(p.slug === 'hba1c' ? 1 : 0);
+    // no photo; the only picture is the poster of a click-to-play video (a post with a video block)
+    await expect(main.locator('img')).toHaveCount(p.body.filter((b: Record<string, unknown>) => 'video' in b).length); // one poster per video block
     await expect(main).not.toContainText(/report check|check a report|upload/i);
     const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
     const art = ld.find((b) => b['@type'] === 'Article');
