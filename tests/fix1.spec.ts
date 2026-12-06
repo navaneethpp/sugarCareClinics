@@ -94,7 +94,7 @@ test.describe('task 3: video posters', () => {
     await expect(cap).toHaveText(v.caption);
   });
 
-  test('small cards (home row and Metabolic Health Check): title and play button are one centred group — gap ≤ 24px — and the 9:16 card keeps its size', async ({ page }, info) => {
+  test('small cards (home row and Metabolic Health Check): the title sits just above the play button (gap 12px), the card stays 9:16 (Phase 5 A1: the button is at the card centre — see p5-video-cards.spec.ts)', async ({ page }, info) => {
     await stub(page);
     for (const [url, ids] of [['/', videoSets.home.shorts], ['/metabolic-check.html', videoSets.metabolicCheck]] as const) {
       await page.goto(url);
@@ -113,8 +113,7 @@ test.describe('task 3: video posters', () => {
         const label = `${url} card ${i} (${info.project.name})`;
         expect(m.order, label).toBe(true);
         expect(m.gap, `${label}: gap between title and play button`).toBeGreaterThanOrEqual(0);
-        expect(m.gap, `${label}: gap between title and play button`).toBeLessThanOrEqual(24);
-        expect(Math.abs(m.above - m.below), `${label}: group centred in the card`).toBeLessThanOrEqual(6);
+        expect(Math.abs(m.gap - 12), `${label}: gap between title and play button`).toBeLessThanOrEqual(1);
         expect(Math.abs(m.h - (m.w * 16) / 9), `${label}: still 9:16`).toBeLessThanOrEqual(2);
       }
     }
