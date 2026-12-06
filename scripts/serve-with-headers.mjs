@@ -43,7 +43,7 @@ export function redirectFor(config, pathname) {
 async function find(dir, pathname) {
   const clean = decodeURIComponent(pathname.split('?')[0]);
   const file = path.join(dir, path.normalize(clean));
-  if (!file.startsWith(dir)) return null; // never above the folder
+  if (file !== dir && !file.startsWith(dir + path.sep)) return null; // never above the folder (nor in a sibling such as dist-all next to dist)
   for (const f of [file, path.join(file, 'index.html')]) {
     try { if ((await stat(f)).isFile()) return f; } catch { /* next */ }
   }
