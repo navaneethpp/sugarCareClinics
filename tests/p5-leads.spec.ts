@@ -94,3 +94,29 @@ test.describe('A3: no hero lead ends with a single word on its last line (390 an
     expect(bad, 'one-word last lines').toEqual([]);
   });
 });
+
+// ---------- A4: section leads ----------
+test.describe('A4: a lead directly under a section\'s h2 is as wide as its content area at 1440 (no odd narrow column)', () => {
+  test('every ".wrap > h2 + p.big": its box is as wide as the container (the 820px text column on a narrow wrap)', async ({ page }, info) => {
+    const narrowPages: string[] = [];
+    let found = 0;
+    const bad: string[] = [];
+    for (const f of pages()) {
+      await page.goto(urlOf(f));
+      const r = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('main .wrap > h2 + p.big')].map((p) => {
+        const wrap = p.parentElement!, cs = getComputedStyle(wrap);
+        const content = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const want = wrap.classList.contains('narrow') ? Math.min(820, content) : content;
+        return { w: p.getBoundingClientRect().width, want, narrow: wrap.classList.contains('narrow'), text: (p.textContent ?? '').trim().slice(0, 30) };
+      }));
+      for (const x of r) {
+        found++;
+        if (x.narrow && !narrowPages.includes(f)) narrowPages.push(f);
+        if (Math.abs(x.w - x.want) > 1) bad.push(`${f} (${info.project.name}): "${x.text}" is ${Math.round(x.w)}px, container ${Math.round(x.want)}px`);
+      }
+    }
+    expect(found, 'section leads found').toBeGreaterThan(20);
+    expect(narrowPages, 'the test must meet a lead on a narrow wrap (About)').toContain('about.html');
+    expect(bad, 'leads narrower than their container').toEqual([]);
+  });
+});

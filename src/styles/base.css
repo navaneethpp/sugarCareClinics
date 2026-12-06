@@ -114,6 +114,10 @@ a[href^='mailto:'] { overflow-wrap: normal; }
    edge at 1440 — Phase 3 design review), with the reading column capped at 820px and left-aligned */
 /* :where() gives the cap no weight, so p's own 60ch reading width still wins (review finding) */
 :where(.wrap.narrow) > * { max-width: 820px; }
+/* a lead directly under a section's h2 (Phase 5 A4): as wide as its content area — it used to stop at 60ch (about 880px of 1160
+   at 1440), an odd narrow column next to full-width cards. On a narrow (text) wrap it is the 820px column. */
+.wrap > h2 + p.big { max-width: none; }
+.wrap.narrow > h2 + p.big { max-width: 820px; }
 .blk { padding: 88px 0; }
 .blk-lav { background: var(--lav); }
 @media (max-width: 600px) { .blk { padding: 64px 0; } }
