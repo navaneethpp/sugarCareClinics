@@ -63,6 +63,8 @@ test.describe('task 1: email addresses break only at "@" and "."', () => {
           return out;
         }, site.email);
         expect(found.length).toBeGreaterThan(0);
+        // the narrowest phone on Contact really does wrap the address (so the break points above were exercised)
+        if (url === '/contact.html' && width === 320) expect(found.some((f) => f.lines > 1), 'the address should wrap at 320').toBe(true);
         for (const f of found) {
           expect(f.href).toBe(`mailto:${site.email}`);
           expect(f.text).toContain(site.email); // the visible/copied text is the address, with no extra character in it
