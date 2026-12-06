@@ -43,7 +43,6 @@ test('sections in the demo order, nothing left out by mistake, nothing extra', a
     'Weight care led by your doctor, not a diet chart.',
     'Keep eating Kerala food. Just plate it smarter.',
     'Simple monthly programmes',
-    'Meet your care team',
     'Why we started SugarCARE',
     'In the news',
     'From the SugarCARE care team',

@@ -1,7 +1,9 @@
 ---
 // Home "Meet your care team" (demo): Doctors, then Our dietitians, each with its "See all" button.
-// Cards only for people with consent (DD7). While nobody has consent each group shows the same honest
-// "profiles are coming soon" line as /doctors.html and /dietitians.html — never an empty row, never a made-up face.
+// The WHOLE section is built only when at least one doctor or dietitian has consent (Jithin, 6 Dec 2026) — the same check as
+// /doctors.html and /dietitians.html (withProfile: consent, or everyone in the PREVIEW_ALL_PEOPLE=1 review build). No consent =
+// no heading, no buttons, no "coming soon" line. Once someone has consent, a group with nobody in it keeps the honest
+// "profiles are coming soon" line — never an empty row, never a made-up face.
 import DoctorCard from './DoctorCard.astro';
 import { site } from '../data/site';
 import { team, people as words } from '../data/copy';
@@ -16,7 +18,9 @@ const groups = [
   { kind: 'doctors' as const, card: 'doctor' as const, title: team.doctors, button: team.allDoctors, href: '/doctors.html', list: withProfile(await getDoctors()) },
   { kind: 'dietitians' as const, card: 'dietitian' as const, title: team.dietitians, button: team.allDietitians, href: '/dietitians.html', list: withProfile(await getDietitians()) },
 ];
+const show = groups.some((g) => g.list.length > 0);
 ---
+{show && (
 <section class="blk" id="home-team">
   <div class="wrap">
     <hr class="sc-rule-short" />
@@ -36,6 +40,7 @@ const groups = [
     ))}
   </div>
 </section>
+)}
 
 <style>
   .team-group { margin-top: 28px; }

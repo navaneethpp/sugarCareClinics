@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { site } from '../src/data/site';
+import { distDir } from './helpers/dist';
+
+// PREVIEW_ALL_PEOPLE=1 (npm run test:people) builds as if every doctor and dietitian had consent; the normal build shows only people with consent (nobody yet).
+const PREVIEW = process.env.PREVIEW_ALL_PEOPLE === '1';
 
 // Demo parity (demo v16 vs the built site): what the demo shows and the site now shows too. One block per page or home section,
 // written before the page was changed (docs/demo-parity.md has the row for each). Content parts only — layout and tap sizes are
@@ -118,16 +124,32 @@ test.describe('home › Keep eating Kerala food (demo plate section)', () => {
 test.describe('home › Meet your care team and Why we started (demo order: after programmes)', () => {
   test.beforeEach(async ({ page }) => { await page.goto('/'); });
 
-  test('care team: heading, Doctors / Our dietitians, both buttons; no cards while no one has consent', async ({ page }) => {
+  test('care team, normal build (nobody has consent): the whole section is absent: no heading, no buttons, no "coming soon" line', async ({ page }) => {
+    test.skip(PREVIEW, 'the normal build only');
+    await expect(page.locator('#home-team')).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Meet your care team' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'See all doctors' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'See all dietitians' })).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText('profiles are coming soon');
+  });
+
+  test('care team, build with consent (PREVIEW_ALL_PEOPLE=1): heading, Doctors / Our dietitians, both buttons, cards', async ({ page }) => {
+    test.skip(!PREVIEW, 'the PREVIEW_ALL_PEOPLE=1 build only (npm run test:people)');
     const sec = page.locator('#home-team');
     await expect(sec.locator('h2')).toHaveText('Meet your care team');
     await expect(sec.locator('h3')).toHaveText(['Doctors', 'Our dietitians']);
     await expect(sec.getByRole('link', { name: 'See all doctors' })).toHaveAttribute('href', '/doctors.html');
     await expect(sec.getByRole('link', { name: 'See all dietitians' })).toHaveAttribute('href', '/dietitians.html');
-    // DD7: nobody has consent in the committed data → no card, no photo, an honest line instead
-    await expect(sec.locator('.doctor-card')).toHaveCount(0);
-    await expect(sec.locator('img')).toHaveCount(0);
-    await expect(sec).toContainText('profiles are coming soon');
+    expect(await sec.locator('.doctor-card').count()).toBeGreaterThan(0);
+    await expect(sec).not.toContainText('profiles are coming soon');
+  });
+
+  test('nothing links to #home-team, and no built page has that id when nobody has consent', async () => {
+    const dir = distDir();
+    const files = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []));
+    const linking = files(dir).filter((f) => /href="[^"]*#home-team"/.test(readFileSync(f, 'utf8')));
+    expect(linking, 'a link to a section that may be absent would be a dead link').toEqual([]);
+    if (!PREVIEW) expect(files(dir).filter((f) => /id="home-team"/.test(readFileSync(f, 'utf8')))).toEqual([]);
   });
 
   test('why we started: demo words and "Read our story" → /our-story.html; the patient quote is not built', async ({ page }) => {
@@ -138,10 +160,11 @@ test.describe('home › Meet your care team and Why we started (demo order: afte
     await expect(sec).not.toContainText('HbA1c from 11 to 6');
   });
 
-  test('order: programmes → care team → why we started → news', async ({ page }) => {
+  test('order: programmes → care team (only with consent) → why we started → news', async ({ page }) => {
     const ids = await page.locator('main section[id^="home-"]').evaluateAll((els) => els.map((e) => e.id));
     const i = ids.indexOf('home-plans');
-    expect(ids.slice(i, i + 4)).toEqual(['home-plans', 'home-team', 'home-why', 'home-news']);
+    // the care team is built only when someone has consent; when it is, it sits in the same place (demo order)
+    expect(ids.slice(i, i + (PREVIEW ? 4 : 3))).toEqual(PREVIEW ? ['home-plans', 'home-team', 'home-why', 'home-news'] : ['home-plans', 'home-why', 'home-news']);
   });
 });
 
@@ -273,12 +296,12 @@ test.describe('Metabolic Health Check › Why these tests matter: ‹ › button
 
 // ---------- order and counts for the whole home page (demo v16 vs the built site) ----------
 test.describe('home › section order and counts', () => {
-  test('sections in the demo order (report check and GLP-1 left out on purpose: DD3, DD6)', async ({ page }) => {
+  test('sections in the demo order (report check and GLP-1 left out on purpose: DD3, DD6; care team only with consent)', async ({ page }) => {
     await page.goto('/');
     const ids = await page.locator('main section[id^="home-"]').evaluateAll((els) => els.map((e) => e.id));
     expect(ids).toEqual([
       'home-clinics', 'home-treat', 'home-check', 'home-care', 'home-evidence', 'home-how', 'home-tests', 'home-weight',
-      'home-plate', 'home-plans', 'home-team', 'home-why', 'home-news', 'home-videos',
+      'home-plate', 'home-plans', ...(PREVIEW ? ['home-team'] : []), 'home-why', 'home-news', 'home-videos',
     ]);
   });
 
@@ -343,12 +366,16 @@ test.describe('tap-only walk over the new parts', () => {
     await tap('Next chat', page.getByRole('button', { name: 'Next chat' }), false);
     await tap('Next videos', page.getByRole('button', { name: 'Next videos' }), false);
 
-    await tap('See all doctors', page.locator('#home-team').getByRole('link', { name: 'See all doctors' }));
-    await expect(page).toHaveURL(/\/doctors\.html$/);
-    await home();
-    await tap('See all dietitians', page.locator('#home-team').getByRole('link', { name: 'See all dietitians' }));
-    await expect(page).toHaveURL(/\/dietitians\.html$/);
-    await home();
+    if (PREVIEW) {
+      await tap('See all doctors', page.locator('#home-team').getByRole('link', { name: 'See all doctors' }));
+      await expect(page).toHaveURL(/\/doctors\.html$/);
+      await home();
+      await tap('See all dietitians', page.locator('#home-team').getByRole('link', { name: 'See all dietitians' }));
+      await expect(page).toHaveURL(/\/dietitians\.html$/);
+      await home();
+    } else {
+      await expect(page.locator('#home-team')).toHaveCount(0); // no consent: the section, and its buttons, are not there
+    }
     await tap('Read our story', page.locator('#home-why').getByRole('link', { name: 'Read our story' }));
     await expect(page).toHaveURL(/\/our-story\.html$/);
     await home();
