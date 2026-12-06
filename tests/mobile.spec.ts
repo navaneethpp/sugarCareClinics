@@ -119,8 +119,9 @@ test.describe('phones', () => {
   });
 
   // Phase 4 (task 4.0): on /contact.html at 320 the email (301px of text) stuck out of its 280px column. An email has no
-  // spaces, so it can only wrap if the link allows breaks anywhere. Every page shows an email (footer); Contact, In the
-  // news and the legal pages show one in main as well.
+  // spaces, so it can only wrap where we allow a break. FIX-1: not "anywhere" (that broke "…clinics.c" / "om") but at the
+  // <wbr> before "@" and each "." (emailBreaks, src/lib/format.ts) with overflow-wrap normal; tests/fix1.spec.ts checks the
+  // break points letter by letter. Every page shows an email (footer); Contact and In the news show one in main as well.
   test('email links wrap inside their column at 320, 360 and 390 (every page)', async ({ page }) => {
     test.setTimeout(120_000); // every page × several sizes in one test: ~25 s alone, over 30 s under a parallel run
     test.skip(PREVIEW, 'once is enough');
@@ -135,7 +136,7 @@ test.describe('phones', () => {
           const box = a.parentElement!.getBoundingClientRect();
           const r = document.createRange(); r.selectNodeContents(a);
           const right = Math.max(...[...r.getClientRects()].map((x) => x.right));
-          const wraps = getComputedStyle(a).overflowWrap === 'anywhere';
+          const wraps = getComputedStyle(a).overflowWrap === 'normal' && !!a.querySelector('wbr');
           return right > Math.min(W, box.right) + 1 || !wraps ? [`${a.textContent?.trim()} ends at ${Math.round(right)} (column ${Math.round(box.right)}, screen ${W}, overflow-wrap ${getComputedStyle(a).overflowWrap})`] : [];
         }));
         expect(bad, `${url} @${width}`).toEqual([]);
