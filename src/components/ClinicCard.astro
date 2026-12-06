@@ -83,6 +83,8 @@ const n = online || maps ? 3 : 2;
   .cc-timings { margin: 0; color: var(--sc-muted); font-size: 14px; }
   /* demo .cc .acts: equal columns in one row; minmax(0, 1fr) so content can't stretch a column */
   /* margin-top auto: in a row of cards (1440) the buttons line up at the bottom, also beside a card with no address */
+  /* the column count is the data-n attribute (2 or 3), not an inline style (Content-Security-Policy, Phase 5 A7) */
+  .cc-acts[data-n='2'] { --n: 2; }
   .cc-acts { --n: 3; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; margin-top: auto; padding-top: 8px; }
   .cc-acts a {
     display: flex;
