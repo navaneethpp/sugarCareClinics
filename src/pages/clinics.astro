@@ -24,7 +24,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Clinics', path: '/clinics.
       <Breadcrumbs items={crumbs} />
       <hr class="sc-rule-short" />
       <h1 class="page-h1">{clinicsIntro.title}</h1>
-      <p class="muted big">{clinicsIntro.lead}</p>
+      <p class="muted big hero-lead">{clinicsIntro.lead}</p>
       <ul class="clinic-grid" role="list">
         {clinics.map((c) => <li><ClinicCard clinic={c} headingLevel="h2" /></li>)}
       </ul>

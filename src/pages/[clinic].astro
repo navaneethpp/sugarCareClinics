@@ -52,7 +52,7 @@ const description = online
       <Breadcrumbs items={crumbs} />
       <hr class="sc-rule-short" />
       <h1 class="page-h1 cp-name">{h1}</h1>
-      <p class="muted big cp-lead">{online ? `${clinic.tagline}. ${f.parents.a.replace(/^Yes\. /, '')}` : clinicLead(clinic.town)}</p>
+      <p class="muted big cp-lead hero-lead">{online ? `${clinic.tagline}. ${f.parents.a.replace(/^Yes\. /, '')}` : clinicLead(clinic.town)}</p>
 
       <div class="cta-row cp-acts">
         <a class="btn btn-primary cp-call" href={telHref(phoneDigits)} {...tap(Astro.url, telHref(phoneDigits), clinic.slug)}><Icon name="phone" />Call {callText}</a>

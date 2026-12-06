@@ -24,7 +24,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog.html' 
       <Breadcrumbs items={crumbs} />
       <hr class="sc-rule-short" />
       <h1 class="page-h1">Articles from our care team</h1>
-      <p class="muted big">{blogLead(posts, people)}</p>
+      <p class="muted big hero-lead">{blogLead(posts, people)}</p>
       <ul class="posts-grid" role="list">
         {posts.map((p) => <li><PostCard post={p} headingLevel="h2" /></li>)}
       </ul>

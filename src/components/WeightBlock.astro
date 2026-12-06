@@ -17,7 +17,7 @@ const callText = formatPhone(site.call.digits, site.call.groups);
   <div>
     <hr class="sc-rule-short" />
     <H>{weight.title}</H>
-    <p class="muted big">{weight.lead}</p>
+    <p class={level === 'h1' ? 'muted big hero-lead' : 'muted big'}>{weight.lead}</p>
     <div class="cta-row">
       <a class="btn btn-primary" href={waHref(site.whatsapp.digits, weight.waText)} {...tap(Astro.url, waHref(site.whatsapp.digits, weight.waText))} rel="noopener"><Icon name="whatsapp" />Book a weight check</a>
       <a class="btn btn-secondary" href="/metabolic-check.html">Start with the metabolic check</a>

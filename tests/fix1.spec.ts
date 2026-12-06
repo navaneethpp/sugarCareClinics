@@ -161,7 +161,7 @@ test.describe('task 4: footer link rows', () => {
 // ---------- task 5: hero intro lines at 1440 ----------
 test.describe('task 5: hero intro / lead lines are at most 75 characters at 1440', () => {
   onlyDesktop();
-  const heroPages = pages().filter((f) => /<h1\b[^>]*>[\s\S]*?<\/h1>\s*<p\b/.test(html(f)));
+  const heroPages = pages().filter((f) => /class="[^"]*\bhero-lead\b/.test(html(f)));
   test('the pages with a hero lead include home and Our story', () => {
     expect(heroPages).toEqual(expect.arrayContaining(['index.html', 'our-story.html']));
     expect(heroPages.length).toBeGreaterThan(8);
@@ -170,7 +170,7 @@ test.describe('task 5: hero intro / lead lines are at most 75 characters at 1440
     test(`${urlOf(f)}: longest rendered line of the lead ≤ 75 characters`, async ({ page }) => {
       await page.goto(urlOf(f));
       const r = await page.evaluate(() => {
-        const p = document.querySelector<HTMLElement>('main h1 + p');
+        const p = document.querySelector<HTMLElement>('main .hero-lead');
         if (!p) return null;
         const lines = new Map<number, string>();
         const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);

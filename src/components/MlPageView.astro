@@ -24,7 +24,7 @@ const checkLink = mlPage('metabolic-check');
     <div class="wrap">
       <hr class="sc-rule-short" />
       <h1 class="page-h1">{page.h1.ml}</h1>
-      {page.lead && <p class="muted big">{page.lead.ml}</p>}
+      {page.lead && <p class="muted big hero-lead">{page.lead.ml}</p>}
       {page.trust && (
         <ul class="ml-trust" role="list">
           {page.trust.map((t, i) => <li><Icon name={i === 0 ? 'users' : 'shield-check'} size={20} />{t.ml}</li>)}

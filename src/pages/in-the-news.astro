@@ -27,7 +27,7 @@ const phone = formatPhone(site.call.digits, site.call.groups);
       <Breadcrumbs items={crumbs} />
       <hr class="sc-rule-short" />
       <h1 class="page-h1">{words.title}</h1>
-      <p class="muted big">{words.pageLead} {words.preventify.before}<strong>{words.preventify.name}</strong>{words.preventify.after}</p>
+      <p class="muted big hero-lead">{words.pageLead} {words.preventify.before}<strong>{words.preventify.name}</strong>{words.preventify.after}</p>
       <Notice label={words.noteLabel} class="news-note">{words.note}</Notice>
       <ul class="news-grid" role="list">
         {items.map((n) => <li><NewsCard outlet={n.outlet} date={n.date} kind={n.kind} summary={n.summary} url={n.url} headingLevel="h2" /></li>)}

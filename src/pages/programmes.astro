@@ -33,7 +33,7 @@ const from = formatPrice(programmes[0].pricePerMonth.rupees);
       <Breadcrumbs items={crumbs} />
       <hr class="sc-rule-short" />
       <h1 class="page-h1">{plans.title}</h1>
-      <p class="muted big">{plans.lead}</p>
+      <p class="muted big hero-lead">{plans.lead}</p>
       <ProgrammeCards programmes={programmes} level="h2" />
       <a class="callline" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}><Icon name="phone" size={24} /><span>{callText}<small>{plans.callNote}</small></span></a>
       <p class="see-prices"><a href="/pricing.html">See all prices</a></p>

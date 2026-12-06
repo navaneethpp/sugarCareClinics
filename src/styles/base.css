@@ -43,9 +43,11 @@ h2 { font-size: clamp(32px, 4.4vw, 52px); font-weight: 800; }
 h3 { font-size: 20px; font-weight: 700; line-height: 1.25; }
 h4 { font-size: 17px; font-weight: 700; line-height: 1.3; }
 p { margin: 0 0 14px; max-width: 60ch; }
-/* the intro / lead under a page's h1 (every hero): at most about 65 characters a line at 1440 — 60ch of this font is 90-100
-   characters, too long to read. ONE rule for every page (Phase 4 FIX-1); the h1 itself and its left edge are untouched. */
-main h1 + p { max-width: 40ch; }
+/* the intro / lead under the h1 of a page WITH A HERO (home, Our story, service, programme, clinic, list pages — they carry
+   the class `hero-lead`): at most about 65 characters a line at 1440 — 60ch of this font is 90-100 characters, too long to
+   read. ONE rule (Phase 4 FIX-1), now only where there is a hero (Phase 5 A2): the legal pages, Contact and the 404 page keep
+   the reading width of their other paragraphs. `text-wrap: pretty` (A3): the last line is never a single word. */
+.hero-lead { max-width: 40ch; text-wrap: pretty; }
 .muted { color: var(--sc-muted); }
 .fine { color: var(--sc-faint); font-size: 14px; }
 .big { font-size: 20px; }

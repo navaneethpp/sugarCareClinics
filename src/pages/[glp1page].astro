@@ -30,7 +30,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'GLP-1 care', path: glp1.pa
       <Notice label={glp1.draftLabel} icon="alert" class="glp1-draft">{glp1.draftText}</Notice>
       <hr class="sc-rule-short" />
       <h1 class="page-h1">{glp1.title}</h1>
-      <p class="muted big">{glp1.lead}</p>
+      <p class="muted big hero-lead">{glp1.lead}</p>
       <div class="cta-row">
         <a class="btn btn-primary" href={telHref(site.call.digits)}><Icon name="phone" />Call {callText}</a>
         <a class="btn btn-secondary" href={waHref(site.whatsapp.digits, glp1.callBack.waText)} rel="noopener"><Icon name="whatsapp" />{glp1.callBack.whatsapp}</a>

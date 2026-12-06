@@ -23,7 +23,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Pricing', path: '/pricing.
       <Breadcrumbs items={crumbs} />
       <hr class="sc-rule-short" />
       <h1 class="page-h1">{pricing.title}</h1>
-      <p class="big">{pricing.intro}</p>
+      <p class="big hero-lead">{pricing.intro}</p>
       <h2>Programmes</h2>
       <ul class="price-list">
         {programmes.map((p) => <li>{pricing.programme(p.fullName, p.pricePerMonth.rupees, p.recommendedMonths)}</li>)}
