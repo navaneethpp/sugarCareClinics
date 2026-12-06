@@ -36,6 +36,7 @@ test('sections in the demo order, nothing left out by mistake, nothing extra', a
     'Diabetes is rarely just about sugar.',
     'Test first. Know where you stand.',
     'Not one visit. Care that continues.',
+    'Modern medicine, backed by evidence.',
     'Your care team, in your WhatsApp.',
     'Tests, treatment and medicines — all in one place.',
     'Weight care led by your doctor, not a diet chart.',
@@ -50,7 +51,7 @@ test('sections in the demo order, nothing left out by mistake, nothing extra', a
 
 test('sections that are left out are not on the page', async ({ page }) => {
   const main = page.locator('main');
-  for (const t of ['From our doctors and dietitians', 'Check your report', 'Got a sugar report', 'Why we started', 'Meet your care team', 'Modern medicine, backed by evidence', 'plate it smarter', 'Backed by'])
+  for (const t of ['From our doctors and dietitians', 'Check your report', 'Got a sugar report', 'Why we started', 'Meet your care team', 'plate it smarter', 'Backed by'])
     await expect(main, t).not.toContainText(t);
 });
 

@@ -18,7 +18,7 @@ import NewsStrip from '../components/NewsStrip.astro';
 import BlogStrip from '../components/BlogStrip.astro';
 import VideoStrip from '../components/VideoStrip.astro';
 import { site, callUsToBook } from '../data/site';
-import { hero, clinicsIntro, treat, check, care, chats, tests, plans } from '../data/copy';
+import { hero, clinicsIntro, treat, check, care, evidence, chats, tests, plans } from '../data/copy';
 import { faqs } from '../data/faq';
 import { formatPhone, telHref } from '../lib/format';
 import { organization, faqPage } from '../lib/jsonld';
@@ -91,7 +91,16 @@ const callText = formatPhone(site.call.digits, site.call.groups);
     </div>
   </section>
 
-  <section class="blk" id="home-how">
+  <section class="blk" id="home-evidence">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2>{evidence.title}</h2>
+      <p class="muted big">{evidence.lead}</p>
+      <Tiles items={evidence.tiles} />
+    </div>
+  </section>
+
+  <section class="blk blk-lav" id="home-how">
     <div class="wrap">
       <hr class="sc-rule-short" />
       <h2>{chats.title}</h2>
@@ -100,7 +109,7 @@ const callText = formatPhone(site.call.digits, site.call.groups);
     </div>
   </section>
 
-  <section class="blk blk-lav" id="home-tests">
+  <section class="blk" id="home-tests">
     <div class="wrap">
       <hr class="sc-rule-short" />
       <h2>{tests.title}</h2>
@@ -109,7 +118,7 @@ const callText = formatPhone(site.call.digits, site.call.groups);
     </div>
   </section>
 
-  <section class="blk" id="home-weight">
+  <section class="blk blk-lav" id="home-weight">
     <div class="wrap">
       <WeightBlock />
     </div>

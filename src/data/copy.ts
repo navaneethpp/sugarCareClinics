@@ -23,6 +23,18 @@ export const treat = {
   fine: 'If you need a specialist, your doctor refers you and keeps your plan in one place.',
 };
 
+/** demo #home-evidence. The demo's amber warning under the tiles is NOT built: its sentence contains the banned word "cure"
+ *  (CLAUDE.md "Never", tests/compliance.spec.ts) — docs/demo-parity.md, "Needs decision". */
+export const evidence = {
+  title: 'Modern medicine, backed by evidence.',
+  lead: 'Every treatment we use has been tested in proper research and is prescribed by a registered doctor. We track your progress with lab tests, not promises.',
+  tiles: [
+    { icon: 'book', title: 'Tested in research', text: 'Medicines and advice follow national and international diabetes guidelines.' },
+    { icon: 'stethoscope', title: 'Registered doctors', text: 'Every prescription comes from a doctor registered with the medical council.' },
+    { icon: 'chart', title: 'Measured, not guessed', text: 'HbA1c, kidney and other tests show whether your plan is working.' },
+  ] satisfies Tile[],
+};
+
 /** demo #home-tests */
 export const tests = {
   title: 'Tests, treatment and medicines — all in one place.',

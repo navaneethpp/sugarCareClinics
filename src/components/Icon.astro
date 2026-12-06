@@ -7,7 +7,9 @@ export type IconName =
   | 'check' | 'alert' | 'user' | 'mail' | 'arrow-right'
   // Phase 2 tiles — paths copied from the demo's tile icons
   | 'drop' | 'heart-pulse' | 'cholesterol' | 'scale' | 'liver' | 'kidney' | 'thyroid' | 'pcos'
-  | 'flask' | 'shield-check' | 'home' | 'truck' | 'users' | 'plate';
+  | 'flask' | 'shield-check' | 'home' | 'truck' | 'users' | 'plate'
+  // demo-parity: icons the demo uses in the "backed by evidence" tiles
+  | 'book' | 'stethoscope' | 'chart';
 
 interface Props {
   name: IconName;
@@ -54,6 +56,9 @@ const P: Record<IconName, string> = {
   truck: '<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
   plate: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M8 7h8M8 11h6"/>',
+  stethoscope: '<path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 12 0V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/>',
+  chart: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
 };
 ---
 <svg
