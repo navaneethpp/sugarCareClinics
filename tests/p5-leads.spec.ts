@@ -22,6 +22,15 @@ test.describe('A2: the hero lead cap (40ch) is only on pages with a hero', () =>
     for (const f of plainPages) expect(heroPages, `${f} is a plain page`).not.toContain(f);
     expect(plainPages.length).toBeGreaterThan(5);
   });
+  // review fix: the list above is chosen by the class the code itself adds, so a page that gets a hero but forgets the class would drop
+  // out of every check. Every page with a paragraph right after its h1 must be a hero page, a plain page, or a person's role line.
+  test('every page with a paragraph right after the h1 has the hero-lead class, unless it is a listed plain page or a role line', () => {
+    const stray = pages().filter((f) => {
+      const m = html(f).match(/<\/h1>\s*<p([^>]*)>/);
+      return !!m && !/\bhero-lead\b/.test(m[1]) && !/\bpp-role\b/.test(m[1]) && !plainPages.includes(f);
+    });
+    expect(stray).toEqual([]);
+  });
   test('hero leads keep the cap: at 1440 the longest line is ≤ 75 characters', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop-1440', 'measured at 1440');
     for (const f of heroPages) {

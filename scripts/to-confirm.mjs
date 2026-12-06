@@ -198,7 +198,7 @@ export function p5Rows(root) {
   const pending = existsSync(file) ? readFileSync(file, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')) : [];
   return [
     ...pending.map((a) => ({ section, field: `Old address ${a}: no new page and no 301 yet — keep at the same path, or 301 to which page? (docs/url-map.csv)`, value: 'neither built nor redirected', status: 'decide', who: WHO.jithin })),
-    { section, field: 'The programme name "Remission and Early Management Programme" and the line "Diabetes Remission and Early Management Programme" (claims-to-review C1)', value: 'on /, /programmes.html, /pricing.html', status: 'decide', who: 'lawyer + Dr. Rakesh (name: Jithin)' },
+    { section, field: 'GO-LIVE BLOCKER — the programme name "Remission and Early Management Programme" and the line "Diabetes Remission and Early Management Programme" (claims-to-review C1)', value: 'on /, /programmes.html, /pricing.html', status: 'decide', who: 'lawyer + Dr. Rakesh (name: Jithin)' },
     { section, field: 'The coordinator name "Anjali" on the home page chat card (claims-to-review C9): a real employee? consent?', value: 'SC Anjali · your coordinator', status: 'confirm', who: WHO.nirmal },
     { section, field: 'The chat example on the home page: add "An example conversation — not a real patient." (claims-to-review C8)', value: 'not labelled', status: 'decide', who: WHO.jithin },
     { section, field: 'Disclaimer "Individual results may vary" on /programmes.html and /pricing.html (claims-to-review C18)', value: 'missing', status: 'decide', who: 'lawyer + Jithin' },

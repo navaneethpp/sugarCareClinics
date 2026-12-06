@@ -39,7 +39,9 @@ export const NUMBER_CLAIM = [
   ['of-ten', /\b\d+\s+(?:of|in|out of)\s+\d+\b/i],
   ['plus', /\b\d[\d,]*\+/],
   ['since', /\b(?:since|established|founded)\s+(?:in\s+)?(?:19|20)\d\d\b/i],
-  ['outcome', /\b(?:improv(?:e|ed|es|ing)|reduc(?:e|ed|es|ing)|lower(?:ed|s|ing)?|controlled|control(?:s)?|normal|healthier|lose|lost|loss|success|proven|effective|safe|painless|guaranteed|trusted|leading|largest|first|only)\b/i],
+  // strong outcome words count on their own; the weaker ones ("control", "only", "first" ...) count only next to a number
+  ['outcome', /\b(?:proven|effective(?:ly)?|improv(?:e|ed|es|ing|ement)|reduc(?:e|ed|es|ing|tion)|lower(?:ed|s|ing)?|success(?:ful|fully)?|painless|trusted|leading|largest)\b/i],
+  ['outcome-number', /\b(?:controlled|control|normal|healthier|lose|lost|loss|safe|first|only)\b/i],
   ['aim', /\b(?:aim|goal|promise|ensure|make sure)\b/i],
 ];
 
@@ -75,7 +77,9 @@ export function scanDir(dir) {
     for (const s of new Set(sentences(pageText(html)))) {
       const terms = TERMS.filter(([, re]) => re.test(s)).map(([l]) => l);
       // a number claim is a number WITH a claim word; a sentence that only carries a price, phone number or opening time is a fact
-      const nums = isFact(s) && !terms.length ? [] : NUMBER_CLAIM.filter(([l, re]) => re.test(s) && (l === 'outcome' || l === 'aim' ? /\d/.test(s) || false : true)).map(([l]) => l);
+      // a sentence that only carries a price, phone number or opening time is a fact — unless it also has a percent or an outcome word
+      const factOnly = isFact(s) && !terms.length && !/%/.test(s) && !NUMBER_CLAIM.find(([l]) => l === 'outcome')[1].test(s);
+      const nums = factOnly ? [] : NUMBER_CLAIM.filter(([l, re]) => re.test(s) && (l === 'outcome-number' || l === 'aim' ? /\d/.test(s) : true)).map(([l]) => l);
       if (!terms.length && !nums.length) continue;
       const r = found.get(s) ?? { terms: new Set(), numbers: new Set(), pages: new Set() };
       terms.forEach((t) => r.terms.add(t)); nums.forEach((n) => r.numbers.add(n)); r.pages.add(page);

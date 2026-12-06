@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { serve } from '../scripts/serve-with-headers.mjs';
 import { thirdPartyDomains } from '../scripts/third-party-domains.mjs';
@@ -46,6 +46,18 @@ test.describe(`CSP — ${ALL ? 'every switch ON (dist-all/)' : 'normal build (di
     expect(Object.keys(r.loads)).toEqual([YT]);
     // and it is only built in a script, never written into a page (nothing loads before a tap)
     expect(Object.values(r.loads).flat().every((w) => w.endsWith('string')), JSON.stringify(r.loads)).toBe(true);
+  });
+
+  // review fix: the build removes unused files from _astro/ (scripts/prune-unused-assets.mjs); nothing a page, script or stylesheet names may be gone
+  test('every /_astro/ file that a page, a script or a stylesheet names exists (the prune step removed nothing needed)', () => {
+    const missing: string[] = [];
+    const assets = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? assets(path.join(d, e.name)) : [path.join(d, e.name)]));
+    for (const f of assets(DIR).filter((x) => /\.(html|css|js|mjs)$/.test(x))) {
+      const text = readFileSync(f, 'utf8');
+      for (const m of text.matchAll(/\/_astro\/([A-Za-z0-9_.\-@]+\.[a-z0-9]+)/g)) if (!existsSync(path.join(DIR, '_astro', m[1]))) missing.push(`${path.relative(DIR, f)} → /_astro/${m[1]}`);
+      if (f.includes(`${path.sep}_astro${path.sep}`)) for (const m of text.matchAll(/(?:from|import)\s*["']\.\/([A-Za-z0-9_.\-@]+\.js)["']|url\(\s*["']?\.?\/?([A-Za-z0-9_.\-@]+\.(?:woff2?|svg|png))/g)) { const n = m[1] ?? m[2]; if (!existsSync(path.join(path.dirname(f), n))) missing.push(`${path.relative(DIR, f)} → ${n}`); }
+    }
+    expect([...new Set(missing)]).toEqual([]);
   });
 
   test('the headers arrive with the page, and the page has no inline script, style tag or style attribute', async ({ request }) => {
@@ -132,6 +144,8 @@ test.describe(`CSP — ${ALL ? 'every switch ON (dist-all/)' : 'normal build (di
 
   test('a frame from anywhere else is refused by the CSP (the policy really is enforced here)', async ({ page }) => {
     await watch(page);
+    // review fix: if the policy were ever broken, this frame must still not reach the internet
+    await page.route(/^https:\/\/example\.com\//, (r) => r.abort());
     await page.goto(srv.url + '/');
     const blocked = await page.evaluate(() => new Promise<string>((resolve) => {
       document.addEventListener('securitypolicyviolation', (e) => resolve(e.violatedDirective), { once: true });
