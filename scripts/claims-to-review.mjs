@@ -77,6 +77,7 @@ export const CLAIMS = [
   { text: 'A coordinator on WhatsApp keeps every patient on track week to week.', why: 'process promise (every patient, every week)', who: 'Nirmal', approved: false },
   { text: 'Our own care platform: records, prescriptions, labs, reminders and the WhatsApp care desk in one place.', why: 'DM Pro description', who: 'Nirmal', approved: false },
   { text: 'patients across Kerala trust SugarCARE with their care.', why: 'patient count 60,000+ (src/data/site.ts patients; needs a record on file)', who: 'Nirmal', approved: false },
+  { text: '60,000+ patients in Kerala', why: 'patient count in the home hero trust row (demo row 19, Jithin 6 Dec 2026). UNSUBSTANTIATED: needs a record on file before go-live (src/data/site.ts patients, verified: false)', who: 'Nirmal', approved: false },
   { text: 'We provide doctor-led diabetes and metabolic care through clinics inside partner hospitals and clinics across Malabar, with a coordinator who stays in touch on WhatsApp between visits.', why: 'what we provide, where', who: 'Nirmal', approved: false },
   { text: 'Our care team includes doctors, dietitians, coordinators, lab staff and a licensed pharmacy.', why: 'team and pharmacy licence (fact to confirm)', who: 'Nirmal', approved: false },
   { text: 'Our backers are investors and advisers. They do not endorse any treatment.', why: 'backers’ role (PedalStart OK to be named)', who: 'Nirmal', approved: false },

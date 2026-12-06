@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { site } from '../src/data/site';
 
 // Demo parity (demo v16 vs the built site): what the demo shows and the site now shows too. One block per page or home section,
 // written before the page was changed (docs/demo-parity.md has the row for each). Content parts only — layout and tap sizes are
@@ -27,6 +28,19 @@ test.describe('home › Modern medicine, backed by evidence (demo #home-evidence
 
   test('the demo\'s amber warning is NOT built: its sentence contains a banned word (docs/demo-parity.md, needs decision)', async ({ page }) => {
     await expect(page.locator('#home-evidence [role="note"]')).toHaveCount(0);
+  });
+});
+
+test.describe('home › hero trust row (demo row 19, Jithin 6 Dec 2026)', () => {
+  test.beforeEach(async ({ page }) => { await page.goto('/'); });
+
+  test('three items in the demo order: patients in Kerala (number from src/data/site.ts), Doctor-led, Evidence-based modern medicine', async ({ page }) => {
+    await expect(page.locator('.hero .trust li')).toHaveText([`${site.patients.text} patients in Kerala`, 'Doctor-led', 'Evidence-based modern medicine']);
+  });
+
+  test('the number is read from site.ts: it is "60,000+" and no other count is typed on the page', async ({ page }) => {
+    expect(site.patients.text).toBe('60,000+');
+    await expect(page.locator('.hero .trust li').first()).toContainText(site.patients.text);
   });
 });
 

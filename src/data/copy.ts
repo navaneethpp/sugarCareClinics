@@ -182,6 +182,8 @@ export const chats = {
 
 /** demo hero */
 export const hero = {
+  /** first trust item: the number comes from src/data/site.ts (patients.text); empty there = the item is not shown */
+  patientsIn: 'patients in Kerala',
   title: 'Diabetes, BP and weight, cared for together.',
   lead: (fromPrice: number) => `Diabetes rarely comes alone. Your doctor checks sugar, heart, kidneys and weight together, and your care team stays with you month after month — in your own town, from ${formatPrice(fromPrice)} a month.`,
 };

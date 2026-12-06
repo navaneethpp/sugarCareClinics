@@ -1,7 +1,7 @@
 ---
 // Home — the demo's home sections in the demo's order, using only what exists (see docs/reports/PHASE_2_PLAN.md).
 // Left out on purpose: hero photo (demo banner has AI faces), "Check your report" button and teaser (switch OFF),
-// the "60,000+ patients" line (no source), the evidence box's amber warning ("cure" wording), the patient quote beside
+// the evidence box's amber warning ("cure" wording), the patient quote beside
 // "Why we started", the demo's meal-photo chat, backers. Demo parity (6 Dec 2026): evidence, 3-circle picture, Kerala plate,
 // care team (consent only) and why we started were added — docs/demo-parity.md.
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -49,7 +49,8 @@ const callText = formatPhone(site.call.digits, site.call.groups);
       </div>
       <a class="callline" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}><Icon name="phone" size={24} /><span>{callText}<small>{callUsToBook}</small></span></a>
       <ul class="trust" role="list">
-        <li><Icon name="users" size={20} />Doctor-led</li>
+        {site.patients.text && <li><Icon name="users" size={20} />{site.patients.text} {hero.patientsIn}</li>}
+        <li><Icon name="stethoscope" size={20} />Doctor-led</li>
         <li><Icon name="shield-check" size={20} />Evidence-based modern medicine</li>
       </ul>
     </div>
