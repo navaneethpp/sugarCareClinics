@@ -38,3 +38,8 @@ Base = expected. Nothing to stop on.
 - Test first (failed on e25f62b): `fix1.spec.ts › task 4` — the space between the TEXTS of two rows was 25 px for one-line rows but **15 px** next to "Metabolic Health Check" (it wraps; its two lines sat flush against its own box). The link boxes themselves touch (gap 0) — so the test measures text-to-text, not box-to-box.
 - Fix (`Footer.astro`): every footer link and the Cookie settings button: `min-height: 44px`, `padding: 10px 0`, `line-height: 24px`, label centred. A wrapped label grows its own row (44 → 68 px for "Metabolic Health Check").
 - After (390, Home / Contact / Pricing): every footer link ≥ 44 px; text-to-text gap **25 px in every column**, wrapped or not (±2 allowed). Layout, mobile, float, action-bar, brand suites pass.
+
+## Task 5 — hero intro lines at 1440 — DONE
+- Test first (failed on e25f62b, 18 of the hero pages): `fix1.spec.ts › task 5` — longest rendered line of the paragraph after the h1 (Range per character): Our story **100**, home **81**, others 79–93; only the short leads passed.
+- Fix (`base.css`): ONE rule `main h1 + p { max-width: 40ch }` (first tried 44ch: Our story = 74 of 75, too tight for a Mac where text is narrower; 40ch gives room). The global `p { max-width: 60ch }` stays for every other paragraph; headings and the left edge are untouched. There is no shared hero component, so the one rule is the shared place; it also covers the lead under the h1 of the Malayalam pages.
+- After at 1440: Our story **68**, home **61**, What we treat 63, Pricing 60, In the news 62, Metabolic Check 58, Clinics 58, a clinic page 59. 23 checks pass; review-fixes (60ch for other paragraphs), home, layout suites pass.
