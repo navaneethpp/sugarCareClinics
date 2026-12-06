@@ -11,7 +11,7 @@ Steps
 Files
 key/home-390.png        /index.html at 390: hero with "60,000+ patients in Kerala", Doctor-led, Evidence-based
 key/home-1440.png       /index.html at 1440
-key/hba1c-390.png       /what-is-hba1c.html at 390: "How it is usually read" + 3 readings
+key/hba1c-390.png       /blog/hba1c.html at 390: "How it is usually read" + 3 readings
 key/evidence-390.png    home page evidence section at 390: tiles then the amber warning note
 key/evidence-1440.png   same at 1440
 390-light/              home.png, evidence.png, hba1c.png (same pictures, per-size folder)
