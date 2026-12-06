@@ -165,3 +165,35 @@ test('videos: an unchecked id and unchecked sound are two rows each (Jithin; Jit
   assert.deepEqual(rows.map((r) => [r.field.split(' — ')[0], r.who]), [['A made-up video', 'Jithin'], ['A made-up video', 'Jithin / Dr. Rakesh'], ['Sound only', 'Jithin / Dr. Rakesh']]);
   assert.match(toConfirmMarkdown(data, undefined, undefined, rows), /### Videos \(src\/data\/videos.ts\)/);
 });
+
+// Phase 4 FIX-1, task 6: the caption line under a video is a fact to confirm too (series / episode, language, length).
+test('videos: the caption line under a video is one more row for Jithin (series/episode · language · length); a video with no caption data adds none and nothing crashes', async () => {
+  const { videoRows } = await import('../scripts/to-confirm.mjs');
+  const base = { youtubeId: 'AAAAAAAAAAA', verified: true, audioChecked: true };
+  const wide = { ...base, id: 'w', title: 'A made-up podcast', caption: 'A made-up podcast — Made-Up Podcast Ep. 7', tag: 'Malayalam · 28 min' };
+  const short = { ...base, id: 's', title: 'A made-up short', caption: 'A made-up short' };
+  const bare = { ...base, id: 'b', title: 'No caption data at all' };
+  const dashed = { ...base, id: 'd', title: 'Tea, coffee — how much sugar?', caption: 'Tea, coffee — how much sugar?' }; // a dash in the title is not a series
+  const rows = videoRows([wide, short, bare, dashed]);
+  assert.equal(rows.length, 1);
+  assert.match(rows[0].field, /Made-Up Podcast Ep\. 7 · Malayalam · 28 min/);
+  assert.equal(rows[0].status, 'unverified');
+  assert.equal(rows[0].who, 'Jithin');
+  assert.match(rows[0].section, /Videos/);
+  assert.deepEqual(videoRows([]), []);
+  assert.deepEqual(videoRows(undefined), []);
+});
+
+test('the generated docs carry the new rows: the podcast caption line (data-to-confirm.md) and the cookie / YouTube wording check (claims-to-review.md, still not approved)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const root = path.resolve(import.meta.dirname, '..');
+  const confirm = readFileSync(path.join(root, 'docs/data-to-confirm.md'), 'utf8');
+  assert.match(confirm, /SugarCARE Podcast Ep\. 1 · Malayalam · 28 min[^\n]*\| unverified \| Jithin \|/);
+  const claims = readFileSync(path.join(root, 'docs/claims-to-review.md'), 'utf8');
+  const row = claims.split('\n').find((l) => l.includes('This website has no forms, and it uses no cookies or tracking.'));
+  assert.ok(row, 'the privacy row is in the claims list');
+  assert.match(row, /says no cookies while the next paragraph says YouTube may store its own data after a tap — lawyer to word/);
+  assert.match(row, /\| no \|$/); // Approved column: still no
+  const { CLAIMS } = await import('../scripts/claims-to-review.mjs');
+  assert.equal(CLAIMS.find((c) => c.text === 'This website has no forms, and it uses no cookies or tracking.').approved, false);
+});

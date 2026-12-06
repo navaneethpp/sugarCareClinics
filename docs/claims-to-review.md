@@ -80,7 +80,7 @@ or `src/content/` (one place each). When a row is signed off, set `approved: tru
 | 70 | WhatsApp: AI may sort and translate messages so the right person replies sooner. | /ai-use.html | where AI is used (is this live?) | Nirmal | no |
 | 71 | Do not start, stop or change any medicine without speaking to your doctor. | /disclaimer.html | medicine safety line | Dr. Rakesh | no |
 | 72 | Very low or very high sugar with symptoms, chest pain, breathlessness, confusion — call 108 or go to the nearest hospital now. | /disclaimer.html | emergency signs and number | Dr. Rakesh | no |
-| 73 | This website has no forms, and it uses no cookies or tracking. | /privacy.html (tracking switch OFF only) | privacy: what this website does (tracking switch OFF) | Nirmal + lawyer | no |
+| 73 | This website has no forms, and it uses no cookies or tracking. | /privacy.html (tracking switch OFF only) | privacy: what this website does (tracking switch OFF) — says no cookies while the next paragraph says YouTube may store its own data after a tap — lawyer to word | Nirmal + lawyer | no |
 | 74 | We do not sell your data. Health details are never used for ads. | /privacy.html | privacy promise | Nirmal | no |
 | 75 | We use access controls, encryption and logs, and keep logs for at least one year. | /privacy.html | security promise | Nirmal | no |
 | 76 | reply “DELETE” on WhatsApp | /privacy.html | consent withdrawal process (does the WhatsApp desk act on it?) | Nirmal | no |

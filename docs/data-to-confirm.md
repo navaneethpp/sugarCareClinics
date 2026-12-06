@@ -24,7 +24,7 @@ Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list a
 
 ## Summary
 
-Rows: **298** (unverified 91, empty 177, to confirm 19, to decide 1, notes 10).
+Rows: **299** (unverified 92, empty 177, to confirm 19, to decide 1, notes 10).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -88,7 +88,7 @@ Rows: **298** (unverified 91, empty 177, to confirm 19, to decide 1, notes 10).
 | Price: Metabolic Health Check | 3 | 0 | 0 |
 | Company facts | 1 | 16 | 0 |
 | Legal pages | 9 | 0 | 0 |
-| Videos | 20 | 0 | 0 |
+| Videos | 21 | 0 | 0 |
 | Malayalam pages | 0 | 0 | 0 |
 | GLP-1 care page | 0 | 0 | 0 |
 
@@ -669,6 +669,7 @@ Rows: **298** (unverified 91, empty 177, to confirm 19, to decide 1, notes 10).
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
+| Is Kerala India’s diabetes capital? — caption line under the video: "SugarCARE Podcast Ep. 1 · Malayalam · 28 min" matches the real video (series / episode, language, length) | from demo v16 | unverified | Jithin |
 | Is Kerala India’s diabetes capital? — YouTube id 6S_UKGg2bIk opens this video on the SugarCARE channel | from demo v16 | unverified | Jithin |
 | Is Kerala India’s diabetes capital? — watched with sound: no cure / reversal claim, nobody shown without consent | not watched | unverified | Jithin / Dr. Rakesh |
 | Do diabetes medicines damage the kidneys? — YouTube id -IKvcmZqM5g opens this video on the SugarCARE channel | from demo v16 | unverified | Jithin |

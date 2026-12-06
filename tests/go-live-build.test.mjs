@@ -102,6 +102,7 @@ test('live build, the shipped switches (all OFF): no Phase 4 switch problem is l
     assert.doesNotMatch(r.text, /glp1:|ml\/|TEST_TRACKING|TEST_SWITCHES|allow-list file/);
     assert.match(r.text, /legal\/cookies: Cookie policy not reviewed by the lawyer/); // the cookie policy page is always built
     assert.match(r.text, /videos\/kerala-diabetes-capital: /); // shown videos are always listed until checked
+    assert.match(r.text, /claims: not approved — "This website has no forms, and it uses no cookies or tracking\."/); // FIX-1 task 6: the privacy row is still listed
   } finally {
     rmSync(r.out, { recursive: true, force: true });
   }

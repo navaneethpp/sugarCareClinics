@@ -151,10 +151,21 @@ export function legalRows(legal) {
   return (legal ?? []).filter((l) => !l.legalReviewed).map((l) => ({ section: 'Legal pages (src/data/legal.ts)', field: `${l.title} (/${l.slug}.html)`, value: 'DRAFT', status: 'unverified — lawyer to review', who: 'lawyer (business terms: Nirmal)' }));
 }
 
-/** Videos (src/data/videos.ts): the id must be checked on the channel (Jithin) and the sound watched (Jithin + Dr. Rakesh). */
+/** The caption line shown under a video: "<series / episode> · <language> · <length>" (e.g. "SugarCARE Podcast Ep. 1 · Malayalam · 28 min").
+ *  The series / episode is what follows "<title> — " in the caption (a short's caption is its title, even when the title has a dash
+ *  in it); language and length are the tag. '' when the video shows no such line. */
+export function captionLine(v) {
+  const lead = `${v.title} — `;
+  const series = typeof v.caption === 'string' && typeof v.title === 'string' && v.caption.startsWith(lead) ? v.caption.slice(lead.length).trim() : '';
+  return [series, typeof v.tag === 'string' ? v.tag.trim() : ''].filter(Boolean).join(' · ');
+}
+
+/** Videos (src/data/videos.ts): the id must be checked on the channel (Jithin) and the sound watched (Jithin + Dr. Rakesh);
+ *  the caption line under a video (series / episode, language, length) is a fact for Jithin too. A video with no such line adds no row. */
 export function videoRows(videos) {
   const section = 'Videos (src/data/videos.ts)';
   return (videos ?? []).flatMap((v) => [
+    ...(captionLine(v) ? [{ section, field: `${v.title} — caption line under the video: "${captionLine(v)}" matches the real video (series / episode, language, length)`, value: 'from demo v16', status: 'unverified', who: WHO.jithin }] : []),
     ...(v.verified ? [] : [{ section, field: `${v.title} — YouTube id ${v.youtubeId} opens this video on the SugarCARE channel`, value: 'from demo v16', status: 'unverified', who: WHO.jithin }]),
     ...(v.audioChecked ? [] : [{ section, field: `${v.title} — watched with sound: no cure / reversal claim, nobody shown without consent`, value: 'not watched', status: 'unverified', who: 'Jithin / Dr. Rakesh' }]),
   ]);

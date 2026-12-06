@@ -99,7 +99,7 @@ export const CLAIMS = [
   { text: 'WhatsApp: AI may sort and translate messages so the right person replies sooner.', why: 'where AI is used (is this live?)', who: 'Nirmal', approved: false },
   { text: 'Do not start, stop or change any medicine without speaking to your doctor.', why: 'medicine safety line', approved: false },
   { text: 'Very low or very high sugar with symptoms, chest pain, breathlessness, confusion — call 108 or go to the nearest hospital now.', why: 'emergency signs and number', approved: false },
-  { text: 'This website has no forms, and it uses no cookies or tracking.', why: 'privacy: what this website does (tracking switch OFF)', who: 'Nirmal + lawyer', when: 'off', approved: false },
+  { text: 'This website has no forms, and it uses no cookies or tracking.', why: 'privacy: what this website does (tracking switch OFF) — says no cookies while the next paragraph says YouTube may store its own data after a tap — lawyer to word', who: 'Nirmal + lawyer', when: 'off', approved: false },
   { text: 'We do not sell your data. Health details are never used for ads.', why: 'privacy promise', who: 'Nirmal', approved: false },
   { text: 'We use access controls, encryption and logs, and keep logs for at least one year.', why: 'security promise', who: 'Nirmal', approved: false },
   { text: 'reply “DELETE” on WhatsApp', why: 'consent withdrawal process (does the WhatsApp desk act on it?)', who: 'Nirmal', approved: false },
