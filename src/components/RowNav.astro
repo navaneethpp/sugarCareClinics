@@ -1,0 +1,46 @@
+---
+// "‹ ›" buttons under a sideways-scrolling row (demo: chat row and video row). They need script, so they start hidden
+// and the script (an external file — the site's CSP allows no inline script) shows them. Without script the row still
+// scrolls by swipe and by arrow keys (the row is a focusable region). Previous is off at the start, next at the end.
+interface Props { target: string; prev: string; next: string; /** fraction of the row width per step; the demo's chat row steps one card (318px) */ step?: number | 'card' }
+const { target, prev, next, step = 0.8 } = Astro.props;
+---
+<div class="row-nav" data-row-nav={target} data-step={step} hidden>
+  <button type="button" class="btn btn-secondary" data-dir="-1" aria-label={prev}><span aria-hidden="true">&#8249;</span></button>
+  <button type="button" class="btn btn-secondary" data-dir="1" aria-label={next}><span aria-hidden="true">&#8250;</span></button>
+</div>
+
+<script>
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll<HTMLElement>('[data-row-nav]').forEach((nav) => {
+    const row = document.querySelector<HTMLElement>(nav.dataset.rowNav ?? '');
+    if (!row) return;
+    const [prev, next] = Array.from(nav.querySelectorAll<HTMLButtonElement>('button'));
+    const by = (d: number) => {
+      const card = nav.dataset.step === 'card';
+      const dist = card ? 318 : row.clientWidth * Number(nav.dataset.step || 0.8);
+      row.scrollBy({ left: d * dist, behavior: reduce() ? 'auto' : 'smooth' });
+    };
+    const upd = () => {
+      prev.disabled = row.scrollLeft < 12; // the row has 4px padding and snaps to it
+      next.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4;
+    };
+    nav.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.addEventListener('click', () => by(Number(b.dataset.dir))));
+    row.addEventListener('scroll', upd, { passive: true });
+    addEventListener('resize', upd);
+    row.addEventListener('keydown', (e) => {
+      if (e.target !== row) return;
+      if (e.key === 'ArrowRight') { by(1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { by(-1); e.preventDefault(); }
+    });
+    nav.hidden = false;
+    upd();
+  });
+</script>
+
+<style is:global>
+  .row-nav { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+  .row-nav[hidden] { display: none; }
+  .row-nav .btn { width: 52px; min-height: 44px; padding: 0; font-size: 24px; line-height: 1; }
+  .row-nav .btn[disabled] { opacity: 0.45; pointer-events: none; }
+</style>

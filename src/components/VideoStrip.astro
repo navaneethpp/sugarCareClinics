@@ -1,8 +1,9 @@
 ---
 // Home "Watch our doctors explain" (demo #home-videos): the podcast episode large, then a row of short videos that
-// scrolls sideways (focusable region: arrow keys scroll it). Words are the demo's. The demo's "‹ ›" buttons are not
-// built (swipe, scroll and arrow keys work). Every video is click-to-play (VideoPlayer).
+// scrolls sideways (focusable region: arrow keys scroll it). Words are the demo's.  The ‹ › buttons are RowNav (need script;
+// swipe, scroll and arrow keys work without it). Every video is click-to-play (VideoPlayer).
 import VideoPlayer from './VideoPlayer.astro';
+import RowNav from './RowNav.astro';
 import ExternalLink from './ExternalLink.astro';
 import { videoById, videoSets } from '../data/videos';
 import { videoStrip as words } from '../data/copy';
@@ -25,8 +26,11 @@ const channel = site.social.find((s) => s.name === 'YouTube')?.url;
           {v.tag && <p class="vtag">{v.tag}</p>}
         </figure>
       ))}
+      <div class="vrow">
       <div class="shorts" tabindex="0" role="region" aria-label={words.rowLabel}>
         {shorts.map((v) => <div class="short"><VideoPlayer video={v} /></div>)}
+      </div>
+      <RowNav target=".shorts" prev="Previous videos" next="Next videos" />
       </div>
     </div>
     {channel && <div class="cta-row vids-cta"><ExternalLink href={channel} class="btn btn-secondary">{words.more}</ExternalLink></div>}
@@ -40,6 +44,7 @@ const channel = site.social.find((s) => s.name === 'YouTube')?.url;
   .vfig { margin: 0; }
   .vfig figcaption { margin-top: 10px; font-size: 16px; font-weight: 600; }
   .vtag { margin: 4px 0 0; font-size: 15px; color: var(--sc-muted); }
+  .vrow { min-width: 0; }
   .shorts { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 46%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 12px; border-radius: var(--r-xl); }
   .short { scroll-snap-align: start; }
   @media (min-width: 900px) { .shorts { grid-auto-columns: minmax(150px, 31%); } }

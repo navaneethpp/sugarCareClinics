@@ -1,7 +1,8 @@
 ---
 // Example WhatsApp chats (demo #home-how): a row of phone-sized cards that scrolls sideways.
-// Static HTML (no script): the row is a focusable region, so arrow keys scroll it.
+// The row is a focusable region, so arrow keys scroll it with no script; the ‹ › buttons (RowNav) need script.
 import { chats } from '../data/copy';
+import RowNav from './RowNav.astro';
 interface Props { level?: 'h2' | 'h3' }
 const { level = 'h3' } = Astro.props;
 const H = level;
@@ -27,6 +28,7 @@ const H = level;
     </figure>
   ))}
 </div>
+<RowNav target=".chats" prev="Previous chat" next="Next chat" step="card" />
 <p class="fine chats-note">{chats.fine}</p>
 <style is:global>
   /* position: relative keeps the .sr-only labels (position: absolute) inside the scroll row — without it they

@@ -111,3 +111,55 @@ test.describe('home › Meet your care team and Why we started (demo order: afte
     expect(ids.slice(i, i + 4)).toEqual(['home-plans', 'home-team', 'home-why', 'home-news']);
   });
 });
+
+test.describe('home › ‹ › buttons on the chat row and the video row (demo)', () => {
+  test.beforeEach(async ({ page }) => { await page.goto('/'); });
+
+  const rows = [
+    { name: 'chats', row: '.chats', prev: 'Previous chat', next: 'Next chat' },
+    { name: 'videos', row: '.shorts', prev: 'Previous videos', next: 'Next videos' },
+  ];
+  for (const r of rows) {
+    test(`${r.name}: the demo's two buttons, ≥44px, previous off at the start`, async ({ page }) => {
+      const prev = page.getByRole('button', { name: r.prev });
+      const next = page.getByRole('button', { name: r.next });
+      await expect(prev).toBeVisible();
+      await expect(next).toBeVisible();
+      for (const b of [prev, next]) {
+        const box = (await b.boundingBox())!;
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+      }
+      await expect(prev).toBeDisabled();
+    });
+
+    test(`${r.name}: next scrolls the row, previous brings it back; arrow keys do the same; the last step turns next off (phone)`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'mobile-390', 'on a wide screen the row may fit without scrolling');
+      const row = page.locator(r.row).first();
+      const prev = page.getByRole('button', { name: r.prev });
+      const next = page.getByRole('button', { name: r.next });
+      await row.scrollIntoViewIfNeeded();
+      expect(await row.evaluate((e) => e.scrollLeft)).toBeLessThan(12);
+      await next.click();
+      await expect.poll(() => row.evaluate((e) => e.scrollLeft)).toBeGreaterThan(50);
+      await expect(prev).toBeEnabled();
+      await prev.click();
+      await expect.poll(() => row.evaluate((e) => e.scrollLeft)).toBeLessThan(12);
+      await row.focus();
+      await page.keyboard.press('ArrowRight');
+      await expect.poll(() => row.evaluate((e) => e.scrollLeft)).toBeGreaterThan(50);
+      for (let i = 0; i < 12 && (await next.isEnabled()); i++) await next.click({ trial: false }).then(() => page.waitForTimeout(350));
+      await expect(next).toBeDisabled();
+    });
+  }
+});
+
+test.describe('home › the ‹ › buttons need script, so without it they are not shown', () => {
+  test.use({ javaScriptEnabled: false });
+  test('no script: no dead buttons; rows still scroll by swipe and keys', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Next chat' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Next videos' })).toBeHidden();
+    await expect(page.locator('.chats')).toHaveAttribute('tabindex', '0');
+  });
+});
