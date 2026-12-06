@@ -108,10 +108,12 @@ const cookieButton = trackingOn && !isMl && !excludedHere(Astro.url.pathname);
   .brandline { margin: 16px 0 8px; max-width: 34ch; }
   .fhead { margin: 0 0 6px; font-size: 14px; font-weight: 700; letter-spacing: 0; color: var(--f-muted); line-height: 1.4; }
   .site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; }
-  .site-footer li a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  /* every row: 44px at least, the same 10px above and below the label, label centred — so a label that wraps to two lines
+     grows ITS OWN row and the space between the texts of two rows is the same for every row (Phase 4 FIX-1) */
+  .site-footer li a { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 44px; min-width: 44px; padding: 10px 0; line-height: 24px; }
   .contact .call { font-weight: 800; font-size: 18px; }
   /* Cookie settings: a button (it opens the banner, it goes nowhere) that looks like the links around it */
-  .cookie-settings { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--toast-fg); font: inherit; cursor: pointer; text-align: left; }
+  .cookie-settings { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 44px; padding: 10px 0; line-height: 24px; border: 0; background: none; color: var(--toast-fg); font: inherit; cursor: pointer; text-align: left; }
   .cookie-settings:hover { text-decoration: underline; }
   .social { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
   .social a {

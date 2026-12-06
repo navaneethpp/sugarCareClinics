@@ -31,3 +31,10 @@ Base = expected. Nothing to stop on.
 - Test first (failed on e25f62b): `fix1.spec.ts › task 3` — the big poster had a `.yt-title`; small card gap between title bottom and play-button top was **89.7 px** (title at the top, button at the bottom).
 - Fix (`VideoPlayer.astro`, one component): the big (wide) poster renders no title text — the button keeps `aria-label="Play video: <title>"`, the caption under it stays (before and after the tap); a small (tall 9:16) card is a centred column: title, 12 px, play button. Card size unchanged: 150 × 266.7 at 390 (test pins it, ±2 px), 9:16 held on every card.
 - After: gap **12 px** on every small card (home row + Metabolic Health Check, 390 and 1440); group centred in the card. Existing video tests (nothing from YouTube/Google before the tap; youtube-nocookie iframe after it; keyboard; bad id) pass. Note: titles of different length make the play buttons sit at slightly different heights from card to card — that is the "centred group" the brief asks for.
+
+(Task 1 follow-up, found by the full-suite run: Phase 4's `mobile.spec.ts › email links wrap inside their column` asserted `overflow-wrap: anywhere` on the link — exactly what task 1 replaces. It now asserts "fits in its column, `overflow-wrap: normal`, a `<wbr>` present". The fit check is unchanged.)
+
+## Task 4 — footer row spacing at 390 — DONE
+- Test first (failed on e25f62b): `fix1.spec.ts › task 4` — the space between the TEXTS of two rows was 25 px for one-line rows but **15 px** next to "Metabolic Health Check" (it wraps; its two lines sat flush against its own box). The link boxes themselves touch (gap 0) — so the test measures text-to-text, not box-to-box.
+- Fix (`Footer.astro`): every footer link and the Cookie settings button: `min-height: 44px`, `padding: 10px 0`, `line-height: 24px`, label centred. A wrapped label grows its own row (44 → 68 px for "Metabolic Health Check").
+- After (390, Home / Contact / Pricing): every footer link ≥ 44 px; text-to-text gap **25 px in every column**, wrapped or not (±2 allowed). Layout, mobile, float, action-bar, brand suites pass.

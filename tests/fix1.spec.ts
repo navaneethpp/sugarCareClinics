@@ -136,16 +136,22 @@ test.describe('task 4: footer link rows', () => {
     test(`${url} at 390: every footer link is 44px tall or more, and the gap between rows is equal in each column (±2px)`, async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(url);
-      const cols = await page.evaluate(() => [...document.querySelectorAll<HTMLUListElement>('.site-footer .fgrid ul')].map((ul) => {
-        const rows = [...ul.querySelectorAll<HTMLElement>('a, button')].filter((e) => e.checkVisibility()).map((e) => { const r = e.getBoundingClientRect(); return { label: (e.textContent ?? '').trim().slice(0, 30), top: r.top, bottom: r.bottom, h: r.height }; });
-        return rows;
-      }));
-      let links = 0;
+      // per column: each link's box (height) and its TEXT box (the lines of its label) — the space you see between two rows
+      // is the space between their texts, so it must be the same whether a label takes one line or two
+      const cols = await page.evaluate(() => [...document.querySelectorAll<HTMLUListElement>('.site-footer .fgrid ul')].map((ul) =>
+        [...ul.querySelectorAll<HTMLElement>('a, button')].filter((e) => e.checkVisibility()).map((e) => {
+          const r = e.getBoundingClientRect();
+          const rg = document.createRange(); rg.selectNodeContents(e);
+          const t = rg.getBoundingClientRect();
+          return { label: (e.textContent ?? '').trim().slice(0, 30), h: r.height, textTop: t.top, textBottom: t.bottom, lines: Math.round(t.height / 24) };
+        })));
+      let links = 0, wrapped = 0;
       for (const rows of cols) {
-        for (const r of rows) { links++; expect(r.h, `footer link "${r.label}"`).toBeGreaterThanOrEqual(44); }
-        const gaps = rows.slice(1).map((r, i) => r.top - rows[i].bottom);
-        for (const g of gaps) expect(Math.abs(g - gaps[0]), `gaps ${gaps.map((x) => x.toFixed(1)).join(', ')} in column starting "${rows[0]?.label}"`).toBeLessThanOrEqual(2);
+        for (const r of rows) { links++; if (r.lines > 1) wrapped++; expect(r.h, `footer link "${r.label}"`).toBeGreaterThanOrEqual(44); }
+        const gaps = rows.slice(1).map((r, i) => r.textTop - rows[i].textBottom);
+        for (const g of gaps) expect(Math.abs(g - gaps[0]), `text-to-text gaps ${gaps.map((x) => x.toFixed(1)).join(', ')} in the column starting "${rows[0]?.label}"`).toBeLessThanOrEqual(2);
       }
+      expect(wrapped, 'the test must meet a label that wraps (Metabolic Health Check)').toBeGreaterThan(0);
       expect(links).toBeGreaterThan(15);
     });
   }
