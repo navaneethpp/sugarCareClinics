@@ -45,3 +45,18 @@ test('Permissions-Policy switches off what the site never uses and lets the vide
   for (const f of ['camera', 'microphone', 'geolocation', 'payment', 'usb', 'accelerometer', 'gyroscope', 'magnetometer']) assert.equal(pp[f], '', `${f} must be off`);
   for (const f of ['autoplay', 'encrypted-media', 'picture-in-picture', 'fullscreen']) assert.equal(pp[f], 'self "https://www.youtube-nocookie.com"', `${f} for the player only`);
 });
+
+// T2 (Jithin, 6 Dec 2026): three old addresses answer a permanent 301 to the page that replaces them.
+// /stories.html goes to the blog list at /blog.html (the page is built as blog.html; "/blog/" would answer 404 on this site).
+import { redirectFor } from '../scripts/serve-with-headers.mjs';
+for (const [from, to] of [['/our-team.html', '/our-story.html'], ['/stories.html', '/blog.html'], ['/partner.html', '/our-story.html']]) {
+  test(`${from} answers 301 to ${to}`, () => {
+    const r = redirectFor(config, from);
+    assert.ok(r, `${from}: no redirect in vercel.json`);
+    assert.equal(r.statusCode, 301);
+    assert.equal(r.destination, to);
+  });
+}
+test('a built page is not redirected (only the three old addresses are)', () => {
+  for (const p of ['/', '/our-story.html', '/blog.html', '/about.html']) assert.equal(redirectFor(config, p), null, p);
+});

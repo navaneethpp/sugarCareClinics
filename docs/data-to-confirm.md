@@ -24,7 +24,7 @@ Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list a
 
 ## Summary
 
-Rows: **327** (unverified 94, empty 185, to confirm 20, to decide 17, notes 11).
+Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -103,7 +103,7 @@ Rows: **327** (unverified 94, empty 185, to confirm 20, to decide 17, notes 11).
 | Nirmal | 16 |
 | Dr. Rakesh | 33 |
 | Lawyer | 16 |
-| Jithin | 168 |
+| Jithin | 165 |
 | Jithin (data held in DM Pro or the Google profile) | 94 |
 
 ## Details
@@ -746,9 +746,6 @@ Rows: **327** (unverified 94, empty 185, to confirm 20, to decide 17, notes 11).
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
-| Old address /our-team.html: no new page and no 301 yet — keep at the same path, or 301 to which page? (docs/url-map.csv) | neither built nor redirected | decide | Jithin |
-| Old address /stories.html: no new page and no 301 yet — keep at the same path, or 301 to which page? (docs/url-map.csv) | neither built nor redirected | decide | Jithin |
-| Old address /partner.html: no new page and no 301 yet — keep at the same path, or 301 to which page? (docs/url-map.csv) | neither built nor redirected | decide | Jithin |
 | GO-LIVE BLOCKER — the programme name "Remission and Early Management Programme" and the line "Diabetes Remission and Early Management Programme" (claims-to-review C1) | on /, /programmes.html, /pricing.html | decide | lawyer + Dr. Rakesh (name: Jithin) |
 | The coordinator name "Anjali" on the home page chat card (claims-to-review C9): a real employee? consent? | SC Anjali · your coordinator | confirm | Nirmal (wording: lawyer) |
 | The chat example on the home page: add "An example conversation — not a real patient." (claims-to-review C8) | not labelled | decide | Jithin |
