@@ -163,3 +163,51 @@ test.describe('home › the ‹ › buttons need script, so without it they are 
     await expect(page.locator('.chats')).toHaveAttribute('tabindex', '0');
   });
 });
+
+test.describe('blog › the four demo articles (matta rice, HbA1c) and the order of the cards', () => {
+  test('home strip and /blog.html: 4 articles in the demo order', async ({ page }) => {
+    const titles = [
+      'Diabetes, BP and kidneys: why we check them together',
+      'Is matta rice okay if you have diabetes?',
+      'What your HbA1c number means',
+      'Looking after a parent’s diabetes from the Gulf',
+    ];
+    await page.goto('/');
+    await expect(page.locator('main .post-card h3')).toHaveText(titles);
+    await page.goto('/blog.html');
+    await expect(page.locator('main .post-card h2')).toHaveText(titles);
+  });
+
+  test('matta rice: demo words, no photo (licence not confirmed), no cure wording', async ({ page }) => {
+    await page.goto('/blog/matta-rice.html');
+    await expect(page.locator('h1')).toHaveText('Is matta rice okay if you have diabetes?');
+    const body = page.locator('.post-body');
+    await expect(body.locator('p').first()).toHaveText('Matta (red) rice keeps more of its outer layer than white rice, so it has a little more fibre. But it is still rice, and the amount on your plate matters more than the colour.');
+    await expect(body.locator('h2')).toHaveText('What our dietitians suggest');
+    await expect(body.locator('li')).toHaveText([
+      'Keep rice to about a quarter of the plate — roughly one cup cooked at a meal.',
+      'Fill half the plate with thoran, avial or other vegetables first.',
+      'Add a protein: fish, egg, dal, chicken or curd.',
+      'Prefer rice at one main meal rather than three times a day.',
+    ]);
+    await expect(body).toContainText('Your dietitian will adjust this to your readings, your medicines and how active you are.');
+    await expect(page.locator('article img')).toHaveCount(0);
+  });
+
+  test('HbA1c: intro, the target sentence, and the click-to-play video (nothing loads before a tap)', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', (r) => requests.push(r.url()));
+    await page.goto('/blog/hba1c.html');
+    await expect(page.locator('h1')).toHaveText('What your HbA1c number means');
+    const body = page.locator('.post-body');
+    // the demo's three readings (5.7 / 6.4 / 6.5 %) are NOT built: the site-wide "no % figures" rule bans them (needs decision)
+    await expect(body.locator('li')).toHaveCount(0);
+    await expect(body).not.toContainText('%');
+    await expect(body.locator('p').first()).toHaveText('HbA1c shows your average blood sugar over the last two to three months. Unlike a fasting test, one sweet or one skipped meal does not change it much — which is why doctors use it to see the bigger picture.');
+    await expect(body).toContainText('If you already have diabetes, your doctor will set a target that fits you; it is not the same for everyone.');
+    await expect(body.getByRole('button', { name: 'Play video: What is the HbA1c test?' })).toBeVisible();
+    await expect(body.locator('iframe')).toHaveCount(0);
+    expect(requests.filter((u) => /youtube|ytimg|google/.test(u))).toEqual([]);
+    await expect(body).not.toContainText('Upload your report'); // DD3: no report check
+  });
+});

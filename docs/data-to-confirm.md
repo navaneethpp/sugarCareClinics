@@ -24,7 +24,7 @@ Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list a
 
 ## Summary
 
-Rows: **308** (unverified 92, empty 177, to confirm 20, to decide 8, notes 11).
+Rows: **318** (unverified 94, empty 185, to confirm 20, to decide 8, notes 11).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -84,6 +84,8 @@ Rows: **308** (unverified 92, empty 177, to confirm 20, to decide 8, notes 11).
 | Backer: Founders of Agrizy | 1 | 1 | 1 |
 | Backer: Founder of Cautio | 1 | 1 | 1 |
 | Blog post: Diabetes, BP and kidneys: why we check them together | 1 | 4 | 0 |
+| Blog post: Is matta rice okay if you have diabetes? | 1 | 4 | 0 |
+| Blog post: What your HbA1c number means | 1 | 4 | 0 |
 | Blog post: Looking after a parent’s diabetes from the Gulf | 1 | 4 | 0 |
 | Price: Metabolic Health Check | 3 | 0 | 0 |
 | Company facts | 1 | 16 | 0 |
@@ -98,7 +100,7 @@ Rows: **308** (unverified 92, empty 177, to confirm 20, to decide 8, notes 11).
 | Who | Rows |
 |---|---|
 | Nirmal | 15 |
-| Dr. Rakesh | 21 |
+| Dr. Rakesh | 31 |
 | Lawyer | 13 |
 | Jithin | 165 |
 | Jithin (data held in DM Pro or the Google profile) | 94 |
@@ -613,6 +615,26 @@ Rows: **308** (unverified 92, empty 177, to confirm 20, to decide 8, notes 11).
 | To confirm | name to add (demo: "name to add") | confirm | Jithin |
 
 ### Blog post: Diabetes, BP and kidneys: why we check them together (diabetes-bp-kidneys)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Text (from demo v16) | in data | unverified | Dr. Rakesh |
+| Signed off (whole post) | no | empty | Dr. Rakesh |
+| Reviewed by (doctor or dietitian, shown only with consent) | — | empty | Dr. Rakesh |
+| Reviewed on | — | empty | Dr. Rakesh |
+| Date published | — | empty | Dr. Rakesh |
+
+### Blog post: Is matta rice okay if you have diabetes? (matta-rice)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Text (from demo v16) | in data | unverified | Dr. Rakesh |
+| Signed off (whole post) | no | empty | Dr. Rakesh |
+| Reviewed by (doctor or dietitian, shown only with consent) | — | empty | Dr. Rakesh |
+| Reviewed on | — | empty | Dr. Rakesh |
+| Date published | — | empty | Dr. Rakesh |
+
+### Blog post: What your HbA1c number means (hba1c)
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|

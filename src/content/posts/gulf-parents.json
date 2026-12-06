@@ -17,7 +17,7 @@
     ] },
     { "links": [{ "label": "See the clinic list", "href": "/clinics.html" }, { "label": "Online consultation", "href": "/online-consultation.html" }] }
   ],
-  "order": 2,
+  "order": 4,
   "source": "demo-v16 (30 Nov 2026) — blog post 4 (blog-gulf-parents); the clinic-list link moved out of the sentence into a row of links",
   "checkedOn": "2026-12-04",
   "verified": false

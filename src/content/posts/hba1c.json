@@ -1,0 +1,25 @@
+{
+  "slug": "hba1c",
+  "title": "What your HbA1c number means",
+  "description": "The 3-month sugar test, explained in plain words.",
+  "kicker": "Your tests",
+  "datePublished": "",
+  "reviewedBy": "",
+  "reviewedOn": "",
+  "signedOff": false,
+  "body": [
+    {
+      "p": "HbA1c shows your average blood sugar over the last two to three months. Unlike a fasting test, one sweet or one skipped meal does not change it much — which is why doctors use it to see the bigger picture."
+    },
+    {
+      "p": "If you already have diabetes, your doctor will set a target that fits you; it is not the same for everyone."
+    },
+    {
+      "video": "what-is-hba1c"
+    }
+  ],
+  "order": 3,
+  "source": "demo-v16 (30 Nov 2026) — blog post 3 (blog-hba1c); LEFT OUT: the three readings (5.7%, 6.4%, 6.5%) — the site-wide rule 'no % figures' (tests/pages.spec.ts) bans them, Jithin to decide (docs/demo-parity.md); \"Upload your report\" sentence left out (report check switch OFF)",
+  "checkedOn": "2026-12-06",
+  "verified": false
+}

@@ -1,0 +1,33 @@
+{
+  "slug": "matta-rice",
+  "title": "Is matta rice okay if you have diabetes?",
+  "description": "How much, how often, and what to eat it with.",
+  "kicker": "Kerala food",
+  "datePublished": "",
+  "reviewedBy": "",
+  "reviewedOn": "",
+  "signedOff": false,
+  "body": [
+    {
+      "p": "Matta (red) rice keeps more of its outer layer than white rice, so it has a little more fibre. But it is still rice, and the amount on your plate matters more than the colour."
+    },
+    {
+      "h2": "What our dietitians suggest"
+    },
+    {
+      "ul": [
+        "Keep rice to about a quarter of the plate — roughly one cup cooked at a meal.",
+        "Fill half the plate with thoran, avial or other vegetables first.",
+        "Add a protein: fish, egg, dal, chicken or curd.",
+        "Prefer rice at one main meal rather than three times a day."
+      ]
+    },
+    {
+      "p": "Your dietitian will adjust this to your readings, your medicines and how active you are."
+    }
+  ],
+  "order": 2,
+  "source": "demo-v16 (30 Nov 2026) — blog post 2 (blog-matta-rice); the fish-curry photo is left out (photo licence not confirmed — docs/demo-parity.md)",
+  "checkedOn": "2026-12-06",
+  "verified": false
+}

@@ -4,6 +4,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import BookEnd from '../../components/BookEnd.astro';
+import VideoPlayer from '../../components/VideoPlayer.astro';
+import { videoById } from '../../data/videos';
 import { site } from '../../data/site';
 import { article, breadcrumbList } from '../../lib/jsonld';
 import { formatDate } from '../../lib/format';
@@ -42,6 +44,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog.html' 
           'p' in b ? <p set:html={inlineHtml(b.p)} />
           : 'h2' in b ? <h2>{b.h2}</h2>
           : 'ul' in b ? <ul>{b.ul.map((li) => <li set:html={inlineHtml(li)} />)}</ul>
+          : 'video' in b ? <div class="post-video"><VideoPlayer video={videoById(b.video)} /></div>
           : <ul class="link-row" role="list">{b.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>)}
       </div>
       <p class="fine post-disclaimer">General information, not a substitute for your doctor’s advice.</p>
@@ -60,5 +63,6 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog.html' 
   .post-body { margin-top: 18px; }
   .post-body h2 { margin-top: 32px; }
   .post-body ul:not(.link-row) li + li { margin-top: 8px; }
+  .post-video { max-width: 300px; margin: 8px 0 20px; }
   .post-disclaimer { margin-top: 32px; }
 </style>

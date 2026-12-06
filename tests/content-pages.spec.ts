@@ -49,7 +49,9 @@ async function numbersOutsideAllowList(scope: import('@playwright/test').Locator
     /60,000\+/g, /799 4884 799/g, /92920 25379/g,
     /\b\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\b/g, /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\b/g,
     /\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December) \d{4}\b/g,
-    /tier-[23]/g, /₹2 crore/g, /HbA1c/g, new RegExp(site.callHours.text, 'g'),
+    /tier-[23]/g, /₹2 crore/g, /HbA1c/g,
+    /3-month/g, // the HbA1c article's demo description: "The 3-month sugar test"
+    new RegExp(site.callHours.text, 'g'),
   ];
   for (const re of ALLOWED) rest = rest.replace(re, ' ');
   return [...out, ...(rest.match(/.{0,30}\d.{0,30}/g) ?? [])];
@@ -164,8 +166,8 @@ test('about: who we are, HomoRx, Preventify, backers, links; no name without con
 });
 
 // ---------- 3.3: blog ----------
-test('blog list: both posts, care-team wording (nothing signed off yet), no images', async ({ page }) => {
-  expect(posts.map((p) => p.slug)).toEqual(['diabetes-bp-kidneys', 'gulf-parents']);
+test('blog list: all posts, care-team wording (nothing signed off yet), no images', async ({ page }) => {
+  expect(posts.map((p) => p.slug)).toEqual(['diabetes-bp-kidneys', 'matta-rice', 'hba1c', 'gulf-parents']);
   await page.goto('/blog.html');
   const main = page.locator('main');
   await expect(main).toContainText('Health articles in plain words from the SugarCARE care team.');
@@ -188,7 +190,8 @@ for (const p of posts) {
     await expect(main.locator('a[href="/disclaimer.html"]')).toHaveText('Medical disclaimer');
     await expect(main.locator('a[href="/clinics.html"]').first()).toBeVisible();
     await expect(main.locator('a[href="/blog.html"]').first()).toBeVisible();
-    await expect(main.locator('img')).toHaveCount(0);
+    // no photo; the only picture is the poster of a click-to-play video (HbA1c article)
+    await expect(main.locator('img')).toHaveCount(p.slug === 'hba1c' ? 1 : 0);
     await expect(main).not.toContainText(/report check|check a report|upload/i);
     const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
     const art = ld.find((b) => b['@type'] === 'Article');
