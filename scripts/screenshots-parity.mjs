@@ -43,7 +43,7 @@ const SECTIONS = [
   ['weight', '#home-weight', 'Weight care led by your doctor, not a diet chart.'],
   ['plate', '#home-plate', 'Keep eating Kerala food. Just plate it smarter.'],
   ['plans', '#home-plans', 'Simple monthly programmes'],
-  ['team', '#home-team', 'Meet your care team'],
+  ['team', '#home-team', null, 'the demo section shows doctor photos (rakesh.jpg, ajay.jpg, mimitha.jpg) — a photo needs the doctor\'s consent, so only the site is shown'],
   ['why', '#home-why', 'Why we started SugarCARE'],
   ['news', '#home-news', 'In the news'],
   ['videos', '#home-videos', 'Watch our doctors explain'],
@@ -64,7 +64,7 @@ try {
   let up = false;
   for (let i = 0; i < 120 && !up; i++) { try { up = (await fetch(`${BASE}/`)).ok; } catch { /* starting */ } if (!up) await new Promise((r) => setTimeout(r, 250)); }
   if (!up) throw new Error(`preview did not answer on ${BASE}/ within 30 s`);
-  browser = await chromium.launch();
+  browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
   await mkdir(path.join(OUT, 'key'), { recursive: true });
   const keySteps = ['Key screens: demo parity, light mode, Chromium (Playwright), scale 1, full page.', ''];
 
@@ -105,6 +105,7 @@ try {
   const demo = await ctx.newPage();
   await demo.goto(DEMO);
   await demo.waitForTimeout(800);
+  await demo.addStyleTag({ content: '.cookie,.wa,header{display:none!important}' }); // the demo's own cookie box and WhatsApp button float over the section
   const notes = [];
   for (const [slug, sel, heading, why] of SECTIONS) {
     await site.locator(sel).scrollIntoViewIfNeeded();
