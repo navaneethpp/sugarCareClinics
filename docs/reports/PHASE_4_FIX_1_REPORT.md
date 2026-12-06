@@ -9,9 +9,9 @@ Date: 6 December 2026, cloud session. Site stays hidden (`PUBLIC_SITE_LIVE=false
 Branch `claude/happy-thompson-0pw2bo` (fast-forwarded to Phase 4 tip e25f62b first; Node v24.22.3; ports 4321/4322 free).
 | sha | message |
 |---|---|
-| (first) | docs: phase 4 fix-1 progress — task 0 base run (e25f62b) |
+| 51d1baf | docs: phase 4 fix-1 progress — task 0 base run (e25f62b) |
 | 20d0f3b | fix: email addresses break only before @ and . (wbr), never inside a word at 320px *(this commit also carried the not-yet-passing tests for tasks 3–5; see Assumptions)* |
-| (next) | test: Phase 4 email-wrap test now expects the wbr break points |
+| db47b01 | test: Phase 4 email-wrap test now expects the wbr break points |
 | 32a571b | fix: consent banner is a compact row on a phone held sideways (106px / 118px, h1 first line visible) |
 | 972af51 | fix: big video poster shows no title; small cards centre title and play button as one group |
 | 15fbc1d | fix: footer links — 44px min, same 10px padding, label centred … |
