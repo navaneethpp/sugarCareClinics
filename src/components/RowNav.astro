@@ -17,15 +17,18 @@ const { target, prev, next, step = 0.8 } = Astro.props;
     if (!row) return;
     const [prev, next] = Array.from(nav.querySelectorAll<HTMLButtonElement>('button'));
     const by = (d: number) => {
-      const card = nav.dataset.step === 'card';
-      const dist = card ? 318 : row.clientWidth * Number(nav.dataset.step || 0.8);
+      const first = row.firstElementChild as HTMLElement | null;
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 16;
+      // 'card' = one card plus the gap (the demo steps 318 px, a 300 px card and 18 px); otherwise a share of the row width
+      const dist = nav.dataset.step === 'card' && first ? first.offsetWidth + gap : row.clientWidth * Number(nav.dataset.step === 'card' ? 0.8 : nav.dataset.step || 0.8);
       row.scrollBy({ left: d * dist, behavior: reduce() ? 'auto' : 'smooth' });
     };
     const upd = () => {
-      prev.disabled = row.scrollLeft < 12; // the row has 4px padding and snaps to it
-      next.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4;
+      // aria-disabled, not disabled: a keyboard user who just pressed the last step keeps focus on the button
+      prev.setAttribute('aria-disabled', String(row.scrollLeft < 12)); // the row has 4px padding and snaps to it
+      next.setAttribute('aria-disabled', String(row.scrollLeft + row.clientWidth >= row.scrollWidth - 4));
     };
-    nav.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.addEventListener('click', () => by(Number(b.dataset.dir))));
+    nav.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.addEventListener('click', () => { if (b.getAttribute('aria-disabled') !== 'true') by(Number(b.dataset.dir)); }));
     row.addEventListener('scroll', upd, { passive: true });
     addEventListener('resize', upd);
     row.addEventListener('keydown', (e) => {
@@ -42,5 +45,5 @@ const { target, prev, next, step = 0.8 } = Astro.props;
   .row-nav { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
   .row-nav[hidden] { display: none; }
   .row-nav .btn { width: 52px; min-height: 44px; padding: 0; font-size: 24px; line-height: 1; }
-  .row-nav .btn[disabled] { opacity: 0.45; pointer-events: none; }
+  .row-nav .btn[aria-disabled='true'] { opacity: 0.45; cursor: default; }
 </style>

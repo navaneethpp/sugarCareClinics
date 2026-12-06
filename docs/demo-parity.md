@@ -8,12 +8,12 @@ Status words: **Same** · **Missing** (the site does not show it and no decision
 
 | Status | Rows |
 |---|---|
-| Same | 84 |
+| Same | 83 |
 | Missing | 0 |
 | Missing → added | 16 |
-| Different on purpose | 46 |
+| Different on purpose | 49 |
 | Different, not decided | 22 |
-| **Total** | 168 |
+| **Total** | 170 |
 
 ## Header and site-wide
 
@@ -131,114 +131,116 @@ Status words: **Same** · **Missing** (the site does not show it and no decision
 | 95 | 4 cards (Clinic-in-Clinic, Care between visits, DM Pro, 60,000+) | Same, under a "How we work" heading (claims rows 50–53) | Same | — |
 | 96 | Follow our company on LinkedIn | Same | Same | — |
 | 97 | Backed by › PedalStart logo link | Same (pedalstart.png, link, "pedalstart.com") | Same | — |
-| 98 | Backed by › Viren Shetty card | Not shown: src/content/backers consent is OFF | Different, not decided | — |
-| 99 | Backed by › 3 founder cards (Supertails, Agrizy, Cautio — "names to add") | Not shown: consent OFF and the names are blank | Different, not decided | — |
-| 100 | Backed by › "Our backers are investors and advisers. They do not endorse any treatment." | Same | Same | — |
-| 101 | In the news strip (6 cards, note, See all) | Same as the home strip | Same | — |
-| 102 | Investors and partners › form (name, email or phone, message, Send) | No form. In its place: "Would you like to invest in SugarCARE, or work with us as a partner? We would like to hear from you." and a Contact us button (→ /contact.html) | Different on purpose (DD4) | — |
+| 98 | Backed by › lead sentence | Demo: "People and partners who believe small-town Kerala deserves better diabetes care." Site: "Partners who believe…" (people only with consent) | Different on purpose (DD7) | — |
+| 99 | Backed by › Viren Shetty card | Not shown: src/content/backers consent is OFF | Different, not decided | — |
+| 100 | Backed by › 3 founder cards (Supertails, Agrizy, Cautio — "names to add") | Not shown: consent OFF and the names are blank | Different, not decided | — |
+| 101 | Backed by › "Our backers are investors and advisers. They do not endorse any treatment." | Same | Same | — |
+| 102 | In the news strip (6 cards, note, See all) | Same as the home strip | Same | — |
+| 103 | Investors and partners › form (name, email or phone, message, Send) | No form. In its place: "Would you like to invest in SugarCARE, or work with us as a partner? We would like to hear from you." and a Contact us button (→ /contact.html) | Different on purpose (DD4) | — |
 
 ## In the news (/in-the-news.html)
 
 | # | Demo (page › section › item) | Site now (page + what shows) | Status | Fix commit |
 |---|---|---|---|---|
-| 103 | 11 items, links, dates, outlets | 11 items | Same | — |
-| 104 | Newest first | Sorted by date; the two 10 Feb items come above the 9 Feb ones (the demo listed them lower) | Same | — |
-| 105 | Old-numbers box | Same words as the home note (row 57) | Different on purpose (DD13) | — |
-| 106 | Journalist line (email, 799 4884 799), Read our story · About us | Same | Same | — |
-| 107 | "Coverage found on 30 Nov 2026" / last updated | "Last updated 30 November 2026" | Same | — |
+| 104 | 11 items, links, dates, outlets | 11 items | Same | — |
+| 105 | Newest first | Sorted by date; the two 10 Feb items come above the 9 Feb ones (the demo listed them lower) | Same | — |
+| 106 | Old-numbers box | Same words as the home note (row 57) | Different on purpose (DD13) | — |
+| 107 | Journalist line (email, 799 4884 799), Read our story · About us | Same | Same | — |
+| 108 | "Coverage found on 30 Nov 2026" / last updated | "Last updated 30 November 2026" | Same | — |
 
 ## Blog (/blog.html and posts)
 
 | # | Demo (page › section › item) | Site now (page + what shows) | Status | Fix commit |
 |---|---|---|---|---|
-| 108 | Blog list › heading and lead | "Articles from our care team"; lead says "Health articles in plain words from the SugarCARE care team" (the demo says doctors and dietitians write and a doctor reviews each one — no record yet) | Different, not decided | — |
-| 109 | Blog list › 4 post cards | 4 cards, demo order | Missing → added | 93e480f |
-| 110 | Post 1 › CKM ("Diabetes, BP and kidneys…") | Same text | Same | — |
-| 111 | Post 2 › matta rice: intro, "What our dietitians suggest" list, closing line | /blog/matta-rice.html, demo words, no photo | Missing → added | 93e480f |
-| 112 | Post 2 › matta rice photo and credit ("Photo: Athul Santhosh, Pexels") | Not built. The photo (food/fish-curry-veg.jpg) is under food/*, banned until the licence is confirmed — article has no picture | Different, not decided | — |
-| 113 | Post 3 › HbA1c: intro, target sentence, "What is the HbA1c test?" video | /blog/hba1c.html with the click-to-play video (nothing loads before a tap); no "Upload your report" line (DD3); no readings (see next row) | Missing → added | 93e480f |
-| 114 | Post 3 › HbA1c "How it is usually read": the 3 readings (5.7%, 6.4%, 6.5%) | Not built: the site-wide rule "no % figures" (tests/pages.spec.ts) bans them. Allow these reference ranges, or keep them out? | Different, not decided | — |
-| 115 | Post 4 › Gulf parents | Same text (links to the clinic list moved into a row) | Same | — |
-| 116 | Posts › "Written by / Medically reviewed by" | "Written by SugarCARE care team"; the reviewer line is hidden until someone is named (blank rule; data-to-confirm) | Different on purpose (blank rule) | — |
-| 117 | Posts › disclaimer line + Medical disclaimer link | Same | Same | — |
-| 118 | Posts › Book a visit | Booking strip at the foot of every page | Same | — |
+| 109 | Blog list › heading and lead | "Articles from our care team"; lead says "Health articles in plain words from the SugarCARE care team" (the demo says doctors and dietitians write and a doctor reviews each one — no record yet) | Different, not decided | — |
+| 110 | Blog list › 4 post cards | 4 cards, demo order | Missing → added | 93e480f |
+| 111 | Post 1 › CKM ("Diabetes, BP and kidneys…") | Same text | Same | — |
+| 112 | Post 2 › matta rice: intro, "What our dietitians suggest" list, closing line | /blog/matta-rice.html, demo words, no photo | Missing → added | 93e480f |
+| 113 | Post 2 › matta rice photo and credit ("Photo: Athul Santhosh, Pexels") | Not built. The photo (food/fish-curry-veg.jpg) is under food/*, banned until the licence is confirmed — article has no picture | Different, not decided | — |
+| 114 | Post 3 › HbA1c: intro, target sentence, "What is the HbA1c test?" video | /blog/hba1c.html with the click-to-play video (nothing loads before a tap); no "Upload your report" line (DD3); no readings (see next row) | Missing → added | 93e480f |
+| 115 | Post 3 › HbA1c "How it is usually read" heading and the 3 readings (5.7%, 6.4%, 6.5%) | Not built: the site-wide rule "no % figures" (tests/pages.spec.ts) bans them. Allow these reference ranges, or keep them out? | Different, not decided | — |
+| 116 | Post 4 › Gulf parents | Same text (links to the clinic list moved into a row) | Same | — |
+| 117 | Posts › "Written by / Medically reviewed by" | "Written by SugarCARE care team"; the reviewer line is hidden until someone is named (blank rule; data-to-confirm) | Different on purpose (blank rule) | — |
+| 118 | Posts › disclaimer line + Medical disclaimer link | Same | Same | — |
+| 119 | Posts › Book a visit | Booking strip at the foot of every page | Same | — |
 
 ## Doctors and dietitians
 
 | # | Demo (page › section › item) | Site now (page + what shows) | Status | Fix commit |
 |---|---|---|---|---|
-| 119 | Doctors list (11 cards, "Meet our dietitians", "Need help choosing? Call…") | Consent OFF for all: the page shows "Our doctors’ profiles are coming soon. Call 799 4884 799…" and buttons | Different on purpose (DD7) | — |
-| 120 | Dietitians list | Same kind of page | Different on purpose (DD7) | — |
-| 121 | Doctor page › Qualifications, Sees patients at, Call + WhatsApp, About, Conditions cared for, "no ratings" line | Built per person once consent is ON (checked in a preview build); degrees only once confirmed | Different on purpose (DD7) | — |
-| 122 | Doctor page › Registration no., "This week", Languages | "Timings" replaces "This week"; Registration no. and Languages appear only when filled (blank rule) | Different on purpose (DD7, blank rule) | — |
-| 123 | Doctor page (Dr. Rakesh) › Videos (podcast) | Not built: his page exists only with his consent ON (it is OFF); the video is on the home page and Metabolic Health Check already | Different on purpose (DD7) | — |
-| 124 | Doctor page (Dr. Rakesh) › "Articles reviewed by Dr. Rakesh K R" | Not built: no post has a recorded reviewer | Different, not decided | — |
-| 125 | Dietitian page (Qualifications, Works at, Days, Languages, Call + WhatsApp, About, Helps with, no-ratings line) | Built per person once consent is ON | Different on purpose (DD7) | — |
+| 120 | Doctors list (11 cards, "Meet our dietitians", "Need help choosing? Call…") | Consent OFF for all: the page shows "Our doctors’ profiles are coming soon. Call 799 4884 799…" and buttons | Different on purpose (DD7) | — |
+| 121 | Dietitians list | Same kind of page | Different on purpose (DD7) | — |
+| 122 | Doctor page › Qualifications, Sees patients at, Call + WhatsApp, About, Conditions cared for, "no ratings" line | Built per person once consent is ON (checked in a preview build); degrees only once confirmed | Different on purpose (DD7) | — |
+| 123 | Doctor page › Registration no., "This week", Languages | "Timings" replaces "This week"; Registration no. and Languages appear only when filled (blank rule) | Different on purpose (DD7, blank rule) | — |
+| 124 | Doctor page (Dr. Rakesh) › Videos (podcast) | Not built: his page exists only with his consent ON (it is OFF); the video is on the home page and Metabolic Health Check already | Different on purpose (DD7) | — |
+| 125 | Doctor page (Dr. Rakesh) › "Articles reviewed by Dr. Rakesh K R" | Not built: no post has a recorded reviewer | Different, not decided | — |
+| 126 | Dietitian page (Qualifications, Works at, Days, Languages, Call + WhatsApp, About, Helps with, no-ratings line) | Built per person once consent is ON | Different on purpose (DD7) | — |
 
 ## About, Contact, Pricing
 
 | # | Demo (page › section › item) | Site now (page + what shows) | Status | Fix commit |
 |---|---|---|---|---|
-| 126 | About › who we are, team, Preventify, links | Same text, minus "Our clinical work is led by Dr. Rakesh KR, Co-Founder and CMO" (a named doctor, consent OFF) | Different on purpose (DD7) | — |
-| 127 | About › Backed by PedalStart, Viren Shetty, founders of Supertails, Agrizy, Cautio | PedalStart only (same consent rule as the Our story cards) | Different, not decided | — |
-| 128 | Contact › company, phone, WhatsApp, email, social links, clinics, grievance link | Same | Same | — |
-| 129 | Contact › Registered office and Support hours ("to add") | Not shown (blank rule); the call-line hours are shown instead | Different on purpose (blank rule) | — |
-| 130 | Pricing › 4 programmes with ₹ and length, labs and medicines charged separately | Same, plus the Metabolic Health Check price | Same | — |
-| 131 | Pricing › consultation fee outside a programme ("to add") | Not shown (blank rule) | Different on purpose (blank rule) | — |
+| 127 | About › who we are, team, Preventify, links | Same text, minus "Our clinical work is led by Dr. Rakesh KR, Co-Founder and CMO" (a named doctor, consent OFF) | Different on purpose (DD7) | — |
+| 128 | About › Backed by PedalStart, Viren Shetty, founders of Supertails, Agrizy, Cautio | PedalStart only (same consent rule as the Our story cards) | Different, not decided | — |
+| 129 | Contact › company, phone, WhatsApp, email, social links, clinics, grievance link | Same | Same | — |
+| 130 | Contact › Registered office and Support hours ("to add") | Not shown (blank rule); the call-line hours are shown instead | Different on purpose (blank rule) | — |
+| 131 | Pricing › 4 programmes with ₹ and length, labs and medicines charged separately | Same, plus the Metabolic Health Check price | Same | — |
+| 132 | Pricing › consultation fee outside a programme ("to add") | Not shown (blank rule) | Different on purpose (blank rule) | — |
 
 ## Legal and help (each with DRAFT label and Last updated)
 
 | # | Demo (page › section › item) | Site now (page + what shows) | Status | Fix commit |
 |---|---|---|---|---|
-| 132 | Terms of use | Draft label + date; "Courts at ___" line hidden while empty | Same | — |
-| 133 | Privacy policy | Rewritten for no forms, no uploads, tracking switch (claims rows 73–76, 93) | Different on purpose (DD3, DD9) | — |
-| 134 | Cookie policy | Rewritten for the tracking switch; no Ads (claims rows 83–92) | Different on purpose (DD9) | — |
-| 135 | Cancellation and refunds | Draft + date; the four "to add" values hidden while empty | Same | — |
-| 136 | Shipping and delivery | Draft + date; areas, time, charges hidden while empty | Same | — |
-| 137 | Medical disclaimer | Same, minus "Patient stories are real and shared with consent" (no patient stories) | Same | — |
-| 138 | Online consultation terms | No page and no footer link (Navaneeth, 4 Dec: "/online-consult.html is not a page"). The demo has the page text. Needs a decision: build it as a page, or keep it out | Different, not decided | — |
-| 139 | How we use AI | Same, without the "Check your report" line | Different on purpose (DD3) | — |
-| 140 | Grievance officer | Draft + date; name, email, phone, address hidden while empty | Same | — |
-| 141 | Accessibility | Same, without "Available in English and Malayalam" (switch OFF) | Different on purpose (DD5) | — |
-| 142 | Sitemap page | Lists every built page; no DRAFT label and no Last updated line (the demo puts both on it) | Different, not decided | — |
-| 143 | Footer "Cookie settings" link reopens the banner | Only when the tracking switch is ON (OFF: no banner, no link) | Different, not decided | — |
+| 133 | Terms of use | Draft label + date; "Courts at ___" line hidden while empty | Same | — |
+| 134 | Privacy policy | Rewritten for no forms, no uploads, tracking switch (claims rows 73–76, 93) | Different on purpose (DD3, DD9) | — |
+| 135 | Cookie policy | Rewritten for the tracking switch; no Ads (claims rows 83–92) | Different on purpose (DD9) | — |
+| 136 | Cancellation and refunds | Draft + date; the four "to add" values hidden while empty | Same | — |
+| 137 | Shipping and delivery | Draft + date; areas, time, charges hidden while empty | Same | — |
+| 138 | Medical disclaimer | Same, minus "Patient stories are real and shared with consent" (no patient stories) | Same | — |
+| 139 | Online consultation terms | No page and no footer link (Navaneeth, 4 Dec: "/online-consult.html is not a page"). The demo has the page text. Needs a decision: build it as a page, or keep it out | Different, not decided | — |
+| 140 | How we use AI | Same, without the "Check your report" line | Different on purpose (DD3) | — |
+| 141 | Grievance officer | Draft + date; name, email, phone, address hidden while empty | Same | — |
+| 142 | Accessibility | Same, without "Available in English and Malayalam" (switch OFF) | Different on purpose (DD5) | — |
+| 143 | Sitemap page | Lists every built page; no DRAFT label and no Last updated line (the demo puts both on it) | Different, not decided | — |
+| 144 | Footer "Cookie settings" link reopens the banner | Only when the tracking switch is ON (OFF: no banner, no link) | Different, not decided | — |
 
 ## Footer
 
 | # | Demo (page › section › item) | Site now (page + what shows) | Status | Fix commit |
 |---|---|---|---|---|
-| 144 | Brand line, 799 4884 799, WhatsApp 92920 25379, email, 5 social icons | Same; phone, WhatsApp and email are links | Same | — |
-| 145 | Care column | Our doctors, Our dietitians, Metabolic Health Check, What we treat, Weight care, Programmes, Pricing, Clinics, Blog; adds "Online consultation" (clinic page) | Same | — |
-| 146 | Care column › GLP-1 care | Not shown | Different on purpose (DD6) | — |
-| 147 | Care column › Check your report | Not shown | Different on purpose (DD3) | — |
-| 148 | Company column (About us, Our story, In the news, Contact us, Grievance officer) | Same | Same | — |
-| 149 | Legal column › Terms, Privacy, Cookie policy, Refunds, Shipping, Medical disclaimer, How we use AI, Accessibility, Sitemap | Same | Same | — |
-| 150 | Legal column › Online consultation terms | Not in the footer (no page — see the row above) | Different, not decided | — |
-| 151 | © line, "SugarCARE is a brand of HomoRx Healthtech Private Limited." | Same | Same | — |
-| 152 | CIN / GSTIN / Registered office / Pharmacy drug licence lines | Each shown only when its value is filled; all empty today (data-to-confirm) | Different on purpose (blank rule) | — |
-| 153 | "Design demo with sample content…" line | Not shown | Different on purpose (DD11) | — |
-| 154 | "This website gives general information and is not a substitute for a doctor’s advice." | Same | Same | — |
+| 145 | Brand line, 799 4884 799, WhatsApp 92920 25379, email, 5 social icons | Same; phone, WhatsApp and email are links | Same | — |
+| 146 | Care column | Our doctors, Our dietitians, Metabolic Health Check, What we treat, Weight care, Programmes, Pricing, Clinics, Blog; the site adds "Weight care" and "Online consultation" (pages the demo footer does not link; src/data/nav.ts) | Different on purpose (Phase 2–3 nav decisions) | — |
+| 147 | Per-page draft labels ("Sample article — doctor review needed", "Sample — details from DM Pro", …) | Not shown. design-source/README says to ignore anything marked DRAFT or sample; the legal pages carry their own Draft notice | Different on purpose (house rule) | — |
+| 148 | Care column › GLP-1 care | Not shown | Different on purpose (DD6) | — |
+| 149 | Care column › Check your report | Not shown | Different on purpose (DD3) | — |
+| 150 | Company column (About us, Our story, In the news, Contact us, Grievance officer) | Same | Same | — |
+| 151 | Legal column › Terms, Privacy, Cookie policy, Refunds, Shipping, Medical disclaimer, How we use AI, Accessibility, Sitemap | Same | Same | — |
+| 152 | Legal column › Online consultation terms | Not in the footer (no page — see the row above) | Different, not decided | — |
+| 153 | © line, "SugarCARE is a brand of HomoRx Healthtech Private Limited." | Same | Same | — |
+| 154 | CIN / GSTIN / Registered office / Pharmacy drug licence lines | Each shown only when its value is filled; all empty today (data-to-confirm) | Different on purpose (blank rule) | — |
+| 155 | "Design demo with sample content…" line | Not shown | Different on purpose (DD11) | — |
+| 156 | "This website gives general information and is not a substitute for a doctor’s advice." | Same | Same | — |
 
 ## Cookie banner (test build with tracking ON)
 
 | # | Demo (page › section › item) | Site now (page + what shows) | Status | Fix commit |
 |---|---|---|---|---|
-| 155 | "We use cookies" heading and text | Heading same; text reworded (no ads); waits for the lawyer | Different on purpose (DD9) | — |
-| 156 | Options: Needed (always on), Measuring visits, Ads (Meta, Google); Accept all / Reject / Choose | Accept and Reject only, no Choose panel and no ticks; no Ads | Different on purpose (DD9) | — |
+| 157 | "We use cookies" heading and text | Heading same; text reworded (no ads); waits for the lawyer | Different on purpose (DD9) | — |
+| 158 | Options: Needed (always on), Measuring visits, Ads (Meta, Google); Accept all / Reject / Choose | Accept and Reject only, no Choose panel and no ticks; no Ads | Different on purpose (DD9) | — |
 
 ## GLP-1 care (test build with the switch ON)
 
 | # | Demo (page › section › item) | Site now (page + what shows) | Status | Fix commit |
 |---|---|---|---|---|
-| 157 | Draft label "not yet reviewed by our lawyer or Dr. Rakesh" | Same | Same | — |
-| 158 | Heading, lead, "Not everyone qualifies. Individual results may vary." | Same (lead worded "work well", claims row 106) | Same | — |
-| 159 | Buttons "Check if you may qualify" + Call 799 4884 799 | Call + "WhatsApp us"; no first-check button | Different, not decided | — |
-| 160 | "Not one prescription. A year of care." and the 4 figures (7 · 12 · 13 · Monthly) | Same | Same | — |
-| 161 | "Check if you may qualify" › 3 steps (about you with BMI, your health, safety), 4 result screens, privacy line | Not built. The page says "We do not collect your details on this page" and offers Call and WhatsApp | Different, not decided | — |
-| 162 | "Check if you may qualify" › Ask for a call back form | Not built | Different on purpose (DD4) | — |
-| 163 | How it works (3 steps: ₹1,799 · ₹3,499 · ₹19,999) and the diet-and-exercise note | Same | Same | — |
-| 164 | Your year, visit by visit (table of 7 rows) | Same | Same | — |
-| 165 | Included / Not included, "No GST on care. Prices as on 30 November 2026." | Same (date sits with "Prices as on…" line) | Same | — |
-| 166 | Who should not take a GLP-1 medicine (5 items) | Same | Same | — |
-| 167 | 11 FAQs | 12 FAQs ("Is this injection for everyone?" added; several answers reworded: claims rows 105–118) | Different on purpose (DD13) | — |
-| 168 | Medical disclaimer · Back to home line | Same | Same | — |
+| 159 | Draft label "not yet reviewed by our lawyer or Dr. Rakesh" | Same | Same | — |
+| 160 | Heading, lead, "Not everyone qualifies. Individual results may vary." | Same (lead worded "work well", claims row 106) | Same | — |
+| 161 | Buttons "Check if you may qualify" + Call 799 4884 799 | Call + "WhatsApp us"; no first-check button | Different, not decided | — |
+| 162 | "Not one prescription. A year of care." and the 4 figures (7 · 12 · 13 · Monthly) | Same | Same | — |
+| 163 | "Check if you may qualify" › 3 steps (about you with BMI, your health, safety), 4 result screens, privacy line | Not built. The page says "We do not collect your details on this page" and offers Call and WhatsApp | Different, not decided | — |
+| 164 | "Check if you may qualify" › Ask for a call back form | Not built | Different on purpose (DD4) | — |
+| 165 | How it works (3 steps: ₹1,799 · ₹3,499 · ₹19,999) and the diet-and-exercise note | Same | Same | — |
+| 166 | Your year, visit by visit (table of 7 rows) | Same | Same | — |
+| 167 | Included / Not included, "No GST on care. Prices as on 30 November 2026." | Same (date sits with "Prices as on…" line) | Same | — |
+| 168 | Who should not take a GLP-1 medicine (5 items) | Same | Same | — |
+| 169 | 11 FAQs | 12 FAQs ("Is this injection for everyone?" added; several answers reworded: claims rows 105–118) | Different on purpose (DD13) | — |
+| 170 | Medical disclaimer · Back to home line | Same | Same | — |

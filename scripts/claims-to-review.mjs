@@ -146,6 +146,11 @@ export const CLAIMS = [
   { text: 'Prefer rice at one main meal rather than three times a day.', why: 'diet advice (matta rice article)', approved: false },
   { text: 'HbA1c shows your average blood sugar over the last two to three months. Unlike a fasting test, one sweet or one skipped meal does not change it much — which is why doctors use it to see the bigger picture.', why: 'medical explanation (HbA1c article)', approved: false },
   { text: 'If you already have diabetes, your doctor will set a target that fits you; it is not the same for everyone.', why: 'medical statement (HbA1c article)', approved: false },
+  { text: 'Fill half the plate with thoran, avial or other vegetables first.', why: 'diet advice (matta rice article)', approved: false },
+  { text: 'Add a protein: fish, egg, dal, chicken or curd.', why: 'diet advice (matta rice article)', approved: false },
+  { text: 'Your dietitian will adjust this to your readings, your medicines and how active you are.', why: 'process promise (matta rice article)', approved: false },
+  { text: 'Is matta rice okay if you have diabetes?', why: 'medical question as a title (matta rice article)', approved: false },
+  { text: 'The 3-month sugar test, explained in plain words.', why: 'card text (HbA1c article)', approved: false },
 ];
 
 const strip = (html) =>

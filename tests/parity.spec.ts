@@ -146,6 +146,10 @@ test.describe('home › ‹ › buttons on the chat row and the video row (demo)
       await prev.click();
       await expect.poll(() => row.evaluate((e) => e.scrollLeft)).toBeLessThan(12);
       await row.focus();
+      // RowNav's own key handler runs (it stops the browser's default scroll and steps by itself)
+      expect(await row.evaluate((e) => new Promise<boolean>((res) => { e.addEventListener('keydown', (ev) => setTimeout(() => res(ev.defaultPrevented)), { once: true }); e.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })); }))).toBe(true);
+      await prev.click(); await expect.poll(() => row.evaluate((e) => e.scrollLeft)).toBeLessThan(12);
+      await row.focus();
       await page.keyboard.press('ArrowRight');
       await expect.poll(() => row.evaluate((e) => e.scrollLeft)).toBeGreaterThan(50);
       for (let i = 0; i < 12 && (await next.isEnabled()); i++) await next.click({ trial: false }).then(() => page.waitForTimeout(350));
@@ -156,11 +160,14 @@ test.describe('home › ‹ › buttons on the chat row and the video row (demo)
 
 test.describe('home › the ‹ › buttons need script, so without it they are not shown', () => {
   test.use({ javaScriptEnabled: false });
-  test('no script: no dead buttons; rows still scroll by swipe and keys', async ({ page }) => {
+  test('no script: no dead buttons; both rows stay focusable scroll regions', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('button', { name: 'Next chat' })).toBeHidden();
     await expect(page.getByRole('button', { name: 'Next videos' })).toBeHidden();
-    await expect(page.locator('.chats')).toHaveAttribute('tabindex', '0');
+    for (const sel of ['.chats', '.shorts']) {
+      await expect(page.locator(sel)).toHaveAttribute('tabindex', '0');
+      await expect(page.locator(sel)).toHaveAttribute('role', 'region');
+    }
   });
 });
 

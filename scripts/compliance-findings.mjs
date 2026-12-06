@@ -51,7 +51,7 @@ export const FINDINGS = [
     pages: 'every clinic page (9), /metabolic-check.html, /programmes.html, /', rule: 'R4: a comfort promise ("painless") about a test; also row 23 of the table above.',
     safe: 'Blood flow in your legs — a BP check at ankle and arm.', who: 'Dr. Rakesh' },
   { id: 'trusted-hospitals', kind: 'number', build: 'both', level: 'medium', match: /trusted (?:local )?hospitals/, text: 'Our clinics run inside trusted local hospitals … / doctor-led diabetes care inside trusted hospitals in Kerala\'s smaller towns',
-    pages: '/our-story.html', rule: 'R4 + R5: "trusted" is a credibility claim about other hospitals that nobody has substantiated (and ranks them above others).',
+    pages: '/ (home), /our-story.html', rule: 'R4 + R5: "trusted" is a credibility claim about other hospitals that nobody has substantiated (and ranks them above others).',
     safe: 'Our clinics run inside local hospitals, so we reach new towns without new buildings.', who: 'Jithin + Nirmal' },
   { id: 'glp1-outcomes', kind: 'number', build: 'all', level: 'high', match: /reduces hunger|may be reduced|proven ways/, text: 'GLP-1 page: "It helps the body manage sugar after meals, slows the stomach and reduces hunger." / "some [of your medicines] may be reduced" / "There are other proven ways to treat sugar, BP and weight."',
     pages: '/glp1-care.html (glp1 switch ON only)', rule: 'R1 + R2 + R8: outcome statements about a prescription-only medicine class; "medicines reduced" is a headline claim the skill puts at CAUTION; "proven" compares with other care.',

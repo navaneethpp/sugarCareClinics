@@ -26,7 +26,7 @@ const groups = [
         <h3>{g.title}</h3>
         {g.list.length > 0 ? (
           <ul class="team-grid" role="list">
-            {g.list.map((p) => <li><DoctorCard person={p} clinics={placesOf(g.kind, p.slug)} kind={g.card} headingLevel="h3" preview={PREVIEW_ALL_PEOPLE} /></li>)}
+            {g.list.map((p) => <li><DoctorCard person={p} clinics={placesOf(g.kind, p.slug)} kind={g.card} headingLevel="h4" preview={PREVIEW_ALL_PEOPLE} /></li>)}
           </ul>
         ) : (
           <p class="muted">{words[g.kind].empty(call)}</p>
