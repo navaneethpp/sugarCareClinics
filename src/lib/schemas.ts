@@ -4,6 +4,7 @@ import { z } from 'astro/zod';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { headerNav, footerColumns } from '../data/nav.ts';
+import { videos } from '../data/videos.ts';
 
 // ---- building blocks ----
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug: lower-case words joined by "-"');
@@ -341,5 +342,8 @@ export function validateData(raw: RawData) {
   }
   for (const t of data.team) if (t.doctor && !doctorSlugs.has(t.doctor)) errors.push(`team/${t.slug}: unknown doctor "${t.doctor}"`);
   for (const p of data.posts) if (p.reviewedBy && !doctorSlugs.has(p.reviewedBy) && !dietitianSlugs.has(p.reviewedBy)) errors.push(`posts/${p.slug}: reviewedBy "${p.reviewedBy}" is not a doctor or dietitian`);
+  // a post's video block must name a video that exists (otherwise the page build fails later without saying which post)
+  const videoIds = new Set(videos.map((v) => v.id));
+  for (const p of data.posts) for (const b of p.body) if ('video' in b && !videoIds.has(b.video)) errors.push(`posts/${p.slug}: video "${b.video}" is not in src/data/videos.ts`);
   return { errors, data };
 }

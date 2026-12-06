@@ -135,6 +135,7 @@ const CASES: [string, (d: string) => void, RegExp][] = [
   ['post with a made-up date format', (d) => patchJson(d, 'posts/sample-post.json', (o) => (o.datePublished = '4 Dec 2026')), /datePublished/],
   ['post links block pointing to another website', (d) => patchJson(d, 'posts/sample-post.json', (o) => o.body.push({ links: [{ label: 'X', href: 'https://example.test/x' }] })), /href/],
   ['post links block with an empty label', (d) => patchJson(d, 'posts/sample-post.json', (o) => o.body.push({ links: [{ label: '', href: '/clinics.html' }] })), /label/],
+  ['post video block with an id that is not in src/data/videos.ts', (d) => patchJson(d, 'posts/sample-post.json', (o) => o.body.push({ video: 'no-such-video' })), /posts\/sample-post: video "no-such-video" is not in src\/data\/videos\.ts/],
   ['post with an author field (author is fixed)', (d) => patchJson(d, 'posts/sample-post.json', (o) => (o.author = 'Dr. Someone')), /author/],
 ];
 
@@ -148,6 +149,11 @@ for (const [name, edit, expected] of CASES) {
     }
   });
 }
+
+test('a post video block with an id that IS in src/data/videos.ts passes', () => {
+  const dir = brokenCopy((d) => patchJson(d, 'posts/sample-post.json', (o) => o.body.push({ video: 'what-is-hba1c' })));
+  try { assert.doesNotMatch(errorsFor(dir), /video/); } finally { rmSync(dir, { recursive: true, force: true }); }
+});
 
 test('a footer link that opens a clinic page (Online consultation) does not reserve that clinic\'s slug', async () => {
   const { RESERVED_SLUGS } = await import('../src/lib/schemas.ts');
