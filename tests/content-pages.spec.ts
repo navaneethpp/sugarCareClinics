@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { site } from '../src/data/site';
+import { stripAllowedPercent } from './helpers/allow-list';
 
 // Phase 3 checks on the normal build (dist/): trust, content and legal pages.
 const ROOT = process.cwd();
@@ -39,10 +40,12 @@ const TRUST = [
 
 /** digits in `scope` that are not 60,000+, the two phone numbers, dates, the call hours or the demo's news wording;
  *  "40,000" / "three clinics" only inside the dated news note */
-async function numbersOutsideAllowList(scope: import('@playwright/test').Locator): Promise<string[]> {
+async function numbersOutsideAllowList(scope: import('@playwright/test').Locator, url = ''): Promise<string[]> {
   const text = (await scope.innerText()).replace(/\s+/g, ' ');
   const note = (await scope.locator('.news-note').allInnerTexts()).join(' ').replace(/\s+/g, ' ');
   let rest = note ? text.split(note).join(' ') : text;
+  // the three HbA1c readings (demo row 115, Jithin 6 Dec 2026): these exact lines, on blog/hba1c.html only
+  rest = stripAllowedPercent(url.replace(/^\//, ''), rest);
   const out: string[] = [];
   if (/40,000|three clinics/i.test(rest)) out.push('February 2026 figure outside the dated note');
   const ALLOWED = [
@@ -73,7 +76,7 @@ for (const p of TRUST) {
       await expect(end.locator('a[href="/clinics.html"]').first()).toBeVisible();
     });
     test('numbers: only 60,000+, the two phone numbers and dates; February 2026 figures only inside the dated note', async ({ page }) => {
-      expect(await numbersOutsideAllowList(page.locator('main'))).toEqual([]);
+      expect(await numbersOutsideAllowList(page.locator('main'), p.url)).toEqual([]);
     });
   });
 }

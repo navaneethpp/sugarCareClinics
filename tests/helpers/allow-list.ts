@@ -17,3 +17,21 @@ export function stripAllowedCure(file: string, text: string): string {
 
 /** the compliance scan works on sentences: is this scanned sentence on this page the allowed one? (page as '/index.html') */
 export const isAllowedCureSentence = (page: string, sentence: string): boolean => page === '/' + CURE_FILE && sentence === CURE_SENTENCE;
+
+/** The "no % figures" rule (the "kg / % promise" check in tests/pages.spec.ts) is relaxed for these three lines ONLY: the HbA1c article's
+ *  "How it is usually read" list, as the demo has it (row 115, Jithin 6 Dec 2026). Dr. Rakesh signs the post off before go-live. */
+export const HBA1C_LINES = [
+  'Below 5.7% — usual range',
+  '5.7% to 6.4% — higher than usual (prediabetes range)',
+  '6.5% or above — in the diabetes range',
+];
+const HBA1C_FILE = 'blog/hba1c.html';
+
+/** the text of a built file without the three readings (only in blog/hba1c.html; each line whole) */
+export function stripAllowedPercent(file: string, text: string): string {
+  if (file !== HBA1C_FILE) return text;
+  return HBA1C_LINES.reduce((t, line) => {
+    const escaped = line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return t.replace(new RegExp(`(^|\\s)${escaped}(?=\\s|$)`, 'g'), '$1 ');
+  }, text);
+}

@@ -32,6 +32,9 @@ export const FINDINGS = [
     pages: '/glp1-care.html (glp1 switch ON only)', rule: 'R6 + R8: the page advertises a prescription-only medicine class and names doctor titles nobody has confirmed; HARD STOP until the lawyer and Dr. Rakesh have read the page.',
     safe: 'A doctor decides after your tests. (Name no title until each doctor\'s registered qualification is confirmed.)', who: 'Lawyer + Dr. Rakesh' },
   // ---- numbers and outcome claims
+  { id: 'hba1c-readings', kind: 'number', build: 'both', level: 'medium', match: /^(?:Below 5\.7% — usual range|5\.7% to 6\.4% — higher than usual \(prediabetes range\)|6\.5% or above — in the diabetes range)\.$/, text: 'Below 5.7% — usual range. / 5.7% to 6.4% — higher than usual (prediabetes range). / 6.5% or above — in the diabetes range.',
+    pages: '/blog/hba1c.html', rule: 'R4: three clinical thresholds (HbA1c %). The demo has them; Jithin allowed exactly these three lines on 6 Dec 2026 (tests/helpers/allow-list.ts: exact strings, this post only; the "no % figures" rule still fails everywhere else). No outcome is promised.',
+    safe: 'Keep once Dr. Rakesh confirms the three ranges are the ones SugarCARE uses. Or: "Your doctor will explain what your number means for you."', who: 'Dr. Rakesh' },
   { id: 'recommended-period', kind: 'number', build: 'both', level: 'medium', match: /^Recommended for (?:1 year|6 months)\.$/, text: 'Recommended for 1 year. / Recommended for 6 months.',
     pages: '/, /programmes.html', rule: 'R4: a recommended duration is a clinical statement that needs a record or Dr. Rakesh\'s sign-off.',
     safe: 'Keep, once confirmed. Or: "Your doctor tells you how long your plan should run."', who: 'Dr. Rakesh' },

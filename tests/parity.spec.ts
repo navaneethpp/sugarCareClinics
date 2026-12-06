@@ -240,9 +240,13 @@ test.describe('blog › the four demo articles (matta rice, HbA1c) and the order
     await page.goto('/blog/hba1c.html');
     await expect(page.locator('h1')).toHaveText('What your HbA1c number means');
     const body = page.locator('.post-body');
-    // the demo's three readings (5.7 / 6.4 / 6.5 %) are NOT built: the site-wide "no % figures" rule bans them (needs decision)
-    await expect(body.locator('li')).toHaveCount(0);
-    await expect(body).not.toContainText('%');
+    // the demo's three readings (demo row 115, Jithin 6 Dec 2026): heading and 3 lines, character for character, between the intro and the target sentence
+    await expect(body.locator('h2')).toHaveText(['How it is usually read']);
+    await expect(body.locator('li')).toHaveText(['Below 5.7% — usual range', '5.7% to 6.4% — higher than usual (prediabetes range)', '6.5% or above — in the diabetes range']);
+    const kinds = await body.locator(':scope > *').evaluateAll((els) => els.map((e) => e.tagName.toLowerCase()));
+    expect(kinds.slice(0, 4)).toEqual(['p', 'h2', 'ul', 'p']);
+    // the % figures are these three lines and nothing else on the page
+    expect((await body.innerText()).match(/\d+(\.\d+)?\s?%/g)).toEqual(['5.7%', '5.7%', '6.4%', '6.5%']);
     await expect(body.locator('p').first()).toHaveText('HbA1c shows your average blood sugar over the last two to three months. Unlike a fasting test, one sweet or one skipped meal does not change it much — which is why doctors use it to see the bigger picture.');
     await expect(body).toContainText('If you already have diabetes, your doctor will set a target that fits you; it is not the same for everyone.');
     await expect(body.getByRole('button', { name: 'Play video: What is the HbA1c test?' })).toBeVisible();

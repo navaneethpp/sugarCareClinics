@@ -3,7 +3,7 @@
 //   - the same word in any other sentence, or on another page, is still a hit.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CURE_SENTENCE, stripAllowedCure, isAllowedCureSentence } from './helpers/allow-list.ts';
+import { CURE_SENTENCE, stripAllowedCure, isAllowedCureSentence, HBA1C_LINES, stripAllowedPercent } from './helpers/allow-list.ts';
 
 const CURE = /\bcur(e|es|ed|ing)\b/i;
 
@@ -49,4 +49,39 @@ test('BREAK-ONCE (c): the allowed sentence on any other page still hits', () => 
 
 test('the allowance is not a word-level exception: "cure" alone, "cures", "curing", "incurable" rules are untouched', () => {
   for (const t of ['cure', 'This can cure it', 'it cures', 'curing', 'a cure for sugar']) assert.match(stripAllowedCure('index.html', t), CURE, t);
+});
+
+// ---- the three HbA1c readings (demo row 115): "no % figures" is relaxed for these exact lines, in blog/hba1c.html only ----
+const PERCENT = /\d+(\.\d+)?\s?(kg|kilo|%)/i; // the "kg / % promise" rule of tests/pages.spec.ts
+const READINGS = ['Below 5.7% — usual range', '5.7% to 6.4% — higher than usual (prediabetes range)', '6.5% or above — in the diabetes range'];
+
+test('the three allowed readings are exactly the demo lines', () => {
+  assert.deepEqual(HBA1C_LINES, READINGS);
+});
+
+test('hba1c post: the three readings no longer show up as % hits; the rest of the page is still checked', () => {
+  const text = `How it is usually read ${READINGS.join(' \n ')} If you already have diabetes, your doctor sets a target.`;
+  assert.match(text, PERCENT, 'precondition');
+  assert.doesNotMatch(stripAllowedPercent('blog/hba1c.html', text), PERCENT);
+});
+
+test('BREAK-ONCE: the same % figures on another page or post still hit', () => {
+  for (const f of ['index.html', 'blog/matta-rice.html', 'blog/diabetes-bp-kidneys.html', 'metabolic-check.html', 'blog.html']) {
+    for (const l of READINGS) {
+      assert.match(stripAllowedPercent(f, l), PERCENT, `${f}: ${l}`);
+    }
+  }
+});
+
+test('BREAK-ONCE: another % figure on the hba1c page itself, or a reading with one character changed, still hits', () => {
+  for (const t of [
+    'Your sugar will drop by 30% in a month',
+    'Below 5.8% — usual range',
+    'Below 5.7% — usual range!',
+    '6.5% or above — in the diabetes range, and 50% of people improve',
+    'Above 5.7% — usual range',
+    'below 5.7% — usual range',
+  ]) {
+    assert.match(stripAllowedPercent('blog/hba1c.html', t), PERCENT, t);
+  }
 });
