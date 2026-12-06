@@ -211,3 +211,18 @@ test.describe('blog › the four demo articles (matta rice, HbA1c) and the order
     await expect(body).not.toContainText('Upload your report'); // DD3: no report check
   });
 });
+
+test.describe('Metabolic Health Check › Why these tests matter: ‹ › buttons', () => {
+  test('previous / next under the video row; next scrolls the row on a phone', async ({ page }, info) => {
+    await page.goto('/metabolic-check.html');
+    const prev = page.getByRole('button', { name: 'Previous videos' });
+    const next = page.getByRole('button', { name: 'Next videos' });
+    await expect(prev).toBeVisible();
+    await expect(next).toBeVisible();
+    await expect(prev).toBeDisabled();
+    if (info.project.name !== 'mobile-390') return;
+    const row = page.locator('.shorts');
+    await next.click();
+    await expect.poll(() => row.evaluate((e) => e.scrollLeft)).toBeGreaterThan(50);
+  });
+});

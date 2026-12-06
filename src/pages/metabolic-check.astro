@@ -8,6 +8,7 @@ import Steps from '../components/Steps.astro';
 import Faq from '../components/Faq.astro';
 import BookEnd from '../components/BookEnd.astro';
 import VideoPlayer from '../components/VideoPlayer.astro';
+import RowNav from '../components/RowNav.astro';
 import { site } from '../data/site';
 import { check, checkVideos } from '../data/copy';
 import { videoById, videoSets } from '../data/videos';
@@ -50,6 +51,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Metabolic Health Check', p
           <div class="short"><VideoPlayer video={v} /></div>
         ))}
       </div>
+      <RowNav target=".shorts" prev="Previous videos" next="Next videos" />
     </div>
   </section>
 
