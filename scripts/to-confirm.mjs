@@ -3,7 +3,7 @@
 // legal-page fact that is still unverified
 // or empty, and who can confirm it. Runs on every build (data-check integration in astro.config.mjs) and on
 // its own: node scripts/to-confirm.mjs. Output has no dates, so it only changes when the data changes.
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadDir, validateData } from '../src/lib/schemas.ts';
@@ -190,6 +190,32 @@ export function glp1Rows(g) {
   ];
 }
 
+/** Phase 5: decisions and reviews that came out of the QA pass (redirect decisions, claims review, go-live steps). Read at build time, so a
+ *  row disappears when its cause is fixed (tests/pending-redirects.txt) — the rest are fixed facts until someone signs. */
+export function p5Rows(root) {
+  const section = 'Phase 5 — QA decisions (docs/reports/PHASE_5_REPORT.md)';
+  const file = path.join(root, 'tests/pending-redirects.txt');
+  const pending = existsSync(file) ? readFileSync(file, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')) : [];
+  return [
+    ...pending.map((a) => ({ section, field: `Old address ${a}: no new page and no 301 yet — keep at the same path, or 301 to which page? (docs/url-map.csv)`, value: 'neither built nor redirected', status: 'decide', who: WHO.jithin })),
+    { section, field: 'The programme name "Remission and Early Management Programme" and the line "Diabetes Remission and Early Management Programme" (claims-to-review C1)', value: 'on /, /programmes.html, /pricing.html', status: 'decide', who: 'lawyer + Dr. Rakesh (name: Jithin)' },
+    { section, field: 'The coordinator name "Anjali" on the home page chat card (claims-to-review C9): a real employee? consent?', value: 'SC Anjali · your coordinator', status: 'confirm', who: WHO.nirmal },
+    { section, field: 'The chat example on the home page: add "An example conversation — not a real patient." (claims-to-review C8)', value: 'not labelled', status: 'decide', who: WHO.jithin },
+    { section, field: 'Disclaimer "Individual results may vary" on /programmes.html and /pricing.html (claims-to-review C18)', value: 'missing', status: 'decide', who: 'lawyer + Jithin' },
+    { section, field: 'Hosting: connect the repository to Vercel, point the domain, set PUBLIC_SITE_LIVE=true — only when the site goes live (never done by Claude)', value: 'not done', status: 'decide', who: WHO.jithin },
+    { section, field: 'Cache headers for /_astro/* (Lighthouse "use efficient cache lifetimes"; not in vercel.json, performance is already 100)', value: 'none', status: 'note', who: WHO.jithin },
+  ];
+}
+
+/** which of the four sign-off people a "who" cell belongs to (the first one named); everything else is data that DM Pro / the Google profile holds */
+export function whoBucket(who) {
+  if (/lawyer/i.test(who) && !/^Nirmal \(wording: lawyer\)$/.test(who)) return 'Lawyer';
+  if (/Rakesh/.test(who)) return 'Dr. Rakesh';
+  if (/Nirmal/.test(who)) return 'Nirmal';
+  if (/Jithin/.test(who)) return 'Jithin';
+  return 'Jithin (data held in DM Pro or the Google profile)';
+}
+
 export function toConfirmMarkdown(data, site, legal, extraRows = []) {
   const rows = [...toConfirmRows(data), ...(site ? siteRows(site) : []), ...legalRows(legal), ...extraRows];
   const sections = [...new Set(rows.map((r) => r.section))];
@@ -222,6 +248,12 @@ export function toConfirmMarkdown(data, site, legal, extraRows = []) {
       return `| ${s.replace(/ \([^)]*\)$/, '')} | ${r.filter((x) => x.status.startsWith('unverified')).length} | ${r.filter((x) => x.status === 'empty').length} | ${r.filter((x) => x.status === 'confirm').length} |`;
     }),
     '',
+    '## Who signs off (grouped by the first person named in "Who can confirm")',
+    '',
+    '| Who | Rows |',
+    '|---|---|',
+    ...['Nirmal', 'Dr. Rakesh', 'Lawyer', 'Jithin', 'Jithin (data held in DM Pro or the Google profile)'].map((w) => `| ${w} | ${rows.filter((x) => whoBucket(x.who) === w).length} |`),
+    '',
     '## Details',
   ];
   for (const s of sections) {
@@ -246,5 +278,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const { shownVideos } = await import('../src/data/videos.ts');
   const { mlPages } = await import('../src/data/ml.ts');
   const { glp1 } = await import('../src/data/glp1.ts');
-  console.log(`wrote ${path.relative(root, writeToConfirm(root, site, legalPages, [...videoRows(shownVideos()), ...mlRows(mlPages), ...glp1Rows(glp1)]))}`);
+  console.log(`wrote ${path.relative(root, writeToConfirm(root, site, legalPages, [...videoRows(shownVideos()), ...mlRows(mlPages), ...glp1Rows(glp1), ...p5Rows(root)]))}`);
 }

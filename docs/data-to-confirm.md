@@ -24,7 +24,7 @@ Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list a
 
 ## Summary
 
-Rows: **299** (unverified 92, empty 177, to confirm 19, to decide 1, notes 10).
+Rows: **308** (unverified 92, empty 177, to confirm 20, to decide 8, notes 11).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -91,6 +91,17 @@ Rows: **299** (unverified 92, empty 177, to confirm 19, to decide 1, notes 10).
 | Videos | 21 | 0 | 0 |
 | Malayalam pages | 0 | 0 | 0 |
 | GLP-1 care page | 0 | 0 | 0 |
+| Phase 5 — QA decisions | 0 | 0 | 1 |
+
+## Who signs off (grouped by the first person named in "Who can confirm")
+
+| Who | Rows |
+|---|---|
+| Nirmal | 15 |
+| Dr. Rakesh | 21 |
+| Lawyer | 13 |
+| Jithin | 165 |
+| Jithin (data held in DM Pro or the Google profile) | 94 |
 
 ## Details
 
@@ -707,3 +718,17 @@ Rows: **299** (unverified 92, empty 177, to confirm 19, to decide 1, notes 10).
 | The lawyer reads the WHOLE /glp1-care.html (advertising a prescription-only medicine class; lawyerReviewed) | DRAFT, demo v16 text | note | lawyer |
 | Dr. Rakesh signs off every clinical line: conditions, safety list, side effects, tests, year table, FAQs (signedOff) | demo v16 text, not read | note | Dr. Rakesh |
 | Programme prices ₹3,499 (detailed tests) and ₹19,999 (one year), "prices as on 2026-11-30", and the counts (7 doctor visits, 12 weekly calls, 13 dietitian sessions, 23 pharmacist contacts, 7 exercise reviews) | from demo v16 | note | Jithin |
+
+### Phase 5 — QA decisions (docs/reports/PHASE_5_REPORT.md)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Old address /our-team.html: no new page and no 301 yet — keep at the same path, or 301 to which page? (docs/url-map.csv) | neither built nor redirected | decide | Jithin |
+| Old address /stories.html: no new page and no 301 yet — keep at the same path, or 301 to which page? (docs/url-map.csv) | neither built nor redirected | decide | Jithin |
+| Old address /partner.html: no new page and no 301 yet — keep at the same path, or 301 to which page? (docs/url-map.csv) | neither built nor redirected | decide | Jithin |
+| The programme name "Remission and Early Management Programme" and the line "Diabetes Remission and Early Management Programme" (claims-to-review C1) | on /, /programmes.html, /pricing.html | decide | lawyer + Dr. Rakesh (name: Jithin) |
+| The coordinator name "Anjali" on the home page chat card (claims-to-review C9): a real employee? consent? | SC Anjali · your coordinator | confirm | Nirmal (wording: lawyer) |
+| The chat example on the home page: add "An example conversation — not a real patient." (claims-to-review C8) | not labelled | decide | Jithin |
+| Disclaimer "Individual results may vary" on /programmes.html and /pricing.html (claims-to-review C18) | missing | decide | lawyer + Jithin |
+| Hosting: connect the repository to Vercel, point the domain, set PUBLIC_SITE_LIVE=true — only when the site goes live (never done by Claude) | not done | decide | Jithin |
+| Cache headers for /_astro/* (Lighthouse "use efficient cache lifetimes"; not in vercel.json, performance is already 100) | none | note | Jithin |
