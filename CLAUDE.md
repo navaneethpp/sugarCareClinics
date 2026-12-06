@@ -63,7 +63,8 @@ background one, stop it with `npx astro preview stop` / `npx astro dev stop` —
 - Other Claude Code sessions on this laptop use their own ports — never touch them.
 
 ## Never
-- Add a git remote, push, run `vercel` or any deploy command. Local only until Jithin adds a remote.
+- Add a git remote, run `vercel` or any deploy command. Pushing is allowed ONLY for `website/*` and `shots/*` branches (Jithin, 6 Dec 2026).
+  Never push `main`, any tag or any `rel/*` branch; never force-push, merge, open a PR or deploy — Jithin does those.
 - Install anything system-wide (`sudo`, `npm -g`) or change the system Node version (see `.nvmrc`).
 - Print secrets (tokens, passwords, API keys, `.env` values) in code, logs, tests, screenshots or
   reports. If output would show one, write `SECRETS PRESENT in <file/command>` and the type only.
