@@ -1,0 +1,13 @@
+# FIX-1, normal build (dist/)
+contact-320.png — open /contact.html at 320 px (smallest phone), first screen: the email breaks at "@" / "." only — "marketing@sugarcareclinics" then ".com"
+footer-320.png — open / at 320 px, scroll to the end: footer (the email on one line; Cookie settings is not shown, tracking OFF)
+video-before-tap-390.png — open / at 390 px, scroll to "Videos": the big poster has only the play button (the title is in the caption under it); each small card shows its title with the play button right under it, centred
+video-after-tap-390.png — same screen after TAPPING play on the big poster: the player frame (youtube-nocookie.com, answered locally here) and the caption still under it
+footer-390.png — open / at 390 px, scroll to the end: footer; "Metabolic Health Check" wraps to two lines and the space between the rows is the same as everywhere else
+our-story-top-1440.png — open /our-story.html at 1440 px, first screen: the intro line is shorter (68 characters at most), left edge as before
+home-hero-1440.png — open / at 1440 px, first screen: the lead under the h1 is shorter (61 characters at most), left edge as before
+
+# FIX-1, TEST BUILD, TEST_TRACKING=1 (dist-tracking/): the consent banner on a phone held sideways — never live
+banner-844x390-on.png — TEST BUILD: open / on a phone held sideways (844 × 390) with no stored choice — a compact banner (110 px, 28% of the screen): words left, Cookie policy link and Accept | Reject right; the heading's first line and the WhatsApp button are not covered
+banner-667x375-on.png — TEST BUILD: open / on a phone held sideways (667 × 375) with no stored choice — a compact banner (118 px, 31% of the screen): words left, Cookie policy link and Accept | Reject right; the heading's first line and the Call / WhatsApp bar are not covered
+
