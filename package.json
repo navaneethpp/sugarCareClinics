@@ -22,7 +22,8 @@
     "test:switches": "TEST_SWITCHES=malayalam,glp1 playwright test tests/ml.spec.ts tests/glp1.spec.ts tests/all-pages.spec.ts tests/mobile.spec.ts tests/float.spec.ts tests/action-bar.spec.ts",
     "test:people": "PREVIEW_ALL_PEOPLE=1 playwright test tests/people-preview.spec.ts tests/float.spec.ts tests/action-bar.spec.ts tests/mobile.spec.ts",
     "test:csp": "playwright test tests/csp.spec.ts",
-    "test:csp-all": "CSP_ALL=1 PREVIEW_ALL_PEOPLE=1 TEST_TRACKING=1 TEST_SWITCHES=malayalam,glp1 SC_OUT_DIR=./dist-all playwright test tests/csp.spec.ts"
+    "test:csp-all": "CSP_ALL=1 PREVIEW_ALL_PEOPLE=1 TEST_TRACKING=1 TEST_SWITCHES=malayalam,glp1 SC_OUT_DIR=./dist-all playwright test tests/csp.spec.ts",
+    "test:walks-all": "WALKS_ALL=1 PREVIEW_ALL_PEOPLE=1 TEST_TRACKING=1 TEST_SWITCHES=malayalam,glp1 SC_OUT_DIR=./dist-all playwright test tests/walks-p5.spec.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",

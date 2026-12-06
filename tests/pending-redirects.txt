@@ -1,0 +1,7 @@
+# Old addresses (docs/url-map.csv) that have neither a built page nor a 301 in vercel.json yet.
+# CLAUDE.md: "every address in docs/url-map.csv is kept at the same path in the new site, or gets a 301 — Jithin decides which."
+# One path per line. tests/redirects.spec.ts fails on any miss NOT listed here, and on a listed address that is no longer missing.
+# STRICT_URL_MAP=1 (the go-live gate) makes every line here a failure: the file must be empty before go-live.
+/our-team.html
+/stories.html
+/partner.html
