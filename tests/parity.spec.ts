@@ -29,3 +29,27 @@ test.describe('home › Modern medicine, backed by evidence (demo #home-evidence
     await expect(page.locator('#home-evidence [role="note"]')).toHaveCount(0);
   });
 });
+
+test.describe('home › What we treat: the 3-circle diagram (demo #home-treat .ckm)', () => {
+  test.beforeEach(async ({ page }) => { await page.goto('/'); });
+
+  test('one labelled picture: Heart, Kidneys, Sugar & weight and "One plan" in the middle', async ({ page }) => {
+    const svg = page.locator('#home-treat svg[role="img"]');
+    await expect(svg).toHaveCount(1);
+    await expect(svg).toHaveAttribute('aria-label', 'Three overlapping circles: heart, kidneys, and sugar and weight, joined by one care plan in the middle');
+    await expect(svg.locator('circle')).toHaveCount(3);
+    await expect(svg.locator('text')).toHaveText(['Heart', 'Kidneys', 'Sugar & weight', 'One plan']);
+  });
+
+  test('it sits next to the heading and text, above the 8 tiles; no inline style (the site\'s CSP)', async ({ page }) => {
+    const sec = page.locator('#home-treat');
+    await expect(sec.locator('.ckm h2')).toHaveText('Diabetes is rarely just about sugar.');
+    await expect(sec.locator('.ckm svg')).toHaveCount(1);
+    await expect(sec.locator('.tile')).toHaveCount(8);
+    expect(await sec.locator('svg [style], svg[style]').count()).toBe(0);
+  });
+
+  test('fits a phone: no sideways scroll', async ({ page }) => {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+});

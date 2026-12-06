@@ -1,0 +1,21 @@
+---
+// Home "What we treat" picture (demo .ckm svg): three overlapping circles — heart, kidneys, sugar and weight — joined by
+// one care plan. Words and shapes from the demo; colours are tokens (--brand-fg, --sc-ink), set in classes (no inline style:
+// the site's Content-Security-Policy does not allow it).
+---
+<svg class="ckm-svg" viewBox="0 0 320 300" role="img" aria-label="Three overlapping circles: heart, kidneys, and sugar and weight, joined by one care plan in the middle">
+  <g class="ckm-circles"><circle cx="112" cy="110" r="88" /><circle cx="208" cy="110" r="88" /><circle cx="160" cy="192" r="88" /></g>
+  <g class="ckm-label" text-anchor="middle">
+    <text x="84" y="88">Heart</text>
+    <text x="236" y="88">Kidneys</text>
+    <text x="160" y="246">Sugar &amp; weight</text>
+  </g>
+  <g class="ckm-plan" text-anchor="middle"><text x="160" y="152">One plan</text></g>
+</svg>
+
+<style>
+  .ckm-svg { width: 100%; max-width: 400px; justify-self: center; height: auto; }
+  .ckm-circles circle { fill: var(--brand-fg); fill-opacity: 0.07; stroke: var(--brand-fg); stroke-width: 1.5; }
+  .ckm-label text { fill: var(--sc-ink); font: 700 15px var(--font); }
+  .ckm-plan text { fill: var(--brand-fg); font: 800 14px var(--font); }
+</style>
