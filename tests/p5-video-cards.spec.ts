@@ -35,3 +35,31 @@ test.describe('A1: small video cards — the play button is at the card centre o
   }
 });
 
+
+// ---------- A5: one frame on a small video card ----------
+test.describe('A5: a small video card has one frame, not two', () => {
+  test('the card has one 1px border; no outline, shadow or frame drawn inside the poster', async ({ page }) => {
+    await stub(page);
+    await page.goto('/');
+    const card = page.locator('.short .yt-box').first();
+    await card.scrollIntoViewIfNeeded();
+    const r = await card.evaluate(async (box) => {
+      const s = (el: Element) => getComputedStyle(el);
+      const img = box.querySelector('img')!;
+      // sample the poster image itself: walk a row across it at 15% height (clear of the title and the play button) and count colour changes
+      await img.decode();
+      const c = document.createElement('canvas'); c.width = 720; c.height = 1280;
+      const g = c.getContext('2d')!; g.drawImage(img, 0, 0, 720, 1280);
+      const row = g.getImageData(0, Math.round(1280 * 0.15), 720, 1).data;
+      const colours = new Set<string>();
+      for (let x = 0; x < 720; x++) colours.add(`${row[x * 4]},${row[x * 4 + 1]},${row[x * 4 + 2]},${row[x * 4 + 3]}`);
+      const edge = (el: Element) => ({ border: parseFloat(s(el).borderTopWidth) + parseFloat(s(el).borderLeftWidth), outline: s(el).outlineStyle !== 'none' && parseFloat(s(el).outlineWidth) > 0, shadow: s(el).boxShadow !== 'none' });
+      return { box: edge(box), button: edge(box.querySelector('button')!), img: edge(img), colours: colours.size };
+    });
+    // border = top + left widths: the card's one frame is 1px on each side
+    expect(r.box, 'card edge: one 1px border').toEqual({ border: 2, outline: false, shadow: false });
+    expect(r.button, 'button edge').toEqual({ border: 0, outline: false, shadow: false });
+    expect(r.img, 'poster edge').toEqual({ border: 0, outline: false, shadow: false });
+    expect(r.colours, 'colours along a row of the poster (one flat fill = one)').toBe(1);
+  });
+});

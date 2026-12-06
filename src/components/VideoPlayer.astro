@@ -55,7 +55,8 @@ if (!isYoutubeId(v.youtubeId)) throw new Error(`video "${v.id}" has no valid You
 <style is:global>
   .yt-box { position: relative; width: 100%; border-radius: var(--r-xl); overflow: hidden; background: #EDE9F9; }
   .yt-wide { aspect-ratio: 16 / 9; }
-  .yt-tall { aspect-ratio: 9 / 16; }
+  /* small card (Phase 5, A5): ONE frame — this 1px border. The poster image draws no frame of its own (it used to: a second line 24px inside). */
+  .yt-tall { aspect-ratio: 9 / 16; border: 1px solid var(--sc-border-strong); }
   .yt { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; width: 100%; height: 100%; padding: 14px; border: 0; background: transparent; color: var(--sc-ink); font: inherit; text-align: center; cursor: pointer; }
   .yt img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   /* small card (Phase 5, A1): the play button is the one thing in the flow, so it sits at the card centre on EVERY card; the
