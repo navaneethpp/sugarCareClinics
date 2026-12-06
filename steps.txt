@@ -1,0 +1,18 @@
+Screenshots for build: website-fix-1 (work branch website/fix-1-parity, work tip 238bd43 at time of shooting)
+Mode: light only. Browser: Chromium (Playwright), static build served from dist/ (normal build, PUBLIC_SITE_LIVE not set).
+Data: made-up only; no patient data. Care-team section is absent in this build (no doctor consent yet) - expected.
+
+Steps
+1. npm run build (normal build).
+2. Serve dist/ with the project preview server, port 4322, --ignore-lock.
+3. Open each address at 390 x 844 (phone) and 1440 x 900 (desktop), full page, light colour scheme.
+4. Save the PNGs below. Looked at each one by eye before commit.
+
+Files
+key/home-390.png        /index.html at 390: hero with "60,000+ patients in Kerala", Doctor-led, Evidence-based
+key/home-1440.png       /index.html at 1440
+key/hba1c-390.png       /what-is-hba1c.html at 390: "How it is usually read" + 3 readings
+key/evidence-390.png    home page evidence section at 390: tiles then the amber warning note
+key/evidence-1440.png   same at 1440
+390-light/              home.png, evidence.png, hba1c.png (same pictures, per-size folder)
+1440-light/             home.png, evidence.png
