@@ -13,7 +13,7 @@ interface Props {
 const { phoneCount } = Astro.props;
 const items = stripNews(await getNews());
 ---
-<section class="blk" aria-labelledby="news-h">
+<section class="blk" id="home-news" aria-labelledby="news-h">
   <div class="wrap">
     <hr class="sc-rule-short" />
     <h2 id="news-h">{words.title}</h2>

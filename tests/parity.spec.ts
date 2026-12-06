@@ -81,3 +81,33 @@ test.describe('home › Keep eating Kerala food (demo plate section)', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 });
+
+test.describe('home › Meet your care team and Why we started (demo order: after programmes)', () => {
+  test.beforeEach(async ({ page }) => { await page.goto('/'); });
+
+  test('care team: heading, Doctors / Our dietitians, both buttons; no cards while no one has consent', async ({ page }) => {
+    const sec = page.locator('#home-team');
+    await expect(sec.locator('h2')).toHaveText('Meet your care team');
+    await expect(sec.locator('h3')).toHaveText(['Doctors', 'Our dietitians']);
+    await expect(sec.getByRole('link', { name: 'See all doctors' })).toHaveAttribute('href', '/doctors.html');
+    await expect(sec.getByRole('link', { name: 'See all dietitians' })).toHaveAttribute('href', '/dietitians.html');
+    // DD7: nobody has consent in the committed data → no card, no photo, an honest line instead
+    await expect(sec.locator('.doctor-card')).toHaveCount(0);
+    await expect(sec.locator('img')).toHaveCount(0);
+    await expect(sec).toContainText('profiles are coming soon');
+  });
+
+  test('why we started: demo words and "Read our story" → /our-story.html; the patient quote is not built', async ({ page }) => {
+    const sec = page.locator('#home-why');
+    await expect(sec.locator('h2')).toHaveText('Why we started SugarCARE');
+    await expect(sec.locator('p.muted')).toHaveText("Kerala's diabetes rate is about twice India's average, and in smaller towns care is often one visit and then nothing. We run clinics inside trusted local hospitals so steady care is close to home.");
+    await expect(sec.getByRole('link', { name: 'Read our story' })).toHaveAttribute('href', '/our-story.html');
+    await expect(sec).not.toContainText('HbA1c from 11 to 6');
+  });
+
+  test('order: programmes → care team → why we started → news', async ({ page }) => {
+    const ids = await page.locator('main section[id^="home-"]').evaluateAll((els) => els.map((e) => e.id));
+    const i = ids.indexOf('home-plans');
+    expect(ids.slice(i, i + 4)).toEqual(['home-plans', 'home-team', 'home-why', 'home-news']);
+  });
+});

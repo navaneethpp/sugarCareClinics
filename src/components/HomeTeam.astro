@@ -1,0 +1,47 @@
+---
+// Home "Meet your care team" (demo): Doctors, then Our dietitians, each with its "See all" button.
+// Cards only for people with consent (DD7). While nobody has consent each group shows the same honest
+// "profiles are coming soon" line as /doctors.html and /dietitians.html — never an empty row, never a made-up face.
+import DoctorCard from './DoctorCard.astro';
+import { site } from '../data/site';
+import { team, people as words } from '../data/copy';
+import { formatPhone } from '../lib/format';
+import { PREVIEW_ALL_PEOPLE, getClinics, getDoctors, getDietitians, withProfile } from '../lib/content';
+
+const call = formatPhone(site.call.digits, site.call.groups);
+const clinics = await getClinics();
+const placesOf = (kind: 'doctors' | 'dietitians', slug: string) =>
+  clinics.filter((c) => c[kind].includes(slug)).map((c) => (c.type === 'online' ? 'Online' : c.town));
+const groups = [
+  { kind: 'doctors' as const, card: 'doctor' as const, title: team.doctors, button: team.allDoctors, href: '/doctors.html', list: withProfile(await getDoctors()) },
+  { kind: 'dietitians' as const, card: 'dietitian' as const, title: team.dietitians, button: team.allDietitians, href: '/dietitians.html', list: withProfile(await getDietitians()) },
+];
+---
+<section class="blk" id="home-team">
+  <div class="wrap">
+    <hr class="sc-rule-short" />
+    <h2>{team.title}</h2>
+    {groups.map((g) => (
+      <div class="team-group">
+        <h3>{g.title}</h3>
+        {g.list.length > 0 ? (
+          <ul class="team-grid" role="list">
+            {g.list.map((p) => <li><DoctorCard person={p} clinics={placesOf(g.kind, p.slug)} kind={g.card} headingLevel="h3" preview={PREVIEW_ALL_PEOPLE} /></li>)}
+          </ul>
+        ) : (
+          <p class="muted">{words[g.kind].empty(call)}</p>
+        )}
+        <a class="btn btn-secondary" href={g.href}>{g.button}</a>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .team-group { margin-top: 28px; }
+  .team-group + .team-group { margin-top: 40px; }
+  .team-group h3 { margin: 8px 0 16px; font-size: 22px; }
+  .team-group .btn { margin-top: 20px; }
+  .team-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 900px) { .team-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

@@ -9,6 +9,7 @@ import ClinicCard from '../components/ClinicCard.astro';
 import Tiles from '../components/Tiles.astro';
 import CkmDiagram from '../components/CkmDiagram.astro';
 import PlateDiagram from '../components/PlateDiagram.astro';
+import HomeTeam from '../components/HomeTeam.astro';
 import CheckBox from '../components/CheckBox.astro';
 import Steps from '../components/Steps.astro';
 import ChatStories from '../components/ChatStories.astro';
@@ -20,7 +21,7 @@ import NewsStrip from '../components/NewsStrip.astro';
 import BlogStrip from '../components/BlogStrip.astro';
 import VideoStrip from '../components/VideoStrip.astro';
 import { site, callUsToBook } from '../data/site';
-import { hero, clinicsIntro, treat, check, care, evidence, chats, tests, plate, plans } from '../data/copy';
+import { hero, clinicsIntro, treat, check, care, evidence, chats, tests, plate, plans, why } from '../data/copy';
 import { faqs } from '../data/faq';
 import { formatPhone, telHref } from '../lib/format';
 import { organization, faqPage } from '../lib/jsonld';
@@ -157,6 +158,17 @@ const callText = formatPhone(site.call.digits, site.call.groups);
     </div>
   </section>
 
+  <HomeTeam />
+
+  <section class="blk blk-lav" id="home-why">
+    <div class="wrap">
+      <hr class="sc-rule-short" />
+      <h2>{why.title}</h2>
+      <p class="muted big">{why.lead}</p>
+      <p class="why-go"><a class="btn btn-secondary" href="/our-story.html">{why.button}</a></p>
+    </div>
+  </section>
+
   <!-- demo order: news, then the blog strip, before Questions (Phase 3) -->
   <NewsStrip phoneCount={3} />
   <BlogStrip />
@@ -192,5 +204,6 @@ const callText = formatPhone(site.call.digits, site.call.groups);
   .trust li { display: inline-flex; align-items: center; gap: 8px; }
   .trust :global(svg) { color: var(--brand-fg); }
   .more { margin: 12px 0 0; }
+  .why-go { margin: 20px 0 0; }
   .more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--brand-fg); font-weight: 700; }
 </style>

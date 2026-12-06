@@ -111,6 +111,22 @@ export const weight = {
   fine: 'Individual results may vary. Medicines are prescribed only after a doctor’s assessment.',
 };
 
+/** demo "Meet your care team" (home, after the programmes) */
+export const team = {
+  title: 'Meet your care team',
+  doctors: 'Doctors',
+  dietitians: 'Our dietitians',
+  allDoctors: 'See all doctors',
+  allDietitians: 'See all dietitians',
+};
+
+/** demo "Why we started SugarCARE" (home). The demo's patient quote beside it is not built (docs/demo-parity.md, needs decision). */
+export const why = {
+  title: 'Why we started SugarCARE',
+  lead: "Kerala's diabetes rate is about twice India's average, and in smaller towns care is often one visit and then nothing. We run clinics inside trusted local hospitals so steady care is close to home.",
+  button: 'Read our story',
+};
+
 /** demo plate section (after #home-weight) — legend dots use the colours of the picture */
 export const plate = {
   title: 'Keep eating Kerala food. Just plate it smarter.',
