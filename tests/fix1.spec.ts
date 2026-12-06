@@ -127,7 +127,7 @@ test.describe('task 3: video posters', () => {
   });
 });
 /** measured on e25f62b (Phase 4) at 390 on this machine — the card must not change size */
-const SHORT_390 = { w: 0, h: 0 };
+const SHORT_390 = { w: 150, h: 266.7 };
 
 // ---------- task 4: footer rows at 390 ----------
 test.describe('task 4: footer link rows', () => {
