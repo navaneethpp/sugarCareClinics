@@ -93,9 +93,12 @@ main:focus { outline: none; }
   border: 0;
 }
 
-/* an email has no spaces, so it may break anywhere: on a 320px phone it wraps inside its column instead of sticking out
-   (contact, footer, legal, In the news — Phase 4) */
-a[href^='mailto:'] { overflow-wrap: anywhere; }
+/* an email has no spaces. It breaks only at the <wbr> that emailBreaks() (src/lib/format.ts) puts before "@" and before each ".":
+   "marketing@sugarcareclinics" / ".com" on a 320px phone, never "…clinics.c" / "om" (Phase 4 FIX-1). Each part keeps a
+   last fallback for a part wider than its column: break-word, NOT anywhere — anywhere shrinks the link's minimum width to one
+   letter inside a flex row, and the address then breaks after every few letters (measured at 320, task 1). */
+a[href^='mailto:'] { overflow-wrap: normal; }
+.em { overflow-wrap: break-word; }
 
 /* phone numbers never break across lines */
 .nowrap { white-space: nowrap; }

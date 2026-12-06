@@ -8,7 +8,7 @@ import BookEnd from '../components/BookEnd.astro';
 import { site } from '../data/site';
 import { news as words } from '../data/copy';
 import { newsPage } from '../data/legal';
-import { formatDate, formatPhone, telHref } from '../lib/format';
+import { emailBreaks, formatDate, formatPhone, telHref } from '../lib/format';
 import { breadcrumbList } from '../lib/jsonld';
 import { getNews } from '../lib/content';
 import { tap } from '../lib/tap';
@@ -34,7 +34,7 @@ const phone = formatPhone(site.call.digits, site.call.groups);
       </ul>
       <p class="fine news-fine">{words.fine}</p>
       <ul class="link-row" role="list">
-        {site.email && <li><a href={`mailto:${site.email}`}>{words.writeTo(site.email)}</a></li>}
+        {site.email && <li><a href={`mailto:${site.email}`}><Fragment set:html={emailBreaks(words.writeTo(site.email))} /></a></li>}
         <li><a href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}>{words.call(phone)}</a></li>
       </ul>
       <ul class="link-row" role="list">

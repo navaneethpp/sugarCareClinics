@@ -65,3 +65,24 @@ export function formatMonths(months: number): string {
   if (months % 12 === 0) return `${months / 12} year${months > 12 ? 's' : ''}`;
   return `${months} month${months === 1 ? '' : 's'}`;
 }
+
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const EMAIL = /[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"'.,;:!?)]+/g;
+
+/** The ONE way a visible email address is written on a page (Phase 4 FIX-1): HTML for `set:html`.
+ *  A line may break before "@" and before each "." and nowhere else, so on a 320px phone the address wraps as
+ *  "marketing@sugarcareclinics" / ".com", never "…clinics.c" / "om". The <wbr> adds no character (copy and paste, screen
+ *  readers and the link's href are unchanged); each part keeps overflow-wrap: break-word as the last fallback (base.css .em).
+ *  Anything else in the text is escaped and left as it is. */
+export function emailBreaks(text: string): string {
+  // one wrapper: a link is often a flex row (icon + text), and every direct child of a flex row would become its own item
+  let out = '';
+  let last = 0;
+  for (const m of text.matchAll(EMAIL)) {
+    const start = m.index ?? 0;
+    out += escapeHtml(text.slice(last, start));
+    out += m[0].split(/(?=[@.])/).map((part) => `<span class="em">${escapeHtml(part)}</span>`).join('<wbr>');
+    last = start + m[0].length;
+  }
+  return `<span class="em-text">${out + escapeHtml(text.slice(last))}</span>`;
+}

@@ -7,7 +7,7 @@ import ExternalLink from '../components/ExternalLink.astro';
 import ContactStrip from '../components/ContactStrip.astro';
 import Icon from '../components/Icon.astro';
 import { site, callLine } from '../data/site';
-import { formatPhone, telHref, waHref } from '../lib/format';
+import { emailBreaks, formatPhone, telHref, waHref } from '../lib/format';
 import { breadcrumbList, organization } from '../lib/jsonld';
 import { tap } from '../lib/tap';
 
@@ -38,7 +38,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Contact us', path: '/conta
       {site.email && (
         <>
           <h2>Email</h2>
-          <ul class="link-row" role="list"><li><a href={`mailto:${site.email}`}><Icon name="mail" size={16} />{site.email}</a></li></ul>
+          <ul class="link-row" role="list"><li><a href={`mailto:${site.email}`}><Icon name="mail" size={16} /><Fragment set:html={emailBreaks(site.email)} /></a></li></ul>
         </>
       )}
 

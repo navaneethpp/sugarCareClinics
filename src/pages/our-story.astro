@@ -11,6 +11,7 @@ import { story as words, people } from '../data/copy';
 import { breadcrumbList, organization } from '../lib/jsonld';
 import { getTeam, getBackers } from '../lib/content';
 import { initials, backersLead } from '../lib/trust';
+import { emailBreaks } from '../lib/format';
 
 const team = await getTeam();
 const backers = await getBackers();
@@ -94,7 +95,7 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
       <p class="big">{words.investorsLead}</p>
       <div class="cta-row">
         {site.investorEmail
-          ? <a class="btn btn-secondary" href={`mailto:${site.investorEmail}`}>{words.investorsEmail(site.investorEmail)}</a>
+          ? <a class="btn btn-secondary" href={`mailto:${site.investorEmail}`}><Fragment set:html={emailBreaks(words.investorsEmail(site.investorEmail))} /></a>
           : <a class="btn btn-secondary" href="/contact.html">{words.investorsContact}</a>}
       </div>
     </div>

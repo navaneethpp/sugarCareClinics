@@ -6,7 +6,7 @@ import { site } from '../data/site';
 import { trackingOn } from '../lib/tracking';
 import { cookieBanner } from '../data/copy';
 import { footerColumns, visible } from '../data/nav';
-import { formatPhone, telHref, waHref } from '../lib/format';
+import { emailBreaks, formatPhone, telHref, waHref } from '../lib/format';
 import { tap } from '../lib/tap';
 import { excludedHere } from '../lib/excluded';
 import { mlChrome } from '../data/ml';
@@ -46,7 +46,7 @@ const cookieButton = trackingOn && !isMl && !excludedHere(Astro.url.pathname);
         <ul class="contact" role="list">
           <li><a class="call num" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}>{callText}</a></li>
           <li><a href={waHref(site.whatsapp.digits)} {...tap(Astro.url, waHref(site.whatsapp.digits))} rel="noopener">WhatsApp {waText}</a></li>
-          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={`mailto:${site.email}`}><Fragment set:html={emailBreaks(site.email)} /></a></li>
         </ul>
         <div class="social" aria-label="SugarCARE on social media" role="group">
           {site.social.map((s) => (
