@@ -1,0 +1,4 @@
+Key screens: demo parity, light mode, Chromium (Playwright), scale 1, full page.
+
+home-full-390.png: open / at 390 px, whole page
+home-full-1440.png: open / at 1440 px, whole page

@@ -1,0 +1,16 @@
+Demo-vs-site pairs, 1440 px, light mode. Left: the local demo file (outside requests blocked). Right: the built site.
+
+clinics: pair
+treat: pair
+check: pair
+care: pair
+evidence: pair
+how: site only — the demo section shows a food photo (food/* is not allowed in this repo), so only the site is shown
+tests: pair
+weight: pair
+plate: pair
+plans: pair
+team: site only — the demo section shows doctor photos (rakesh.jpg, ajay.jpg, mimitha.jpg) — a photo needs the doctor's consent, so only the site is shown
+why: pair
+news: pair
+videos: pair

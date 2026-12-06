@@ -1,0 +1,7 @@
+Screenshots: demo parity, 390×844, light mode, Chromium (Playwright), full page. For the capture only: sticky header and fixed buttons are switched off.
+
+1. Open / → HTTP 200 → home.png: Home — evidence, 3-circle picture, plate, care team, why we started, 4 articles, ‹ › buttons
+2. Open /metabolic-check.html → HTTP 200 → metabolic-check.png: Metabolic Health Check — ‹ › buttons under the video row
+3. Open /blog.html → HTTP 200 → blog.png: Blog — 4 article cards in the demo order
+4. Open /blog/matta-rice.html → HTTP 200 → blog-matta-rice.png: Article: matta rice (no photo)
+5. Open /blog/hba1c.html → HTTP 200 → blog-hba1c.png: Article: HbA1c, with the click-to-play video (readings left out — needs decision)
