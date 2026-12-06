@@ -390,3 +390,27 @@ test.describe('tap-only walk over the new parts', () => {
     expect(stray).toEqual([]);
   });
 });
+
+// ---------- fix 1 (6 Dec 2026): tap-only walk — one typed address (the home page), everything else by taps ----------
+test.describe('fix 1 › tap-only walk', () => {
+  test('home → HbA1c article (readings) → back to home by the logo; hero call and WhatsApp are real links', async ({ page }, info) => {
+    let typed = 0;
+    page.on('framenavigated', (f) => { if (f === page.mainFrame()) typed++; });
+    await page.goto('/'); // the only typed address
+    const typedAtStart = typed;
+    const call = page.locator('.hero a.callline');
+    await expect(call).toHaveAttribute('href', /^tel:\+91\d{10}$/);
+    await expect(call).toContainText('799 4884 799');
+    const wa = page.locator(info.project.name === 'mobile-390' ? 'a.ab-wa' : 'a.wa-float').first();
+    await expect(wa).toHaveAttribute('href', /^https:\/\/wa\.me\/91\d{10}/);
+    const card = page.getByRole('link', { name: 'Read article: What your HbA1c number means' });
+    await card.scrollIntoViewIfNeeded();
+    await card.click();
+    await page.waitForURL(/\/blog\/hba1c\.html$/);
+    await expect(page.locator('.post-body li')).toHaveCount(3);
+    await page.locator('.site-header a.logo, .site-header a[href="/"]').first().click();
+    await page.waitForURL((u) => u.pathname === '/');
+    await expect(page.locator('h1')).toHaveText('Diabetes, BP and weight, cared for together.');
+    expect(typed - typedAtStart, 'two navigations, both by taps').toBe(2);
+  });
+});
