@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { videos } from '../src/data/videos.ts';
 import { glp1, glp1Claims } from '../src/data/glp1.ts';
+import { FINDINGS } from './compliance-findings.mjs';
 
 /** { text: exact words as shown, why: what to check, approved: set true only when signed off (who: Dr. Rakesh for
  *  health claims, Jithin for business terms) — a live build FAILS while any row is not approved (go-live guard) } */
@@ -181,6 +182,22 @@ export function claimsMarkdown(distDir, trackingDir, switchesDir) {
     '| # | Exact sentence | Pages | What to check | Who | Approved |',
     '|---|---|---|---|---|---|',
     ...CLAIMS.map((c, i) => `| ${i + 1} | ${c.text.replace(/\|/g, '\\|')} | ${pagesOf(c)} | ${c.why} | ${c.who ?? 'Dr. Rakesh'} | ${c.approved ? 'yes' : 'no'} |`),
+    '',
+    '## Compliance scan (Phase 5, B5)',
+    '',
+    'Found by `scripts/compliance-scan.mjs` on every built page, including the pages that are switched OFF (the GLP-1 page and the',
+    'Malayalam pages, built in a test build only). It searched the visible text, alt text, titles, descriptions and file names for:',
+    'cure, reverse / reversal, remission, diabetes-free, free from diabetes, guarantee, best, specialist, no.1, 100%, റിവേഴ്സൽ, മുക്തി,',
+    'പൂർണ്ണമായി, മാറ്റിയെടുക്കാം — and for every number or outcome claim. **Nothing on the site was changed**: these rows are for the people in',
+    '"Who" to decide. Result: none of cure, reverse, reversal, diabetes-free, free from diabetes, guarantee, best, no.1, 100% or the four',
+    'Malayalam words appears anywhere (a test fails if one ever does); "remission" and "specialist" appear and are listed below.',
+    'Rules: R1 no cure / reversal / remission claim · R2 no guaranteed or complete control · R3 outcome needs the disclaimer, a real person needs consent ·',
+    'R4 every number needs a record · R5 no disparaging others · R6 titles must match a registered qualification · R7 an example must not read as a real patient ·',
+    'R8 no advertising of a prescription-only medicine (GLP-1 page: HARD STOP). `tests/compliance.spec.ts` fails on a claim not listed here.',
+    '',
+    '| # | Level | Page(s) | Exact text | Rule broken | Suggested safe text | Who |',
+    '|---|---|---|---|---|---|---|',
+    ...FINDINGS.map((f, i) => `| C${i + 1} | ${f.level} | ${f.pages} | ${f.text.replace(/\|/g, '\\|')} | ${f.rule.replace(/\|/g, '\\|')} | ${f.safe.replace(/\|/g, '\\|')} | ${f.who} |`),
     '',
     'Doctor and dietitian profiles (built only with `PREVIEW_ALL_PEOPLE=1`, not published) also carry the demo’s',
     '"Conditions cared for" and "Helps with" paragraphs — see `people` in `src/data/copy.ts`.',
