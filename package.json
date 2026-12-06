@@ -12,7 +12,7 @@
     "preview": "astro preview --port 4322 --ignore-lock",
     "astro": "astro",
     "urlmap": "node scripts/crawl-live-urls.mjs",
-    "test": "npm run test:unit && playwright test && node scripts/check-links.mjs && npm run test:gallery && npm run test:people && npm run test:tracking && npm run test:switches",
+    "test": "npm run test:unit && playwright test && node scripts/check-links.mjs && npm run test:gallery && npm run test:people && npm run test:tracking && npm run test:switches && npm run test:csp-all",
     "test:quick": "playwright test --project=mobile-390",
     "links": "npm run build && node scripts/check-links.mjs",
     "lh": "npm run build && node scripts/lighthouse.mjs",
