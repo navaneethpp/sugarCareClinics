@@ -8,6 +8,7 @@ import Icon from '../components/Icon.astro';
 import ClinicCard from '../components/ClinicCard.astro';
 import Tiles from '../components/Tiles.astro';
 import CkmDiagram from '../components/CkmDiagram.astro';
+import PlateDiagram from '../components/PlateDiagram.astro';
 import CheckBox from '../components/CheckBox.astro';
 import Steps from '../components/Steps.astro';
 import ChatStories from '../components/ChatStories.astro';
@@ -19,7 +20,7 @@ import NewsStrip from '../components/NewsStrip.astro';
 import BlogStrip from '../components/BlogStrip.astro';
 import VideoStrip from '../components/VideoStrip.astro';
 import { site, callUsToBook } from '../data/site';
-import { hero, clinicsIntro, treat, check, care, evidence, chats, tests, plans } from '../data/copy';
+import { hero, clinicsIntro, treat, check, care, evidence, chats, tests, plate, plans } from '../data/copy';
 import { faqs } from '../data/faq';
 import { formatPhone, telHref } from '../lib/format';
 import { organization, faqPage } from '../lib/jsonld';
@@ -130,6 +131,21 @@ const callText = formatPhone(site.call.digits, site.call.groups);
     </div>
   </section>
 
+  <section class="blk" id="home-plate">
+    <div class="wrap plate">
+      <PlateDiagram />
+      <div>
+        <hr class="sc-rule-short" />
+        <h2>{plate.title}</h2>
+        <p class="muted big">{plate.lead}</p>
+        <ul class="legend">
+          {plate.legend.map((l) => <li><i class={`dot-${l.dot}`}></i><span>{l.text}</span></li>)}
+        </ul>
+        <p class="fine">{plate.fine}</p>
+      </div>
+    </div>
+  </section>
+
   <section class="blk blk-lav" id="home-plans">
     <div class="wrap">
       <hr class="sc-rule-short" />
@@ -158,6 +174,12 @@ const callText = formatPhone(site.call.digits, site.call.groups);
 </BaseLayout>
 
 <style>
+  .plate { display: grid; gap: 32px; align-items: center; }
+  @media (min-width: 900px) { .plate { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; } }
+  .legend { list-style: none; padding: 0; margin: 20px 0; display: grid; gap: 12px; }
+  .legend li { display: flex; gap: 12px; align-items: center; font-weight: 600; }
+  .legend i { width: 18px; height: 18px; border-radius: 50%; flex: none; }
+  .dot-veg { background: #7FB069; } .dot-rice { background: #C9907A; } .dot-protein { background: #E9B44C; }
   .ckm { display: grid; gap: 32px; align-items: center; }
   @media (min-width: 900px) { .ckm { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 64px; } }
   .hero { padding: 56px 0 40px; border-bottom: 1px solid var(--sc-border); }

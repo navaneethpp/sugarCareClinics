@@ -53,3 +53,31 @@ test.describe('home › What we treat: the 3-circle diagram (demo #home-treat .c
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   });
 });
+
+test.describe('home › Keep eating Kerala food (demo plate section)', () => {
+  test.beforeEach(async ({ page }) => { await page.goto('/'); });
+
+  test('plate picture, heading, lead, 3 legend lines and the fine line, in the demo words', async ({ page }) => {
+    const sec = page.locator('#home-plate');
+    const svg = sec.locator('svg[role="img"]');
+    await expect(svg).toHaveCount(1);
+    await expect(svg).toHaveAttribute('aria-label', 'Illustrated Kerala plate: half vegetables, a quarter rice, a quarter fish curry');
+    await expect(sec.locator('h2')).toHaveText('Keep eating Kerala food. Just plate it smarter.');
+    await expect(sec.locator('p.muted')).toHaveText("Your dietitian builds a plan around what you already cook — rice, thoran, curry — not a diet you can't keep.");
+    await expect(sec.locator('.legend li')).toHaveText([
+      'Half the plate: vegetables and thoran',
+      'A quarter: red rice or chapati',
+      'A quarter: fish, egg, dal or chicken',
+    ]);
+    await expect(sec.locator('p.fine')).toHaveText('General guide. Your dietitian adjusts it for you.');
+  });
+
+  test('sits between weight care and the programmes; no inline style (CSP); no sideways scroll', async ({ page }) => {
+    const ids = await page.locator('main section[id^="home-"]').evaluateAll((els) => els.map((e) => e.id));
+    const i = ids.indexOf('home-plate');
+    expect(ids[i - 1]).toBe('home-weight');
+    expect(ids[i + 1]).toBe('home-plans');
+    expect(await page.locator('#home-plate [style]').count()).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+});

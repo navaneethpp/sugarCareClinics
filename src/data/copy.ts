@@ -111,6 +111,18 @@ export const weight = {
   fine: 'Individual results may vary. Medicines are prescribed only after a doctor’s assessment.',
 };
 
+/** demo plate section (after #home-weight) — legend dots use the colours of the picture */
+export const plate = {
+  title: 'Keep eating Kerala food. Just plate it smarter.',
+  lead: 'Your dietitian builds a plan around what you already cook — rice, thoran, curry — not a diet you can\'t keep.',
+  legend: [
+    { dot: 'veg', text: 'Half the plate: vegetables and thoran' },
+    { dot: 'rice', text: 'A quarter: red rice or chapati' },
+    { dot: 'protein', text: 'A quarter: fish, egg, dal or chicken' },
+  ],
+  fine: 'General guide. Your dietitian adjusts it for you.',
+};
+
 /** demo #home-plans */
 export const plans = {
   title: 'Simple monthly programmes',
