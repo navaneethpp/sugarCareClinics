@@ -729,6 +729,6 @@ Rows: **308** (unverified 92, empty 177, to confirm 20, to decide 8, notes 11).
 | GO-LIVE BLOCKER — the programme name "Remission and Early Management Programme" and the line "Diabetes Remission and Early Management Programme" (claims-to-review C1) | on /, /programmes.html, /pricing.html | decide | lawyer + Dr. Rakesh (name: Jithin) |
 | The coordinator name "Anjali" on the home page chat card (claims-to-review C9): a real employee? consent? | SC Anjali · your coordinator | confirm | Nirmal (wording: lawyer) |
 | The chat example on the home page: add "An example conversation — not a real patient." (claims-to-review C8) | not labelled | decide | Jithin |
-| Disclaimer "Individual results may vary" on /programmes.html and /pricing.html (claims-to-review C18) | missing | decide | lawyer + Jithin |
+| Disclaimer "Individual results may vary" on /programmes.html and /pricing.html (claims-to-review C21) | missing | decide | lawyer + Jithin |
 | Hosting: connect the repository to Vercel, point the domain, set PUBLIC_SITE_LIVE=true — only when the site goes live (never done by Claude) | not done | decide | Jithin |
 | Cache headers for /_astro/* (Lighthouse "use efficient cache lifetimes"; not in vercel.json, performance is already 100) | none | note | Jithin |

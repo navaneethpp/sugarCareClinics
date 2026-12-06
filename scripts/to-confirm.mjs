@@ -201,7 +201,7 @@ export function p5Rows(root) {
     { section, field: 'GO-LIVE BLOCKER — the programme name "Remission and Early Management Programme" and the line "Diabetes Remission and Early Management Programme" (claims-to-review C1)', value: 'on /, /programmes.html, /pricing.html', status: 'decide', who: 'lawyer + Dr. Rakesh (name: Jithin)' },
     { section, field: 'The coordinator name "Anjali" on the home page chat card (claims-to-review C9): a real employee? consent?', value: 'SC Anjali · your coordinator', status: 'confirm', who: WHO.nirmal },
     { section, field: 'The chat example on the home page: add "An example conversation — not a real patient." (claims-to-review C8)', value: 'not labelled', status: 'decide', who: WHO.jithin },
-    { section, field: 'Disclaimer "Individual results may vary" on /programmes.html and /pricing.html (claims-to-review C18)', value: 'missing', status: 'decide', who: 'lawyer + Jithin' },
+    { section, field: 'Disclaimer "Individual results may vary" on /programmes.html and /pricing.html (claims-to-review C21)', value: 'missing', status: 'decide', who: 'lawyer + Jithin' },
     { section, field: 'Hosting: connect the repository to Vercel, point the domain, set PUBLIC_SITE_LIVE=true — only when the site goes live (never done by Claude)', value: 'not done', status: 'decide', who: WHO.jithin },
     { section, field: 'Cache headers for /_astro/* (Lighthouse "use efficient cache lifetimes"; not in vercel.json, performance is already 100)', value: 'none', status: 'note', who: WHO.jithin },
   ];
