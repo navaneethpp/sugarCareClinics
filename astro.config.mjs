@@ -81,10 +81,14 @@ export default defineConfig({
   build: {
     // name.html, matching the live addresses (e.g. /about.html)
     format: 'file',
+    // Content-Security-Policy (vercel.json, Phase 5 A7) allows no inline <style> or <script>: every page loads its CSS and its
+    // JavaScript as files from the site's own address
+    inlineStylesheets: 'never',
   },
   // fail instead of silently moving to the next port if 4321/4322 is taken
   server: { port: 4321 },
-  vite: { server: { strictPort: true }, preview: { strictPort: true } },
+  // assetsInlineLimit 0: no script, font or image is turned into an inline data: or <script> block (CSP: script-src 'self')
+  vite: { server: { strictPort: true }, preview: { strictPort: true }, build: { assetsInlineLimit: 0 } },
   integrations: [
     dataCheck,
     ...(GALLERY ? [gallery] : []),

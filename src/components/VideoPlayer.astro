@@ -37,7 +37,6 @@ if (!isYoutubeId(v.youtubeId)) throw new Error(`video "${v.id}" has no valid You
     f.src = src;
     f.title = `Video: ${title}`;
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    f.allowFullscreen = true;
     f.referrerPolicy = 'strict-origin-when-cross-origin';
     box.replaceChildren(f);
     box.classList.add('yt-on');

@@ -169,6 +169,11 @@ color: var(--sc-ink); font-size: 20px; font-weight: 800; text-decoration: none;
   stroke-linejoin: round;
 }
 
+/* icon sizes other than the 20px default (a class, not style="…": the Content-Security-Policy allows no inline style) */
+.ico.ico-16 { width: 16px; height: 16px; }
+.ico.ico-18 { width: 18px; height: 18px; }
+.ico.ico-24 { width: 24px; height: 24px; }
+
 /* ---- motion ---- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
