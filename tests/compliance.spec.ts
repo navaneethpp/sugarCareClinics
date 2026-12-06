@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { distDir } from './helpers/dist';
+import { isAllowedCureSentence } from './helpers/allow-list';
 import { scanDir, sentences, pageText, TERMS } from '../scripts/compliance-scan.mjs';
 import { FINDINGS, coveredBy } from '../scripts/compliance-findings.mjs';
 
@@ -28,7 +29,7 @@ test.describe(`B5 compliance — ${ALL ? 'every switch ON (dist-all/)' : 'normal
     const labels = new Set(NEVER);
     const hits: string[] = [];
     for (const { page, html } of pages()) for (const s of sentences(pageText(html))) for (const [label, re] of TERMS as [string, RegExp][]) {
-      if (labels.has(label) && re.test(s)) hits.push(`${page} [${label}] ${s.slice(0, 160)}`);
+      if (labels.has(label) && re.test(s) && !(label === 'cure' && isAllowedCureSentence(page, s))) hits.push(`${page} [${label}] ${s.slice(0, 160)}`); // the one exact-string exception: tests/helpers/allow-list.ts
     }
     expect(hits).toEqual([]);
   });

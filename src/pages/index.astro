@@ -1,7 +1,7 @@
 ---
 // Home — the demo's home sections in the demo's order, using only what exists (see docs/reports/PHASE_2_PLAN.md).
 // Left out on purpose: hero photo (demo banner has AI faces), "Check your report" button and teaser (switch OFF),
-// the evidence box's amber warning ("cure" wording), the patient quote beside
+// the patient quote beside
 // "Why we started", the demo's meal-photo chat, backers. Demo parity (6 Dec 2026): evidence, 3-circle picture, Kerala plate,
 // care team (consent only) and why we started were added — docs/demo-parity.md.
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -17,6 +17,7 @@ import ChatStories from '../components/ChatStories.astro';
 import WeightBlock from '../components/WeightBlock.astro';
 import ProgrammeCards from '../components/ProgrammeCards.astro';
 import Faq from '../components/Faq.astro';
+import Notice from '../components/Notice.astro';
 import BookEnd from '../components/BookEnd.astro';
 import NewsStrip from '../components/NewsStrip.astro';
 import BlogStrip from '../components/BlogStrip.astro';
@@ -107,6 +108,7 @@ const callText = formatPhone(site.call.digits, site.call.groups);
       <h2>{evidence.title}</h2>
       <p class="muted big">{evidence.lead}</p>
       <Tiles items={evidence.tiles} />
+      <Notice icon="alert"><p>{evidence.warning}</p></Notice>
     </div>
   </section>
 

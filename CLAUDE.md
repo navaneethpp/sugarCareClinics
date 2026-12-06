@@ -72,7 +72,10 @@ background one, stop it with `npx astro preview stop` / `npx astro dev stop` —
 - Touch the live site except with plain GET requests from Node. Never POST, never submit a form,
   never open it in a browser that runs its scripts (fires the Meta pixel).
 - Invent facts: clinic names, addresses, doctors, prices, phone numbers.
-- Use cure / reversal / "diabetes-free" wording anywhere (copy, alt text, meta, file names).
+- Use cure / reversal / "diabetes-free" wording anywhere (copy, alt text, meta, file names). ONE exception (Jithin, 6 Dec 2026): the word "cure" may
+  appear inside the home page's amber warning sentence "Be careful of any product that promises to cure diabetes or lets you stop medicines on
+  your own." — that exact full sentence, as an exact-string entry in `tests/helpers/allow-list.ts`. Not a word-level or pattern exception: the
+  same word in any other sentence, or one letter changed, still fails. Dr. Rakesh AND the lawyer sign it off before go-live.
 - Set `PUBLIC_SITE_LIVE=true` before Jithin says the site goes live.
 
 ## Always

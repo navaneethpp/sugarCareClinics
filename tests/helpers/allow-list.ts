@@ -1,0 +1,19 @@
+// Exact-string allow-lists for the compliance checks (Jithin, 6 Dec 2026). Each entry is ONE full string, on ONE page. There is no
+// word-level or regex exception: a changed letter, another sentence or another page is checked by the normal rule again.
+// tests/allow-list.test.ts proves that (break-once checks). Typed here on purpose, NOT imported from src/: if the page copy drifts,
+// the check fails instead of following it.
+
+/** CLAUDE.md "Never": the word "cure" is banned everywhere EXCEPT inside this one sentence, on the home page (the amber warning in
+ *  "Modern medicine, backed by evidence", demo row 41). Sign-off: Dr. Rakesh AND the lawyer, before go-live (docs/claims-to-review.md). */
+export const CURE_SENTENCE = 'Be careful of any product that promises to cure diabetes or lets you stop medicines on your own.';
+const CURE_FILE = 'index.html';
+
+/** the text of a built file without the allowed sentence (only in the home page; only where it stands as a whole sentence) */
+export function stripAllowedCure(file: string, text: string): string {
+  if (file !== CURE_FILE) return text;
+  const escaped = CURE_SENTENCE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(new RegExp(`(^|\\s)${escaped}(?=\\s|$)`, 'g'), '$1 ');
+}
+
+/** the compliance scan works on sentences: is this scanned sentence on this page the allowed one? (page as '/index.html') */
+export const isAllowedCureSentence = (page: string, sentence: string): boolean => page === '/' + CURE_FILE && sentence === CURE_SENTENCE;

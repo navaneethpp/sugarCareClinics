@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { stripAllowedCure } from './helpers/allow-list';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -299,8 +300,10 @@ test.describe('banned words, banned images, live clinic addresses (normal build)
       const text = isHtml ? humanText(raw) : raw;
       for (const [label, re] of BANNED) {
         if (!isHtml && label === 'kg / % promise') continue; // CSS/JS: 50%, %20 — not words people read
-        const m = text.match(re);
-        if (m) hits.push(`${f}: ${label} — "…${text.slice(Math.max(0, m.index! - 40), m.index! + 40).replace(/\s+/g, ' ')}…"`);
+        // the one exact-string exception for "cure" (tests/helpers/allow-list.ts, Jithin 6 Dec 2026): one sentence, home page only
+        const scanned = isHtml && label === 'cure' ? stripAllowedCure(f, text) : text;
+        const m = scanned.match(re);
+        if (m) hits.push(`${f}: ${label} — "…${scanned.slice(Math.max(0, m.index! - 40), m.index! + 40).replace(/\s+/g, ' ')}…"`);
       }
     }
     expect(hits).toEqual([]);

@@ -26,8 +26,27 @@ test.describe('home › Modern medicine, backed by evidence (demo #home-evidence
     expect(ids.indexOf('home-evidence')).toBeLessThan(ids.indexOf('home-how'));
   });
 
-  test('the demo\'s amber warning is NOT built: its sentence contains a banned word (docs/demo-parity.md, needs decision)', async ({ page }) => {
-    await expect(page.locator('#home-evidence [role="note"]')).toHaveCount(0);
+  test('the demo\'s amber warning is built (demo row 41, Jithin 6 Dec 2026): exact words, amber, a note, after the tiles, 14px or more', async ({ page }) => {
+    const note = page.locator('#home-evidence [role="note"]');
+    await expect(note).toHaveCount(1);
+    await expect(note).toHaveText('Be careful of any product that promises to cure diabetes or lets you stop medicines on your own. Ask your doctor first.');
+    await expect(page.locator('#home-evidence').getByRole('note')).toHaveCount(1);
+    // reading order: heading, lead, the 3 tiles, THEN the warning (as in the demo)
+    const order = await page.locator('#home-evidence').evaluate((sec) => {
+      const pos = (sel: string) => sec.querySelector(sel)!;
+      const after = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      return { tilesThenNote: after(pos('.tile:last-child'), pos('[role="note"]')), leadThenTiles: after(pos('p.muted.big'), pos('.tile')) };
+    });
+    expect(order).toEqual({ tilesThenNote: true, leadThenTiles: true });
+    // the icon is decoration: hidden from the reading order
+    await expect(note.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+    const look = await note.evaluate((el) => {
+      const cs = getComputedStyle(el), p = el.querySelector('p, .notice-body')!;
+      return { bg: cs.backgroundColor, size: parseFloat(getComputedStyle(p).fontSize), inline: el.hasAttribute('style') };
+    });
+    expect(look.bg, 'amber tint (--st-pending-bg), never orange').toBe('rgb(254, 243, 199)');
+    expect(look.size).toBeGreaterThanOrEqual(14);
+    expect(look.inline, 'no inline style (the site\'s CSP)').toBe(false);
   });
 });
 

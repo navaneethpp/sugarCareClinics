@@ -23,9 +23,11 @@ export const treat = {
   fine: 'If you need a specialist, your doctor refers you and keeps your plan in one place.',
 };
 
-/** demo #home-evidence. The demo's amber warning under the tiles is NOT built: its sentence contains the banned word "cure"
- *  (CLAUDE.md "Never", tests/compliance.spec.ts) — docs/demo-parity.md, "Needs decision". */
+/** demo #home-evidence. The amber warning under the tiles is the demo's wording, character for character (Jithin, 6 Dec 2026).
+ *  Its first sentence has the banned word "cure": that ONE exact sentence, on this page only, is allowed in tests/helpers/allow-list.ts
+ *  (CLAUDE.md "Never"). Row in docs/claims-to-review.md: Dr. Rakesh AND the lawyer sign off before go-live; fallback wording is there. */
 export const evidence = {
+  warning: 'Be careful of any product that promises to cure diabetes or lets you stop medicines on your own. Ask your doctor first.',
   title: 'Modern medicine, backed by evidence.',
   lead: 'Every treatment we use has been tested in proper research and is prescribed by a registered doctor. We track your progress with lab tests, not promises.',
   tiles: [
