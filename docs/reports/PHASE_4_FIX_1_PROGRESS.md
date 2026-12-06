@@ -57,3 +57,6 @@ Base = expected. Nothing to stop on.
 | 2 | landscape `@media` rule removed from `CookieBanner.astro` | both `tracking.spec.ts › … (phone on its side)` tests: banner 214 px = 55% / 57% |
 | 3 | title put back on the big poster | `fix1.spec.ts › task 3 › big poster` (mobile + desktop): `.yt-title` count 1, expected 0 |
 | 4 | `main h1 + p` max-width removed | `fix1.spec.ts › task 5` — 18 hero pages fail (79–100 characters per line) |
+
+## Review + full run
+- First full run on 3a8df38: unit, Playwright (554), links, gallery, people, tracking all green; the **switch build had 6 failures** — `ml.spec.ts › only Malayalam is visible` (3 pages × 2 sizes): that test joins every text node with a space, so an address now written in pieces read as "marketing sugarcareclinics com". Test artifact, not a page change; the test now takes a mailto link's text once. `ml.spec.ts` alone: 31 passed. Then the whole `npm test` was run again on the final commit (see the report).

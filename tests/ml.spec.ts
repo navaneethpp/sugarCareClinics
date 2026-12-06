@@ -69,10 +69,14 @@ test.describe('malayalam ON (test build)', () => {
         await page.goto(url);
         const text = await page.evaluate(() => {
           const out: string[] = [];
+          const mails = new Set<Element>();
           const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
           for (let n = w.nextNode(); n; n = w.nextNode()) {
             const el = n.parentElement!;
             if (!n.textContent?.trim() || el.closest('script, style, .sr-only, .skip-link') || !el.checkVisibility()) continue;
+            // an email is written in pieces (a <wbr> before "@" and each "." — FIX-1) but read as one address: take the link's text once
+            const mail = el.closest('a[href^="mailto:"]');
+            if (mail) { if (!mails.has(mail)) { mails.add(mail); out.push(mail.textContent ?? ''); } continue; }
             out.push(n.textContent);
           }
           return out.join(' ');
