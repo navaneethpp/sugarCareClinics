@@ -4,6 +4,9 @@
 //   normal          npm run build                                   → node scripts/screenshots-phase4.mjs off
 //   tracking ON     TEST_TRACKING=1 npm run build                   → TEST_TRACKING=1 node scripts/screenshots-phase4.mjs tracking
 //   switches ON     TEST_SWITCHES=malayalam,glp1 npm run build      → TEST_SWITCHES=malayalam,glp1 node scripts/screenshots-phase4.mjs switches
+// FIX-1 (review fixes, folder fix-1/ on the shots branch; two runs, same pairing of build and mode):
+//   normal          npm run build                                   → node scripts/screenshots-phase4.mjs fix1
+//   tracking ON     TEST_TRACKING=1 npm run build                   → TEST_TRACKING=1 node scripts/screenshots-phase4.mjs fix1-tracking
 // Files from a test build end in -on (never live). Made-up data only; no patient data. Starts and stops its own preview on 4322.
 import { spawn } from 'node:child_process';
 import { mkdir, writeFile, appendFile } from 'node:fs/promises';
@@ -13,14 +16,14 @@ import path from 'node:path';
 import { chromium } from '@playwright/test';
 
 const MODE = process.argv[2];
-if (!['off', 'tracking', 'switches'].includes(MODE)) { console.error('usage: node scripts/screenshots-phase4.mjs off|tracking|switches'); process.exit(1); }
+if (!['off', 'tracking', 'switches', 'fix1', 'fix1-tracking'].includes(MODE)) { console.error('usage: node scripts/screenshots-phase4.mjs off|tracking|switches|fix1|fix1-tracking'); process.exit(1); }
 if (!process.env.SHOTS_DIR) { console.error('SHOTS_DIR is required (the shots branch worktree, e.g. ../shots-phase-4)'); process.exit(1); }
 const PORT = 4322;
 const BASE = `http://localhost:${PORT}`;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.resolve(ROOT, process.env.SHOTS_DIR);
-const ON = MODE === 'off' ? '' : '-on';
-const BUILD = { off: 'normal build (dist/)', tracking: 'TEST BUILD, TEST_TRACKING=1 (dist-tracking/): banner, Cookie settings and the ON texts — never live', switches: 'TEST BUILD, TEST_SWITCHES=malayalam,glp1 (dist-switches/): /ml/ pages, GLP-1 page — never live' }[MODE];
+const ON = ['off', 'fix1'].includes(MODE) ? '' : '-on';
+const BUILD = { off: 'normal build (dist/)', tracking: 'TEST BUILD, TEST_TRACKING=1 (dist-tracking/): banner, Cookie settings and the ON texts — never live', switches: 'TEST BUILD, TEST_SWITCHES=malayalam,glp1 (dist-switches/): /ml/ pages, GLP-1 page — never live', fix1: 'FIX-1, normal build (dist/)', 'fix1-tracking': 'FIX-1, TEST BUILD, TEST_TRACKING=1 (dist-tracking/): the consent banner on a phone held sideways — never live' }[MODE];
 
 const noSticky = (page) => page.addStyleTag({ content: 'header.site-header { position: static !important; } .action-bar, .wa-float { display: none !important; }' });
 const settle = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
@@ -29,7 +32,7 @@ if (await portInUse(PORT)) { console.error(`STOP: port ${PORT} is already in use
 
 const preview = spawn(path.join(ROOT, 'node_modules/.bin/astro'), ['preview', '--port', String(PORT), '--ignore-lock'], { cwd: ROOT, stdio: 'ignore' });
 let browser;
-const lines = { key: [], '390-light': [], '1440-light': [] };
+const lines = { key: [], '390-light': [], '1440-light': [], 'fix-1': [] };
 const note = (dir, text) => lines[dir].push(text);
 try {
   let up = false;
@@ -158,6 +161,53 @@ try {
         note(dir, `${n + 11}. Open ${url} → HTTP 200 → ${file}: ${what}`);
       }
       await c.close();
+    }
+  }
+
+  // ---- Phase 4 FIX-1: one folder, fix-1/ (light). Steps are written into steps.txt below.
+  if (MODE === 'fix1' || MODE === 'fix1-tracking') {
+    const fx = (f) => path.join(OUT, 'fix-1', f);
+    await mkdir(path.join(OUT, 'fix-1'), { recursive: true });
+    const fshot = async (page, file, text, opts = {}) => { await page.screenshot({ path: fx(file), ...opts }); note('fix-1', `${file} — ${text}`); console.log(`fix-1/${file}`); };
+    const fsection = async (page, sel, file, text) => { await noSticky(page); await settle(page); await page.locator(sel).first().screenshot({ path: fx(file) }); note('fix-1', `${file} — ${text} (section only; sticky header and fixed buttons off for the capture only)`); console.log(`fix-1/${file}`); };
+    const scrollEnd = async (page) => { await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })); await noSticky(page); await settle(page); };
+    if (MODE === 'fix1') {
+      let ctx = await ctxFor(320, 780); let page = await ctx.newPage();
+      await go(page, '/contact.html');
+      await fshot(page, 'contact-320.png', 'open /contact.html at 320 px (smallest phone), first screen: the email breaks at "@" / "." only — "marketing@sugarcareclinics" then ".com"');
+      await go(page, '/');
+      await scrollEnd(page);
+      await page.locator('footer.site-footer').screenshot({ path: fx('footer-320.png') });
+      note('fix-1', 'footer-320.png — open / at 320 px, scroll to the end: footer (the email on one line; Cookie settings is not shown, tracking OFF)');
+      await ctx.close();
+      ctx = await ctxFor(390, 844); page = await ctx.newPage();
+      await page.route(/^https:\/\/www\.youtube-nocookie\.com\//, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><meta charset="utf-8"><body style="margin:0;background:#EDE9F9;font:600 16px sans-serif;color:#1A0E50;display:grid;place-items:center;height:100vh;text-align:center;padding:16px">Video player (answered locally for this capture — the real player is YouTube’s)</body>' }));
+      await go(page, '/');
+      await page.locator('#home-videos').scrollIntoViewIfNeeded(); await settle(page);
+      await fshot(page, 'video-before-tap-390.png', 'open / at 390 px, scroll to "Videos": the big poster has only the play button (the title is in the caption under it); each small card shows its title with the play button right under it, centred');
+      await page.locator('#home-videos button.yt').first().click(); await page.waitForTimeout(600);
+      await fshot(page, 'video-after-tap-390.png', 'same screen after TAPPING play on the big poster: the player frame (youtube-nocookie.com, answered locally here) and the caption still under it');
+      await go(page, '/');
+      await scrollEnd(page);
+      await page.locator('footer.site-footer').screenshot({ path: fx('footer-390.png') });
+      note('fix-1', 'footer-390.png — open / at 390 px, scroll to the end: footer; "Metabolic Health Check" wraps to two lines and the space between the rows is the same as everywhere else');
+      await ctx.close();
+      ctx = await ctxFor(1440, 900, 2, false); page = await ctx.newPage();
+      await go(page, '/our-story.html');
+      await fshot(page, 'our-story-top-1440.png', 'open /our-story.html at 1440 px, first screen: the intro line is shorter (68 characters at most), left edge as before');
+      await go(page, '/');
+      await fshot(page, 'home-hero-1440.png', 'open / at 1440 px, first screen: the lead under the h1 is shorter (61 characters at most), left edge as before');
+      await ctx.close();
+    }
+    if (MODE === 'fix1-tracking') {
+      for (const [w, h] of [[844, 390], [667, 375]]) {
+        const ctx = await ctxFor(w, h, 2, true); const page = await ctx.newPage();
+        await go(page, '/');
+        await page.locator('#cookie-banner').waitFor({ state: 'visible' });
+        const hh = await page.evaluate(() => Math.round(document.getElementById('cookie-banner').getBoundingClientRect().height));
+        await fshot(page, `banner-${w}x${h}${ON}.png`, `TEST BUILD: open / on a phone held sideways (${w} × ${h}) with no stored choice — a compact banner (${hh} px, ${Math.round(100 * hh / h)}% of the screen): words left, Cookie policy link and Accept | Reject right; the heading's first line and the ${w > 768 ? 'WhatsApp button' : 'Call / WhatsApp bar'} are not covered`);
+        await ctx.close();
+      }
     }
   }
 
