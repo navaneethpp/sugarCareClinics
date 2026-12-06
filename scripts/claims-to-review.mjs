@@ -130,6 +130,22 @@ export const CLAIMS = [
   // TEST_SWITCHES=…glp1 → dist-switches/). Dr. Rakesh: the clinical lines; the lawyer: the whole page.
   ...glp1Claims.map((c) => ({ text: c.text, why: `GLP-1 page, ${c.area}: demo v16 wording, unverified`, who: c.who, when: 'glp1', approved: false })),
   { text: glp1.title, why: 'GLP-1 page: the WHOLE page — advertising a prescription-only medicine class, no promise, DRAFT label, nothing named', who: 'Lawyer', when: 'glp1', approved: false },
+  // demo parity (6 Dec 2026): sections and articles added from demo v16, wording copied as it is
+  { text: 'Every treatment we use has been tested in proper research and is prescribed by a registered doctor. We track your progress with lab tests, not promises.', why: 'evidence and prescriber claim (home, Modern medicine, backed by evidence)', approved: false },
+  { text: 'Medicines and advice follow national and international diabetes guidelines.', why: 'guideline-adherence claim', approved: false },
+  { text: 'Every prescription comes from a doctor registered with the medical council.', why: 'registration claim (fact to confirm)', approved: false },
+  { text: 'HbA1c, kidney and other tests show whether your plan is working.', why: 'test-based progress claim', approved: false },
+  { text: 'Your dietitian builds a plan around what you already cook — rice, thoran, curry — not a diet you can\'t keep.', why: 'process promise (home, Kerala plate)', approved: false },
+  { text: 'Half the plate: vegetables and thoran', why: 'diet advice (plate proportions)', approved: false },
+  { text: 'A quarter: red rice or chapati', why: 'diet advice (plate proportions)', approved: false },
+  { text: 'A quarter: fish, egg, dal or chicken', why: 'diet advice (plate proportions)', approved: false },
+  { text: 'General guide. Your dietitian adjusts it for you.', why: 'advice caveat', approved: false },
+  { text: 'Kerala\'s diabetes rate is about twice India\'s average, and in smaller towns care is often one visit and then nothing. We run clinics inside trusted local hospitals so steady care is close to home.', why: 'statistic (about twice India\'s average — source?) and "trusted" hospitals', approved: false },
+  { text: 'Matta (red) rice keeps more of its outer layer than white rice, so it has a little more fibre. But it is still rice, and the amount on your plate matters more than the colour.', why: 'nutrition statement (matta rice article)', approved: false },
+  { text: 'Keep rice to about a quarter of the plate — roughly one cup cooked at a meal.', why: 'diet advice (portion size, matta rice article)', approved: false },
+  { text: 'Prefer rice at one main meal rather than three times a day.', why: 'diet advice (matta rice article)', approved: false },
+  { text: 'HbA1c shows your average blood sugar over the last two to three months. Unlike a fasting test, one sweet or one skipped meal does not change it much — which is why doctors use it to see the bigger picture.', why: 'medical explanation (HbA1c article)', approved: false },
+  { text: 'If you already have diabetes, your doctor will set a target that fits you; it is not the same for everyone.', why: 'medical statement (HbA1c article)', approved: false },
 ];
 
 const strip = (html) =>

@@ -24,7 +24,7 @@ Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list a
 
 ## Summary
 
-Rows: **318** (unverified 94, empty 185, to confirm 20, to decide 8, notes 11).
+Rows: **327** (unverified 94, empty 185, to confirm 20, to decide 17, notes 11).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -94,15 +94,16 @@ Rows: **318** (unverified 94, empty 185, to confirm 20, to decide 8, notes 11).
 | Malayalam pages | 0 | 0 | 0 |
 | GLP-1 care page | 0 | 0 | 0 |
 | Phase 5 — QA decisions | 0 | 0 | 1 |
+| Demo parity — decisions | 0 | 0 | 0 |
 
 ## Who signs off (grouped by the first person named in "Who can confirm")
 
 | Who | Rows |
 |---|---|
-| Nirmal | 15 |
-| Dr. Rakesh | 31 |
-| Lawyer | 13 |
-| Jithin | 165 |
+| Nirmal | 16 |
+| Dr. Rakesh | 33 |
+| Lawyer | 16 |
+| Jithin | 168 |
 | Jithin (data held in DM Pro or the Google profile) | 94 |
 
 ## Details
@@ -754,3 +755,17 @@ Rows: **318** (unverified 94, empty 185, to confirm 20, to decide 8, notes 11).
 | Disclaimer "Individual results may vary" on /programmes.html and /pricing.html (claims-to-review C21) | missing | decide | lawyer + Jithin |
 | Hosting: connect the repository to Vercel, point the domain, set PUBLIC_SITE_LIVE=true — only when the site goes live (never done by Claude) | not done | decide | Jithin |
 | Cache headers for /_astro/* (Lighthouse "use efficient cache lifetimes"; not in vercel.json, performance is already 100) | none | note | Jithin |
+
+### Demo parity — decisions (docs/reports/DEMO_PARITY_REPORT.md)
+
+| Field | Now | Status | Who can confirm |
+|---|---|---|---|
+| Home, hero trust row: "60,000+ patients in Kerala" is in the demo; the site left it out (no record behind the number; src/data/site.ts has it as not verified) | not on the home hero | decide | Jithin |
+| Home, "Modern medicine, backed by evidence": the demo's amber warning sentence uses the word "cure" — banned wording, so the warning is not built | section built without the warning | decide | Dr. Rakesh + lawyer |
+| Home, chats: the demo's meal-photo chat (picture licence not confirmed) and the Malayalam-reply chat (Malayalam switch OFF) are not built | 4 chats of the demo's 6 | decide | Jithin |
+| Home, "Why we started": the demo's patient quote "HbA1c from 11 to 6 in one year" (a patient from Vadakara, shared with consent) is not built — patient story needs consent on record | quote not shown | decide | Nirmal (consent) + lawyer |
+| Blog, "What your HbA1c number means": the demo's three readings (5.7%, 6.4%, 6.5%) are not built — the site-wide rule "no % figures" bans them. Allow these reference ranges, or keep them out? | article without the readings | decide | Dr. Rakesh + Jithin |
+| Blog, "Is matta rice okay if you have diabetes?": the demo's fish-curry photo ("Photo: Athul Santhosh, Pexels") is under food/*, not allowed until the licence is confirmed | article without a photo | decide | Jithin |
+| Online consultation terms (demo page "online-consult"): Navaneeth said on 4 Dec that /online-consult.html is not a page; the demo has the terms text (Telemedicine Practice Guidelines, 2020). Build it as a page, or keep it out? | no page, no footer link | decide | Jithin + lawyer |
+| Home, "Meet your care team": shows the "profiles are coming soon" line until each doctor / dietitian has consent ON in src/content | no cards | decide | Nirmal (wording: lawyer) |
+| Home, "Why we started": "Kerala's diabetes rate is about twice India's average" — which source? (claims-to-review) | demo wording, unsourced | decide | Dr. Rakesh |

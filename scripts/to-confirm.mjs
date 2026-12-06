@@ -192,6 +192,23 @@ export function glp1Rows(g) {
 
 /** Phase 5: decisions and reviews that came out of the QA pass (redirect decisions, claims review, go-live steps). Read at build time, so a
  *  row disappears when its cause is fixed (tests/pending-redirects.txt) — the rest are fixed facts until someone signs. */
+/** Demo parity (6 Dec 2026): what the audit found that needs a decision (docs/demo-parity.md "Needs decision"). */
+export function parityRows() {
+  const section = 'Demo parity — decisions (docs/reports/DEMO_PARITY_REPORT.md)';
+  const d = (field, value, who = WHO.jithin) => ({ section, field, value, status: 'decide', who });
+  return [
+    d('Home, hero trust row: "60,000+ patients in Kerala" is in the demo; the site left it out (no record behind the number; src/data/site.ts has it as not verified)', 'not on the home hero'),
+    d('Home, "Modern medicine, backed by evidence": the demo\'s amber warning sentence uses the word "cure" — banned wording, so the warning is not built', 'section built without the warning', 'Dr. Rakesh + lawyer'),
+    d('Home, chats: the demo\'s meal-photo chat (picture licence not confirmed) and the Malayalam-reply chat (Malayalam switch OFF) are not built', '4 chats of the demo\'s 6'),
+    d('Home, "Why we started": the demo\'s patient quote "HbA1c from 11 to 6 in one year" (a patient from Vadakara, shared with consent) is not built — patient story needs consent on record', 'quote not shown', 'Nirmal (consent) + lawyer'),
+    d('Blog, "What your HbA1c number means": the demo\'s three readings (5.7%, 6.4%, 6.5%) are not built — the site-wide rule "no % figures" bans them. Allow these reference ranges, or keep them out?', 'article without the readings', 'Dr. Rakesh + Jithin'),
+    d('Blog, "Is matta rice okay if you have diabetes?": the demo\'s fish-curry photo ("Photo: Athul Santhosh, Pexels") is under food/*, not allowed until the licence is confirmed', 'article without a photo'),
+    d('Online consultation terms (demo page "online-consult"): Navaneeth said on 4 Dec that /online-consult.html is not a page; the demo has the terms text (Telemedicine Practice Guidelines, 2020). Build it as a page, or keep it out?', 'no page, no footer link', 'Jithin + lawyer'),
+    d('Home, "Meet your care team": shows the "profiles are coming soon" line until each doctor / dietitian has consent ON in src/content', 'no cards', WHO.nirmal),
+    d('Home, "Why we started": "Kerala\'s diabetes rate is about twice India\'s average" — which source? (claims-to-review)', 'demo wording, unsourced', 'Dr. Rakesh'),
+  ];
+}
+
 export function p5Rows(root) {
   const section = 'Phase 5 — QA decisions (docs/reports/PHASE_5_REPORT.md)';
   const file = path.join(root, 'tests/pending-redirects.txt');
@@ -278,5 +295,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const { shownVideos } = await import('../src/data/videos.ts');
   const { mlPages } = await import('../src/data/ml.ts');
   const { glp1 } = await import('../src/data/glp1.ts');
-  console.log(`wrote ${path.relative(root, writeToConfirm(root, site, legalPages, [...videoRows(shownVideos()), ...mlRows(mlPages), ...glp1Rows(glp1), ...p5Rows(root)]))}`);
+  console.log(`wrote ${path.relative(root, writeToConfirm(root, site, legalPages, [...videoRows(shownVideos()), ...mlRows(mlPages), ...glp1Rows(glp1), ...p5Rows(root), ...parityRows()]))}`);
 }

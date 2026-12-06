@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import { loadEnv } from 'vite';
 import { loadDir, validateData } from './src/lib/schemas.ts';
 import { site as siteFacts } from './src/data/site.ts';
-import { writeToConfirm, videoRows, mlRows, glp1Rows, p5Rows } from './scripts/to-confirm.mjs';
+import { writeToConfirm, videoRows, mlRows, glp1Rows, p5Rows, parityRows } from './scripts/to-confirm.mjs';
 import { shownVideos } from './src/data/videos.ts';
 import { mlPages } from './src/data/ml.ts';
 import { glp1 } from './src/data/glp1.ts';
@@ -47,7 +47,7 @@ const dataCheck = {
       if (errors.length) throw new Error(`data check FAILED:\n  ${errors.join('\n  ')}`);
       logger.info(`data check passed: ${Object.entries(data).map(([k, v]) => `${k} ${v.length}`).join(', ')}`);
       // docs/data-to-confirm.md: every unverified / empty fact and who can confirm it (no dates: changes only with the data)
-      writeToConfirm(process.cwd(), siteFacts, legalPages, [...videoRows(shownVideos()), ...mlRows(mlPages), ...glp1Rows(glp1), ...p5Rows(process.cwd())]);
+      writeToConfirm(process.cwd(), siteFacts, legalPages, [...videoRows(shownVideos()), ...mlRows(mlPages), ...glp1Rows(glp1), ...p5Rows(process.cwd()), ...parityRows()]);
       // go-live guard: a live build must not show an unchecked fact or leave a required field empty
       if (live) {
         // warning first (never fails the build): full names still unconfirmed (Jithin, 3 Dec 2026)
