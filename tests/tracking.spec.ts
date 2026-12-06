@@ -4,6 +4,7 @@ import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { cookiePolicy } from '../src/data/legal';
 import { PAGE_TYPES, isHealthTopic } from '../src/lib/track-events';
+import { cookieBanner as cookieWords } from '../src/data/copy';
 
 // Phase 4, task 4.2: consent banner, tap hooks, tracker.
 // Normal build (dist/, switch OFF): hooks on every Call/WhatsApp link; no banner, no Cookie settings, no tracker.
@@ -158,6 +159,67 @@ test.describe('tracking ON (TEST_TRACKING=1 build)', () => {
         });
       });
       expect(over).toEqual([]);
+    });
+  }
+
+  // Phase 4 FIX-1, task 2: a phone held sideways. The banner is a compact row (words left, link + buttons right), never over the
+  // home h1, the floating WhatsApp button or the Call / WhatsApp bar.
+  for (const vp of [{ width: 844, height: 390, maxH: 156 }, { width: 667, height: 375, maxH: 150 }]) {
+    test(`${vp.width}×${vp.height} (phone on its side): banner ≤ 40% of the screen, home h1's first line visible, nothing fixed covered, Accept = Reject, targets 44px, text 14px, Esc is not Accept`, async ({ page }, info) => {
+      test.skip(info.project.name !== 'mobile-390', 'sizes set here');
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto('/');
+      await expect(banner(page)).toBeVisible();
+      const m = await page.evaluate(() => {
+        const R = (e: Element) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, h: r.height, w: r.width }; };
+        const b = document.getElementById('cookie-banner')!;
+        const box = R(b);
+        const h1 = document.querySelector('main h1')!;
+        const rg = document.createRange(); rg.selectNodeContents(h1);
+        const line1 = rg.getClientRects()[0];
+        const header = document.querySelector('header.site-header')!;
+        const hits = (r: { top: number; bottom: number; left: number; right: number }) => r.left < box.right && box.left < r.right && r.top < box.bottom && box.top < r.bottom;
+        const covered = [...document.querySelectorAll<HTMLElement>('.action-bar, .action-bar a, .wa-float, a[href^="tel:"], a[href^="https://wa.me/"]')].filter((e) => e.checkVisibility() && !b.contains(e)).filter((e) => {
+          const r = e.getBoundingClientRect();
+          return r.bottom > 0 && r.top < innerHeight && hits(r) && (getComputedStyle(e).position === 'fixed' || e.closest('.action-bar, .wa-float'));
+        }).map((e) => e.className || e.tagName);
+        const order = [...b.querySelectorAll('p, a, button')].map((e) => (e.textContent ?? '').trim());
+        const look = (e: Element) => { const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), weight: c.fontWeight, size: c.fontSize }; };
+        const acc = b.querySelector('[data-consent="accepted"]')!, rej = b.querySelector('[data-consent="rejected"]')!, link = b.querySelector('a')!;
+        const heading = b.querySelector('.cookie-h')!, text = b.querySelector('.cookie-text')!;
+        const targets = [...b.querySelectorAll('a, button')].map((e) => ({ name: e.textContent!.trim(), h: R(e).h, w: R(e).w }));
+        const sizes = [...b.querySelectorAll('p, a, button')].map((e) => parseFloat(getComputedStyle(e).fontSize));
+        return {
+          box, vh: innerHeight, h1line: { top: line1.top, bottom: line1.bottom, left: line1.left, right: line1.right }, headerBottom: R(header).bottom,
+          h1Hit: hits(line1), covered, order, targets, sizes, acc: look(acc), rej: look(rej),
+          accR: R(acc), rejR: R(rej), linkR: R(link), headingR: R(heading), textR: R(text),
+        };
+      });
+      const label = `${vp.width}×${vp.height}: banner ${Math.round(m.box.h)}px = ${Math.round((100 * m.box.h) / m.vh)}%`;
+      console.log(`${label}; h1 line ${Math.round(m.h1line.top)}–${Math.round(m.h1line.bottom)}, banner top ${Math.round(m.box.top)}`);
+      expect(m.box.h, label).toBeLessThanOrEqual(vp.maxH);
+      expect(m.box.h / m.vh, label).toBeLessThanOrEqual(0.4);
+      expect(m.h1line.top, 'h1 first line under the header').toBeGreaterThanOrEqual(m.headerBottom);
+      expect(m.h1line.bottom, 'h1 first line inside the screen').toBeLessThanOrEqual(m.vh);
+      expect(m.h1Hit, 'h1 first line under the banner').toBe(false);
+      expect(m.covered, 'banner over a fixed button or the Call / WhatsApp bar').toEqual([]);
+      // same words, same reading order for screen readers: heading, text, policy link, Accept, Reject
+      expect(m.order).toEqual([cookieWords.title, cookieWords.text, cookieWords.policy, cookieWords.accept, cookieWords.reject]);
+      // Accept = Reject, side by side
+      expect(m.acc).toEqual(m.rej);
+      expect(Math.abs(m.accR.top - m.rejR.top)).toBeLessThan(1);
+      expect(m.accR.right).toBeLessThanOrEqual(m.rejR.left + 1);
+      // the visual order follows the reading order: words, then the link, then the buttons
+      expect(m.headingR.bottom).toBeLessThanOrEqual(m.textR.top + 1);
+      expect(m.linkR.left).toBeGreaterThanOrEqual(m.textR.right - 1);
+      for (const t of m.targets) { expect(t.h, t.name).toBeGreaterThanOrEqual(44); expect(t.w, t.name).toBeGreaterThanOrEqual(44); }
+      for (const z of m.sizes) expect(z).toBeGreaterThanOrEqual(14);
+      // inside the screen
+      expect(m.box.left).toBeGreaterThanOrEqual(0); expect(m.box.right).toBeLessThanOrEqual(vp.width); expect(m.box.bottom).toBeLessThanOrEqual(vp.height);
+      // Esc is not Accept
+      await page.keyboard.press('Escape');
+      await expect(banner(page)).toBeVisible();
+      expect(await stored(page)).toBeNull();
     });
   }
 

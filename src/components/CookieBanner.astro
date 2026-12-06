@@ -16,10 +16,12 @@ import { cookieBanner as words } from '../data/copy';
 <section id="cookie-banner" class="cookie" aria-label={words.region} data-version={cookiePolicy.version} tabindex="-1" hidden>
   <p class="cookie-h">{words.title}</p>
   <p class="cookie-text">{words.text}</p>
-  <a class="cookie-link" href="/cookies.html">{words.policy}</a>
-  <div class="cookie-row">
-    <button type="button" class="btn btn-secondary" data-consent="accepted">{words.accept}</button>
-    <button type="button" class="btn btn-secondary" data-consent="rejected">{words.reject}</button>
+  <div class="cookie-act">
+    <a class="cookie-link" href="/cookies.html">{words.policy}</a>
+    <div class="cookie-row">
+      <button type="button" class="btn btn-secondary" data-consent="accepted">{words.accept}</button>
+      <button type="button" class="btn btn-secondary" data-consent="rejected">{words.reject}</button>
+    </div>
   </div>
 </section>
 
@@ -116,6 +118,19 @@ import { cookieBanner as words } from '../data/copy';
   .cookie-row .btn { min-height: 44px; width: 100%; }
   /* phones: stacked, Reject never hidden */
   @media (max-width: 600px) { .cookie-row { grid-template-columns: 1fr; } }
+  /* the wrapper changes nothing here: its children lay out as if it were not there */
+  .cookie-act { display: contents; }
+  /* a phone held sideways (short, wide screen — Phase 4 FIX-1): a compact row. The words sit on the left, the policy link and
+     the two buttons on the right, side by side and the same size. Same words, same reading order (heading, text, link,
+     Accept, Reject). It keeps its place above the floating WhatsApp button (wide) or the Call / WhatsApp bar (phones). */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .cookie { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 16px; align-items: center; max-width: none; padding: 8px 14px; }
+    .cookie-h { grid-column: 1; grid-row: 1; align-self: end; margin: 0 0 2px; }
+    .cookie-text { grid-column: 1; grid-row: 2; align-self: start; margin: 0; max-width: none; }
+    .cookie-act { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: stretch; }
+    .cookie-link { margin: 0; justify-content: center; }
+    .cookie-row { grid-template-columns: 1fr 1fr; }
+  }
   /* while it shows, the page can scroll its last content clear of it */
   body.cookie-open { padding-bottom: var(--cookie-h, 0); }
 </style>
