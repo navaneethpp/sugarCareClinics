@@ -669,3 +669,133 @@ Mechanism: the repo's existing "remove from site" switch, `removed: ["entry"]` (
 ## Questions for Jithin
 1. ~~Redirect for `/dietitians/mariyam.html` and `/dietitians/shabna.html`?~~ **CLOSED — Jithin, 8 Dec 2026: no redirect, now or later.** Both existed only in the local preview build, never on the normal or live site, so no public URL is lost.
 2. Send the filled `facts-to-confirm.csv` path for Task 17 when ready. **Jithin will send it; until then work on this branch is stopped.**
+
+---
+# FIX-2 follow-up 6 — Task 18 (home hero picture), Task 19 (closed), Task 20 (shots + checks A/B) (8 Dec 2026)
+**Status:** Task 18 done (hero picture as in the demo, temporary exception); Task 19 closed, no change; Task 20 shots pushed; full `npm test` exit 0 at `83e29ae`; dry run 0 blocking / 0 warnings; Task 17 (facts) still waits for Jithin's sheet. Stopped.
+
+**Skills:** loaded: incremental-implementation, systematic-debugging, test-driven-development, verification-before-completion, git-workflow-and-versioning, dmpro-build-safety (sections 5–6), requesting-code-review, playwright-cli. Missing: none.
+
+**Environment:** base `website/fix-2-golive-prep` @ `c7a3e42`, `git status` clean at start. Port 4322 free before every run (my preview servers stopped after each use); port 4321 in use by an `astro dev` this session did not start (Navaneeth's) — left alone. `PUBLIC_SITE_LIVE` false in committed config (set only as an env var in the dry run). Flags malayalam, glp1, reportCheck, tracking all `false` (unchanged).
+
+## The exception (Jithin in chat, 8 Dec 2026)
+"Use `design-source/demo-v16/img/banner.jpg` as the home hero — a TEMPORARY exception to the CLAUDE.md 'no AI faces / banner.jpg not allowed' rule and the design-source README note, until a real consented clinic photo replaces it." Light only. Copy from design-source only; nothing downloaded or generated. Food/* images stay banned.
+- **CLAUDE.md: exception given in chat, CLAUDE.md not yet updated.** Line 109 still reads "`banner.jpg` and `food/*` from the demo are NOT allowed" (last CLAUDE.md commit `c6955eb`). Not edited by this session, as instructed. The review flags the risk: a later session reading CLAUDE.md could remove the hero → question 1.
+- After-live list: row `image-hero-banner`, owner Jithin, page `/`, "Hero image banner.jpg is a demo image (possibly AI-generated) — replace with a real consented clinic photo (Jithin)".
+
+## Commits (work branch `website/fix-2-golive-prep`, pushed)
+| task | sha | message |
+|---|---|---|
+| 18 | `584294c` | feat: home hero picture as in the demo — banner.jpg by Jithin's temporary exception (Task 18) |
+| 18 | `634c145` | feat: after-live list row for the hero image — replace banner.jpg with a real consented clinic photo (Jithin) |
+| 18 full-run + review fix | `83e29ae` | test: hero exception in the no-photograph rule (home only); plain-alt and sizes checks read the page; converted demo doctor/food photos banned by name |
+| 20 (shots branch) | `15b6415` | docs: website-fix-2 follow-up 6 screenshots |
+| report | (this commit) | docs: FIX-2 follow-up 6 report |
+
+## Files (full paths)
+- `/home/navaneeth/sugarcare-website/src/assets/hero/banner.jpg` — new: a copy of `design-source/demo-v16/img/banner.jpg` (sha256 identical, 81,618 bytes, 1568×676 JPEG). Not shipped as-is: Astro converts it at build.
+- `/home/navaneeth/sugarcare-website/src/pages/index.astro` — hero: `<div class="wrap hero-grid">` holding the unchanged text block and a new `.hero-img` with `<Picture>`; scoped CSS; header comment (the old "PHOTO SLOT … never the demo banner" comment replaced by the TEMPORARY note)
+- `/home/navaneeth/sugarcare-website/src/data/copy.ts` — `hero.photoAlt` (one key, used only on home)
+- `/home/navaneeth/sugarcare-website/scripts/claims-after-live.mjs` — `imageRows(homeHtml)`: the hero row, listed while the built home page shows the converted banner (gone by itself once a real photo replaces it)
+- `/home/navaneeth/sugarcare-website/docs/confirm/claims-to-review-after-live.csv` — regenerated: 123 claim rows unchanged + 1 image row = 124 (`{"Dr. Rakesh":82,"Nirmal":21,"Lawyer":17,"Jithin":4}`)
+- `/home/navaneeth/sugarcare-website/tests/home.spec.ts`, `/home/navaneeth/sugarcare-website/tests/pages.spec.ts`, `/home/navaneeth/sugarcare-website/tests/compliance.spec.ts`, `/home/navaneeth/sugarcare-website/tests/claims-after-live.test.ts`
+- Not touched: `CLAUDE.md`, `vercel.json` (CSP `img-src 'self' data:` unchanged), `astro.config.mjs`, layouts, components, `src/styles/`, `public/`, any other page.
+
+## Task 18 — the hero picture
+| item | value |
+|---|---|
+| source | `design-source/demo-v16/img/banner.jpg`, 81,618 bytes, 1568×676 |
+| built (`dist/_astro/banner.DeT_mme0_*`) | AVIF 720/1100/1568w = 8,438 / 14,913 / 25,809 B · WebP = 15,378 / 26,944 / 43,634 B · JPEG fallback = 25,304 / 48,685 / 81,617 B (re-encoded: not byte-identical to the source) |
+| chosen in Chromium | 1440 (DPR 1): 1568w AVIF, 25.8 KB · 390 (DPR 1): 720w AVIF, 8.4 KB — limit 200 KB |
+| `<img>` | `width="1568" height="676"`, `loading="eager"`, `fetchpriority="high"`, `decoding="async"` (Astro default), `sizes="(min-width: 1200px) 1206px, (min-width: 900px) calc((100vw - 96px) * 1.09), calc((100vw - 40px) * 2.04)"` — the frame shows about half the picture's width (cover crop), so sizes ask for ~2× the frame width and the browser never picks a file too small |
+| alt | "A SugarCARE care team member going through a health plan with a patient and his daughter" (Jithin's words) |
+| 1440 | demo grid from 900px: `minmax(0,1fr) minmax(0,1.15fr)`, gap 56px, centred; frame 591×520 at x 709 (right of the text); `aspect-ratio: 5/4.4`; `object-fit: cover; object-position: 76% 40%` (the demo's) |
+| 390 | below the text, button, call line and trust row; full text-column width (350×308, inset 20px like the text); same aspect ratio and focus point (the three people in view) |
+| card | `border-radius: var(--r-xl)` (20px, same as `Card.astro`), `border: 1px solid var(--sc-border)`, background `var(--tint-brand)` while loading, no shadow, no orange |
+| hosts / CSP | every URL under `/_astro/`, same origin; no CSP or header change; csp spec 88 passed, csp-all 140 passed; link check 0 broken |
+
+**Differences from the demo (on purpose, per the task):** the demo's corners are 32px with no border → `--r-xl` (20px) + `--sc-border`; on a phone the demo shows the picture edge to edge ABOVE the text → here it is below the text and buttons, inside the text column (the task's 390 rule). Text, button, call line and trust row: wording unchanged.
+
+### Task 18 tests (expected | actual)
+| check | expected | actual |
+|---|---|---|
+| new hero tests red first (`home.spec.ts`: picture/alt/formats/sizes/eager/priority/≤200 KB; layout 1440 + 390) | fail | 4 failed (no `.hero picture`, no `.hero-img`) |
+| `pages.spec.ts` "converted banner only on home; demo files never as-is" red first | fail | failed: `withBanner` was `[]`, expected `['index.html']` |
+| after-live row test red first | fail | 1 failed (no `image-hero-banner` row) |
+| after code | pass | home + pages 47 passed; unit claims-after-live + legal-live 18/0 |
+| **break:** drop `fetchpriority`, radius 32px and no border | fail | FAILED: `fetchpriority` "" ≠ "high"; radius "32px" ≠ "20px" (390 + 1440); restored |
+| **break:** raw `banner.jpg` copied into `public/` | fail | FAILED: `zz-break.jpg = demo banner.jpg`; removed |
+| full run at `634c145` (stopped early, see below) | — | **1 failed:** `compliance.spec.ts` "no photograph of anyone" — the B5 rule allowed no photo at all. Fixed in `83e29ae`: the converted banner as `<img>` on `/index.html` only |
+| **break:** banner + demo doctor photo on `/about.html`, `sizes="100vw"` | fail | FAILED: compliance (`/about.html: /_astro/banner…jpg`, `/about.html: /_astro/rakesh…jpg`), pages (`about.html` has the banner), home (sizes, 390 + 1440); restored |
+| **break:** only a demo doctor photo converted on `/about.html` | fail | FAILED: `_astro/rakesh.CAWFjOTD_CMM5o.webp` (new by-name check — re-encoded files escape the byte check); restored |
+
+## Task 19 — dark rounded shape: closed, no change
+Jithin, 8 Dec: a stitching artifact of a scroll-capture tool that repeats the fixed WhatsApp button (`.wa-float`, green pill, fixed bottom right on 1440; hidden at 390). A single full-page capture shows no dark pill (Task 20 shots).
+
+## Task 20 — screenshots and checks A / B
+**Shots:** branch `shots/website-fix-2` @ **`15b6415`** (pushed), folder `followup-6/`:
+- `1440-light/home-top.png`, `1440-light/home-full.png` (14,137 px tall), `390-light/home-top.png`, `390-light/home-full.png` (22,876 px tall)
+- `followup-6/steps.txt` — every step, the picture file each size chose, the frame position; README section added
+- ONE Playwright full-page capture per size (no scroll-and-stitch), nothing hidden, light scheme, DPR 1. Taken at `634c145`; `83e29ae` changed tests only, so the pages are the same.
+- The local `shots/website-fix-2` was 2 commits behind `origin` (follow-ups 2 and 3); fast-forwarded to `origin` before adding the worktree (`git branch -f`, no merge).
+
+**Check A (carousel cards): accepted by Jithin as reported.** The site has 3 WhatsApp cards (Share your readings · Send your reports · Medicines at your door); the demo has 6. Left out on purpose: "Send a meal photo" (food photo banned; `docs/demo-parity.md` row 43, Jithin 6 Dec), "Tests without leaving home" (no home sample collection, Nirmal 13 Nov; removed in `646e0c3`), "Confirm your visit" (waits for the Malayalam switch and doctor consent, row 48).
+**Check B ("Not sure which programme? Call us"): accepted.** On home (`src/pages/index.astro`) and `/programmes.html`, once on each built page.
+
+## Full `npm test` at `83e29ae` — exit 0 (19:32:50 → 19:54:55, 22 min), vs follow-up 5 (`b2f9636`; `c7a3e42` was docs only)
+| stage | b2f9636 | 83e29ae | why it changed |
+|---|---|---|---|
+| unit | 369 / 0 fail | **371** / 0 fail | +2: `imageRows` test, hero-row test (`tests/claims-after-live.test.ts`) |
+| Playwright default (both sizes) | 826 passed, 455 skipped | **830** passed, 455 skipped | +4: two new hero tests × 2 sizes (`home.spec.ts`) |
+| link check / noindex | 0 broken / 38 pages | 0 broken / 38 pages | same |
+| gallery | 38 | 38 | same |
+| people preview | 150 passed, 90 skipped | 150 / 90 | same |
+| tracking | 39 | 39 | same |
+| switches | 267 | 267 | same |
+| csp-all | 140 | 140 | same (no new host; the picture is same-origin) |
+| walks-all | 4 | 4 | same |
+| switches-all | 20 passed, 18 skipped | 20 / 18 | same |
+| draft | 185 | **189** | +4: `home.spec.ts` also runs in the draft build → the two hero tests × 2 sizes |
+
+**0 failures in every stage.** The first full run at `634c145` was stopped after it showed 1 failure (compliance, above) so the one complete run is at the final code sha.
+
+## Dry run (worktree `/tmp/facts-dryrun` at `83e29ae`, removed after; main checkout clean)
+76 rows filled with made-up values (same rule as before), `facts:apply --write`, `PUBLIC_SITE_LIVE=true astro build` into a scratch folder (deleted):
+```
+60 confirmed, 16 changed, 0 removed, 0 still not confirmed — live build will PASS
+  the live build still has 0 problem(s): 0 on this sheet, 0 draft claims (own approval), 0 legal pages (lawyer's review), 0 patient count (a claim)
+*** PUBLIC_SITE_LIVE=true — pages are INDEXABLE and robots.txt allows crawling ***
+19:55:10 [sugarcare-data-check] data check passed: clinics 10, doctors 11, dietitians 12, programmes 4, packages 1, news 11, team 2, backers 5, posts 4
+19:55:10 [sugarcare-data-check] go-live check passed
+19:55:12 [sugarcare-offlive-prune] live build: left out the pages that have no live version: cookies.html, refunds.html, shipping.html, disclaimer.html, ai-use.html, grievance.html, accessibility.html
+19:55:12 [build] 38 page(s) built in 1.71s
+19:55:12 [build] Complete!
+```
+**0 blocking lines, 0 warnings**, build exit 0. Live output: the banner only in `index.html`; retired ids: 0 files.
+
+## Review (independent sub-agent, read-only, did not write the code) — on `c7a3e42..634c145`
+Verdict "ready with fixes"; no critical finding. Confirmed: source sha256 = the demo file; CSS = the demo's grid, aspect ratio and focus point; radius/border/background from tokens, no shadow, no orange; alt exact; no CSP/header/host change; only the home page affected; after-live row byte-for-byte the script output, 123 claim rows unchanged.
+- **Important 1:** CLAUDE.md still bans banner.jpg → a later session could remove the hero. **Not fixed here (must not edit CLAUDE.md)** → question 1.
+- **Important 2:** the "not copied as-is" check is byte-exact only; a demo doctor/food photo imported through `astro:assets` would ship re-encoded and pass. **Fixed** (`83e29ae`): converted files banned by name (`rakesh|ajay|mimitha|appam…|fish-curry…`); break once done.
+- **Minor:** the plain-alt regex tested the constant, not the page → **fixed** (reads the page's alt). `sizes` check accepted anything → **fixed** (must carry the 900px rule, never just `100vw`).
+- Minor, not changed: `decoding="async"` on the hero (Astro default; harmless with `fetchpriority=high`). Source only 676 px tall → a little soft on 2× screens at 1440 (the demo has the same limit) → the real photo should be at least ~1,100 px tall (question 2). The alt says "care team member" about a picture that may be AI-generated (Jithin's words; covered by the after-live row) → question 3. Indentation of the two hero `div`s (cosmetic). No shot between 600 and 900 px (layout tests cover 390 and 1440; the mobile spec checks 360–430 + landscape for overflow).
+- The review fix `83e29ae` (tests only) was not given to a second review agent; it was checked by break-once and the full run.
+
+## Assumptions
+1. "Full width" at 390 = the full width of the text column (inset 20px, like the text), not edge to edge — the card keeps the same rounded border at both sizes.
+2. Card border/shadow "from existing tokens" = `--sc-border` 1px, no shadow (the site's cards get depth from borders); loading background `--tint-brand`.
+3. The after-live row's status uses the list's LIVE value (the CSV's status column allows only the two values); `claim_text_EN` names the picture, since it is not a claim.
+4. The hero row disappears from the list by itself once the home page no longer shows the converted banner (a real photo has another file name).
+5. Shots taken at `634c145` stand for `83e29ae` (tests-only change since).
+
+## NOT done
+- Task 17 (Jithin's filled facts sheet) — waiting for the file; facts untouched.
+- A real, consented clinic photo (Jithin) — then remove `src/assets/hero/banner.jpg`, the compliance exception and the after-live row.
+- CLAUDE.md image rule update — Jithin.
+- Merge into main, PR on GitHub, Vercel / Phase 6, DNS, `PUBLIC_SITE_LIVE=true` — Jithin.
+
+## Questions for Jithin
+1. CLAUDE.md line 109 still says banner.jpg is not allowed. Please add the temporary hero exception there before the merge, so a later session does not undo it.
+2. For the real photo: landscape, at least ~1,600 × 1,100 px, people on the right half (the frame crops to the right of centre). OK as the brief?
+3. The alt calls the person "a SugarCARE care team member" while the picture may be AI-generated. Keep it until the real photo arrives (your words), or use neutral words such as "A care team member going through a health plan with a patient and his daughter"?
+4. Task 17: send the filled `facts-to-confirm.csv` path when ready.
