@@ -20,3 +20,6 @@ Draft claims (hero "60,000+", the amber warning sentence with the word that is a
 
 ## followup-3 (FIX-2 follow-up 3, 8 Dec 2026)
 `followup-3/{1440,390}-{light,dark}/`: `/privacy.html` and `/terms.html` (the live site's text word for word; Terms with its "Note for legal review" box): `*-top.png` (first screen) and `*-full.png` (full page). `followup-3/steps.txt` lists every step; `followup-3/axe.txt` has the axe result (WCAG 2.0/2.1 A + AA): 0 violations on all 8 page/size/scheme combinations. The site has no dark theme: the "dark" folders are the browser asked for dark and show the same white page (body background rgb(255, 255, 255)). Full-page captures: same caveat as above.
+
+## followup-6 (FIX-2 follow-up 6, 8 Dec 2026)
+`followup-6/{1440,390}-light/`: the home page with the new hero picture (Task 18). `home-top.png` is the first screen; `home-full.png` is the whole page in ONE Playwright full-page capture (no scroll-and-stitch, nothing hidden), so a fixed element shows once, where it sits on the screen. 1440: text left, picture right in a rounded card. 390: the picture below the text, buttons and trust row, full text width. The picture is the demo's `banner.jpg`, used by Jithin's temporary exception (8 Dec 2026) until a real consented clinic photo replaces it. `followup-6/steps.txt` lists every step. Light only (the site has no dark theme).

@@ -1,0 +1,14 @@
+FIX-2 follow-up 6 (Task 20), 2026-12-08. Built from website/fix-2-golive-prep at 634c145 (npm run build, preview on port 4322).
+Chromium (Playwright), light colour scheme, deviceScaleFactor 1. Full page = ONE Playwright fullPage capture (no scroll-and-stitch); nothing hidden for the capture.
+
+1440 light  /  viewport 1440x900
+   1. open http://localhost:4322/ and wait for the network to be idle; wait for the hero picture to decode
+   2. home-top.png  = the first screen
+   3. home-full.png = the whole page, 14137px tall, one capture
+   hero picture shown: /_astro/banner.DeT_mme0_ZO04WY.avif; frame x,y,w,h = 709,140,591,520; body background rgb(255, 255, 255)
+
+390 light  /  viewport 390x844 (phone: isMobile, touch)
+   1. open http://localhost:4322/ and wait for the network to be idle; wait for the hero picture to decode
+   2. home-top.png  = the first screen
+   3. home-full.png = the whole page, 22876px tall, one capture
+   hero picture shown: /_astro/banner.DeT_mme0_vCPAk.avif; frame x,y,w,h = 20,701,350,308; body background rgb(255, 255, 255)
