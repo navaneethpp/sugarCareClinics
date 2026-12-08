@@ -81,3 +81,11 @@ test('Task 12 rows: both pages are in the after-live CSV, owner Lawyer, with the
     assert.match(r[0][col('status')], /^LIVE/);
   }
 });
+
+test('a legal page marked as reviewed needs a source file or a review note (no hand-set "reviewed")', async () => {
+  const { legalSourceProblems } = await import('../src/lib/legal-source.ts');
+  const live = { x: { title: 't', sections: [] } } as never;
+  assert.deepEqual(legalSourceProblems([{ slug: 'x', legalReviewed: true }], live), ['legal/x: marked as reviewed but has neither a source file (docs/legal-source/) nor a review note']);
+  assert.deepEqual(legalSourceProblems([{ slug: 'x', legalReviewed: true, reviewNote: 'Lawyer, 1 Jan' }], live), []);
+  assert.deepEqual(legalSourceProblems([{ slug: 'x', legalReviewed: false }], live), []);
+});

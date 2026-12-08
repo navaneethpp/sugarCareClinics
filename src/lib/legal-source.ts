@@ -55,10 +55,11 @@ export function diffAgainstSource(page: LivePage, sourceText: string): string {
 }
 
 /** guard lines for every legal page that says it is the live text (`source` set): its words must equal docs/legal-source/<slug>.txt */
-export function legalSourceProblems(pages: readonly { slug: string; source?: string }[], live: Record<string, LivePage>, root = process.cwd()): string[] {
+export function legalSourceProblems(pages: readonly { slug: string; source?: string; legalReviewed?: boolean; reviewNote?: string }[], live: Record<string, LivePage>, root = process.cwd()): string[] {
   const out: string[] = [];
   for (const p of pages) {
-    if (!p.source) continue;
+    if (!p.source) { if (p.legalReviewed && !p.reviewNote) out.push(`legal/${p.slug}: marked as reviewed but has neither a source file (docs/legal-source/) nor a review note`); continue; }
+    if (p.legalReviewed && !p.reviewNote) out.push(`legal/${p.slug}: marked as reviewed but has no review note (who, when, on what basis)`);
     const file = path.join(root, p.source);
     if (!existsSync(file)) { out.push(`legal/${p.slug}: marked as the live text but ${p.source} is missing`); continue; }
     const page = live[p.slug];
