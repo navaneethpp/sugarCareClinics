@@ -19,10 +19,10 @@ export async function getClinics(): Promise<ClinicView[]> {
   return kept((await getCollection('clinics')).map((e) => e.data as Clinic)).map(clinicKept).map((c) => ({ ...c, hours: clinicConsultation(c) })).sort(byOrder);
 }
 export async function getDoctors(): Promise<Doctor[]> {
-  return (await getCollection('doctors')).map((e) => e.data as Doctor).sort(byOrder);
+  return kept((await getCollection('doctors')).map((e) => e.data as Doctor)).sort(byOrder);
 }
 export async function getDietitians(): Promise<Dietitian[]> {
-  return (await getCollection('dietitians')).map((e) => e.data as Dietitian).sort(byOrder);
+  return kept((await getCollection('dietitians')).map((e) => e.data as Dietitian)).sort(byOrder);
 }
 export async function getProgrammes(): Promise<Programme[]> {
   return kept((await getCollection('programmes')).map((e) => e.data as Programme)).sort((a, b) => a.pricePerMonth.rupees - b.pricePerMonth.rupees);

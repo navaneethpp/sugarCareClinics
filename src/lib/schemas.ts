@@ -124,6 +124,8 @@ const personFields = {
   consent: z.boolean().default(false),
   /** position in lists (demo order); lower first */
   order: z.number().int().nonnegative().default(999),
+  /** ["entry"] = retired: never built, listed or counted (src/lib/removed.ts), file kept (FIX-2 follow-up 5) */
+  ...removable,
   ...provenance,
 };
 export const doctorSchema = z.object(personFields).strict();

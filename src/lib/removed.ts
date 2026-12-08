@@ -21,7 +21,7 @@ export function packageKept<T extends WithRemoved & { separatePrice?: unknown }>
 }
 
 /** every collection as the site shows it (used by docs/data-to-confirm.md so it never lists a removed item) */
-export function visibleData<D extends { clinics: any[]; programmes: any[]; packages: any[]; news: any[]; backers?: any[]; posts?: any[] }>(data: D): D {
+export function visibleData<D extends { clinics: any[]; programmes: any[]; packages: any[]; news: any[]; backers?: any[]; posts?: any[]; doctors?: any[]; dietitians?: any[] }>(data: D): D {
   return {
     ...data,
     clinics: kept(data.clinics).map(clinicKept),
@@ -30,5 +30,7 @@ export function visibleData<D extends { clinics: any[]; programmes: any[]; packa
     news: kept(data.news),
     ...(data.backers ? { backers: kept(data.backers) } : {}),
     ...(data.posts ? { posts: kept(data.posts) } : {}),
+    ...(data.doctors ? { doctors: kept(data.doctors) } : {}),
+    ...(data.dietitians ? { dietitians: kept(data.dietitians) } : {}),
   };
 }

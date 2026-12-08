@@ -82,7 +82,9 @@ for (const [kind, slug, name] of FOLLOW_UP_4) {
     assert.equal(p.source, 'Jithin, 8 Dec 2026');
     assert.equal(p.checkedOn, '2026-12-08');
     assert.equal(p.nameCheck, '', 'name is verified: no open name note');
-    assert.equal(p.verified, true);
+    // follow-up 5 (Task 16): mariyam and shabna are retired duplicates; their follow-up 4 extras (verified, confirm note) are undone
+    const retired = slug === 'mariyam' || slug === 'shabna';
+    assert.equal(p.verified, !retired);
     assert.equal(p.consent, false, 'consent is Jithin\'s to give, not part of this change');
     assert.ok(p.about.includes(name), 'the profile text uses the same name');
   });
