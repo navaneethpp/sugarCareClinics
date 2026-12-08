@@ -42,12 +42,14 @@ test('hero image: the demo picture, plain alt, self-hosted AVIF + WebP + JPEG, s
   await expect(pic).toHaveCount(1);
   const img = pic.locator('img');
   await expect(img).toHaveAttribute('alt', HERO_ALT);
-  expect(HERO_ALT).not.toMatch(/\b(Dr|Dt)\.|\d|best|cure|revers|guarantee|remission/i);
+  expect(await img.getAttribute('alt'), 'plain: no names, numbers or claims').not.toMatch(/\b(Dr|Dt)\.|\d|best|cure|revers|guarantee|remission/i);
   await expect(img).toHaveAttribute('width', /^\d+$/);
   await expect(img).toHaveAttribute('height', /^\d+$/);
   await expect(img).toHaveAttribute('loading', 'eager');
   await expect(img).toHaveAttribute('fetchpriority', 'high');
-  await expect(img).toHaveAttribute('sizes', /.+/);
+  // sizes follow the cover crop (the frame shows ~half the picture's width), per layout: desktop rule from 900px, phone below
+  await expect(img).toHaveAttribute('sizes', /\(min-width: 900px\)/);
+  expect(await img.getAttribute('sizes')).not.toMatch(/^\s*100vw\s*$/);
   const types = await pic.locator('source').evaluateAll((s) => s.map((e) => e.getAttribute('type')));
   expect(types).toEqual(['image/avif', 'image/webp']);
   const urls = await pic.evaluate((p) => [...p.querySelectorAll('source, img')].flatMap((e) => [e.getAttribute('src'), ...(e.getAttribute('srcset') ?? '').split(',').map((x) => x.trim().split(/\s+/)[0])]).filter(Boolean));

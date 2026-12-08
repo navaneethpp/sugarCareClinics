@@ -332,6 +332,8 @@ test.describe('banned words, banned images, live clinic addresses (normal build)
     const withBanner = htmlFiles.filter((f) => /\/_astro\/banner\.[\w-]+\.(avif|webp|jpe?g)/.test(readFileSync(path.join(DIST, f), 'utf8')));
     expect(withBanner).toEqual(['index.html']);
     expect(builtFiles().filter((f) => /(appam|fish-curry|kadala)/i.test(f)), 'food photos stay banned').toEqual([]);
+    // re-encoded at build (so not byte-identical): a demo doctor photo or food photo imported through astro:assets keeps its file name
+    expect(builtFiles().filter((f) => /^_astro\/(rakesh|ajay|mimitha|appam[\w-]*|fish-curry[\w-]*)\.[\w-]+\.(avif|webp|jpe?g|png)$/i.test(f.split(path.sep).join('/'))), 'demo doctor/food photos, converted').toEqual([]);
     const sha = (buf: Buffer) => createHash('sha256').update(buf).digest('hex');
     const demo = path.join(ROOT, 'design-source/demo-v16/img');
     const banned = ['banner.jpg', 'food/appam-kadala-egg.jpg', 'food/fish-curry-veg.jpg', 'rakesh.jpg', 'ajay.jpg', 'mimitha.jpg'].map((f) => ({ f, h: sha(readFileSync(path.join(demo, f))) }));

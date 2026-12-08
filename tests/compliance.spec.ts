@@ -71,10 +71,16 @@ test.describe(`B5 compliance — ${ALL ? 'every switch ON (dist-all/)' : 'normal
     expect(bad).toEqual([]);
   });
 
-  test('no photograph of anyone: only the logo, the self-hosted video posters and the press logo are images', () => {
+  // ONE exception (FIX-2 follow-up 6, Jithin in chat, 8 Dec 2026, TEMPORARY): the demo banner, converted at build, as the home hero —
+  // on /index.html only, until a real consented clinic photo replaces it (after-live row image-hero-banner).
+  test('no photograph of anyone: only the logo, the self-hosted video posters and the press logo are images (+ the home hero banner, home only)', () => {
     const allowed = [/^\/sugarcare-logo\.svg$/, /^\/img\/video\/poster-(?:tall|wide)\.svg$/, /^\/img\/backers\/pedalstart\.png$/];
+    const heroBanner = /^\/_astro\/banner\.[\w-]+\.jpg$/;
     const bad: string[] = [];
-    for (const { page, html } of pages()) for (const m of html.matchAll(/<img\b[^>]*\ssrc="([^"]+)"/g)) if (!allowed.some((re) => re.test(m[1]))) bad.push(`${page}: ${m[1]}`);
+    for (const { page, html } of pages()) for (const m of html.matchAll(/<img\b[^>]*\ssrc="([^"]+)"/g)) {
+      if (allowed.some((re) => re.test(m[1])) || (page === '/index.html' && heroBanner.test(m[1]))) continue;
+      bad.push(`${page}: ${m[1]}`);
+    }
     expect(bad).toEqual([]);
   });
 });
