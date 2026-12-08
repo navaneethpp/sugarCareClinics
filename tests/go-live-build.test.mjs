@@ -40,9 +40,9 @@ test('PUBLIC_SITE_LIVE=true with unverified demo data: the build FAILS and print
     assert.match(r.text, /clinics\/tirur: to confirm — English address missing/);
     assert.match(r.text, /clinics\/kanjirathani: map link is a search, not a place/); // the demo search link: Jithin gives the place link (Phase 6)
     // names: a warning printed before the failure list, never one of the problems
-    assert.match(r.text, /go-live WARNING — 4 people's full names are not confirmed/);
-    assert.match(r.text, /doctors\/ameena-ok: Dr\. Ameena O K — full name/);
-    assert.doesNotMatch(r.text, /doctors\/sameena-mn/);
+    // follow-up 4 (Jithin, 8 Dec 17:29): the last four names confirmed → no name warning at all
+    assert.doesNotMatch(r.text, /go-live WARNING/);
+    assert.doesNotMatch(r.text, /doctors\/(ameena-ok|fiyas-jasim-pk|sameena-mn)|dietitians\/(mariyam|shabna)/);
     assert.doesNotMatch(r.text, /to confirm — full name/);
     assert.match(r.text, /packages\/metabolic-health-check: price not verified/);
     // FIX-2 follow-up 2 (Jithin, 8 Dec): every shown claim row carries an approval record, so the claims step passes; the facts still fail the build

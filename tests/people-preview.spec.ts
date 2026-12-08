@@ -163,3 +163,23 @@ test('the confirmed full names are on the profile pages and the listing cards of
   // no double space and no ALL-CAPS name anywhere in the listing
   expect(doctorCards.join('\n')).not.toMatch(/SAMEENA|MIMITHA|KRISHNENDU|LIMINU|NEELIMA/);
 });
+
+// FIX-2 follow-up 4 (Jithin, 8 Dec 2026 17:29): the last four names, typed here on purpose. Same URLs as before (ids kept).
+test('follow-up 4: the four confirmed names are on their profile pages and listing cards of the preview build', async ({ page }) => {
+  const names: [string, string][] = [
+    ['dietitians/mariyam', 'Dt. Maryam Husna'], ['dietitians/shabna', 'Dt. Fathima Sabna'],
+    ['doctors/ameena-ok', 'Dr. Ameena O K'], ['doctors/fiyas-jasim-pk', 'Dr. Fiyas Jasim P K'],
+  ];
+  for (const [url, name] of names) {
+    await page.goto(`/${url}.html`);
+    await expect(page.locator('h1'), name).toHaveText(name);
+    await expect(page, name).toHaveTitle(new RegExp(name.replace(/[.]/g, '\\.')));
+  }
+  await page.goto('/dietitians.html');
+  const dietitianCards = (await page.locator('.doctor-card').allInnerTexts()).join('\n');
+  for (const n of ['Dt. Maryam Husna', 'Dt. Fathima Sabna']) expect(dietitianCards, n).toContain(n);
+  expect(dietitianCards).not.toMatch(/Mariyam|\bShabna\b/);
+  await page.goto('/doctors.html');
+  const doctorCards = (await page.locator('.doctor-card').allInnerTexts()).join('\n');
+  for (const n of ['Dr. Ameena O K', 'Dr. Fiyas Jasim P K']) expect(doctorCards, n).toContain(n);
+});

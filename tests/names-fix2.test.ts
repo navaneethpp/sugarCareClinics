@@ -53,9 +53,8 @@ test('no new person: the same 11 doctors and 12 dietitians as before', () => {
   assert.equal(dietitians.length, 12);
 });
 
-test('the go-live warning list holds exactly the people still without a confirmed full name', () => {
-  const w = nameWarnings({ doctors, dietitians }).map((x) => x.ref).sort();
-  assert.deepEqual(w, ['dietitians/mariyam', 'dietitians/shabna', 'doctors/ameena-ok', 'doctors/fiyas-jasim-pk']);
+test('the go-live warning list is empty: every full name is confirmed (follow-up 4, Jithin 8 Dec 17:29)', () => {
+  assert.deepEqual(nameWarnings({ doctors, dietitians }), []);
 });
 
 test('the other people keep today\'s names', () => {
@@ -65,6 +64,38 @@ test('the other people keep today\'s names', () => {
   assert.equal(bySlug(doctors, 'ajmal').name, 'Dr. Ajmal');
   assert.equal(bySlug(doctors, 'mufeeda').name, 'Dr. Mufeeda');
   assert.equal(bySlug(doctors, 'rakesh-kr').name, 'Dr. Rakesh K R');
-  assert.equal(bySlug(dietitians, 'mariyam').name, 'Dt. Mariyam');
-  assert.equal(bySlug(dietitians, 'shabna').name, 'Dt. Shabna');
+});
+
+// FIX-2 follow-up 4 (Jithin, 8 Dec 2026 17:29): the last four names. Ids (= URLs) stay; name and its source only; consent stays false.
+// mariyam = Dt. Maryam Husna (Tirur), shabna = Dt. Fathima Sabna (Chemmad); Dr. Ameena O K and Dr. Fiyas Jasim P K kept as they are.
+const FOLLOW_UP_4: [string, string, string][] = [
+  ['dietitians', 'mariyam', 'Dt. Maryam Husna'],
+  ['dietitians', 'shabna', 'Dt. Fathima Sabna'],
+  ['doctors', 'ameena-ok', 'Dr. Ameena O K'],
+  ['doctors', 'fiyas-jasim-pk', 'Dr. Fiyas Jasim P K'],
+];
+for (const [kind, slug, name] of FOLLOW_UP_4) {
+  test(`${kind}/${slug}: shows "${name}", source "Jithin, 8 Dec 2026", name verified, same id, consent still false`, () => {
+    const p = bySlug(kind === 'doctors' ? doctors : dietitians, slug);
+    assert.equal(p.slug, slug);
+    assert.equal(p.name, name);
+    assert.equal(p.source, 'Jithin, 8 Dec 2026');
+    assert.equal(p.checkedOn, '2026-12-08');
+    assert.equal(p.nameCheck, '', 'name is verified: no open name note');
+    assert.equal(p.verified, true);
+    assert.equal(p.consent, false, 'consent is Jithin\'s to give, not part of this change');
+    assert.ok(p.about.includes(name), 'the profile text uses the same name');
+  });
+}
+
+test('follow-up 4: the old short names are gone from the data, and nobody moved clinic', () => {
+  for (const p of dietitians) assert.doesNotMatch(`${p.name} ${p.about ?? ''}`, /Mariyam|\bShabna\b/, p.slug);
+  const clinics = readdirSync('src/content/clinics').filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join('src/content/clinics', f), 'utf8')));
+  const at = (slug: string) => clinics.filter((c) => [...(c.doctors ?? []), ...(c.dietitians ?? [])].includes(slug)).map((c) => c.slug).sort();
+  assert.deepEqual(at('mariyam'), [], 'mariyam is at no clinic (Jithin: same person as Tirur\'s Dt. Maryam Husna)');
+  assert.deepEqual(at('shabna'), [], 'shabna is at no clinic (Jithin: same person as Chemmad\'s Dt. Fathima Sabna)');
+  assert.deepEqual(at('maryam-husna'), ['tirur']);
+  assert.deepEqual(at('fathima-sabna'), ['chemmad']);
+  assert.deepEqual(at('ameena-ok'), ['areekode']);
+  assert.deepEqual(at('fiyas-jasim-pk'), ['tirur']);
 });
