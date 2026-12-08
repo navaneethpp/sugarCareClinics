@@ -7,6 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadDir, validateData } from '../src/lib/schemas.ts';
+import { visibleData } from '../src/lib/removed.ts';
 import { formatPrice, placeMapUrl } from '../src/lib/format.ts';
 import { clinicConsultation, summariseWeek } from '../src/lib/hours.ts';
 import { nameWarnings } from '../src/lib/go-live.ts';
@@ -282,7 +283,7 @@ export function toConfirmMarkdown(data, site, legal, extraRows = []) {
 
 /** Write docs/data-to-confirm.md from src/content (+ company facts). Returns the file path. */
 export function writeToConfirm(root, site, legal, extraRows = []) {
-  const { data } = validateData(loadDir(path.join(root, 'src/content')));
+  const data = visibleData(validateData(loadDir(path.join(root, 'src/content'))).data);
   const file = path.join(root, 'docs/data-to-confirm.md');
   writeFileSync(file, toConfirmMarkdown(data, site, legal, extraRows));
   return file;

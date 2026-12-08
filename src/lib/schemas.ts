@@ -35,6 +35,9 @@ const provenance = {
   /** remarks on data that IS verified (e.g. "Jithin to confirm the exact time") — listed, never block go-live */
   notes: z.array(z.string().trim().min(1, 'notes: empty note')).default([]),
 };
+/** Jithin's "REMOVE FROM SITE" answers (docs/confirm, `npm run facts:apply`): "entry" = the whole item is left out of the site;
+ *  clinics also "address" / "map", packages "separatePrice". A removed fact no longer blocks a live build (src/lib/removed.ts). */
+const removable = { removed: z.array(z.enum(['entry', 'address', 'map', 'separatePrice'])).default([]) };
 /** a price: whole rupees + its own verified flag */
 export const priceField = z.object({ rupees: price, verified: z.boolean().default(false) }).strict();
 
@@ -92,6 +95,7 @@ export const clinicSchema = z
     ownPage: z.boolean().default(true),
     /** position in lists (demo order); lower first */
     order: z.number().int().nonnegative().default(999),
+    ...removable,
     ...provenance,
   })
   .strict()
@@ -137,6 +141,7 @@ export const programmeSchema = z
     summary: text,
     /** small tag on the card (demo: "Most chosen") — a claim: listed for review */
     badge: z.string().trim().optional(),
+    ...removable,
     ...provenance,
   })
   .strict();
@@ -151,6 +156,7 @@ export const packageSchema = z
     separatePrice: priceField.optional(),
     /** "Prices as on …" line */
     pricesAsOn: isoDate,
+    ...removable,
     ...provenance,
   })
   .strict();
@@ -172,6 +178,7 @@ export const newsSchema = z
     order: z.number().int().nonnegative().default(999),
     /** one of the items in the home and Our Story strips (demo: 6) */
     featured: z.boolean().default(false),
+    ...removable,
     ...provenance,
   })
   .strict();
@@ -212,6 +219,7 @@ export const backerSchema = z
     /** people only: shown ONLY when true */
     consent: z.boolean().default(false),
     order: z.number().int().nonnegative().default(999),
+    ...removable,
     ...provenance,
   })
   .strict()
@@ -252,6 +260,7 @@ export const postSchema = z
     signedOff: z.boolean().default(false),
     body: z.array(block).min(1),
     order: z.number().int().nonnegative().default(999),
+    ...removable,
     ...provenance,
   })
   .strict();

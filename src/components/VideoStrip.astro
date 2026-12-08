@@ -13,12 +13,12 @@ const main = videoSets.home.main.map(videoById);
 const shorts = videoSets.home.shorts.map(videoById);
 const channel = site.social.find((s) => s.name === 'YouTube')?.url;
 ---
-<section class="blk blk-lav" id="home-videos" aria-labelledby="home-videos-h">
+{main.length + shorts.length > 0 && <section class="blk blk-lav" id="home-videos" aria-labelledby="home-videos-h">
   <div class="wrap">
     <hr class="sc-rule-short" />
     <h2 id="home-videos-h">{words.title}</h2>
     <p class="muted big">{words.lead}</p>
-    <div class="vids">
+    <div class:list={['vids', (main.length === 0 || shorts.length === 0) && 'vids-one']}>
       {main.map((v) => (
         <figure class="vfig">
           <VideoPlayer video={v} />
@@ -26,21 +26,21 @@ const channel = site.social.find((s) => s.name === 'YouTube')?.url;
           {v.tag && <p class="vtag">{v.tag}</p>}
         </figure>
       ))}
-      <div class="vrow">
+      {shorts.length > 0 && <div class="vrow">
       <div class="shorts" tabindex="0" role="region" aria-label={words.rowLabel}>
         {shorts.map((v) => <div class="short"><VideoPlayer video={v} /></div>)}
       </div>
       <RowNav target=".shorts" prev="Previous videos" next="Next videos" />
-      </div>
+      </div>}
     </div>
     {channel && <div class="cta-row vids-cta"><ExternalLink href={channel} class="btn btn-secondary">{words.more}</ExternalLink></div>}
     <p class="fine">{words.fine}</p>
   </div>
-</section>
+</section>}
 
 <style>
   .vids { display: grid; gap: 24px; margin-top: 28px; }
-  @media (min-width: 900px) { .vids { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } }
+  @media (min-width: 900px) { .vids { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } .vids-one { grid-template-columns: minmax(0, 1fr); } }
   .vfig { margin: 0; }
   .vfig figcaption { margin-top: 10px; font-size: 16px; font-weight: 600; }
   .vtag { margin: 4px 0 0; font-size: 15px; color: var(--sc-muted); }

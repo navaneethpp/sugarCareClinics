@@ -39,6 +39,8 @@ no code from the old website and nothing from DM Pro.
 | `npm test` | unit tests + build + Playwright (both sizes) + link check + noindex check + gallery tests |
 | `npm run test:gallery` | gallery build (`INCLUDE_GALLERY=1` → `dist-gallery/`, `/components.html`) + its Playwright checks |
 | `npm run test:draft` | the review build `SHOW_DRAFT_CLAIMS=1` → `dist-draft/` (draft claims shown) + its Playwright checks |
+| `npm run facts:sheet` | writes `docs/confirm/facts-to-confirm.csv`: one row per fact the live build would show and Jithin must confirm (`-- --check` fails when the committed file is out of date) |
+| `npm run facts:apply -- <filled.csv>` | applies Jithin's answers (OK / CHANGE / REMOVE FROM SITE / NOT SURE). Dry run by default (writes nothing); `--write` applies; refuses the whole file on any bad row. Never commits, never touches claims |
 | `npm run test:quick` | build + Playwright mobile-390 only |
 | `npm run links` | builds, then checks every internal link in `dist/` and (while not live) that every page has noindex |
 | `npm run urlmap` | re-crawl the live site → `docs/url-map.csv` (GET only, 1 req/s, 15 s timeout, 1 retry, max 300 URLs, ~3 min). On a STOP the committed CSV is left unchanged and the reason goes to `docs/url-map-STOPPED.md` |

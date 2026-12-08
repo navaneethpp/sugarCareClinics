@@ -3,6 +3,7 @@
 // People without consent are never shown, so they never block go-live. Normal (hidden) builds don't call it.
 import type { Clinic, Doctor, Dietitian, Programme, Package, News, TeamMember, Backer, Post } from './schemas.ts';
 import { placeMapUrl } from './format.ts';
+import { gone } from './removed.ts';
 
 export interface GoLiveData {
   clinics: Clinic[];
@@ -30,6 +31,8 @@ interface CompanyFacts {
   analyticsTool: string;
   refunds: { appointmentNoticeHours: string; medicineReturnDays: string; refundWorkingDays: string };
   delivery: { areas: string; time: string; charges: string };
+  /** company facts Jithin answered "REMOVE FROM SITE" (src/data/site.ts): the line stays hidden and does not block a live build */
+  removed?: readonly string[];
 }
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -89,12 +92,15 @@ export function goLiveProblems(
   if (opts.testTracking) out.push('TEST_TRACKING=1 forces the tracking switch on — test builds only, never live');
 
   for (const c of data.clinics) {
+    if (gone(c)) continue; // removed from the site (REMOVE FROM SITE): nothing of it is shown
     const at = `clinics/${c.slug}`;
     if (!c.verified) out.push(`${at}: not verified`);
     if (c.type === 'clinic') {
-      if (!c.address) out.push(`${at}: address is empty`);
+      if (gone(c, 'address')) { /* address removed: the clinic shows none */ }
+      else if (!c.address) out.push(`${at}: address is empty`);
       else if (c.addressVerified === false) out.push(`${at}: address not verified (${c.addressSource || 'no source'})`);
-      if (!c.mapsUrl) out.push(`${at}: map link is empty`);
+      if (gone(c, 'map')) { /* map link removed: no Directions button */ }
+      else if (!c.mapsUrl) out.push(`${at}: map link is empty`);
       else if (!placeMapUrl(c.mapsUrl)) out.push(`${at}: map link is a search, not a place (no Directions button)`);
       else if (!c.mapsVerified) out.push(`${at}: map link not verified (tap it)`);
       // clinic OPENING hours are not shown (not known), so they do not block go-live; consultation hours are shown
@@ -102,7 +108,7 @@ export function goLiveProblems(
     } else if (!c.tagline) {
       out.push(`${at}: tagline is empty`);
     }
-    for (const note of c.confirm ?? []) out.push(`${at}: to confirm — ${note}`);
+    for (const note of c.confirm ?? []) if (!gone(c, 'address') || !/address/i.test(note)) out.push(`${at}: to confirm — ${note}`);
   }
   const people = (list: (Doctor | Dietitian)[], kind: 'doctors' | 'dietitians') => {
     for (const p of list.filter((x) => x.consent)) {
@@ -116,21 +122,24 @@ export function goLiveProblems(
   people(data.doctors, 'doctors');
   people(data.dietitians, 'dietitians');
   for (const p of data.programmes) {
+    if (gone(p)) continue;
     if (!p.verified) out.push(`programmes/${p.slug}: not verified`);
     if (!p.pricePerMonth.verified) out.push(`programmes/${p.slug}: price a month not verified`);
   }
   for (const p of data.packages) {
+    if (gone(p)) continue;
     if (!p.verified) out.push(`packages/${p.slug}: not verified`);
     if (!p.price.verified) out.push(`packages/${p.slug}: price not verified`);
-    if (p.separatePrice && !p.separatePrice.verified) out.push(`packages/${p.slug}: price if booked test by test not verified`);
+    if (p.separatePrice && !gone(p, 'separatePrice') && !p.separatePrice.verified) out.push(`packages/${p.slug}: price if booked test by test not verified`);
   }
-  for (const n of data.news) if (!n.verified) out.push(`news/${n.slug}: not verified`);
+  for (const n of data.news) if (!gone(n) && !n.verified) out.push(`news/${n.slug}: not verified`);
   // Phase 3: posts (every one is built), backers and team members that are shown
   for (const p of data.posts ?? []) {
+    if (gone(p)) continue;
     if (!p.verified) out.push(`posts/${p.slug}: not verified`);
     if (!p.signedOff) out.push(`posts/${p.slug}: not signed off by Dr. Rakesh`);
   }
-  for (const b of (data.backers ?? []).filter((x) => x.kind === 'organisation' || x.consent)) {
+  for (const b of (data.backers ?? []).filter((x) => !gone(x) && (x.kind === 'organisation' || x.consent))) {
     if (!b.verified) out.push(`backers/${b.slug}: not verified`);
     for (const note of b.confirm ?? []) out.push(`backers/${b.slug}: to confirm — ${note}`);
   }
@@ -142,10 +151,11 @@ export function goLiveProblems(
   for (const l of opts.legal ?? []) if (!l.legalReviewed) out.push(`legal/${l.slug}: ${l.title} not reviewed by the lawyer (legalReviewed false)`);
 
   const company: [Exclude<keyof CompanyFacts, 'callHours' | 'grievance' | 'patients' | 'courtsCity' | 'analyticsTool' | 'refunds' | 'delivery'>, string][] = [['cin', 'CIN'], ['gstin', 'GSTIN'], ['registeredOffice', 'registered office'], ['pharmacyLicence', 'pharmacy drug licence']];
-  for (const [k, label] of company) if (!site[k]) out.push(`site: ${label} is empty`);
-  if (!site.grievance.name) out.push('site: grievance officer name is empty');
-  if (!site.grievance.email && !site.grievance.phone) out.push('site: grievance officer email or phone is empty');
-  if (!site.courtsCity) out.push("site: courts' city (terms) is empty");
+  const siteGone = (k: string) => !!site.removed?.includes(k);
+  for (const [k, label] of company) if (!site[k] && !siteGone(k)) out.push(`site: ${label} is empty`);
+  if (!site.grievance.name && !siteGone('grievanceName')) out.push('site: grievance officer name is empty');
+  if (!site.grievance.email && !site.grievance.phone && !siteGone('grievanceContact')) out.push('site: grievance officer email or phone is empty');
+  if (!site.courtsCity && !siteGone('courtsCity')) out.push("site: courts' city (terms) is empty");
   if (opts.tracking && !site.analyticsTool) out.push('site: analytics tool (cookie policy) is empty while the tracking switch is ON');
   if (opts.tracking) {
     const cookies = (opts.legal ?? []).find((l) => l.slug === 'cookies');
@@ -164,9 +174,9 @@ export function goLiveProblems(
     if (!v.audioChecked) out.push(`videos/${v.id}: ${v.title} — sound not checked (audioChecked false)`);
   }
   const refunds: [keyof CompanyFacts['refunds'], string][] = [['appointmentNoticeHours', 'appointment notice hours'], ['medicineReturnDays', 'medicine return days'], ['refundWorkingDays', 'refund working days']];
-  for (const [k, label] of refunds) if (!site.refunds[k]) out.push(`site: refunds — ${label} is empty`);
+  for (const [k, label] of refunds) if (!site.refunds[k] && !siteGone(`refunds.${k}`)) out.push(`site: refunds — ${label} is empty`);
   const delivery: [keyof CompanyFacts['delivery'], string][] = [['areas', 'areas'], ['time', 'time'], ['charges', 'charges']];
-  for (const [k, label] of delivery) if (!site.delivery[k]) out.push(`site: delivery — ${label} is empty`);
+  for (const [k, label] of delivery) if (!site.delivery[k] && !siteGone(`delivery.${k}`)) out.push(`site: delivery — ${label} is empty`);
   if (site.callHours.text && !site.callHours.verified) out.push('site: call-line hours not verified');
   if (site.patients.text && !site.patients.verified) out.push(`site: patient count "${site.patients.text}" not verified`);
   for (const c of opts.claims ?? []) if (!c.approved) out.push(`claims: not approved — "${c.text}"`);

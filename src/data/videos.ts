@@ -21,13 +21,15 @@ export interface Video {
   tag?: string;
   verified: boolean;
   audioChecked: boolean;
+  /** Jithin answered "REMOVE FROM SITE" (docs/confirm): the video is left out of every page and no longer blocks a live build */
+  removed?: boolean;
 }
 
 const wide = '/img/video/poster-wide.svg';
 /** the 16:9 poster, for a short shown in a wide frame (blog posts) */
 export const videoWidePoster = wide;
 const tall = '/img/video/poster-tall.svg';
-const short = (id: string, youtubeId: string, title: string): Video => ({ id, youtubeId, title, caption: title, shape: 'tall', poster: tall, verified: false, audioChecked: false });
+const short = (id: string, youtubeId: string, title: string, state: { verified?: boolean; audioChecked?: boolean; removed?: boolean } = {}): Video => ({ id, youtubeId, title, caption: title, shape: 'tall', poster: tall, verified: state.verified ?? false, audioChecked: state.audioChecked ?? false, ...(state.removed ? { removed: true } : {}) });
 
 export const videos: Video[] = [
   {
@@ -47,14 +49,16 @@ export const videos: Video[] = [
   short('thorn-in-foot', 'mDCNkb3-lZI', 'Can’t feel a thorn in your foot?'),
 ];
 
-/** where the demo shows them, in the demo's order */
+const isRemoved = (id: string) => videos.find((v) => v.id === id)?.removed === true;
+const stay = <T extends string>(ids: readonly T[]): T[] => ids.filter((id) => !isRemoved(id));
+/** where the demo shows them, in the demo's order (a removed video is left out) */
 export const videoSets = {
   home: {
-    main: ['kerala-diabetes-capital'],
-    shorts: ['medicines-kidneys', 'what-is-hba1c', 'thin-people-diabetes', 'whole-body', 'sugar-normal-keep-going', 'laddu', 'hidden-sugar-drinks'],
+    main: stay(['kerala-diabetes-capital']),
+    shorts: stay(['medicines-kidneys', 'what-is-hba1c', 'thin-people-diabetes', 'whole-body', 'sugar-normal-keep-going', 'laddu', 'hidden-sugar-drinks']),
   },
-  metabolicCheck: ['tests-measure-properly', 'thorn-in-foot', 'medicines-kidneys'],
-} as const;
+  metabolicCheck: stay(['tests-measure-properly', 'thorn-in-foot', 'medicines-kidneys']),
+};
 
 export const videoById = (id: string): Video => {
   const v = videos.find((x) => x.id === id);
@@ -65,5 +69,5 @@ export const videoById = (id: string): Video => {
 /** the videos a built page shows (for the go-live guard and data-to-confirm) */
 export const shownVideos = (): Video[] => {
   const ids = [...videoSets.home.main, ...videoSets.home.shorts, ...videoSets.metabolicCheck];
-  return videos.filter((v) => ids.includes(v.id as never));
+  return videos.filter((v) => ids.includes(v.id as never) && !v.removed);
 };

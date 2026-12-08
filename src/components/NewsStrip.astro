@@ -13,7 +13,7 @@ interface Props {
 const { phoneCount } = Astro.props;
 const items = stripNews(await getNews());
 ---
-<section class="blk" id="home-news" aria-labelledby="news-h">
+{items.length > 0 && <section class="blk" id="home-news" aria-labelledby="news-h">
   <div class="wrap">
     <hr class="sc-rule-short" />
     <h2 id="news-h">{words.title}</h2>
@@ -24,7 +24,7 @@ const items = stripNews(await getNews());
     <Notice label={words.noteLabel} class="news-note">{words.note}</Notice>
     <div class="cta-row"><a class="btn btn-secondary" href="/in-the-news.html">{words.seeAll}</a></div>
   </div>
-</section>
+</section>}
 
 <style>
   @media (max-width: 600px) { .nw-desktop-only { display: none; } }

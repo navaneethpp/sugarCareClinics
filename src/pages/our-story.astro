@@ -69,7 +69,7 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
     </section>
   )}
 
-  <section class="blk" id="backers" aria-labelledby="backers-h">
+  {backers.length > 0 && <section class="blk" id="backers" aria-labelledby="backers-h">
     <div class="wrap">
       <hr class="sc-rule-short" />
       <h2 id="backers-h">{words.backersTitle}</h2>
@@ -87,7 +87,7 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
       </ul>
       <p class="fine">{words.backersFine}</p>
     </div>
-  </section>
+  </section>}
 
   <NewsStrip />
 

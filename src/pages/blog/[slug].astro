@@ -50,7 +50,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog.html' 
           : 'h2' in b ? <h2>{b.h2}</h2>
           : 'ul' in b ? <ul>{b.ul.map((li) => <li set:html={inlineHtml(li)} />)}</ul>
           : 'claimList' in b ? <ul>{claimGroups[b.claimList].map((k) => <li set:html={inlineHtml(gatedClaims[k].text)} />)}</ul>
-          : 'video' in b ? <figure class="post-video"><VideoPlayer video={videoById(b.video)} frame="wide" /><figcaption>{videoById(b.video).title}</figcaption></figure>
+          : 'video' in b ? (videoById(b.video).removed ? null : <figure class="post-video"><VideoPlayer video={videoById(b.video)} frame="wide" /><figcaption>{videoById(b.video).title}</figcaption></figure>)
           : <ul class="link-row" role="list">{b.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>)}
       </div>
       <p class="fine post-disclaimer">General information, not a substitute for your doctor’s advice.</p>
