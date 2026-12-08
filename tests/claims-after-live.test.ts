@@ -4,15 +4,34 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { CLAIMS } from '../scripts/claims-to-review.mjs';
-import { COLUMNS, OWNERS, STATUS_LIVE, STATUS_NOT_SHOWN, ownerOf, afterLiveRows } from '../scripts/claims-after-live.mjs';
+import { COLUMNS, OWNERS, STATUS_LIVE, STATUS_NOT_SHOWN, ownerOf, afterLiveRows, imageRows } from '../scripts/claims-after-live.mjs';
 import { parseCsv } from '../src/lib/facts.ts';
 
 const FILE = path.join(import.meta.dirname, '../docs/confirm/claims-to-review-after-live.csv');
 const rows = () => { const [head, ...body] = parseCsv(readFileSync(FILE, 'utf8')); return { head, body: body.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))) }; };
 const approved = CLAIMS.filter((c: any) => c.approved) as any[];
 
+// FIX-2 follow-up 6 (Jithin, 8 Dec 2026): one row that is not a claim — the hero image, to be replaced after launch.
+const IMAGE_ROW = 'image-hero-banner';
+test('the after-live list carries the hero image row: owner Jithin, the agreed words, live on the home page', () => {
+  const r = rows().body.filter((x) => x.id === IMAGE_ROW);
+  assert.equal(r.length, 1);
+  assert.equal(r[0].owner, 'Jithin');
+  assert.equal(r[0].pages, '/');
+  assert.equal(r[0].why_it_needs_review, 'Hero image banner.jpg is a demo image (possibly AI-generated) — replace with a real consented clinic photo (Jithin)');
+  assert.match(r[0].status, /^LIVE/);
+  assert.equal(r[0].REVIEW_ANSWER, '');
+});
+
+test('imageRows: the hero row is listed only while the built home page shows the converted banner', () => {
+  assert.equal(imageRows('<img src="/_astro/banner.AbC_12.webp">').length, 1);
+  assert.equal(imageRows('<img src="/_astro/clinic-team.AbC_12.webp">').length, 0);
+  assert.equal(imageRows('<p>no picture</p>').length, 0);
+});
+
 test('the CSV has the agreed columns and ONE row per approved claim: same count, same ids, the exact words', () => {
-  const { head, body } = rows();
+  const { head, body: all } = rows();
+  const body = all.filter((r) => r.id !== IMAGE_ROW);
   assert.deepEqual(head, COLUMNS);
   assert.deepEqual(COLUMNS, ['id', 'pages', 'claim_text_EN', 'claim_text_ML', 'owner', 'why_it_needs_review', 'status', 'REVIEW_ANSWER', 'CORRECT_TEXT', 'NOTE']);
   assert.equal(body.length, approved.length);

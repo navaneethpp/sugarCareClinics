@@ -4,7 +4,7 @@
 // read AFTER launch and answer KEEP / CHANGE / REMOVE. Nothing here changes the site. (A `claims:apply` script is later work.)
 //   npm run build && node scripts/claims-after-live.mjs            (reads dist/, and dist-tracking/ when it exists)
 // Rows come from the ONE claims list (scripts/claims-to-review.mjs): same ids, same words, same approval record.
-import { existsSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CLAIMS, claimPages } from './claims-to-review.mjs';
@@ -112,6 +112,23 @@ export function afterLiveRows(claims, whereOff, whereOn, offLivePaths) {
   rows.sort((a, b) => OWNERS.indexOf(a.owner) - OWNERS.indexOf(b.owner) || a.first.localeCompare(b.first) || a.en.localeCompare(b.en));
   return rows;
 }
+/** Rows that are not claims (FIX-2 follow-up 6, Jithin 8 Dec 2026): the home hero picture is the demo's banner.jpg, a TEMPORARY
+ *  exception to the "no AI faces / no banner.jpg" rule. Listed while the built home page shows it; gone once a real photo replaces it. */
+export const HERO_BANNER = /\/_astro\/banner\.[\w-]+\.(avif|webp|jpe?g)\b/;
+export function imageRows(homeHtml) {
+  if (!HERO_BANNER.test(homeHtml)) return [];
+  return [{
+    id: 'image-hero-banner',
+    pages: '/',
+    first: '/',
+    en: 'Home page hero picture (from design-source/demo-v16/img/banner.jpg)',
+    ml: '',
+    owner: 'Jithin',
+    why: 'Hero image banner.jpg is a demo image (possibly AI-generated) — replace with a real consented clinic photo (Jithin)',
+    status: STATUS_LIVE,
+    note: 'Temporary exception Jithin gave in chat on 8 Dec 2026, until a real consented clinic photo replaces it. Not a claim: answer CHANGE when the new photo is ready.',
+  }];
+}
 export const toCsv = (rows) =>
   [COLUMNS.join(','), ...rows.map((r) => [r.id, r.pages, r.en, r.ml, r.owner, r.why, r.status, '', '', r.note].map(cell).join(','))].join('\r\n') + '\r\n';
 
@@ -123,7 +140,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const whereOff = claimPages(dist);
   const whereOn = existsSync(tracking) ? claimPages(tracking, 'on') : new Map();
   const offLive = new Set(legalPages.filter((l) => !l.onLive).map((l) => `/${l.slug}.html`));
-  const rows = afterLiveRows(CLAIMS, whereOff, whereOn, offLive);
+  const rows = [...afterLiveRows(CLAIMS, whereOff, whereOn, offLive), ...imageRows(readFileSync(path.join(dist, 'index.html'), 'utf8'))];
   const file = path.join(root, 'docs/confirm/claims-to-review-after-live.csv');
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, toCsv(rows));
