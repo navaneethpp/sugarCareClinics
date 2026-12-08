@@ -31,7 +31,7 @@ export function hasApproval(a: Partial<ClaimApproval> | undefined | null): a is 
   if (!a || typeof a !== 'object') return false;
   const filled = (s: unknown): s is string => typeof s === 'string' && s.trim().length > 0;
   if (!filled(a.approved_by) || !filled(a.basis) || !filled(a.date) || !filled(a.review_status)) return false;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(a.date) || Number.isNaN(Date.parse(a.date))) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(a.date) || Number.isNaN(Date.parse(a.date)) || new Date(a.date).toISOString().slice(0, 10) !== a.date) return false; // 2026-02-31 is not a date
   return (REVIEW_STATUSES as readonly string[]).includes(a.review_status);
 }
 

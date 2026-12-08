@@ -15,7 +15,7 @@ const rest = CLAIMS.filter((c: any) => c.when !== 'glp1');
 test('the approval record: all four fields, a real date, a known status', () => {
   assert.equal(hasApproval(GO_LIVE_APPROVAL), true);
   assert.deepEqual(GO_LIVE_APPROVAL, { approved_by: 'Jithin', date: '2026-12-08', basis: 'go-live decision – review after launch', review_status: 'pending' });
-  for (const bad of [undefined, null, {}, { ...GO_LIVE_APPROVAL, approved_by: '' }, { ...GO_LIVE_APPROVAL, basis: ' ' }, { ...GO_LIVE_APPROVAL, date: '8 Dec 2026' }, { ...GO_LIVE_APPROVAL, date: '2026-13-45' }, { ...GO_LIVE_APPROVAL, review_status: 'maybe' }]) {
+  for (const bad of [undefined, null, {}, { ...GO_LIVE_APPROVAL, approved_by: '' }, { ...GO_LIVE_APPROVAL, basis: ' ' }, { ...GO_LIVE_APPROVAL, date: '8 Dec 2026' }, { ...GO_LIVE_APPROVAL, date: '2026-02-31' }, { ...GO_LIVE_APPROVAL, date: '2026-13-45' }, { ...GO_LIVE_APPROVAL, review_status: 'maybe' }]) {
     assert.equal(hasApproval(bad as any), false, JSON.stringify(bad));
   }
   for (const s of REVIEW_STATUSES) assert.equal(hasApproval({ ...GO_LIVE_APPROVAL, review_status: s }), true);
@@ -109,4 +109,11 @@ test('guard: GLP-1 rows count only when the glp1 switch is ON; tracking-only row
   assert.equal(claimProblems([g, t], { glp1: { on: false, lawyerReviewed: true, signedOff: true }, tracking: true }).length, 1);
   // no switch info given at all (older callers): every row counts, as before
   assert.equal(claimProblems([g, t]).length, 2);
+});
+
+test('wiring: the live build passes the real claim rows to the go-live guard (astro.config.mjs), so a row without a record blocks a live build', async () => {
+  const { readFileSync } = await import('node:fs');
+  const cfg = readFileSync(new URL('../astro.config.mjs', import.meta.url), 'utf8');
+  assert.match(cfg, /claims:\s*CLAIMS/);
+  assert.match(cfg, /import\s*\{[^}]*\bCLAIMS\b[^}]*\}\s*from\s*'\.\/scripts\/claims-to-review\.mjs'/);
 });
