@@ -1,0 +1,33 @@
+FIX-2 follow-up 2 screenshots. Build: dist/ (PUBLIC_SITE_LIVE not set, switches OFF). Light only: the site has no dark theme (CLAUDE.md) so no dark shots exist.
+Sizes: 1440x900 and 390x844 (390 = touch + mobile emulation). Elements are cropped to their section; the walk shots are the viewport after each tap.
+
+1440 light  01-home-hero  /  .hero
+1440 light  02-home-tests-treatment-medicines-row  /  #home-tests
+1440 light  03-home-chat-stories-row  /  #home-how
+1440 light  04-home-metabolic-check-section  /  #home-check
+1440 light  05-home-faq  /  section:has(.faq)
+1440 light  06-our-story-tiles  /our-story.html  .story-cards
+1440 light  07-blog-post-footer  /blog/hba1c.html  main .post-disclaimer
+1440 light  08-footer-legal-column  /  .site-footer .fcol-legal
+1440 walk  typed URL http://localhost:4322/  (the only typed URL)
+1440 walk  tap footer "Terms of use" -> http://localhost:4322/terms.html  h1 ok: true  title: Terms of use | SugarCARE Clinics
+1440 walk  back -> http://localhost:4322/
+1440 walk  tap footer "Privacy policy" -> http://localhost:4322/privacy.html  h1 ok: true  title: Privacy policy | SugarCARE Clinics
+1440 walk  back -> http://localhost:4322/
+1440 walk  tap footer "Sitemap" -> http://localhost:4322/sitemap.html  h1 ok: true  title: Sitemap | SugarCARE Clinics
+1440 walk  back -> http://localhost:4322/
+390 light  01-home-hero  /  .hero
+390 light  02-home-tests-treatment-medicines-row  /  #home-tests
+390 light  03-home-chat-stories-row  /  #home-how
+390 light  04-home-metabolic-check-section  /  #home-check
+390 light  05-home-faq  /  section:has(.faq)
+390 light  06-our-story-tiles  /our-story.html  .story-cards
+390 light  07-blog-post-footer  /blog/hba1c.html  main .post-disclaimer
+390 light  08-footer-legal-column  /  .site-footer .fcol-legal
+390 walk  typed URL http://localhost:4322/  (the only typed URL)
+390 walk  tap footer "Terms of use" -> http://localhost:4322/terms.html  h1 ok: true  title: Terms of use | SugarCARE Clinics
+390 walk  back -> http://localhost:4322/
+390 walk  tap footer "Privacy policy" -> http://localhost:4322/privacy.html  h1 ok: true  title: Privacy policy | SugarCARE Clinics
+390 walk  back -> http://localhost:4322/
+390 walk  tap footer "Sitemap" -> http://localhost:4322/sitemap.html  h1 ok: true  title: Sitemap | SugarCARE Clinics
+390 walk  back -> http://localhost:4322/

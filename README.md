@@ -14,3 +14,6 @@ The full-page captures are stitched from several screens. The sticky header and 
 
 ## What is "default" and what is "DRAFT-CLAIMS"
 Draft claims (hero "60,000+", the amber warning sentence with the word that is allowed only there, the HbA1c readings) are hidden in the default build. `SHOW_DRAFT_CLAIMS=1` builds the review copy (`dist-draft`) that shows them. Compare the pairs in `key/`.
+
+## followup-2 (FIX-2 follow-up 2, 8 Dec 2026)
+`followup-2/1440-light/` and `followup-2/390-light/`: home hero; the home "Tests, treatment and medicines" row (3 tiles); the WhatsApp chat stories row; the Metabolic check section; the FAQ; the Our story tiles; the end of a blog post; the footer Legal column; and the tap-only walk home → each footer Legal link → back (files `09-walk-*`). `followup-2/steps.txt` lists every step. Light only: the site has no dark theme, so there are no dark shots. At 390 the fixed bottom bar can sit over the lower edge of a cropped section.
