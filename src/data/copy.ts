@@ -23,11 +23,10 @@ export const treat = {
   fine: 'If you need a specialist, your doctor refers you and keeps your plan in one place.',
 };
 
-/** demo #home-evidence. The amber warning under the tiles is the demo's wording, character for character (Jithin, 6 Dec 2026).
- *  Its first sentence has the banned word "cure": that ONE exact sentence, on this page only, is allowed in tests/helpers/allow-list.ts
- *  (CLAUDE.md "Never"). Row in docs/claims-to-review.md: Dr. Rakesh AND the lawyer sign off before go-live; fallback wording is there. */
+/** demo #home-evidence. The amber warning under the tiles is NOT here: its words (the demo's sentence, with the banned word "cure",
+ *  and the fallback wording that the public build shows until Dr. Rakesh AND the lawyer sign it off) are one gated claim in
+ *  src/data/gated-claims.ts (cureWarning); the page reads it through src/lib/draft-claims.ts. */
 export const evidence = {
-  warning: 'Be careful of any product that promises to cure diabetes or lets you stop medicines on your own. Ask your doctor first.',
   title: 'Modern medicine, backed by evidence.',
   lead: 'Every treatment we use has been tested in proper research and is prescribed by a registered doctor. We track your progress with lab tests, not promises.',
   tiles: [
@@ -184,7 +183,7 @@ export const chats = {
 
 /** demo hero */
 export const hero = {
-  /** first trust item: the number comes from src/data/site.ts (patients.text); empty there = the item is not shown */
+  /** first trust item: the number comes from src/data/site.ts (patients.text); empty there, or its claim not approved (src/data/gated-claims.ts), = the item is not shown */
   patientsIn: 'patients in Kerala',
   title: 'Diabetes, BP and weight, cared for together.',
   lead: (fromPrice: number) => `Diabetes rarely comes alone. Your doctor checks sugar, heart, kidneys and weight together, and your care team stays with you month after month — in your own town, from ${formatPrice(fromPrice)} a month.`,
@@ -264,7 +263,7 @@ export const story = {
     { title: 'Care between visits', text: 'A coordinator on WhatsApp keeps every patient on track week to week.' },
     { title: 'DM Pro', text: 'Our own care platform: records, prescriptions, labs, reminders and the WhatsApp care desk in one place.' },
   ],
-  /** the 4th card: the number comes from site.patients */
+  /** the 4th card: the number comes from site.patients; the card is built only while its claim is approved (src/data/gated-claims.ts) */
   patients: 'patients across Kerala trust SugarCARE with their care.',
   linkedin: 'Follow our company on LinkedIn',
   /** new words: the demo has no team section (shown only with consent) */

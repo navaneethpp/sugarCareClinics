@@ -12,14 +12,11 @@
       "p": "HbA1c shows your average blood sugar over the last two to three months. Unlike a fasting test, one sweet or one skipped meal does not change it much — which is why doctors use it to see the bigger picture."
     },
     {
-      "h2": "How it is usually read"
+      "h2": "How it is usually read",
+      "claim": "hba1c-readings"
     },
     {
-      "ul": [
-        "Below 5.7% — usual range",
-        "5.7% to 6.4% — higher than usual (prediabetes range)",
-        "6.5% or above — in the diabetes range"
-      ]
+      "claimList": "hba1c-readings"
     },
     {
       "p": "If you already have diabetes, your doctor will set a target that fits you; it is not the same for everyone."

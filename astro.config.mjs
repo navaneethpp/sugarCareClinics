@@ -15,6 +15,8 @@ import { legalPages } from './src/data/legal.ts';
 import { flags } from './src/data/flags.ts';
 import { pruneUnusedAssets } from './scripts/prune-unused-assets.mjs';
 import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { draftRequested, liveWithDraftProblems } from './src/lib/draft-claims.ts';
 
 // Go-live switch PUBLIC_SITE_LIVE is read in src/lib/site-live.ts (default: not live).
 // Printed on every build so nobody ships indexable pages by accident (e.g. from a stray .env file).
@@ -43,6 +45,10 @@ const dataCheck = {
   name: 'sugarcare-data-check',
   hooks: {
     'astro:config:setup': ({ logger }) => {
+      // draft claims: never on a live build, and never into the real site folder (checked before anything else is built)
+      const draftProblems = liveWithDraftProblems(live, DRAFT);
+      if (draftProblems.length) throw new Error(`draft-claims check FAILED:\n  ${draftProblems.join('\n  ')}`);
+      if (DRAFT && path.basename(path.resolve(OUT_DIR)) === 'dist') throw new Error('draft-claims check FAILED:\n  SHOW_DRAFT_CLAIMS=1 shows draft claims and must never be built into dist (the real site folder): use the default dist-draft');
       const { errors, data } = validateData(loadDir('./src/content'));
       if (errors.length) throw new Error(`data check FAILED:\n  ${errors.join('\n  ')}`);
       logger.info(`data check passed: ${Object.entries(data).map(([k, v]) => `${k} ${v.length}`).join(', ')}`);
@@ -83,7 +89,11 @@ if (TEST_TRACKING) console.log('[site] TEST_TRACKING=1 — tracking switch ON fo
 // Switch test build: TEST_SWITCHES=malayalam,glp1 turns those switches on for a test build ONLY, into dist-switches/
 const TEST_SWITCHES = (process.env.TEST_SWITCHES ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 if (TEST_SWITCHES.length) console.log(`[site] TEST_SWITCHES=${TEST_SWITCHES.join(',')} — switches ON for a test build, into dist-switches/ (never live)`);
-const OUT_DIR = process.env.SC_OUT_DIR || (GALLERY ? './dist-gallery' : PREVIEW ? './dist-preview' : TEST_TRACKING ? './dist-tracking' : TEST_SWITCHES.length ? './dist-switches' : './dist');
+// Draft-claims review build: SHOW_DRAFT_CLAIMS=1 shows the claims that are hidden until approved (src/data/gated-claims.ts), into
+// dist-draft/ — never dist/, and never together with PUBLIC_SITE_LIVE=true (the build fails and lists the unapproved claims). Read in src/lib/draft-claims.ts.
+const DRAFT = draftRequested();
+if (DRAFT) console.log('[site] SHOW_DRAFT_CLAIMS=1 — draft claims are SHOWN, into dist-draft/ (review build, never live)');
+const OUT_DIR = process.env.SC_OUT_DIR || (GALLERY ? './dist-gallery' : PREVIEW ? './dist-preview' : TEST_TRACKING ? './dist-tracking' : TEST_SWITCHES.length ? './dist-switches' : DRAFT ? './dist-draft' : './dist');
 
 export default defineConfig({
   outDir: OUT_DIR,

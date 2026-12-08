@@ -16,13 +16,14 @@
 // `match`: a RegExp for the scanned sentence (a sentence matches the FIRST row it fits). `manual: true` = a row found by reading the
 // page, not by the scan: `match` is then tested against the page text.
 
-/** @type {{ id: string, kind: 'word'|'number'|'manual', build: 'both'|'all', match: RegExp, text: string, pages: string, rule: string, safe: string, who: string, level: 'high'|'medium'|'low' }[]} */
+/** `draft: true` = a draft claim that is HIDDEN on the public build (src/data/gated-claims.ts): the scan finds it only in the SHOW_DRAFT_CLAIMS=1 review build.
+ * @type {{ id: string, draft?: boolean, kind: 'word'|'number'|'manual', build: 'both'|'all', match: RegExp, text: string, pages: string, rule: string, safe: string, who: string, level: 'high'|'medium'|'low' }[]} */
 export const FINDINGS = [
   // ---- listed words
   { id: 'remission-name', kind: 'word', build: 'both', level: 'high', match: /Remission and Early Management Programme/, text: 'Remission and Early Management Programme (also "Diabetes Remission and Early Management Programme — ₹700 a month")',
     pages: '/, /programmes.html, /pricing.html', rule: 'R1: "remission" as the NAME of a programme is an outcome promise for a scheduled disease; the skill allows it only as a conditional line ("remission possible for eligible patients"), never a headline or a name. R3: /programmes.html and /pricing.html carry no "Individual results may vary" line.',
     safe: 'Early Management Programme — or — Diabetes Care and Early Management Programme. If remission is to be mentioned: "Some eligible people reach remission with close medical care. Individual results may vary."', who: 'Lawyer + Dr. Rakesh (name: Jithin)' },
-  { id: 'cure-warning', kind: 'word', build: 'both', level: 'high', match: /^Be careful of any product that promises to cure diabetes or lets you stop medicines on your own\.$/, text: 'Be careful of any product that promises to cure diabetes or lets you stop medicines on your own. (Ask your doctor first.)',
+  { id: 'cure-warning', draft: true, kind: 'word', build: 'both', level: 'high', match: /^Be careful of any product that promises to cure diabetes or lets you stop medicines on your own\.$/, text: 'Be careful of any product that promises to cure diabetes or lets you stop medicines on your own. (Ask your doctor first.)',
     pages: '/ (Modern medicine, backed by evidence — the amber warning)', rule: 'R1: contains the banned word "cure". It warns AGAINST cure claims and is the demo wording; Jithin allowed this one exact sentence on 6 Dec 2026 (tests/helpers/allow-list.ts: exact string, home page only). The word still fails everywhere else.',
     safe: 'Be careful of any product that promises to make diabetes go away, or tells you to stop medicines on your own. Ask your doctor first.', who: 'Dr. Rakesh + Lawyer' },
   { id: 'specialist-generic', kind: 'word', build: 'both', level: 'low', match: /^If you need a specialist, /, text: 'If you need a specialist, your doctor refers you and keeps your plan in one place. (home + what-we-treat also read "we refer you")',
@@ -32,7 +33,7 @@ export const FINDINGS = [
     pages: '/glp1-care.html (glp1 switch ON only)', rule: 'R6 + R8: the page advertises a prescription-only medicine class and names doctor titles nobody has confirmed; HARD STOP until the lawyer and Dr. Rakesh have read the page.',
     safe: 'A doctor decides after your tests. (Name no title until each doctor\'s registered qualification is confirmed.)', who: 'Lawyer + Dr. Rakesh' },
   // ---- numbers and outcome claims
-  { id: 'hba1c-readings', kind: 'number', build: 'both', level: 'medium', match: /^(?:Below 5\.7% — usual range|5\.7% to 6\.4% — higher than usual \(prediabetes range\)|6\.5% or above — in the diabetes range)\.$/, text: 'Below 5.7% — usual range. / 5.7% to 6.4% — higher than usual (prediabetes range). / 6.5% or above — in the diabetes range.',
+  { id: 'hba1c-readings', draft: true, kind: 'number', build: 'both', level: 'medium', match: /^(?:Below 5\.7% — usual range|5\.7% to 6\.4% — higher than usual \(prediabetes range\)|6\.5% or above — in the diabetes range)\.$/, text: 'Below 5.7% — usual range. / 5.7% to 6.4% — higher than usual (prediabetes range). / 6.5% or above — in the diabetes range.',
     pages: '/blog/hba1c.html', rule: 'R4: three clinical thresholds (HbA1c %). The demo has them; Jithin allowed exactly these three lines on 6 Dec 2026 (tests/helpers/allow-list.ts: exact strings, this post only; the "no % figures" rule still fails everywhere else). No outcome is promised.',
     safe: 'Keep once Dr. Rakesh confirms the three ranges are the ones SugarCARE uses. Or: "Your doctor will explain what your number means for you."', who: 'Dr. Rakesh' },
   { id: 'recommended-period', kind: 'number', build: 'both', level: 'medium', match: /^Recommended for (?:1 year|6 months)\.$/, text: 'Recommended for 1 year. / Recommended for 6 months.',
@@ -73,10 +74,10 @@ export const FINDINGS = [
   { id: 'press-numbers', kind: 'number', build: 'both', level: 'medium', match: /^February 2026 numbers \(three clinics, 40,000 patients\)/, text: 'February 2026 numbers (three clinics, 40,000 patients) were correct then.',
     pages: '/in-the-news.html, /our-story.html', rule: 'R4: a patient count quoted from the press; no record on file. The sentence is dated, which is right.',
     safe: 'Keep only with the record behind "40,000 patients". Or: "February 2026 numbers were correct then."', who: 'Nirmal' },
-  { id: 'patients-60000', kind: 'number', build: 'both', level: 'high', match: /^60,000\+\.$/, text: '60,000+ (patients across Kerala)',
+  { id: 'patients-60000', draft: true, kind: 'number', build: 'both', level: 'high', match: /^60,000\+\.$/, text: '60,000+ (patients across Kerala)',
     pages: '/our-story.html', rule: 'R4: the one patient count allowed on the site (Phase 3 rule); `verified: false` in src/data/site.ts. A rounded "+" count with no date.',
     safe: '"60,000+ patients cared for (as of <month year>)" once Nirmal has the record; until then leave it out.', who: 'Nirmal' },
-  { id: 'patients-60000-hero', kind: 'number', build: 'both', level: 'high', match: /^60,000\+ patients in Kerala\.$/, text: '60,000+ patients in Kerala',
+  { id: 'patients-60000-hero', draft: true, kind: 'number', build: 'both', level: 'high', match: /^60,000\+ patients in Kerala\.$/, text: '60,000+ patients in Kerala',
     pages: '/', rule: 'R4: the patient count in the home hero (demo row 19, Jithin 6 Dec 2026). The number is src/data/site.ts patients.text, `verified: false`: no record on file. A rounded "+" count with no date.',
     safe: '"60,000+ patients cared for (as of <month year>)" once Nirmal has the record; until then leave the item out (empty patients.text hides it).', who: 'Nirmal' },
   { id: 'tier-towns', kind: 'number', build: 'both', level: 'medium', match: /^In tier-2 and tier-3 towns, care is usually a single visit/, text: 'In tier-2 and tier-3 towns, care is usually a single visit, then silence until something goes wrong.',

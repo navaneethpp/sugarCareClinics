@@ -15,6 +15,7 @@ import { FINDINGS, coveredBy } from '../scripts/compliance-findings.mjs';
 //   3. an outcome line carries "Individual results may vary" on the same page
 //   4. no photograph of anyone: the only images are the logo, the self-hosted video posters (no frames, alt="") and the press logo
 const ALL = process.env.SW_ALL === '1';
+const DRAFT = process.env.SHOW_DRAFT_CLAIMS === '1'; // FIX-2: the review build shows the draft claims; the normal build hides them
 const DIR = distDir();
 const build = ALL ? 'all' : 'both';
 const NEVER = ['cure', 'reverse', 'reversal', 'diabetes-free', 'free from diabetes', 'guarantee', 'best', 'no.1', '100%', 'റിവേഴ്സൽ', 'മുക്തി', 'പൂർണ്ണമായി', 'മാറ്റിയെടുക്കാം'];
@@ -50,8 +51,19 @@ test.describe(`B5 compliance — ${ALL ? 'every switch ON (dist-all/)' : 'normal
   test('no stale row: every row of the findings list still matches something in this build', () => {
     const found = [...(scanDir(DIR) as Map<string, unknown>).keys()];
     const all = pages().map((p) => pageText(p.html)).join('\n');
-    const stale = FINDINGS.filter((f) => f.build === 'both' || ALL).filter((f) => (f.kind === 'manual' ? !f.match.test(all) : !found.some((s) => f.match.test(s) && coveredBy(s, build)?.id === f.id))).map((f) => f.id);
+    const stale = FINDINGS.filter((f) => f.build === 'both' || ALL).filter((f) => DRAFT || !f.draft).filter((f) => (f.kind === 'manual' ? !f.match.test(all) : !found.some((s) => f.match.test(s) && coveredBy(s, build)?.id === f.id))).map((f) => f.id);
     expect(stale).toEqual([]);
+  });
+
+  test('draft claims (FIX-2): their findings rows match only in the SHOW_DRAFT_CLAIMS=1 build; the normal build shows none of them', () => {
+    const found = [...(scanDir(DIR) as Map<string, unknown>).keys()];
+    const all = pages().map((p) => pageText(p.html)).join('\n');
+    const draftRows = FINDINGS.filter((f) => f.draft);
+    expect(draftRows.map((f) => f.id).sort()).toEqual(['cure-warning', 'hba1c-readings', 'patients-60000', 'patients-60000-hero']);
+    for (const f of draftRows) {
+      const present = f.kind === 'manual' ? f.match.test(all) : found.some((s) => f.match.test(s));
+      expect(present, `${f.id} ${DRAFT ? 'must be in the review build' : 'must NOT be in the normal build'}`).toBe(DRAFT);
+    }
   });
 
   test('an outcome line carries the disclaimer on the same page ("What we aim for" → "Individual results may vary")', () => {

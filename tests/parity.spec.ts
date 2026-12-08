@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { site } from '../src/data/site';
 import { distDir } from './helpers/dist';
+import { DRAFT, WARNING } from './helpers/draft';
 
 // PREVIEW_ALL_PEOPLE=1 (npm run test:people) builds as if every doctor and dietitian had consent; the normal build shows only people with consent (nobody yet).
 const PREVIEW = process.env.PREVIEW_ALL_PEOPLE === '1';
@@ -35,7 +36,7 @@ test.describe('home › Modern medicine, backed by evidence (demo #home-evidence
   test('the demo\'s amber warning is built (demo row 41, Jithin 6 Dec 2026): exact words, amber, a note, after the tiles, 14px or more', async ({ page }) => {
     const note = page.locator('#home-evidence [role="note"]');
     await expect(note).toHaveCount(1);
-    await expect(note).toHaveText('Be careful of any product that promises to cure diabetes or lets you stop medicines on your own. Ask your doctor first.');
+    await expect(note).toHaveText(WARNING); // the demo's sentence in the draft build; the fallback wording (docs/claims-to-review.md) in the default build
     await expect(page.locator('#home-evidence').getByRole('note')).toHaveCount(1);
     // reading order: heading, lead, the 3 tiles, THEN the warning (as in the demo)
     const order = await page.locator('#home-evidence').evaluate((sec) => {
@@ -59,13 +60,14 @@ test.describe('home › Modern medicine, backed by evidence (demo #home-evidence
 test.describe('home › hero trust row (demo row 19, Jithin 6 Dec 2026)', () => {
   test.beforeEach(async ({ page }) => { await page.goto('/'); });
 
-  test('three items in the demo order: patients in Kerala (number from src/data/site.ts), Doctor-led, Evidence-based modern medicine', async ({ page }) => {
-    await expect(page.locator('.hero .trust li')).toHaveText([`${site.patients.text} patients in Kerala`, 'Doctor-led', 'Evidence-based modern medicine']);
+  test('the items in the demo order: patients in Kerala (number from src/data/site.ts; draft build only), Doctor-led, Evidence-based modern medicine', async ({ page }) => {
+    await expect(page.locator('.hero .trust li')).toHaveText(DRAFT ? [`${site.patients.text} patients in Kerala`, 'Doctor-led', 'Evidence-based modern medicine'] : ['Doctor-led', 'Evidence-based modern medicine']);
   });
 
   test('the number is read from site.ts: it is "60,000+" and no other count is typed on the page', async ({ page }) => {
     expect(site.patients.text).toBe('60,000+');
-    await expect(page.locator('.hero .trust li').first()).toContainText(site.patients.text);
+    if (DRAFT) await expect(page.locator('.hero .trust li').first()).toContainText(site.patients.text);
+    else await expect(page.locator('.hero')).not.toContainText('60,000'); // a draft claim: hidden until approved
   });
 });
 
@@ -264,12 +266,20 @@ test.describe('blog › the four demo articles (matta rice, HbA1c) and the order
     await expect(page.locator('h1')).toHaveText('What your HbA1c number means');
     const body = page.locator('.post-body');
     // the demo's three readings (demo row 115, Jithin 6 Dec 2026): heading and 3 lines, character for character, between the intro and the target sentence
-    await expect(body.locator('h2')).toHaveText(['How it is usually read']);
-    await expect(body.locator('li')).toHaveText(['Below 5.7% — usual range', '5.7% to 6.4% — higher than usual (prediabetes range)', '6.5% or above — in the diabetes range']);
+    // (draft claims, FIX-2: the heading and the 3 lines are in the SHOW_DRAFT_CLAIMS=1 build only; the default build closes up: intro, target sentence, video)
     const kinds = await body.locator(':scope > *').evaluateAll((els) => els.map((e) => e.tagName.toLowerCase()));
-    expect(kinds.slice(0, 4)).toEqual(['p', 'h2', 'ul', 'p']);
-    // the % figures are these three lines and nothing else on the page
-    expect((await body.innerText()).match(/\d+(\.\d+)?\s?%/g)).toEqual(['5.7%', '5.7%', '6.4%', '6.5%']);
+    if (DRAFT) {
+      await expect(body.locator('h2')).toHaveText(['How it is usually read']);
+      await expect(body.locator('li')).toHaveText(['Below 5.7% — usual range', '5.7% to 6.4% — higher than usual (prediabetes range)', '6.5% or above — in the diabetes range']);
+      expect(kinds.slice(0, 4)).toEqual(['p', 'h2', 'ul', 'p']);
+      // the % figures are these three lines and nothing else on the page
+      expect((await body.innerText()).match(/\d+(\.\d+)?\s?%/g)).toEqual(['5.7%', '5.7%', '6.4%', '6.5%']);
+    } else {
+      await expect(body.locator('h2')).toHaveCount(0);
+      await expect(body.locator('li')).toHaveCount(0);
+      expect(kinds.slice(0, 2)).toEqual(['p', 'p']);
+      expect((await body.innerText()).match(/\d+(\.\d+)?\s?%/g)).toBeNull();
+    }
     await expect(body.locator('p').first()).toHaveText('HbA1c shows your average blood sugar over the last two to three months. Unlike a fasting test, one sweet or one skipped meal does not change it much — which is why doctors use it to see the bigger picture.');
     await expect(body).toContainText('If you already have diabetes, your doctor will set a target that fits you; it is not the same for everyone.');
     await expect(body.getByRole('button', { name: 'Play video: What is the HbA1c test?' })).toBeVisible();
@@ -407,7 +417,7 @@ test.describe('fix 1 › tap-only walk', () => {
     await card.scrollIntoViewIfNeeded();
     await card.click();
     await page.waitForURL(/\/blog\/hba1c\.html$/);
-    await expect(page.locator('.post-body li')).toHaveCount(3);
+    await expect(page.locator('.post-body li')).toHaveCount(DRAFT ? 3 : 0); // the 3 readings are draft claims: in the SHOW_DRAFT_CLAIMS=1 build only
     await page.locator('.site-header a.logo, .site-header a[href="/"]').first().click();
     await page.waitForURL((u) => u.pathname === '/');
     await expect(page.locator('h1')).toHaveText('Diabetes, BP and weight, cared for together.');

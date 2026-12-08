@@ -38,6 +38,7 @@ no code from the old website and nothing from DM Pro.
 | `npm run preview` | serve `dist/` on port 4322 |
 | `npm test` | unit tests + build + Playwright (both sizes) + link check + noindex check + gallery tests |
 | `npm run test:gallery` | gallery build (`INCLUDE_GALLERY=1` → `dist-gallery/`, `/components.html`) + its Playwright checks |
+| `npm run test:draft` | the review build `SHOW_DRAFT_CLAIMS=1` → `dist-draft/` (draft claims shown) + its Playwright checks |
 | `npm run test:quick` | build + Playwright mobile-390 only |
 | `npm run links` | builds, then checks every internal link in `dist/` and (while not live) that every page has noindex |
 | `npm run urlmap` | re-crawl the live site → `docs/url-map.csv` (GET only, 1 req/s, 15 s timeout, 1 retry, max 300 URLs, ~3 min). On a STOP the committed CSV is left unchanged and the reason goes to `docs/url-map-STOPPED.md` |
@@ -82,6 +83,9 @@ background one, stop it with `npx astro preview stop` / `npx astro dev stop` —
 - **Go-live switch** `PUBLIC_SITE_LIVE` (default false). False: every page has
   `<meta name="robots" content="noindex, nofollow">` and `robots.txt` says `Disallow: /`.
   Only the exact string `true` turns it on (then indexing is allowed and robots.txt links the sitemap).
+- **Draft claims** (FIX-2): claims in `src/data/gated-claims.ts` (hero "60,000+ patients", the amber "cure" warning, the HbA1c readings) show ONLY when
+  `approved: true` on their row, or in a build made with `SHOW_DRAFT_CLAIMS=1` (→ `dist-draft/`, review only). Without it the page uses the row's fallback
+  wording or leaves the item out. `PUBLIC_SITE_LIVE=true` with `SHOW_DRAFT_CLAIMS=1` fails the build. Never type a gated claim's words in a page.
 - **Live addresses:** every address in `docs/url-map.csv` is kept at the same path in the new site,
   or gets a 301 — Jithin decides which. Never drop one on your own.
 - **Facts only from `src/data/`:** clinics, phones (929… = WhatsApp, 799… = call) and prices are read

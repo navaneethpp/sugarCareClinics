@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { stripAllowedCure, stripAllowedPercent } from './helpers/allow-list';
+import { distDir } from './helpers/dist';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -7,7 +8,7 @@ import path from 'node:path';
 // Phase 2 page checks on the normal build (dist/): NAP, consent gate, banned words, images, JSON-LD, sources.
 // Data is read from src/content — the same files the pages are built from.
 const ROOT = process.cwd();
-const DIST = path.join(ROOT, 'dist');
+const DIST = distDir(); // dist/, or dist-draft/ in the SHOW_DRAFT_CLAIMS=1 review build (FIX-2)
 const readJsonDir = (dir: string) =>
   readdirSync(path.join(ROOT, 'src/content', dir)).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(ROOT, 'src/content', dir, f), 'utf8')));
 const clinics = readJsonDir('clinics');

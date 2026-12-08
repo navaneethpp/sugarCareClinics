@@ -10,6 +10,10 @@ import { fileURLToPath } from 'node:url';
 import { videos } from '../src/data/videos.ts';
 import { glp1, glp1Claims } from '../src/data/glp1.ts';
 import { FINDINGS } from './compliance-findings.mjs';
+import { gatedClaims } from '../src/data/gated-claims.ts';
+
+/** the gated claims as claim rows (gated: true = on a page only while approved, or in the SHOW_DRAFT_CLAIMS=1 review build) */
+const gatedRows = Object.entries(gatedClaims).map(([key, c]) => ({ text: c.text, why: c.why, ...(c.who ? { who: c.who } : {}), approved: c.approved, gated: true, key }));
 
 /** { text: exact words as shown, why: what to check, approved: set true only when signed off (who: Dr. Rakesh for
  *  health claims, Jithin for business terms) — a live build FAILS while any row is not approved (go-live guard) } */
@@ -76,8 +80,6 @@ export const CLAIMS = [
   { text: 'Our clinics run inside trusted local hospitals, so we reach new towns without new buildings.', why: 'business model (Clinic-in-Clinic)', who: 'Nirmal', approved: false },
   { text: 'A coordinator on WhatsApp keeps every patient on track week to week.', why: 'process promise (every patient, every week)', who: 'Nirmal', approved: false },
   { text: 'Our own care platform: records, prescriptions, labs, reminders and the WhatsApp care desk in one place.', why: 'DM Pro description', who: 'Nirmal', approved: false },
-  { text: 'patients across Kerala trust SugarCARE with their care.', why: 'patient count 60,000+ (src/data/site.ts patients; needs a record on file)', who: 'Nirmal', approved: false },
-  { text: '60,000+ patients in Kerala', why: 'patient count in the home hero trust row (demo row 19, Jithin 6 Dec 2026). UNSUBSTANTIATED: needs a record on file before go-live (src/data/site.ts patients, verified: false)', who: 'Nirmal', approved: false },
   { text: 'We provide doctor-led diabetes and metabolic care through clinics inside partner hospitals and clinics across Malabar, with a coordinator who stays in touch on WhatsApp between visits.', why: 'what we provide, where', who: 'Nirmal', approved: false },
   { text: 'Our care team includes doctors, dietitians, coordinators, lab staff and a licensed pharmacy.', why: 'team and pharmacy licence (fact to confirm)', who: 'Nirmal', approved: false },
   { text: 'Our backers are investors and advisers. They do not endorse any treatment.', why: 'backers’ role (PedalStart OK to be named)', who: 'Nirmal', approved: false },
@@ -90,9 +92,6 @@ export const CLAIMS = [
   { text: 'Keeping BP and cholesterol in range protects the heart, alongside keeping sugar in range.', why: 'benefit claim (protects the heart)', approved: false },
   { text: 'Some medicines help with more than one of these, so your doctor looks at the whole picture before choosing.', why: 'medicine statement (no names)', approved: false },
   { text: 'Your SugarCARE doctor reviews sugar (HbA1c), BP, cholesterol, weight, and kidney and liver tests together, and repeats them on a schedule that fits you.', why: 'process promise', approved: false },
-  { text: 'Below 5.7% — usual range', why: 'HbA1c reading (demo row 115, Jithin 6 Dec 2026): a clinical threshold with a % figure; allowed as these exact lines in the HbA1c post only. Sign-off by Dr. Rakesh', approved: false },
-  { text: '5.7% to 6.4% — higher than usual (prediabetes range)', why: 'HbA1c reading (demo row 115, Jithin 6 Dec 2026): a clinical threshold with a % figure; allowed as these exact lines in the HbA1c post only. Sign-off by Dr. Rakesh', approved: false },
-  { text: '6.5% or above — in the diabetes range', why: 'HbA1c reading (demo row 115, Jithin 6 Dec 2026): a clinical threshold with a % figure; allowed as these exact lines in the HbA1c post only. Sign-off by Dr. Rakesh', approved: false },
   { text: 'Looking after a parent’s diabetes from the Gulf', why: 'whole post — sign off (set signedOff: true in src/content/posts/gulf-parents.json)', approved: false },
   { text: 'with your parent’s OK, you can join an online consultation.', why: 'service promise (family joins online consultation)', who: 'Nirmal', approved: false },
   { text: 'our pharmacy delivers in Kerala, so refills don’t depend on someone driving to town.', why: 'delivery promise (areas to confirm)', who: 'Nirmal', approved: false },
@@ -136,7 +135,9 @@ export const CLAIMS = [
   { text: glp1.title, why: 'GLP-1 page: the WHOLE page — advertising a prescription-only medicine class, no promise, DRAFT label, nothing named', who: 'Lawyer', when: 'glp1', approved: false },
   // demo parity (6 Dec 2026): sections and articles added from demo v16, wording copied as it is
   { text: 'Every treatment we use has been tested in proper research and is prescribed by a registered doctor. We track your progress with lab tests, not promises.', why: 'evidence and prescriber claim (home, Modern medicine, backed by evidence)', approved: false },
-  { text: 'Be careful of any product that promises to cure diabetes or lets you stop medicines on your own.', why: 'the demo\'s amber warning, word for word. It contains the banned word "cure" (it warns AGAINST cure claims); allowed only as this one exact sentence on the home page (Jithin, 6 Dec 2026). Sign-off by Dr. Rakesh AND the lawyer before go-live. If either says no, use: "Be careful of any product that promises to make diabetes go away, or tells you to stop medicines on your own. Ask your doctor first."', who: 'Dr. Rakesh + Lawyer', approved: false },
+  // draft claims hidden until approved (src/data/gated-claims.ts is the ONE place for their words and their approved flag):
+  // the hero patient count, the Our Story patient card, the amber "cure" warning, the three HbA1c readings (FIX-2, Task 1)
+  ...gatedRows,
   { text: 'Medicines and advice follow national and international diabetes guidelines.', why: 'guideline-adherence claim', approved: false },
   { text: 'Every prescription comes from a doctor registered with the medical council.', why: 'registration claim (fact to confirm)', approved: false },
   { text: 'HbA1c, kidney and other tests show whether your plan is working.', why: 'test-based progress claim', approved: false },
@@ -174,10 +175,13 @@ function htmlFiles(dir, base = dir) {
 }
 
 /** claim text → list of page paths ("/clinics.html") in distDir that show it. `build`: 'off' = the normal build
- *  (claims with when 'on' are left out), 'on' = the TEST_TRACKING=1 build (only claims with when 'on'). */
+ *  (claims with when 'on' are left out), 'on' = the TEST_TRACKING=1 build (only claims with when 'on'), 'draft' = the
+ *  SHOW_DRAFT_CLAIMS=1 build (only the gated claims that are not approved yet: the normal build hides them). */
 export function claimPages(distDir, build = 'off') {
   const pages = htmlFiles(distDir).filter((f) => f !== '404.html').map((f) => [`/${f === 'index.html' ? '' : f}`, strip(readFileSync(path.join(distDir, f), 'utf8'))]);
-  const list = CLAIMS.filter((c) => (build === 'on' ? c.when === 'on' : build === 'glp1' ? c.when === 'glp1' : c.when !== 'on' && c.when !== 'glp1'));
+  // a gated claim that is not approved is on a page only in the SHOW_DRAFT_CLAIMS=1 review build ('draft'); an approved one is a normal row
+  const hidden = (c) => c.gated && !c.approved;
+  const list = CLAIMS.filter((c) => (build === 'draft' ? hidden(c) : !hidden(c) && (build === 'on' ? c.when === 'on' : build === 'glp1' ? c.when === 'glp1' : c.when !== 'on' && c.when !== 'glp1')));
   return new Map(list.map((c) => [c.text, pages.filter(([, text]) => text.includes(c.text)).map(([p]) => p)]));
 }
 
@@ -187,11 +191,14 @@ const shortList = (list) => {
   return [...named, ...(clinicPages.length > 2 ? [`every clinic page (${clinicPages.length})`] : clinicPages)].join(', ');
 };
 
-export function claimsMarkdown(distDir, trackingDir, switchesDir) {
+export function claimsMarkdown(distDir, trackingDir, switchesDir, draftDir) {
   const where = claimPages(distDir);
+  const whereDraft = draftDir && existsSync(path.join(draftDir, 'index.html')) ? claimPages(draftDir, 'draft') : new Map();
   const whereGlp1 = switchesDir && existsSync(path.join(switchesDir, 'glp1-care.html')) ? claimPages(switchesDir, 'glp1') : new Map();
   const whereOn = trackingDir && existsSync(trackingDir) ? claimPages(trackingDir, 'on') : new Map();
-  const pagesOf = (c) => c.when === 'glp1'
+  const pagesOf = (c) => c.gated && !c.approved
+    ? (whereDraft.has(c.text) ? `${shortList(whereDraft.get(c.text)) || '— (not on a page yet)'} (hidden until approved; review build SHOW_DRAFT_CLAIMS=1 only)` : '— (hidden until approved: run `npm run test:draft` to list pages)')
+    : c.when === 'glp1'
     ? (whereGlp1.has(c.text) ? `${shortList(whereGlp1.get(c.text)) || '— (not on a page yet)'} (glp1 switch ON only)` : '— (glp1 switch ON only: run `npm run test:switches` first to list pages)')
     : c.when === 'on'
     ? (whereOn.has(c.text) ? `${shortList(whereOn.get(c.text)) || '— (not on a page yet)'} (tracking switch ON only)` : '— (tracking switch ON only: run `npm run test:tracking` first to list pages)')
@@ -203,7 +210,8 @@ export function claimsMarkdown(distDir, trackingDir, switchesDir) {
     'claim copied word for word from demo v16. Nothing here was rewritten by the build; please mark each row',
     '**OK**, **change to: …** or **remove**, and the words are then changed in `src/data/copy.ts`, `src/data/faq.ts`',
     'or `src/content/` (one place each). When a row is signed off, set `approved: true` in',
-    '`scripts/claims-to-review.mjs` — a live build (`PUBLIC_SITE_LIVE=true`) fails while any row is not approved.',
+    '`scripts/claims-to-review.mjs` (rows marked "hidden until approved": in `src/data/gated-claims.ts`) — a live build (`PUBLIC_SITE_LIVE=true`) fails while any row is not approved.',
+    'Rows "hidden until approved" are NOT on the public build: it shows their fallback wording, or leaves the item out. Only the review build (`SHOW_DRAFT_CLAIMS=1`, `dist-draft/`) shows them.',
     '',
     '| # | Exact sentence | Pages | What to check | Who | Approved |',
     '|---|---|---|---|---|---|',
@@ -223,7 +231,7 @@ export function claimsMarkdown(distDir, trackingDir, switchesDir) {
     '',
     '| # | Level | Page(s) | Exact text | Rule broken | Suggested safe text | Who |',
     '|---|---|---|---|---|---|---|',
-    ...FINDINGS.map((f, i) => `| C${i + 1} | ${f.level} | ${f.pages} | ${f.text.replace(/\|/g, '\\|')} | ${f.rule.replace(/\|/g, '\\|')} | ${f.safe.replace(/\|/g, '\\|')} | ${f.who} |`),
+    ...FINDINGS.map((f, i) => `| C${i + 1} | ${f.level} | ${f.pages}${f.draft ? ' (draft build only — hidden on the public build)' : ''} | ${f.text.replace(/\|/g, '\\|')} | ${f.rule.replace(/\|/g, '\\|')} | ${f.safe.replace(/\|/g, '\\|')} | ${f.who} |`),
     '',
     'Doctor and dietitian profiles (built only with `PREVIEW_ALL_PEOPLE=1`, not published) also carry the demo’s',
     '"Conditions cared for" and "Helps with" paragraphs — see `people` in `src/data/copy.ts`.',
@@ -235,6 +243,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const dist = path.join(root, process.argv[2] || 'dist');
   if (!existsSync(dist)) throw new Error(`no ${dist} — run npm run build first`);
-  writeFileSync(path.join(root, 'docs/claims-to-review.md'), claimsMarkdown(dist, path.join(root, 'dist-tracking'), path.join(root, 'dist-switches')));
+  writeFileSync(path.join(root, 'docs/claims-to-review.md'), claimsMarkdown(dist, path.join(root, 'dist-tracking'), path.join(root, 'dist-switches'), path.join(root, 'dist-draft')));
   console.log('wrote docs/claims-to-review.md');
 }

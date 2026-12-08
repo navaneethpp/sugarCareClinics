@@ -5,6 +5,7 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { headerNav, footerColumns } from '../data/nav.ts';
 import { videos } from '../data/videos.ts';
+import { claimGroups } from '../data/gated-claims.ts';
 
 // ---- building blocks ----
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug: lower-case words joined by "-"');
@@ -220,10 +221,14 @@ export const backerSchema = z
   });
 
 /** a blog post body block; inline text may use **bold** only (src/lib/inline.ts); links go in a `links` block (44 px rows) */
+/** a heading or list that belongs to a draft claim group (src/data/gated-claims.ts claimGroups): built only while every claim in the group is approved (or in the SHOW_DRAFT_CLAIMS=1 review build) */
+const claimGroup = z.enum(Object.keys(claimGroups) as [keyof typeof claimGroups, ...(keyof typeof claimGroups)[]]);
 const block = z.union([
   z.object({ p: text }).strict(),
-  z.object({ h2: text }).strict(),
+  z.object({ h2: text, claim: claimGroup.optional() }).strict(),
   z.object({ ul: z.array(text).min(1) }).strict(),
+  /** the lines of a draft claim group as a list (the words live in src/data/gated-claims.ts, once); built only while the group is approved */
+  z.object({ claimList: claimGroup }).strict(),
   /** a click-to-play video: an id from src/data/videos.ts */
   z.object({ video: slug }).strict(),
   /** a row of links to pages on this site (shown as 44px taps, never inside a sentence) */

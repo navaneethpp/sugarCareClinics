@@ -55,7 +55,7 @@ if (!DRAFT) {
     test('Our Story: the patient-count card is left out; no card is empty', () => {
       const html = read('our-story.html');
       expect(text(html)).not.toMatch(/patients across Kerala trust SugarCARE/);
-      const cards = [...html.matchAll(/<li class="story-card">([\s\S]*?)<\/li>/g)].map((m) => text(m[1]).trim());
+      const cards = [...html.matchAll(/<li class="story-card"[^>]*>([\s\S]*?)<\/li>/g)].map((m) => text(m[1]).trim());
       expect(cards.length).toBeGreaterThan(0);
       for (const c of cards) expect(c.length, 'an empty card').toBeGreaterThan(3);
       expect(cards.some((c) => /^\s*patients/.test(c))).toBe(false);
@@ -68,7 +68,7 @@ if (!DRAFT) {
       for (const l of HBA1C_LINES) expect(t).not.toContain(l);
       expect(t).toContain('HbA1c shows your average blood sugar over the last two to three months.');
       expect(t).toContain('If you already have diabetes, your doctor will set a target that fits you; it is not the same for everyone.');
-      const body = html.match(/<div class="post-body">([\s\S]*?)<p class="fine post-disclaimer"/)?.[1] ?? '';
+      const body = html.match(/<div class="post-body"[^>]*>([\s\S]*?)<p class="fine post-disclaimer"/)?.[1] ?? '';
       expect(body.length).toBeGreaterThan(100);
       expect(body).not.toMatch(/<ul[^>]*>\s*<\/ul>/);
       expect(body).not.toMatch(/<h2[^>]*>\s*<\/h2>/);

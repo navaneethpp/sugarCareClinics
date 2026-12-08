@@ -3,10 +3,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { site } from '../src/data/site';
 import { stripAllowedPercent } from './helpers/allow-list';
+import { distDir } from './helpers/dist';
 
 // Phase 3 checks on the normal build (dist/): trust, content and legal pages.
 const ROOT = process.cwd();
-const DIST = path.join(ROOT, 'dist');
+const DIST = distDir(); // dist/, or dist-draft/ in the SHOW_DRAFT_CLAIMS=1 review build (FIX-2)
 function builtHtml(dir = DIST): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? builtHtml(path.join(dir, e.name)) : e.name.endsWith('.html') ? [path.relative(DIST, path.join(dir, e.name)).split(path.sep).join('/')] : []);
@@ -125,7 +126,9 @@ test('our story: demo sections in order, 6-item news strip, PedalStart only, no 
   await expect(main.locator('h2')).toHaveText(['How we work', 'Backed by', 'In the news', 'Investors and partners', 'Book a visit']);
   await expect(main.locator('h2#how-h')).toHaveClass(/sr-only/);
   await expect(main.locator('h3').first()).toHaveText('Clinic-in-Clinic');
-  await expect(main).toContainText('60,000+');
+  // the patient count is a draft claim (FIX-2): shown only in the SHOW_DRAFT_CLAIMS=1 build
+  if (process.env.SHOW_DRAFT_CLAIMS === '1') await expect(main).toContainText('60,000+');
+  else await expect(main).not.toContainText('60,000');
   // every card has a heading with words (an empty fact hides its card, never leaves a blank heading)
   for (const t of await main.locator('.story-card h3').allTextContents()) expect(t.trim()).not.toBe('');
   await expect(main.locator('#team')).toHaveCount(0);

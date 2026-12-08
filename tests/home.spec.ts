@@ -3,10 +3,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { tooSmall, seriousAxe } from './helpers/checks';
 import { site } from '../src/data/site';
+import { DRAFT } from './helpers/draft';
 
-// Home (Task 2.5): the demo's home sections in the demo's order, using only what exists. Left out: hero photo
-// (AI faces), report-check, evidence box, Kerala plate, care-team rail, why-we-started. (Videos came back in Phase 4, task 4.4.)
-// Phase 3 adds the news strip and the blog strip in the demo's place (after the programmes, before Questions).
+// Home (Task 2.5): the demo's home sections in the demo's order, using only what exists. Still left out: the hero photo
+// (AI faces) and report-check. Since then: videos (Phase 4, task 4.4), the news strip and the blog strip (Phase 3, after the
+// programmes, before Questions), and evidence, Kerala plate, care team (consent only) and why-we-started (demo parity, 6 Dec 2026).
+// Draft claims (FIX-2): the hero patient count and the amber warning show only in the SHOW_DRAFT_CLAIMS=1 build (tests/draft-claims.spec.ts).
 test.skip(process.env.PREVIEW_ALL_PEOPLE === '1', 'normal build only');
 
 const ROOT = process.cwd();
@@ -27,7 +29,8 @@ test('hero: one h1, demo words, lead price = cheapest programme, Book a visit â†
   await expect(page.locator('.hero a.btn-primary')).toHaveAttribute('href', '/clinics.html');
   await expect(page.locator('.hero a.btn-primary')).toHaveText('Book a visit');
   await expect(page.locator('.hero img')).toHaveCount(0);
-  await expect(page.locator('.hero .trust li').first()).toHaveText(`${site.patients.text} patients in Kerala`); // demo row 19, Jithin 6 Dec 2026
+  // demo row 19, Jithin 6 Dec 2026: the patient count is a draft claim â€” shown only in the SHOW_DRAFT_CLAIMS=1 build
+  await expect(page.locator('.hero .trust li').first()).toHaveText(DRAFT ? `${site.patients.text} patients in Kerala` : 'Doctor-led');
 });
 
 test('sections in the demo order, nothing left out by mistake, nothing extra', async ({ page }) => {

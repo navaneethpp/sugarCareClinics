@@ -4,19 +4,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, existsSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ASTRO = path.join(ROOT, 'node_modules/.bin/astro');
 
-function build(env) {
-  const out = mkdtempSync(path.join(tmpdir(), 'sc-golive-'));
+function build(env, outName) {
+  // outName: build into <temp>/<outName> (FIX-2: the draft build must refuse a folder called "dist"); r.out is then that folder
+  const base = mkdtempSync(path.join(tmpdir(), 'sc-golive-'));
+  const out = outName ? path.join(base, outName) : base;
   const r = spawnSync(ASTRO, ['build'], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', ...env, SC_OUT_DIR: out },
+    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', SHOW_DRAFT_CLAIMS: '', ...env, SC_OUT_DIR: out },
     timeout: 120_000,
   });
   return { ...r, out, text: `${r.stdout}\n${r.stderr}` };
@@ -106,4 +108,44 @@ test('live build, the shipped switches (all OFF): no Phase 4 switch problem is l
   } finally {
     rmSync(r.out, { recursive: true, force: true });
   }
+});
+
+// FIX-2 Task 1 (draft claims) on REAL builds. They live in this file, not their own, so no two astro builds run at once in the
+// same repo (node:test runs files in parallel; the content cache is shared).
+test('PUBLIC_SITE_LIVE=true with SHOW_DRAFT_CLAIMS=1: the build FAILS and lists the unapproved claims', () => {
+  const r = build({ PUBLIC_SITE_LIVE: 'true', SHOW_DRAFT_CLAIMS: '1' }, 'out-live-draft');
+  try {
+    assert.notEqual(r.status, 0, 'a live build with draft claims must fail');
+    assert.match(r.text, /cannot be combined with SHOW_DRAFT_CLAIMS=1/);
+    assert.match(r.text, /draft claim not approved: heroPatients — "60,000\+ patients in Kerala"/);
+    assert.match(r.text, /draft claim not approved: cureWarning — "Be careful of any product that promises to cure diabetes/);
+    assert.match(r.text, /draft claim not approved: hba1cLow — "Below 5\.7% — usual range"/);
+    assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no page was written');
+  } finally { rmSync(path.dirname(r.out), { recursive: true, force: true }); }
+});
+
+test('SHOW_DRAFT_CLAIMS=1 alone: builds, and the draft claims are in it', () => {
+  const r = build({ SHOW_DRAFT_CLAIMS: '1' }, 'dist-draft');
+  try {
+    assert.equal(r.status, 0, r.text.slice(-1500));
+    assert.match(readFileSync(path.join(r.out, 'index.html'), 'utf8'), /promises to cure diabetes/);
+    assert.match(r.text, /SHOW_DRAFT_CLAIMS=1/);
+  } finally { rmSync(path.dirname(r.out), { recursive: true, force: true }); }
+});
+
+test('SHOW_DRAFT_CLAIMS=1 refuses to write into a folder called "dist" (the real site folder)', () => {
+  const r = build({ SHOW_DRAFT_CLAIMS: '1' }, 'dist');
+  try {
+    assert.notEqual(r.status, 0);
+    assert.match(r.text, /SHOW_DRAFT_CLAIMS=1 shows draft claims and must never be built into dist/);
+    assert.equal(existsSync(path.join(r.out, 'index.html')), false);
+  } finally { rmSync(path.dirname(r.out), { recursive: true, force: true }); }
+});
+
+test('a normal build (no switch) has no draft claim', () => {
+  const r = build({}, 'out-normal');
+  try {
+    assert.equal(r.status, 0, r.text.slice(-1500));
+    assert.doesNotMatch(readFileSync(path.join(r.out, 'index.html'), 'utf8'), /promises to cure|60,000/);
+  } finally { rmSync(path.dirname(r.out), { recursive: true, force: true }); }
 });

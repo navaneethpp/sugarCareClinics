@@ -12,7 +12,10 @@ import { breadcrumbList, organization } from '../lib/jsonld';
 import { getTeam, getBackers } from '../lib/content';
 import { initials, backersLead } from '../lib/trust';
 import { emailBreaks } from '../lib/format';
+import { patientCount } from '../lib/draft-claims';
 
+// draft claim (FIX-2): the patient-count card is built only when its claim is approved (or in the SHOW_DRAFT_CLAIMS=1 review build)
+const storyPatients = patientCount(site.patients.text, 'ourStoryPatients');
 const team = await getTeam();
 const backers = await getBackers();
 const linkedin = site.social.find((s) => s.name === 'LinkedIn')!;
@@ -39,7 +42,7 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
       <h2 class="sr-only" id="how-h">How we work</h2>
       <ul class="story-cards" role="list">
         {words.cards.map((c) => <li class="story-card"><h3>{c.title}</h3><p class="muted">{c.text}</p></li>)}
-        {site.patients.text && <li class="story-card"><h3>{site.patients.text}</h3><p class="muted">{words.patients}</p></li>}
+        {storyPatients && <li class="story-card"><h3>{storyPatients}</h3><p class="muted">{words.patients}</p></li>}
       </ul>
       <ul class="link-row" role="list">
         <li><ExternalLink href={linkedin.url}>{words.linkedin}</ExternalLink></li>
