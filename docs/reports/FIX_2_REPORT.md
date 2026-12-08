@@ -667,5 +667,5 @@ Mechanism: the repo's existing "remove from site" switch, `removed: ["entry"]` (
 - Options 1–2 above (after live).
 
 ## Questions for Jithin
-1. No redirect for `/dietitians/mariyam.html` and `/dietitians/shabna.html` (they only existed in the local preview build, and the target pages are not built while consent is off). OK — or add the two 301s once Maryam Husna / Fathima Sabna have consent and their pages exist?
-2. Send the filled `facts-to-confirm.csv` path for Task 17 when ready.
+1. ~~Redirect for `/dietitians/mariyam.html` and `/dietitians/shabna.html`?~~ **CLOSED — Jithin, 8 Dec 2026: no redirect, now or later.** Both existed only in the local preview build, never on the normal or live site, so no public URL is lost.
+2. Send the filled `facts-to-confirm.csv` path for Task 17 when ready. **Jithin will send it; until then work on this branch is stopped.**
