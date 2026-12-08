@@ -303,3 +303,61 @@ Earlier in the session the full Playwright run showed 36 failures; every one was
 3. Should the testimonial "HbA1c from 11 to 6 in one year" and "₹3,999 if booked test by test" also be added as rows to the after-live CSV? Today they sit in the facts step.
 4. The home had 4 chat stories (3 now), not 5 — did you expect a 5th?
 5. Terms "Note for legal review": your answer is still needed before `/terms.html` goes live.
+
+---
+
+# FIX-2 follow-up 3 — 60,000+ guard follows the claim approval; Task 12 BLOCKED; summary text fix (8 Dec 2026)
+
+**Status line:** Tasks 11 and 13 DONE. **Task 12 (Privacy + Terms = live text) NOT DONE — blocked: `docs/legal-source/` does not exist, so there is no Privacy or Terms text to copy** (stopped there, as instructed; nothing written from memory). Dry run: only the 2 Privacy/Terms legal lines remain. `PUBLIC_SITE_LIVE` false; flags OFF; no vercel, no DNS.
+
+**Skills:** incremental-implementation, systematic-debugging, test-driven-development, verification-before-completion, git-workflow-and-versioning, dmpro-build-safety, requesting-code-review, accessibility (axe not run: no page changed, see below).
+
+## Commits (base `d91db81`)
+| Task | sha | What |
+|---|---|---|
+| 11 | d662983 | The "60,000+ not verified" guard line follows the claim approval |
+| 13 | b8072e8 | `facts:apply` summary counts what the live build counts |
+| 12 | — | blocked (no source text) |
+| report | (this commit; sha in chat) | docs |
+Shots branch unchanged: `e2a6586`.
+
+## Task 11 — one source of truth for 60,000+
+- `/home/user/sugarCareClinics/src/lib/go-live.ts`: new `patientCountApproved(claims)` — true only when BOTH claim rows that show the number (`heroPatients`, `ourStoryPatients`) carry a complete approval record. The guard line `site: patient count … not verified` is skipped only then. With no claim rows the old rule stands. `site.patients.verified` in `/home/user/sugarCareClinics/src/data/site.ts` is NOT hand-set (still false; a test asserts it).
+- `/home/user/sugarCareClinics/scripts/to-confirm.mjs`: the "Patients (Our Story)" row reads the same helper; `/home/user/sugarCareClinics/docs/data-to-confirm.md` regenerated.
+- Tests (`/home/user/sugarCareClinics/tests/claim-approval.test.ts`, 5 new): red first (4 failed) → green. Approved → no line; **break once** (record removed from `heroPatients`, or only `ourStoryPatients`) → line comes back; real live build in a scratch worktree with the record removed printed `site: patient count "60,000+" not verified` and `claims: not approved — "60,000+ patients in Kerala" (id heroPatients)`; restored → 0 lines.
+## Task 13 — summary text
+- `/home/user/sugarCareClinics/scripts/facts-apply.ts` now passes the same inputs as `astro.config.mjs`: legal pages with a live version only (2, not 9), tracking flag, GLP-1 switch (OFF, so the 14 GLP-1 rows are not counted — they were also wrongly shown as "14 draft claims"). Test in `/home/user/sugarCareClinics/tests/facts.test.ts`: red first (23 problems, 9 legal) → green. **Break once:** legal filter removed → test fails; restored.
+
+## Dry run at the new tip (scratch worktree `/tmp/facts-dryrun`, removed after)
+All 76 rows filled with made-up values (scratch script `/tmp/claude-0/s/444618909198/scratchpad/fill.mjs`: OK for rows that already have a value, fake text for the empty ones), `facts:apply --write`, then `PUBLIC_SITE_LIVE=true astro build`:
+```
+60 confirmed, 16 changed, 0 removed, 0 still not confirmed — live build will FAIL
+  the live build still has 2 problem(s): 0 on this sheet, 0 draft claims (own approval), 2 legal pages (lawyer's review), 0 patient count (a claim)
+*** PUBLIC_SITE_LIVE=true — pages are INDEXABLE and robots.txt allows crawling ***
+10:39:45 [sugarcare-data-check] data check passed: clinics 10, doctors 11, dietitians 12, programmes 4, packages 1, news 11, team 2, backers 5, posts 4
+10:39:45 [WARN] [sugarcare-data-check] go-live WARNING — 4 people's full names are not confirmed (see docs/data-to-confirm.md):
+  doctors/ameena-ok: Dr. Ameena O K — full name: the sheet says "Dr Ameena", the demo "Dr. Ameena O K"
+  doctors/fiyas-jasim-pk: Dr. Fiyas Jasim P K — full name: the sheet says "Dr Fiyas Jasim", the demo "Dr. Fiyas Jasim P K"
+  dietitians/mariyam: Dt. Mariyam — not in the sheet under this name — same person as Dt. Maryam Husna (Tirur)?
+  dietitians/shabna: Dt. Shabna — not in the sheet under this name — same person as Dt. Fathima Sabna (Chemmad)?
+10:39:45 [ERROR] [sugarcare-data-check] An unhandled error occurred while running the "astro:config:setup" hook
+go-live check FAILED — 2 problem(s) (see docs/data-to-confirm.md):
+  legal/terms: Terms of use not reviewed by the lawyer (legalReviewed false)
+  legal/privacy: Privacy policy not reviewed by the lawyer (legalReviewed false)
+```
+**Result: 2 blocking lines, both Privacy/Terms ("not reviewed by the lawyer"), which need Task 12. Not 0** — the "expected 0" needs Task 12. Everything else (facts, claims, patient count) is clear. The 4 people-name lines are warnings only (NOT done, below).
+
+## Tests vs base
+Base `d91db81` was green (full chain exit 0). Tip: `npm test` **exit 0 after 1259 s**: unit 346 pass / 0 fail (was 339 → +7: 5 Task 11, 1 Task 13, 1 wiring); Playwright default 810 passed; link check 0 broken, noindex on all 38 pages; gallery 38; people 150; tracking 39; switches 267; csp-all 144; walks-all 4; switches-all 16; draft 189. **No new failures.**
+
+## Review (independent sub-agent, read-only)
+Q1 can anything pass the live guard without a record: **none** (an empty/missing claims list keeps the old rule; a typo'd id fails closed; the number is rendered only on the home hero and Our Story, both through the same two gated claims). Q2 legal words changed: **none** (no legal file touched). Q3 inputs vs `astro.config.mjs`: same for videos, claims, legal (onLive), tracking, GLP-1; the summary omits `allowListPresent`, `malayalam` and the test-build options — LOW, equal for a real live build with the switches OFF. Q4 tests weakened: none. Two LOW notes: `patientCountApproved` trusts the caller's `approved` boolean (the real caller passes `CLAIMS`, where it is derived from the record); page gate and guard read the same source objects. No fix needed.
+
+## Not done
+1. **Task 12**: needs `docs/legal-source/privacy.txt` and `terms.txt` (the pasted live text). Then: copy word for word, keep 1 May / 2 May 2026, mark both reviewed with "Same text as current live site — Jithin, 8 Dec 2026; lawyer review after live", two Lawyer rows in the after-live CSV with the given note, tests against the source (break once), screenshots + axe. Until then the live build has exactly these 2 lines.
+2. **Screenshots and axe of /privacy.html and /terms.html** (`followup-3/`): not taken — the pages did not change, and the live text is not there yet; do it with Task 12. (The site is light only, so "dark" shots do not exist.)
+3. **Staff full names** (Ameena, Fiyas, Mariyam, Shabna): waiting for Jithin's OK; still 4 warnings.
+4. Lawyer review of Privacy/Terms after launch; `claims:apply` script (later); Jithin fills the 76-row sheet.
+## Assumptions
+1. "Both claims approved" = hero AND Our Story (the number is shown by both).
+2. In `facts:apply`, GLP-1 and tracking inputs were aligned with the live build too (same stale-summary problem), not only the legal count.
