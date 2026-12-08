@@ -17,7 +17,7 @@ const sections = (legalText[page.slug] ?? []).map((s) => ({ ...s, blocks: shownB
 if (!sections.length) throw new Error(`legal page "${page.slug}" has no text in src/data/legal-text.ts`);
 const crumbs = [{ name: 'Home', path: '/' }, { name: page.title, path: `/${page.slug}.html` }];
 ---
-<BaseLayout title={page.title} description={page.description} jsonLd={[breadcrumbList(crumbs, site)]}>
+<BaseLayout title={page.title} description={page.description} jsonLd={[breadcrumbList(crumbs, site)]} noindex={!page.onLive}>
   <section class="blk">
     <div class="wrap narrow legal">
       <Breadcrumbs items={crumbs} />

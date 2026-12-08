@@ -8,6 +8,7 @@
 import { site } from './site';
 import { formatPhone } from '../lib/format';
 import { trackingOn } from '../lib/tracking';
+import { isOffLivePath } from '../lib/offlive';
 
 export type Line = string | null;
 export type Block = { p: Line } | { ul: Line[] } | { ol: Line[] } | { links: { label: string; href: string }[] };
@@ -155,5 +156,6 @@ export const legalText: Record<string, Section[]> = {
 /** a section is shown only if at least one of its lines is */
 export const shownBlocks = (blocks: Block[]) =>
   blocks
-    .map((b) => ('ul' in b ? { ul: b.ul.filter(Boolean) } : 'ol' in b ? { ol: b.ol.filter(Boolean) } : b))
-    .filter((b) => ('p' in b ? b.p : 'ul' in b ? b.ul.length : 'ol' in b ? b.ol.length : true));
+    .map((b) => ('ul' in b ? { ul: b.ul.filter(Boolean) } : 'ol' in b ? { ol: b.ol.filter(Boolean) } : 'links' in b ? { links: b.links.filter((l) => !isOffLivePath(l.href)) } : b))
+    // a row of links to pages that have no live version (src/lib/offlive.ts) is dropped with them: no dead link, no empty list
+    .filter((b) => ('p' in b ? b.p : 'ul' in b ? b.ul.length : 'ol' in b ? b.ol.length : 'links' in b ? b.links.length : true));

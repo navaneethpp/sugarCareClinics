@@ -34,7 +34,7 @@ const groups: { title: string; links: { label: string; href: string }[] }[] = [
     { label: 'In the news', href: '/in-the-news.html' },
     { label: 'Contact us', href: '/contact.html' },
   ] },
-  { title: 'Legal', links: [...legalPages.map((l) => ({ label: l.title, href: `/${l.slug}.html` })), { label: 'Sitemap', href: '/sitemap.html' }] },
+  { title: 'Legal', links: [...legalPages.filter((l) => l.onLive).map((l) => ({ label: l.title, href: `/${l.slug}.html` })), { label: 'Sitemap', href: '/sitemap.html' }] },
 ];
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Sitemap', path: '/sitemap.html' }];
 ---

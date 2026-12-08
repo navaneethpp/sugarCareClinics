@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { draftRequested, liveWithDraftProblems } from './src/lib/draft-claims.ts';
 import { aliasSitemap } from './scripts/lib/sitemap-alias.mjs';
+import { offLiveSlugs, pruneOffLivePages } from './src/lib/offlive.ts';
 
 // Go-live switch PUBLIC_SITE_LIVE is read in src/lib/site-live.ts (default: not live).
 // Printed on every build so nobody ships indexable pages by accident (e.g. from a stray .env file).
@@ -60,7 +61,7 @@ const dataCheck = {
         // warning first (never fails the build): full names still unconfirmed (Jithin, 3 Dec 2026)
         const warnings = goLiveWarnings(data);
         if (warnings.length) logger.warn(`go-live WARNING — ${warnings.length} people's full names are not confirmed (see docs/data-to-confirm.md):\n  ${warnings.join('\n  ')}`);
-        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, testSwitches: TEST_SWITCHES, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), malayalam: { on: flags.malayalam || TEST_SWITCHES.includes('malayalam'), pages: mlPages }, glp1: { on: flags.glp1 || TEST_SWITCHES.includes('glp1'), lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff }, videos: shownVideos(), claims: CLAIMS, legal: legalPages });
+        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, testSwitches: TEST_SWITCHES, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), malayalam: { on: flags.malayalam || TEST_SWITCHES.includes('malayalam'), pages: mlPages }, glp1: { on: flags.glp1 || TEST_SWITCHES.includes('glp1'), lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff }, videos: shownVideos(), claims: CLAIMS, legal: legalPages.filter((l) => l.onLive) });
         if (problems.length) throw new Error(`go-live check FAILED — ${problems.length} problem(s) (see docs/data-to-confirm.md):\n  ${problems.join('\n  ')}`);
         logger.info('go-live check passed');
       }
@@ -119,7 +120,7 @@ export default defineConfig({
     sitemap({
       // never list the error page in the sitemap
       // and never a profile in the preview build (people without consent)
-      filter: (page) => !/\/404(\.html)?$/.test(page) && !/\/glp1-care(\.html)?$/.test(page) && !/\/components(\.html)?$/.test(page) && !(PREVIEW && /\/(doctors|dietitians)\//.test(page)),
+      filter: (page) => !/\/404(\.html)?$/.test(page) && !/\/glp1-care(\.html)?$/.test(page) && !/\/components(\.html)?$/.test(page) && !offLiveSlugs().some((s) => new RegExp(`/${s}(\\.html)?$`).test(page)) && !(PREVIEW && /\/(doctors|dietitians)\//.test(page)),
       // build.format 'file' serves pages as name.html (the live addresses); list them that way
       serialize: (item) => {
         const u = new URL(item.url);
@@ -127,6 +128,17 @@ export default defineConfig({
         return { ...item, url: u.href };
       },
     }),
+    // Pages with no live version (Task 9b) exist in preview builds only: a live build deletes them. (Never listed in a sitemap: the filter above.)
+    {
+      name: 'sugarcare-offlive-prune',
+      hooks: {
+        'astro:build:done': ({ dir, logger }) => {
+          if (!live) return;
+          const gone = pruneOffLivePages(fileURLToPath(dir));
+          if (gone.length) logger.info(`live build: left out the pages that have no live version: ${gone.join(', ')}`);
+        },
+      },
+    },
     // /sitemap.xml (Jithin, 8 Dec 2026): the same index Astro writes as sitemap-index.xml, under the address search engines look for.
     // Listed AFTER the sitemap integration so its files exist when this runs.
     {

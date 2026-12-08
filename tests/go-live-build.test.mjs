@@ -45,7 +45,8 @@ test('PUBLIC_SITE_LIVE=true with unverified demo data: the build FAILS and print
     assert.doesNotMatch(r.text, /doctors\/sameena-mn/);
     assert.doesNotMatch(r.text, /to confirm — full name/);
     assert.match(r.text, /packages\/metabolic-health-check: price not verified/);
-    assert.match(r.text, /claims: not approved — "Remission and Early Management Programme"/);
+    // FIX-2 follow-up 2 (Jithin, 8 Dec): every shown claim row carries an approval record, so the claims step passes; the facts still fail the build
+    assert.doesNotMatch(r.text, /claims: not approved/);
     // Phase 3: legal pages, company facts, posts, backers, news
     assert.match(r.text, /legal\/privacy: Privacy policy not reviewed by the lawyer \(legalReviewed false\)/);
     assert.match(r.text, /site: CIN is empty/);
@@ -85,7 +86,8 @@ test('live build with the Phase 4 switches forced on: refused, every reason list
     assert.notEqual(r.status, 0);
     assert.match(r.text, /TEST_TRACKING=1 forces the tracking switch on/);
     assert.match(r.text, /TEST_SWITCHES=malayalam,glp1 forces switches on/);
-    assert.match(r.text, /legal\/cookies: Cookie policy not reviewed by the lawyer/);
+    assert.doesNotMatch(r.text, /legal\/cookies/); // Task 9b: the cookie policy has no live version, so it is not in the legal review list
+    assert.match(r.text, /legal\/privacy: Privacy policy not reviewed by the lawyer/);
     assert.match(r.text, /ml\/index: Malayalam text not signed off by a native reader/);
     assert.match(r.text, /ml\/our-story: Malayalam text not signed off by a native reader/);
     assert.match(r.text, /glp1: the GLP-1 page is not reviewed by the lawyer/);
@@ -103,9 +105,11 @@ test('live build, the shipped switches (all OFF): no Phase 4 switch problem is l
   try {
     assert.notEqual(r.status, 0);
     assert.doesNotMatch(r.text, /glp1:|ml\/|TEST_TRACKING|TEST_SWITCHES|allow-list file/);
-    assert.match(r.text, /legal\/cookies: Cookie policy not reviewed by the lawyer/); // the cookie policy page is always built
+    assert.doesNotMatch(r.text, /legal\/(cookies|refunds|shipping|disclaimer|ai-use|grievance|accessibility)/); // Task 9b: pages with no live version are not part of the legal review list
+    assert.match(r.text, /legal\/privacy: Privacy policy not reviewed by the lawyer/);
+    assert.match(r.text, /legal\/terms: Terms of use not reviewed by the lawyer/);
     assert.match(r.text, /videos\/kerala-diabetes-capital: /); // shown videos are always listed until checked
-    assert.match(r.text, /claims: not approved — "This website has no forms, and it uses no cookies or tracking\."/); // FIX-1 task 6: the privacy row is still listed
+    assert.doesNotMatch(r.text, /claims: not approved/); // the privacy row is approved too (go-live decision 8 Dec); GLP-1 rows are not shown while the switch is OFF
   } finally {
     rmSync(r.out, { recursive: true, force: true });
   }
@@ -118,9 +122,8 @@ test('PUBLIC_SITE_LIVE=true with SHOW_DRAFT_CLAIMS=1: the build FAILS and lists 
   try {
     assert.notEqual(r.status, 0, 'a live build with draft claims must fail');
     assert.match(r.text, /cannot be combined with SHOW_DRAFT_CLAIMS=1/);
-    assert.match(r.text, /draft claim not approved: heroPatients — "60,000\+ patients in Kerala"/);
-    assert.match(r.text, /draft claim not approved: cureWarning — "Be careful of any product that promises to cure diabetes/);
-    assert.match(r.text, /draft claim not approved: hba1cLow — "Below 5\.7% — usual range"/);
+    // all six gated claims carry Jithin's record now (8 Dec): none is listed as open, and the message says so (the listing itself is tested with made-up rows in draft-claims.test.ts)
+    assert.match(r.text, /every gated claim is already approved: drop SHOW_DRAFT_CLAIMS/);
     assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no page was written');
   } finally { rmSync(path.dirname(r.out), { recursive: true, force: true }); }
 });
@@ -143,10 +146,11 @@ test('SHOW_DRAFT_CLAIMS=1 refuses to write into a folder called "dist" (the real
   } finally { rmSync(path.dirname(r.out), { recursive: true, force: true }); }
 });
 
-test('a normal build (no switch) has no draft claim', () => {
+test('a normal build (no switch) shows the claims Jithin approved on 8 Dec (60,000+ and the amber warning), and nothing else is hidden', () => {
   const r = build({}, 'out-normal');
   try {
     assert.equal(r.status, 0, r.text.slice(-1500));
-    assert.doesNotMatch(readFileSync(path.join(r.out, 'index.html'), 'utf8'), /promises to cure|60,000/);
+    assert.match(readFileSync(path.join(r.out, 'index.html'), 'utf8'), /promises to cure diabetes/);
+    assert.match(readFileSync(path.join(r.out, 'index.html'), 'utf8'), /60,000\+ patients in Kerala/);
   } finally { rmSync(path.dirname(r.out), { recursive: true, force: true }); }
 });
