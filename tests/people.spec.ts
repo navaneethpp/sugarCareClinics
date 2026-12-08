@@ -37,3 +37,19 @@ for (const p of PAGES) {
     });
   });
 }
+
+// FIX-2 Task 6: the NORMAL build shows no doctor or dietitian name at all (nobody has consent), whatever a sheet says.
+test('no doctor or dietitian name appears anywhere in the built site (every page, JSON-LD and sitemap included)', async ({}, info) => {
+  test.skip(info.project.name !== 'mobile-390', 'reads dist/ only');
+  const { readdirSync, readFileSync, statSync } = await import('node:fs');
+  const path = await import('node:path');
+  const { distDir } = await import('./helpers/dist');
+  const files = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = path.join(d, n); return statSync(f).isDirectory() ? files(f) : [f]; });
+  const NAMES = ['Sameena', 'Mimitha', 'Krishnendu', 'Liminu', 'Neelima', 'Anjana', 'Sakthidharan', 'Ameena', 'Fiyas', 'Ajay Biju', 'Ajmal', 'Mufeeda', 'Fathima', 'Maryam', 'Mariyam', 'Shabna', 'Shahida', 'Henna', 'Gopika', 'Shehala', 'Neethu', 'Mithilaj', 'Dilsha', 'Husna'];
+  const hits: string[] = [];
+  for (const f of files(distDir()).filter((x) => /\.(html|xml|txt|json)$/.test(x))) {
+    const raw = readFileSync(f, 'utf8');
+    for (const n of NAMES) if (raw.includes(n)) hits.push(`${path.relative(distDir(), f)}: ${n}`);
+  }
+  expect(hits).toEqual([]);
+});

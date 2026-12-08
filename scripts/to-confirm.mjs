@@ -252,7 +252,7 @@ export function toConfirmMarkdown(data, site, legal, extraRows = []) {
     '',
     ...(names.length ? names : ['None.']),
     '',
-    'Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list as a WARNING; it does not fail.',
+    'Names are kept as they are (Jithin, 3 Dec 2026). Six full names were confirmed on 8 Dec 2026 (Jithin\'s sheet, and Jithin for Dt. Anjana Sakthidharan) and are no longer listed: Dr. Sameena M N, Dr. Mimitha A.M, Dr. Krishnendu U.K, Dr. Liminu P, Dr. Neelima P, Dt. Anjana Sakthidharan. The people above still have no confirmed full name — Jithin adds them before deploy. A live build prints this list as a WARNING; it does not fail.',
     '',
     '## Summary',
     '',

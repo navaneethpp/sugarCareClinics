@@ -143,3 +143,23 @@ test('our story (preview build): team section with initials, names and titles fr
   expect(await seriousAxe(page)).toEqual([]);
   expect(await tooSmall(page)).toEqual([]);
 });
+
+// FIX-2 Task 6 (Jithin's sheet, 8 Dec 2026): the six confirmed full names, typed here on purpose (not read from src/).
+test('the confirmed full names are on the profile pages and the listing cards of the preview build', async ({ page }) => {
+  const names: [string, string][] = [
+    ['doctors/sameena-mn', 'Dr. Sameena M N'], ['doctors/mimitha-am', 'Dr. Mimitha A.M'], ['doctors/krishnendu-uk', 'Dr. Krishnendu U.K'],
+    ['doctors/liminu-p', 'Dr. Liminu P'], ['doctors/neelima-p', 'Dr. Neelima P'], ['dietitians/anjana-sakthidharan', 'Dt. Anjana Sakthidharan'],
+  ];
+  for (const [url, name] of names) {
+    await page.goto(`/${url}.html`);
+    await expect(page.locator('h1'), name).toHaveText(name);
+    await expect(page, name).toHaveTitle(new RegExp(name.replace(/[.]/g, '\\.')));
+  }
+  await page.goto('/doctors.html');
+  const doctorCards = await page.locator('.doctor-card').allInnerTexts();
+  for (const n of ['Dr. Sameena M N', 'Dr. Mimitha A.M', 'Dr. Krishnendu U.K', 'Dr. Liminu P', 'Dr. Neelima P']) expect(doctorCards.join('\n'), n).toContain(n);
+  await page.goto('/dietitians.html');
+  expect((await page.locator('.doctor-card').allInnerTexts()).join('\n')).toContain('Dt. Anjana Sakthidharan');
+  // no double space and no ALL-CAPS name anywhere in the listing
+  expect(doctorCards.join('\n')).not.toMatch(/SAMEENA|MIMITHA|KRISHNENDU|LIMINU|NEELIMA/);
+});

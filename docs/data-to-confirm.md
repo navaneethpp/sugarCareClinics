@@ -11,16 +11,10 @@ doctor consultation hours), so they are listed only so someone can fill them in.
 
 - Dr. Ameena O K (doctors/ameena-ok): full name: the sheet says "Dr Ameena", the demo "Dr. Ameena O K"
 - Dr. Fiyas Jasim P K (doctors/fiyas-jasim-pk): full name: the sheet says "Dr Fiyas Jasim", the demo "Dr. Fiyas Jasim P K"
-- Dr. Krishnendu U K (doctors/krishnendu-uk): full name: the sheet says "Dr Krishnendu", the demo "Dr. Krishnendu U K"
-- Dr. Liminu P (doctors/liminu-p): full name: the sheet says "Dr Liminu", the demo "Dr. Liminu P"
-- Dr. Mimitha A M (doctors/mimitha-am): full name: the sheet says "Dr Mimitha", the demo "Dr. Mimitha A M"
-- Dr. Neelima P (doctors/neelima-p): full name: the sheet says "Dr Neelima", the demo "Dr. Neelima P"
-- Dr. Sameena M N (doctors/sameena-mn): full name: the sheet says "Dr Sameena", the demo "Dr. Sameena M N"
-- Dt. Anjana Sakthidharan (dietitians/anjana-sakthidharan): full name: the sheet says "Dt. Anjana", the demo "Dt. Anjana Sakthidharan"
 - Dt. Mariyam (dietitians/mariyam): not in the sheet under this name — same person as Dt. Maryam Husna (Tirur)?
 - Dt. Shabna (dietitians/shabna): not in the sheet under this name — same person as Dt. Fathima Sabna (Chemmad)?
 
-Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list as a WARNING; it does not fail.
+Names are kept as they are (Jithin, 3 Dec 2026). Six full names were confirmed on 8 Dec 2026 (Jithin's sheet, and Jithin for Dt. Anjana Sakthidharan) and are no longer listed: Dr. Sameena M N, Dr. Mimitha A.M, Dr. Krishnendu U.K, Dr. Liminu P, Dr. Neelima P, Dt. Anjana Sakthidharan. The people above still have no confirmed full name — Jithin adds them before deploy. A live build prints this list as a WARNING; it does not fail.
 
 ## Summary
 
@@ -40,8 +34,8 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 | Clinic: Kanjirathani | 3 | 3 | 0 |
 | Doctor: Dr. Rakesh K R | 0 | 4 | 1 |
 | Doctor: Dr. Ajay Biju | 0 | 4 | 1 |
-| Doctor: Dr. Krishnendu U K | 0 | 4 | 1 |
-| Doctor: Dr. Mimitha A M | 0 | 4 | 1 |
+| Doctor: Dr. Krishnendu U.K | 0 | 4 | 1 |
+| Doctor: Dr. Mimitha A.M | 0 | 4 | 1 |
 | Doctor: Dr. Ameena O K | 0 | 4 | 1 |
 | Doctor: Dr. Ajmal | 0 | 5 | 1 |
 | Doctor: Dr. Sameena M N | 0 | 4 | 1 |
@@ -210,7 +204,7 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 | Consent (card and page) | no | empty | Jithin |
 | To confirm | role "Physician" and the about text are from the demo, not the sheet | confirm | Jithin |
 
-### Doctor: Dr. Krishnendu U K (krishnendu-uk)
+### Doctor: Dr. Krishnendu U.K (krishnendu-uk)
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
@@ -220,7 +214,7 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 | Consent (card and page) | no | empty | Jithin |
 | To confirm | role "Physician" and the about text are from the demo, not the sheet | confirm | Jithin |
 
-### Doctor: Dr. Mimitha A M (mimitha-am)
+### Doctor: Dr. Mimitha A.M (mimitha-am)
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
