@@ -1,0 +1,26 @@
+Key screens: website-fix-2, light mode, Chromium (Playwright), scale 2.
+
+header-390.png — open / at 390 px, header bar only
+page-end-390.png — same page scrolled to the very end, screen as shown: the Call / WhatsApp bar sits below the last line (tests/action-bar.spec.ts)
+footer-390.png — same page scrolled to the end, footer only (sticky header, action bar off for the capture only: this capture is stitched from several screens)
+menu-open-390.png — open / at 390 px, TAP the menu button (top right)
+home-top-390.png — open / at 390 px: home, first screen
+clinics-390.png — open /clinics.html at 390 px: clinics list, first screen
+clinic-kondotty-390.png — open /kondotty.html at 390 px: one clinic page, first screen
+metabolic-check-390.png — open /metabolic-check.html at 390 px: Metabolic Health Check, first screen
+home-clinics-390.png — open / at 390 px: home "Find your nearest clinic" section (demo #home-clinics), every clinic card (section only; sticky header and action bar off for the capture only)
+header-1440.png — open / at 1440 px, header bar only
+footer-1440.png — same page scrolled to the end, footer only (sticky header, floating WhatsApp button off for the capture only: this capture is stitched from several screens)
+home-top-1440.png — open / at 1440 px: home, first screen
+clinic-kondotty-1440.png — open /kondotty.html at 1440 px: one clinic page, first screen
+home-clinics-1440.png — open / at 1440 px: home "Find your nearest clinic" section (demo #home-clinics), every clinic card (section only; sticky header and floating button off for the capture only)
+page-end-landscape.png — open / at 844 × 390 (phone held sideways), scroll to the very end, screen as shown: the floating WhatsApp button covers no text and no button (tests/float.spec.ts)
+
+FIX-2 key screens (website-fix-2, light mode, scale 2). "default" = the build that would go live as it is now (draft claims hidden); "DRAFT-CLAIMS" = the review build made with SHOW_DRAFT_CLAIMS=1 (dist-draft).
+fix2-home-1440-default.png — open / at 1440 px, full page, default build: no "60,000+" in the hero line, no HbA1c readings, the amber warning shows the fallback wording
+fix2-home-1440-DRAFT-CLAIMS.png — open / at 1440 px, full page, SHOW_DRAFT_CLAIMS=1: "60,000+ patients in Kerala" back in the hero line
+fix2-home-390-default.png — open / at 390 px, full page, default build
+fix2-hba1c-390-default.png — open /blog/hba1c.html at 390 px, default build: the three readings are left out, the video is 16:9 at text width
+fix2-hba1c-390-DRAFT-CLAIMS.png — open /blog/hba1c.html at 390 px, SHOW_DRAFT_CLAIMS=1: the three readings are shown
+fix2-evidence-cards-1440.png — open / at 1440 px, section "Modern medicine, backed by evidence": three cards side by side, no empty slot
+fix2-page-end-390-with-bottom-bar.png — open / at 390 px, scroll to the very end, screen as shown: the Call / WhatsApp bar sits below the last line and covers nothing

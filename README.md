@@ -1,0 +1,16 @@
+# Screenshots — website-fix-2
+
+Branch `shots/website-fix-2` (orphan: screenshots only). Built from `website/fix-2-golive-prep`. Light mode only, Chromium (Playwright). Made-up data only; no patient data.
+
+| Folder | What |
+|---|---|
+| `390-light/` | every main page at 390 px wide (phone), full page, + `steps.txt` |
+| `1440-light/` | the same pages at 1440 px wide (desktop), + `steps.txt` |
+| `key/` | the FIX-2 screens (default build vs `SHOW_DRAFT_CLAIMS=1`, evidence cards, page end with the bottom bar) and the standard key screens, + `steps.txt` |
+| `key-360/` | clinic cards and home at 360 and 320 px wide (small phones), + `steps.txt` |
+
+## Read this before judging a full-page shot
+The full-page captures are stitched from several screens. The sticky header and the floating WhatsApp button are switched off for the capture only, so they do not repeat down the page. On the phone the Call / WhatsApp bottom bar is a fixed bar: in a full-page screenshot it may show once over content at the bottom. It does not do that on a real screen: use `key/fix2-page-end-390-with-bottom-bar.png` (screen as shown at the end of the page) and `tests/action-bar.spec.ts`.
+
+## What is "default" and what is "DRAFT-CLAIMS"
+Draft claims (hero "60,000+", the amber warning sentence with the word that is allowed only there, the HbA1c readings) are hidden in the default build. `SHOW_DRAFT_CLAIMS=1` builds the review copy (`dist-draft`) that shows them. Compare the pairs in `key/`.

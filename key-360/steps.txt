@@ -1,0 +1,13 @@
+Phone shots: website-fix-2, 360 × 780 (mobile, touch), light mode, Chromium (Playwright), scale 2, first screen as shown (action bar on) unless the line says otherwise; card shots also at 320 px.
+
+home-top-360.png — open / at 360 px: home, first screen
+clinics-360.png — open /clinics.html at 360 px: clinics list, first screen
+clinic-kondotty-360.png — open /kondotty.html at 360 px: one clinic page, first screen
+metabolic-check-360.png — open /metabolic-check.html at 360 px: Metabolic Health Check, first screen
+home-clinics-360.png — open / at 360 px: "Find your nearest clinic" section, every card (section only; sticky header and action bar off for the capture only)
+card-kondotty-320.png — open /clinics.html at 320 px: clinic card, 3 buttons (Call · WhatsApp · Directions), card only
+card-online-consultation-320.png — open /clinics.html at 320 px: Online card, 3 buttons (Call · WhatsApp · Video), card only
+card-kanjirathani-320.png — open /clinics.html at 320 px: card without a place map link: 2 buttons share the row, card only
+card-kondotty-360.png — open /clinics.html at 360 px: clinic card, 3 buttons (Call · WhatsApp · Directions), card only
+card-online-consultation-360.png — open /clinics.html at 360 px: Online card, 3 buttons (Call · WhatsApp · Video), card only
+card-kanjirathani-360.png — open /clinics.html at 360 px: card without a place map link: 2 buttons share the row, card only

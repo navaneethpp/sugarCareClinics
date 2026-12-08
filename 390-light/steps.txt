@@ -1,0 +1,17 @@
+Screenshots: website-fix-2, 390×844, light mode, Chromium (Playwright), full page. For the capture only: sticky header, phone action bar off (a full-page capture is stitched from several screens; anything fixed to the screen would repeat in it).
+
+1. Open / → HTTP 200 → 01-home.png: Home — demo sections in order
+2. Open /clinics.html → HTTP 200 → 02-clinics.png: Clinics list (Online first) — header Book a visit / nav Clinics
+3. Open /kondotty.html → HTTP 200 → 03-kondotty.png: Kondotty clinic page — address (demo English), consultation hours, call line — tap its name on Clinics
+4. Open /calicut.html → HTTP 200 → 04-calicut.png: Calicut clinic page — no English address yet (no Address box), two doctors' timings merged
+5. Open /online-consultation.html → HTTP 200 → 05-online-consultation.png: Online consultation page
+6. Open /doctors.html → HTTP 200 → 06-doctors.png: Our doctors — nobody has consent yet: coming-soon line
+7. Open /dietitians.html → HTTP 200 → 07-dietitians.png: Our dietitians — coming-soon line
+8. Open /programmes.html → HTTP 200 → 08-programmes.png: Programmes — nav Programmes
+9. Open /pricing.html → HTTP 200 → 09-pricing.png: Pricing — footer Pricing
+10. Open /metabolic-check.html → HTTP 200 → 10-metabolic-check.png: Metabolic Health Check — "See how it works" / footer
+11. Open /what-we-treat.html → HTTP 200 → 11-what-we-treat.png: What we treat — nav What we treat
+12. Open /weight-care.html → HTTP 200 → 12-weight-care.png: Weight care — nav Weight care
+13. Open /this-page-does-not-exist.html → HTTP 404 → 13-404.png: 404 page (unknown address)
+
+Each page is also reached by TAPPING only (first page the only typed URL) in tests/walks.spec.ts.
