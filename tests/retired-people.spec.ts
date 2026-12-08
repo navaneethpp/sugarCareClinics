@@ -16,6 +16,9 @@ const people = [
   ...readJsonDir('dietitians').map((p) => ({ ...p, kind: 'dietitians' })),
 ];
 const retired = people.filter((p) => (p.removed ?? []).includes('entry'));
+/** Jithin, 8 Dec 2026 18:11 — typed here on purpose: un-retiring one in the data must make guard (a) fail, not shrink its list */
+const RETIRED_BY_DECISION = [{ kind: 'dietitians', slug: 'mariyam' }, { kind: 'dietitians', slug: 'shabna' }];
+const guarded = [...RETIRED_BY_DECISION, ...retired.filter((p) => !RETIRED_BY_DECISION.some((r) => r.kind === p.kind && r.slug === p.slug))];
 const files = (d: string): string[] => readdirSync(d).flatMap((n) => { const f = path.join(d, n); return statSync(f).isDirectory() ? files(f) : [f]; });
 /** "Dt.  Maryam husna " and "dt. maryam Husna" are the same shown name */
 const norm = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -27,14 +30,13 @@ test('the retired people are exactly dietitians/mariyam and dietitians/shabna (t
 
 test('(a) a retired person is on no built page, sitemap or JSON-LD: no profile file, no link, no id', async ({}, info) => {
   test.skip(info.project.name !== 'mobile-390', 'reads files only: run once');
-  expect(retired.length, 'the guard must have something to guard').toBeGreaterThan(0);
   const dir = distDir();
   expect(existsSync(dir), dir).toBe(true);
   const hits: string[] = [];
-  for (const p of retired) if (existsSync(path.join(dir, p.kind, `${p.slug}.html`))) hits.push(`${p.kind}/${p.slug}.html is built`);
+  for (const p of guarded) if (existsSync(path.join(dir, p.kind, `${p.slug}.html`))) hits.push(`${p.kind}/${p.slug}.html is built`);
   for (const f of files(dir).filter((x) => /\.(html|xml|txt|json|webmanifest)$/.test(x))) {
     const raw = readFileSync(f, 'utf8');
-    for (const p of retired) if (new RegExp(`/${p.kind}/${p.slug}(\\.html)?\\b`).test(raw)) hits.push(`${path.relative(dir, f)}: /${p.kind}/${p.slug}`);
+    for (const p of guarded) if (new RegExp(`/${p.kind}/${p.slug}(\\.html)?\\b`).test(raw)) hits.push(`${path.relative(dir, f)}: /${p.kind}/${p.slug}`);
   }
   expect(hits).toEqual([]);
 });
