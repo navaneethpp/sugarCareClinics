@@ -8,15 +8,19 @@
 import type { Video } from '../data/videos';
 import { isYoutubeId } from '../lib/video';
 
-interface Props { video: Video }
-const { video: v } = Astro.props;
+import { videoWidePoster } from '../data/videos';
+/** frame="wide": show a short in a 16:9 frame the width of its column (blog posts) instead of the tall 9:16 card */
+interface Props { video: Video; frame?: 'wide' }
+const { video: v, frame } = Astro.props;
+const shape = frame === 'wide' ? 'wide' : v.shape;
+const poster = frame === 'wide' ? videoWidePoster : v.poster;
 // a video without a valid id is a build error, never a dead button on the page
 if (!isYoutubeId(v.youtubeId)) throw new Error(`video "${v.id}" has no valid YouTube id in src/data/videos.ts`);
 ---
-<div class={`yt-box yt-${v.shape}`}>
+<div class={`yt-box yt-${shape}`}>
   <button type="button" class="yt" data-yt={v.youtubeId} data-title={v.title} aria-label={`Play video: ${v.title}`}>
-    <img src={v.poster} alt="" width={v.shape === 'wide' ? 1280 : 720} height={v.shape === 'wide' ? 720 : 1280} loading="lazy" decoding="async" />
-    {v.shape === 'tall' && <span class="yt-title" aria-hidden="true">{v.title}</span>}
+    <img src={poster} alt="" width={shape === 'wide' ? 1280 : 720} height={shape === 'wide' ? 720 : 1280} loading="lazy" decoding="async" />
+    {shape === 'tall' && <span class="yt-title" aria-hidden="true">{v.title}</span>}
     <span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8 5v14l11-7z" /></svg></span>
   </button>
 </div>

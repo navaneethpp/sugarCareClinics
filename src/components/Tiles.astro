@@ -3,11 +3,11 @@
 // A tile with href is one link. `two` = two columns on wide screens (demo .tiles.two = 4 across from 900px).
 import Icon from './Icon.astro';
 import type { Tile } from '../data/copy';
-interface Props { items: Tile[]; wide?: boolean; level?: 'h2' | 'h3' }
-const { items, wide = false, level = 'h3' } = Astro.props;
+interface Props { items: Tile[]; wide?: boolean; /** exactly 3 tiles: 3 across from 900px, and no empty slot on a tablet (demo .tiles = auto-fit) */ three?: boolean; level?: 'h2' | 'h3' }
+const { items, wide = false, three = false, level = 'h3' } = Astro.props;
 const H = level;
 ---
-<ul class:list={['tiles', wide && 'tiles-wide']} role="list">
+<ul class:list={['tiles', wide && 'tiles-wide', three && 'tiles-three']} role="list">
   {items.map((t) => (
     <li>
       {t.href ? (
@@ -32,6 +32,9 @@ const H = level;
   .tiles { display: grid; gap: 14px; grid-template-columns: 1fr; margin: 28px 0 0; padding: 0; list-style: none; }
   @media (min-width: 600px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
   @media (min-width: 900px) { .tiles-wide { grid-template-columns: repeat(4, 1fr); } }
+  /* 3 tiles: one row from 900px; on a tablet (2 columns) the third tile takes the whole row, so no slot is left empty */
+  @media (min-width: 900px) { .tiles-three { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 600px) and (max-width: 899px) { .tiles-three > li:last-child:nth-child(odd) { grid-column: 1 / -1; } }
   .tile {
     display: block; height: 100%;
     padding: 22px; border: 1px solid var(--sc-border); border-radius: var(--r-xl);

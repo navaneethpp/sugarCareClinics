@@ -24,6 +24,8 @@ export interface Video {
 }
 
 const wide = '/img/video/poster-wide.svg';
+/** the 16:9 poster, for a short shown in a wide frame (blog posts) */
+export const videoWidePoster = wide;
 const tall = '/img/video/poster-tall.svg';
 const short = (id: string, youtubeId: string, title: string): Video => ({ id, youtubeId, title, caption: title, shape: 'tall', poster: tall, verified: false, audioChecked: false });
 
