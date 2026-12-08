@@ -1,6 +1,6 @@
 # FIX-2 report — go-live prep (Jithin, 8 Dec 2026)
 
-**Status:** Tasks 1–6 and Task 8 DONE. **Task 7 (legal pages = live text) NOT DONE — blocked: the live site is blocked by the proxy, and the text that was meant to be pasted never arrived** (see "Task 7" below). `PUBLIC_SITE_LIVE` is still false; no vercel, no DNS, no analytics, no go-live.
+**Status (updated after follow-up 2, see the section at the end):** Tasks 1–6, 8, 9, 9b and 10 DONE; claims step PASS, facts FAIL (80 unconfirmed), live build FAIL (facts + Privacy/Terms legal review); Task 7 waiting for pasted text. Earlier status: Tasks 1–6 and Task 8 DONE. **Task 7 (legal pages = live text) NOT DONE — blocked: the live site is blocked by the proxy, and the text that was meant to be pasted never arrived** (see "Task 7" below). `PUBLIC_SITE_LIVE` is still false; no vercel, no DNS, no analytics, no go-live.
 
 **Skills:** LOADED via the Skill tool: incremental-implementation, systematic-debugging, test-driven-development, verification-before-completion, git-workflow-and-versioning, dmpro-build-safety, requesting-code-review, sugarcare-design, sugarcare-ux-checks, accessibility-review, playwright-cli, sugarcare-marketing-compliance. **NOT loaded: frontend-ui-engineering, ux-copy** (no screen was built from scratch and no new copy was written beyond the exact fallback wording in `docs/claims-to-review.md`; the review sub-agent covered what they would have).
 
@@ -159,3 +159,147 @@ Branch `shots/website-fix-2`, commit 1628928 ("docs: website-fix-2 screenshots")
 4. Amber warning width: leave narrower than the card row?
 5. Mimitha "A.M" or "A.M."?
 6. Legal: paste the two pages (Navaneeth), answer the "Note for legal review" box (Jithin).
+
+---
+
+# FIX-2 follow-up 2 — Task 9 (claims go live) + Task 10 (two wrong facts out) + Task 9b + Task 7 (8 Dec 2026)
+
+**Status line:** claims **PASS** · facts **FAIL (80 unconfirmed)** · live build **FAIL** (the facts guard, as expected; see "Live build status") · **Task 7 waiting for Navaneeth's pasted text** (`docs/legal-source/` does not exist). `PUBLIC_SITE_LIVE` is still false; no vercel, no DNS, no analytics, no go-live.
+
+**Skills (this follow-up):** incremental-implementation, systematic-debugging, test-driven-development, verification-before-completion, git-workflow-and-versioning, dmpro-build-safety, requesting-code-review, frontend-ui-engineering, sugarcare-design, sugarcare-ux-checks, accessibility-review, ux-copy, playwright-cli, sugarcare-marketing-compliance — all loaded in this session.
+
+## Commits (branch `website/fix-2-golive-prep`)
+| sha | What |
+|---|---|
+| 646e0c3 | Task 10a: no home sample collection (tile, FAQ, chat story, heading, step 2, meta, ML data) + `tests/task10.spec.ts` |
+| c6955eb | Task 9: approval record on every claim row except GLP-1 (`claim-approval.ts`), guard names the id, `claims:after-live` CSV (127 rows), unit tests |
+| 13db16f | Task 9b: the 7 pages with no live version are never linked, never in a sitemap, deleted by a live build |
+| 044d265 | tests updated to the new rules (approved claims shown; Privacy + Terms the only linked legal pages) |
+| d2aa8f3 | tracking-build test (no cookie-policy link), stale `ml-fasting` findings row removed |
+| f825046 | review findings fixed (glp1 page link, real-date check, exact counts, guard wiring test) |
+| (this commit) | docs: follow-up 2 report — its own sha is in the chat summary |
+| shots `e2a6586` (on `shots/website-fix-2`) | "docs: website-fix-2 follow-up 2 screenshots" |
+Base for this follow-up: work `0a73708`, shots `1628928`.
+
+## Task 10 — two wrong facts out (fixed, not approved)
+### 10a. No statement that we collect samples at home (Nirmal, 13 Nov 2026)
+| # | Where | Page(s) | Old → new |
+|---|---|---|---|
+| 1 | `/home/user/sugarCareClinics/src/data/copy.ts` — home tile | `/` (and `/ml/` copy in `ml.ts`) | tile "Samples picked up from home" — "Our team collects your blood sample at home. Results come to you on WhatsApp." — "In selected areas." → **removed**. The row has 3 tiles: Tests to find out · Complications checked early · Medicines delivered home (`<Tiles three>`: 3 across at 1440, stacked at 390; checked by test, no gap) |
+| 2 | `/home/user/sugarCareClinics/src/data/faq.ts` + `/home/user/sugarCareClinics/src/pages/index.astro` + `/home/user/sugarCareClinics/src/pages/[clinic].astro` | `/`, the clinic pages | FAQ "Can my blood sample be collected at home?" → **removed**. Home asks 10 questions (was 11); clinic pages 4 (was 5) |
+| 3 | `/home/user/sugarCareClinics/src/data/copy.ts` — WhatsApp stories | `/` | chat story "Tests without leaving home" (SugarCARE Lab, "Shall we collect the blood sample from home?") → **removed**. 3 stories are left (the page had 4: readings, reports, lab, pharmacy — not 5 as the brief said); the ‹ › buttons and swipe still work (tested; at 1440 all 3 fit, so "next" is disabled by design) |
+| 4 | `/home/user/sugarCareClinics/src/data/copy.ts` — Metabolic Check group heading | `/` and `/metabolic-check.html` | "Blood and urine sample — at home or at the clinic" → "Blood and urine sample — at the clinic" |
+| 5 | same file — "How it works" step 2 | `/` and `/metabolic-check.html` | "Blood and urine, at home or at the clinic. Come fasting for 8–10 hours — water is fine." → "Blood and urine, at the clinic. Come fasting for 8–10 hours — water is fine." |
+| 6 | `/home/user/sugarCareClinics/src/data/site.ts` — home meta description | `/` | "Tests, home sample pickup, medicines delivered home and a care team on WhatsApp." → "Tests, medicines delivered home and a care team on WhatsApp." |
+| 7 | `/home/user/sugarCareClinics/src/data/ml.ts` — Malayalam copy (flag OFF, not built) | `/ml/` | the Malayalam tile "സാമ്പിൾ വീട്ടിൽ നിന്ന്" removed with the English one. **The step "Give your samples" keeps only its heading pair: its Malayalam sentence ("വീട്ടിലോ ക്ലിനിക്കിലോ") said "at home or at the clinic" and I may not write new Malayalam, so the sentence is removed for now — a native reader must write the "at the clinic" version before the Malayalam switch is turned on.** |
+| 8 | `/home/user/sugarCareClinics/scripts/claims-to-review.mjs`, `/home/user/sugarCareClinics/scripts/compliance-findings.mjs` | review lists | the two claim rows for the removed tile and FAQ (143 → 141 rows) and the C10 finding text |
+
+- **Grep of the built output** (English and Malayalam, `dist/` and the Malayalam switch build): the words *home*, *വീട്ടിൽ*, *pickup*, *collect* are listed by `tests/task10.spec.ts`; every remaining hit is medicine home DELIVERY ("Medicines delivered home", "your prescribed medicines … delivered", the WhatsApp story "Medicines home", the blog line, FAQ "medicines") or a non-sample use ("collect" in the privacy text — data). Nothing was changed where unsure; there were no unsure hits.
+- **Medicine home delivery stays**: tile, FAQ, WhatsApp story, blog — tested ("still has the medicine-delivery lines").
+### 10b. "Endocrine" in JSON-LD
+- `medicalSpecialty` is not in `/home/user/sugarCareClinics/src/lib/jsonld.ts`, any page data or any built page (searched `src/`, `scripts/`, `dist/`, `dist-all/`): **nothing to remove in this checkout** (the only "endocrinologist" words are in the GLP-1 page text, `/home/user/sugarCareClinics/src/data/glp1.ts` — a page that is OFF and is not JSON-LD; left as it is). `tests/task10.spec.ts` now locks it: every JSON-LD block of every built page parses and has no `medicalSpecialty` / "Endocrine".
+### Task 10 tests
+| Check | Expected | Actual |
+|---|---|---|
+| `tests/task10.spec.ts` red first (before the data change) | fails | failed on the home tile, FAQ, chat story, heading, step 2 |
+| built EN HTML + data files: home-collection phrases | 0 | 0 |
+| medicine home-delivery lines | still there | still there |
+| home tiles: 3, one row at 1440, stacked at 390, no gap | yes | yes |
+| FAQ: 10 on home, 4 on a clinic page | yes | yes |
+| chat stories: 3, ‹ › and swipe work | yes | yes |
+| JSON-LD parses, no Endocrine / medicalSpecialty (every page) | yes | yes |
+| **break once:** "at home or at the clinic" put back into the Metabolic heading | test fails | FAILED (4 tests), restored |
+| **break once:** the home FAQ question put back | test fails | FAILED (3 tests), restored |
+| **break once:** `medicalSpecialty: 'Endocrine'` put on the MedicalOrganization | test fails | FAILED naming `about.html`, `contact.html`, `index.html`…, restored (first try had put it on `physician`, which is never built while nobody has consent, so it was not caught — re-done on the organization that is on every page) |
+
+## Task 9 — every claim goes live as written, recorded as approved by Jithin
+- **One place:** `/home/user/sugarCareClinics/scripts/claims-to-review.mjs` holds the claim rows; the six gated claims stay in `/home/user/sugarCareClinics/src/data/gated-claims.ts` (the pages read them from there). Both read the same record type and the same function: `/home/user/sugarCareClinics/src/lib/claim-approval.ts` (`GO_LIVE_APPROVAL`, `hasApproval`, `claimId`). `approved` is DERIVED from a complete record (all four fields, a real ISO date, a status from the list); there is no second flag to forget.
+- **The record on each row:** `approved_by "Jithin"` · `date "2026-12-08"` · `basis "go-live decision – review after launch"` · `review_status "pending"`. Words unchanged.
+- **Rows:** 141 in total = **127 approved** + **14 NOT approved** (all GLP-1; the page stays off). 143 in the first report minus 2 (the two home-sample rows, Task 10).
+- **Not approved (ids):** `c-a4d1772c c-e57a50b2 c-fcfdade3 c-99ab3a1e c-779accd3 c-1180d8a6 c-269699d1 c-5070ad47 c-38e7a052 c-af00f665 c-42076751 c-a65feedf c-ccb78f76 c-022188c7` — the 13 GLP-1 page claims plus the GLP-1 page itself. Task 10 rows: removed from the site, no longer rows.
+- **Approved, by owner (the review list):** Dr. Rakesh **82** · Nirmal **21** · Lawyer **21** · Jithin **3** = **127**. 105 are live on the built pages, 22 are approved but not shown (their page or switch is off: Malayalam, tracking, people pages…).
+- **The list the owners answer after launch:** `/home/user/sugarCareClinics/docs/confirm/claims-to-review-after-live.csv` (`npm run claims:after-live`; sorted by owner, then page; columns id, pages, claim_text_EN, claim_text_ML, owner, why_it_needs_review, status, REVIEW_ANSWER, CORRECT_TEXT, NOTE). The older `/home/user/sugarCareClinics/docs/claims-to-review.md` is regenerated and shows id + record per row.
+- **NOTEs placed:** 60,000+ patients (`heroPatients`, `ourStoryPatients`: no record on file; the bot says "thousands") · the "over 40,000 patients" news note (`c-d210abe8`: the Preventify network's figure) · Kerala's diabetes rate (`c-f9e0b88b`, `c-9e2f3cab`: approved line "1 in 4 Keralites have diabetes", Dr. Rakesh gate) · "Remission and Early Management" (`c-e5f5baa5`: Dr. Rakesh pending) · "Most chosen" (`c-d358ac3f`: needs data) · the cure warning box (`cureWarning`: lawyer; Meta scans "cure"; the one sentence the CLAUDE.md exception covers). **Two NOTEs could not go on the claims CSV, because they are facts, not claim rows:** "₹3,999 if booked test by test" is the facts-sheet row `packages/metabolic-health-check:separatePrice` (Prices, `/index.html /metabolic-check.html /pricing.html /programmes.html`, source "demo-v16") in `/home/user/sugarCareClinics/docs/confirm/facts-to-confirm.csv` — that sheet is unchanged, as you said — and the testimonial "HbA1c from 11 to 6 in one year" (a patient from Vadakara) is an entry of the go-live guard's data check in `/home/user/sugarCareClinics/scripts/to-confirm.mjs` (line 204), not a claim row. Both stay where they are; Nirmal / Dr. Rakesh will meet them in the facts step, not in the claims CSV. If you want them also on the after-live CSV, say so — adding rows is a small change.
+- **The guard stays.** A live build FAILS for any shown claim row with no record, and the message names its id: `claims: not approved — "<text>" (id c-…)`. GLP-1 rows count only while the glp1 switch is ON; tracking-only rows only while tracking is ON; gated claims without a record are hidden (fallback wording) except in the `SHOW_DRAFT_CLAIMS=1` build; live + draft still fails. A NEW row without a record blocks (tested).
+- **Facts guard unchanged** (`facts:apply`, 76-row sheet); not touched.
+### Guard tests (new vs base)
+| Check | Expected | Base (`0a73708`, before this work) | New |
+|---|---|---|---|
+| live build, shipped data | claims step passes | FAILS: 143 claim rows "not approved" | **passes** (0 `claims:` lines) |
+| delete ONE record (scratch worktree) → live build | fails, names the id | n/a (nothing carried a record) | **FAILED**: `claims: not approved — "Doctors call this cardio-kidney-metabolic (CKM) health." (id c-4c946e84)`; restored → 0 `claims:` lines |
+| a NEW row without a record | blocks | n/a | blocks (unit test) |
+| CSV rows = approved claims | 127 = 127 | n/a | equal (same ids, same words) |
+| no GLP-1 row approved | none | none | none (14 rows `approved:false`) |
+| **break once:** a GLP-1 row given a record | test fails | | FAILED (`every claim row except GLP-1…`) |
+| **break once:** guard stops checking | tests fail | | FAILED (3 tests) |
+| **break once:** half-filled record accepted | test fails | | FAILED |
+| **break once:** one CSV row deleted | test fails | | FAILED (first try crashed on the line endings, so it was not a real break; re-done with `\r\n` and caught) |
+| facts guard tests (`tests/facts.test.ts`, `to-confirm.test.mjs`, `go-live-build.test.mjs`) re-run | pass | pass | pass (`# pass 339 / fail 0` unit run) |
+
+## Task 9b — pages with no live version, and the 9 legal-review rows
+- **Seven pages are off the live site** (`onLive: false` in `/home/user/sugarCareClinics/src/data/legal.ts`): cookies, refunds, shipping, disclaimer, ai-use, grievance, and **accessibility** (a 7th: the old site has no such page either; it was linked from the footer — tell me if it must stay). Never in the footer, nav, menus, blog, contact page, legal-page link lists, the HTML sitemap or either sitemap XML; noindex; built in PREVIEW builds only and deleted by a live build (`/home/user/sugarCareClinics/src/lib/offlive.ts`, run from the `astro:build:done` hook of `/home/user/sugarCareClinics/astro.config.mjs`).
+- **Links removed:** footer Legal column (7 entries; it now lists Terms of use, Privacy policy, Sitemap) · blog "Medical disclaimer" link under each of the 4 posts (`/home/user/sugarCareClinics/src/pages/blog/[slug].astro`: the sentence "General information, not a substitute for your doctor’s advice." stays) · the Contact "Complaints" section → the grievance page (`/home/user/sugarCareClinics/src/pages/contact.astro`) · the links to those pages inside the legal texts (`/home/user/sugarCareClinics/src/data/legal-text.ts`, `shownBlocks`) · the sitemap page list.
+- **"Note for legal review" boxes on a live page:** the Terms page (`/terms.html`) and the Privacy page are still DRAFT pages from the first phase (amber `.legal-draft` notice at the top: "DRAFT — wording waits for the lawyer…"). They are linked from the footer and in the sitemap, but **Task 7 (the live text, and the "Note for legal review" box on the live Terms page) has not happened**, so there is no such box on any page I publish. I did not decide anything about it.
+- **9 legal-review rows:** the rows for the 7 off-live pages stop counting (the pages are deleted in a live build); the rows for Privacy and Terms still block a live build until Task 7. Live build output: see below.
+- **Tests (`tests/legal-offlive.spec.ts`, `tests/offlive-prune.test.ts`, updated walks):** footer, blog, contact, menus and both sitemaps on the built site have 0 links to the 7 pages; the footer lists exactly Terms, Privacy, Sitemap (200); the 7 are noindex; the live prune removes them; link checker 0 broken. **Break once:** blog link put back — FAILED; footer links the cookie policy again — FAILED; prune does nothing — FAILED; the sitemap filter removed — FAILED; all restored. Older walks/specs that expected the 7 pages in the footer, the grievance link or the blog disclaimer link were updated to the new rule (`walks.spec.ts`, `walks-p5.spec.ts`, `content-pages.spec.ts`, `golive-prep.spec.ts`, `mobile.spec.ts`, `p5-leads.spec.ts`).
+- **Consequence to know:** the cookie page is deleted in a live build, so tracking (Meta pixel, cookie banner) cannot be switched on for a live site without publishing a cookie policy first. Tracking is OFF.
+
+## Task 7 — still waiting for Navaneeth's pasted text
+`docs/legal-source/` does not exist (checked again at the start of this follow-up). Nothing written from memory. No "no DRAFT on linked legal pages" test yet (it would fail today: Privacy and Terms are DRAFT). Everything in "Task 7" above stands; privacy first, `/terms.html` not published until Jithin answers the "Note for legal review" box.
+
+## Live build status (`PUBLIC_SITE_LIVE=true astro build`, scratch folder)
+`PUBLIC_SITE_LIVE=true astro build` (into a scratch folder, `dist/` untouched): **FAILS — 82 problems**:
+- **claims: 0 problems — PASS.** (Base: 143 claim rows "not approved".)
+- **facts: FAIL — 80 data problems** (clinics 14, videos 20, news 11, posts 8, programmes 8, site 14 incl. patient count "60,000+" not verified, packages 3, backers 2). These are what the 76-row sheet `/home/user/sugarCareClinics/docs/confirm/facts-to-confirm.csv` covers; nothing is confirmed yet, so all are unconfirmed. Unchanged by this follow-up.
+- **legal reviews: 2** (`legal/terms`, `legal/privacy`: "not reviewed by the lawyer") — down from 9; the 7 pages with no live version no longer count because a live build deletes them. Both wait for Task 7 and the lawyer.
+- With the facts answered by `facts:apply` and the legal pages reviewed, the live build passes; nothing else blocks it.
+
+## Screenshots (follow-up 2)
+Branch `shots/website-fix-2`, commit `e2a6586` ("docs: website-fix-2 follow-up 2 screenshots"): `/followup-2/1440-light/` and `/followup-2/390-light/` (hero; "Tests, treatment and medicines" row; chat stories row; Metabolic check section; FAQ; Our story tiles; blog post end; footer Legal column; tap-only walk home → Terms / Privacy / Sitemap → back, all three pages open with one h1) + `steps.txt`. **No dark shots: the site has no dark theme (CLAUDE.md: light only).** At 390 the fixed bottom bar can cover the lower edge of a cropped section.
+
+## Full test (`npm test`)
+`npm test` (full chain, `CHROME_PATH=/usr/bin/google-chrome`). It stops at the first failing stage, so it was run in two parts after fixing two stale tests:
+| Stage | Result |
+|---|---|
+| unit (`node --test`) | **339 pass / 0 fail** (base 321 + new) |
+| Playwright default (dist/, both sizes) | **810 passed, 451 skipped, 0 failed** (8.8 min) |
+| link check | 38 pages, 1917 internal links, **0 broken**; noindex check passed on all 38 pages |
+| gallery | 38 passed |
+| people (consent ON test build) | 150 passed |
+| tracking | 39 passed after the fix (1 failed first: the privacy text expected a link to the cookie policy; updated — the page has no live version) |
+| switches (malayalam, glp1) | 267 passed |
+| csp-all | 144 passed |
+| walks-all | 4 passed |
+| switches-all | 16 passed after the fix (1 failed first: findings row `ml-fasting` matched the Malayalam sentence Task 10 removed; row removed) |
+| draft (`SHOW_DRAFT_CLAIMS=1`) | 189 passed |
+Earlier in the session the full Playwright run showed 36 failures; every one was a test still expecting the old world (draft claims hidden, 7 legal pages in the footer, grievance link on Contact, disclaimer link on posts, 30+ sitemap URLs); each was updated to the new rule, none was loosened (the footer now must list exactly Terms, Privacy, Sitemap; the 7 pages must be linked from nowhere). Timing: the three parts took 761 s + 480 s + 69 s (about 22 min).
+
+## Assumptions (follow-up 2)
+1. The 2 home-sample claim rows are removed with the content, so the list is 141 rows, not 143 (127 approved + 14 GLP-1).
+2. GLP-1 and tracking-only rows are skipped by the claims guard while their switches are OFF (they are not on any built page).
+3. Accessibility is treated as the 7th page with no live version.
+4. The ML step sentence is removed rather than rewritten (no new Malayalam without a native reader).
+5. The `Endocrine` tag was not in this repository; the test keeps it out.
+6. The cure sentence is live under Jithin's decision (exact-string exception in `tests/helpers/allow-list.ts`), recorded as `cureWarning` in the CSV for the lawyer.
+7. Playwright here needs `CHROME_PATH=/usr/bin/google-chrome`.
+
+## What is NOT done / needs Jithin (updated)
+1. **Task 7**: waiting for Navaneeth's pasted text of the two live pages; `/terms.html` waits for Jithin's answer on the "Note for legal review" box. Until then Privacy and Terms are DRAFT and block a live build.
+2. **Live build still fails the guard**: the 76-row facts sheet (Jithin confirms → `facts:apply` dry run → `--write`) and the 2 legal-review rows for Privacy and Terms. The claims step passes.
+3. **`claims:apply` script** (answers from `claims-to-review-after-live.csv` back into the rows): not built, as asked; after-live work.
+4. Malayalam "Give your samples" sentence (Task 10a #7) needs a native writer before the Malayalam switch is on.
+5. The testimonial "HbA1c from 11 to 6 in one year" and "₹3,999 if booked test by test" are facts-sheet / data-check items, not claim rows (above); they are not on the after-live CSV.
+6. The cookie policy has no live version, so tracking cannot go live until one exists.
+7. www → apex 301 and the www certificate: Vercel, tomorrow's switch. No vercel, no DNS, no analytics, no `PUBLIC_SITE_LIVE=true`.
+8. `/security-review`: skipped — still no backend, secret or form.
+9. Review sub-agent for this follow-up: done (one independent sub-agent that did not write the code; read-only; 13 findings, none a blocker).
+   **Fixed:** (1) the GLP-1 page (switch OFF) still linked `/disclaimer.html` → link removed (`/home/user/sugarCareClinics/src/pages/[glp1page].astro`); (4) no committed test proved the live build hands the real claim rows to the guard → a wiring test in `/home/user/sugarCareClinics/tests/claim-approval.test.ts` (the real live-build break was done by hand, see Task 9 table); (5) `hasApproval` accepted `2026-02-31` → real calendar date required (+ test); (9) footer counts made exact (`toBe(3)`).
+   **Not fixed, for you:** (2) the live Terms/Privacy text still says "Cancellations and refunds follow our refund policy" and has a grievance-officer paragraph, while those pages are not live — wording is legal text, not mine to change (lawyer / Task 7); (6) the Malayalam step lost its fasting instruction too (see Task 10a #7); (10) the go-live guard and the facts sheet still ask for refunds / delivery / grievance facts that only appear on the removed pages (`/home/user/sugarCareClinics/src/lib/go-live.ts`, `/home/user/sugarCareClinics/src/lib/facts.ts`), and `/home/user/sugarCareClinics/docs/demo-parity.md` line 82 still describes the removed tile — the facts sheet is unchanged by instruction; (3) `/home/user/sugarCareClinics/src/components/CookieBanner.astro` links `/cookies.html` — only built with tracking ON, which a live build already refuses; (11) the CSV sorts by the first page in file order, so a row shown on "/, /blog…" can follow blog-only rows within an owner; (7)(8) two test exemptions follow the layout change (Contact has no Complaints section; "next chat" is disabled when all 3 chats fit at 1440).
+   **CSV owner judgement calls the reviewer flagged:** "Every prescription comes from a doctor registered…" (Dr. Rakesh, arguably lawyer), "Our clinics run inside trusted local hospitals" (Nirmal, arguably Jithin), "Individual results may vary…" (Dr. Rakesh, arguably lawyer). Owners can re-assign in the REVIEW_ANSWER column.
+
+## Questions for Jithin (follow-up 2)
+1. Accessibility page: also off the live site (7th page)? It was in the footer.
+2. The 14 GLP-1 rows stay unapproved and the page stays off — correct?
+3. Should the testimonial "HbA1c from 11 to 6 in one year" and "₹3,999 if booked test by test" also be added as rows to the after-live CSV? Today they sit in the facts step.
+4. The home had 4 chat stories (3 now), not 5 — did you expect a 5th?
+5. Terms "Note for legal review": your answer is still needed before `/terms.html` goes live.
