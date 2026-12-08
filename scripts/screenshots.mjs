@@ -149,7 +149,7 @@ try {
     if (!up) await new Promise((r) => setTimeout(r, 250));
   }
   if (!up) throw new Error(`preview did not answer on ${BASE}/ within 30 s`);
-  browser = await chromium.launch();
+  browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
   const keyDir = path.join(OUT, 'key');
   await mkdir(keyDir, { recursive: true });
   const keySteps = [`Key screens: ${build}, light mode, Chromium (Playwright), scale 2.`, ''];
