@@ -17,6 +17,7 @@ import { pruneUnusedAssets } from './scripts/prune-unused-assets.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { draftRequested, liveWithDraftProblems } from './src/lib/draft-claims.ts';
+import { aliasSitemap } from './scripts/lib/sitemap-alias.mjs';
 
 // Go-live switch PUBLIC_SITE_LIVE is read in src/lib/site-live.ts (default: not live).
 // Printed on every build so nobody ships indexable pages by accident (e.g. from a stray .env file).
@@ -97,7 +98,7 @@ const OUT_DIR = process.env.SC_OUT_DIR || (GALLERY ? './dist-gallery' : PREVIEW 
 
 export default defineConfig({
   outDir: OUT_DIR,
-  site: 'https://sugarcareclinics.com',
+  site: siteFacts.url,
   output: 'static',
   trailingSlash: 'never',
   build: {
@@ -126,5 +127,15 @@ export default defineConfig({
         return { ...item, url: u.href };
       },
     }),
+    // /sitemap.xml (Jithin, 8 Dec 2026): the same index Astro writes as sitemap-index.xml, under the address search engines look for.
+    // Listed AFTER the sitemap integration so its files exist when this runs.
+    {
+      name: 'sugarcare-sitemap-alias',
+      hooks: {
+        'astro:build:done': ({ dir, logger }) => {
+          if (aliasSitemap(fileURLToPath(dir))) logger.info('sitemap.xml written (copy of sitemap-index.xml)');
+        },
+      },
+    },
   ],
 });
