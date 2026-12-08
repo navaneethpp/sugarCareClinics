@@ -179,6 +179,8 @@ export const hero = {
   /** first trust item: the number comes from src/data/site.ts (patients.text); empty there, or its claim not approved (src/data/gated-claims.ts), = the item is not shown */
   patientsIn: 'patients in Kerala',
   title: 'Diabetes, BP and weight, cared for together.',
+  /** the hero picture's alt (FIX-2 follow-up 6, the wording Jithin gave): plain, no names, no claims */
+  photoAlt: 'A SugarCARE care team member going through a health plan with a patient and his daughter',
   lead: (fromPrice: number) => `Diabetes rarely comes alone. Your doctor checks sugar, heart, kidneys and weight together, and your care team stays with you month after month — in your own town, from ${formatPrice(fromPrice)} a month.`,
 };
 

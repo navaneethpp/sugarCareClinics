@@ -325,7 +325,13 @@ test.describe('banned words, banned images, live clinic addresses (normal build)
     expect(hits).toEqual([]);
   });
 
-  test('the demo banner (AI faces), the two food photos and the demo doctor photos are not in dist/', () => {
+  // FIX-2 follow-up 6: the demo banner is the home hero by a TEMPORARY exception (Jithin in chat, 8 Dec 2026 19:16), converted to
+  // AVIF/WebP/JPEG at build. The original file itself still never ships, the food photos stay banned, and the banner is on no other page.
+  test('the converted demo banner is only on the home page; no demo image (banner, food, doctor photos) is copied as-is into dist/', () => {
+    const htmlFiles = builtFiles().filter((f) => f.endsWith('.html'));
+    const withBanner = htmlFiles.filter((f) => /\/_astro\/banner\.[\w-]+\.(avif|webp|jpe?g)/.test(readFileSync(path.join(DIST, f), 'utf8')));
+    expect(withBanner).toEqual(['index.html']);
+    expect(builtFiles().filter((f) => /(appam|fish-curry|kadala)/i.test(f)), 'food photos stay banned').toEqual([]);
     const sha = (buf: Buffer) => createHash('sha256').update(buf).digest('hex');
     const demo = path.join(ROOT, 'design-source/demo-v16/img');
     const banned = ['banner.jpg', 'food/appam-kadala-egg.jpg', 'food/fish-curry-veg.jpg', 'rakesh.jpg', 'ajay.jpg', 'mimitha.jpg'].map((f) => ({ f, h: sha(readFileSync(path.join(demo, f))) }));
