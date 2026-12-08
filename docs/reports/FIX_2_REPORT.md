@@ -525,3 +525,147 @@ Verdict "ready, with fixes to report" — no critical finding.
 ## Questions for Jithin
 1. `dietitians/mariyam` and `dietitians/maryam-husna` are now two records for the same person (same for `shabna` / `fathima-sabna`). Retire `mariyam` and `shabna` (their URLs are not on the live site and never built while consent is off), or keep both and add a test that no two shown people share a name?
 2. OK that mariyam/shabna are now `verified: true` (assumption 1)?
+
+---
+# FIX-2 follow-up 5 — Task 16 (retire 2 duplicate people records), Task 17 skipped, merge prep (8 Dec 2026)
+**Skills:** loaded: incremental-implementation, systematic-debugging, test-driven-development, verification-before-completion, git-workflow-and-versioning, dmpro-build-safety (sections 5–6), requesting-code-review. Missing: none.
+
+**Environment:** base `website/fix-2-golive-prep` @ `e4d4d93`, `git status` clean at start. Node v24.22.3. Port 4322 free before every run; port 4321 in use by an `astro dev` this session did not start (Navaneeth's) — left alone. `PUBLIC_SITE_LIVE` false in committed config (set only as an env var in scratch builds). Flags: malayalam, glp1, reportCheck, tracking all `false` (`cookieSettings` no longer exists: `tracking` replaced it, see `src/data/flags.ts`).
+
+## Commits (work branch `website/fix-2-golive-prep`, pushed)
+| task | sha | message |
+|---|---|---|
+| 16 code + tests | `1c69bdd` | feat: people can be retired with the site's own remove mechanism; guards for retired and duplicate names |
+| 16 data | `2a59e4c` | chore: retire dietitians/mariyam and dietitians/shabna — duplicates of maryam-husna and fathima-sabna (Jithin, 8 Dec 18:11) |
+| 16 test fix (break-once) | `0f5166f` | test: retired-people guard (a) also checks the ids Jithin retired, typed in the test |
+| 16 review fix | `b68e7fb` | test: every-switch build — a retired person is not built and not linked; everyone else still built and linked |
+| 16 review fix | `b2f9636` | docs: data-to-confirm sentence says the two old records were retired |
+| 17 | — | **skipped: no filled sheet** (`FILLED_CSV` was still the placeholder `<FILLED_CSV_PATH>`) |
+| report | (this commit) | docs: FIX-2 follow-up 5 report |
+
+## Files (full paths)
+- `/home/navaneeth/sugarcare-website/src/lib/schemas.ts` — one line: people accept `removed` (the existing `removable` field)
+- `/home/navaneeth/sugarcare-website/src/lib/content.ts` — the loaders `getDoctors` / `getDietitians` drop retired records (`kept()`)
+- `/home/navaneeth/sugarcare-website/src/lib/removed.ts` — `visibleData` also drops retired doctors/dietitians (the loader of `docs/data-to-confirm.md`; 3 lines). **This is beyond "loader + one schema line"** — needed for the data-to-confirm requirement; the review accepted it, listed here so Jithin sees it.
+- `/home/navaneeth/sugarcare-website/src/content/dietitians/mariyam.json`, `/home/navaneeth/sugarcare-website/src/content/dietitians/shabna.json`
+- `/home/navaneeth/sugarcare-website/scripts/to-confirm.mjs` (one sentence), `/home/navaneeth/sugarcare-website/docs/data-to-confirm.md` (regenerated)
+- `/home/navaneeth/sugarcare-website/tests/retired-people.test.ts` (new), `/home/navaneeth/sugarcare-website/tests/retired-people.spec.ts` (new), `/home/navaneeth/sugarcare-website/tests/people-preview.spec.ts`, `/home/navaneeth/sugarcare-website/tests/names-fix2.test.ts`, `/home/navaneeth/sugarcare-website/tests/switches-p5.spec.ts`, `/home/navaneeth/sugarcare-website/package.json` (the new spec added to `test:people` and `test:switches-all`)
+
+## Task 16 — retired records
+Mechanism: the repo's existing "remove from site" switch, `removed: ["entry"]` (`src/lib/removed.ts`, already used for clinics, programmes, packages, news, backers, posts), now also on people. No new field. Files kept.
+
+| id | reason (in the record's `notes`) | other changes | URLs with the old id at `e4d4d93` | redirect added |
+|---|---|---|---|---|
+| `dietitians/mariyam` | "retired: duplicate of dietitians/maryam-husna (Jithin, 8 Dec 2026)" | `verified` back to false (its value before 39df403), the follow-up 4 `confirm` note removed; name "Dt. Maryam Husna" and source "Jithin, 8 Dec 2026" kept; consent false (unchanged) | normal build: none · live build (made-up facts): none · preview build only (`PREVIEW_ALL_PEOPLE=1`): `/dietitians/mariyam.html` + its card on `/dietitians.html` and `/index.html` | **none** (see below) |
+| `dietitians/shabna` | "retired: duplicate of dietitians/fathima-sabna (Jithin, 8 Dec 2026)" | same as above; name "Dt. Fathima Sabna" kept | normal: none · live: none · preview only: `/dietitians/shabna.html` + its card on `/dietitians.html` and `/index.html` | **none** |
+
+`dietitians/maryam-husna` (Tirur) and `dietitians/fathima-sabna` (Chemmad) unchanged. No other person's id, URL or clinic link changed.
+
+**Why no redirect:** the two URLs only ever existed in the local preview build (never deployed; a live build refuses `PREVIEW_ALL_PEOPLE`), and `docs/url-map.csv` has neither. The repo rule for `vercel.json` is "a 301 goes to a page that exists" (`tests/redirects.spec.ts`); `/dietitians/maryam-husna.html` and `/dietitians/fathima-sabna.html` are not built on the normal or live site while consent is off, so a 301 would lead to a 404. The review agreed. → question 1.
+
+**docs/data-to-confirm.md** (regenerated by `scripts/to-confirm.mjs`, which runs in every build): 317 → 301 rows. Each retired record had 8 rows (7 "empty", 1 "to confirm") → −16; the per-person summary table no longer lists the two names twice. **Facts sheet** (`npm run facts:sheet`): unchanged, 76 rows — people with consent off were never on it; `--check` says up to date.
+
+### Task 16 tests (expected | actual)
+| check | expected | actual |
+|---|---|---|
+| new unit tests red first (`tests/retired-people.test.ts`, names-fix2 update) | fail | 8 failed (no `removed` on people, visibleData keeps them, duplicate names) |
+| new spec red first (preview build) | fail | 4 failed: (b) "/dietitians.html: the same name on two cards"; nothing retired yet |
+| after code + data | pass | unit 369/0; preview spec 28 passed; normal 4 passed |
+| **break once:** mariyam un-retired (`removed: []`) — first version of the spec | (a) and (b) fail | (b) failed, and the pinned list; **(a) passed** — it read its list from the data, so un-retiring shrank it. Fixed in `0f5166f`: (a) also checks the typed ids |
+| **break once again** (after `0f5166f`) | (a) and (b) fail | (a) FAILED: `dietitians/mariyam.html is built`, `dietitians.html: /dietitians/mariyam`, `index.html: …`; (b) FAILED (390 + 1440); restored → 4 passed |
+| full run at `0f5166f` | — | exit 1: **switches-all 1 failed** — `switches-p5.spec.ts` (every switch ON) expected every people file built, the retired two included (found by the review before the run ended) |
+| switches-p5 fix (`b68e7fb`), break once: mariyam un-retired | spec fails | first try PASSED (same flaw: list from data) → typed ids added → FAILED: `mariyam (retired)` built; restored → 20 passed |
+
+## Task 17 — skipped: no filled sheet
+`FILLED_CSV=<FILLED_CSV_PATH>` (placeholder). Nothing applied; no facts check table. The facts on the site are unchanged.
+
+## Dry run (worktree `/tmp/facts-dryrun` at `b2f9636`, removed after; main checkout clean)
+76 rows filled with made-up values (same rule as follow-up 4 / `allOk` in `tests/facts.test.ts`), `facts:apply --write`, `PUBLIC_SITE_LIVE=true astro build` into a scratch folder (deleted):
+```
+60 confirmed, 16 changed, 0 removed, 0 still not confirmed — live build will PASS
+  the live build still has 0 problem(s): 0 on this sheet, 0 draft claims (own approval), 0 legal pages (lawyer's review), 0 patient count (a claim)
+*** PUBLIC_SITE_LIVE=true — pages are INDEXABLE and robots.txt allows crawling ***
+19:00:51 [sugarcare-data-check] data check passed: clinics 10, doctors 11, dietitians 12, programmes 4, packages 1, news 11, team 2, backers 5, posts 4
+19:00:51 [sugarcare-data-check] go-live check passed
+19:00:52 [sugarcare-offlive-prune] live build: left out the pages that have no live version: cookies.html, refunds.html, shipping.html, disclaimer.html, ai-use.html, grievance.html, accessibility.html
+19:00:52 [build] 38 page(s) built in 1.39s
+19:00:52 [build] Complete!
+```
+**0 blocking lines, 0 warnings**, build exit 0. Retired ids in the live output: 0 files. ("dietitians 12" is the data check counting files: retired files are kept.)
+
+## Full `npm test` at `b2f9636` — exit 0 (20 min 52 s), vs follow-up 4 (`39df403`)
+| stage | 39df403 | b2f9636 | why it changed |
+|---|---|---|---|
+| unit | 362 / 0 fail | **369** / 0 fail | +7: `tests/retired-people.test.ts` (data check, 2 records, duplicates stay, (b) unique names, visibleData, data-to-confirm) |
+| Playwright default (both sizes) | 822 passed, 453 skipped | **826** passed, 455 skipped | +6 from `retired-people.spec.ts` (3 tests × 2 sizes; the 2 file-only tests run once → +4 passed, +2 skipped) |
+| link check / noindex | 0 broken / 38 pages | 0 broken / 38 pages | same |
+| gallery | 38 | 38 | same |
+| people preview | 152 passed, 94 skipped | **150** passed, 90 skipped | −12: the 2 retired profile pages are no longer built, so their action-bar, float and mobile tests (3 specs × 2 pages × 2 sizes; 6 passed + 6 skipped) are gone; +6: `retired-people.spec.ts` added to this stage (4 passed + 2 skipped). people-preview.spec itself: same 12 tests per size (line numbers moved) |
+| tracking | 39 | 39 | same |
+| switches | 267 | 267 | same |
+| csp-all | 144 | **140** | −4: the 2 retired pages × 2 sizes are not built in dist-all |
+| walks-all | 4 | 4 | same |
+| switches-all | 16 passed, 16 skipped | **20** passed, 18 skipped | +6: `retired-people.spec.ts` added to this stage (4 passed + 2 skipped); the switches-p5 people test is still one test per kind (now: retired not built/linked, everyone else built and linked) |
+| draft | 185 | 185 | same |
+
+**0 failures in every stage. No new failure.**
+
+## Review (independent sub-agent, read-only, did not write the code) — on `e4d4d93..0f5166f`
+- **Critical #1:** `switches-p5.spec.ts` (every-switch build) expected every people file built → would fail. Confirmed by the 0f5166f run. **Fixed** (`b68e7fb`, approved by Jithin: retired → not built AND not linked; everyone else still built AND linked; break once done).
+- **Important #2** (not built — Jithin: "after live", see Options).
+- **Minor #3:** the data-to-confirm sentence still presented mariyam/shabna as confirmed names → **fixed** through the script (`b2f9636`).
+- Minor #4: the follow-up 4 preview check now reads `.dc-name` instead of the whole card text — narrower but it now asserts each name exactly once and the old URLs answer 404. Kept.
+- Minor #5: guard (a) runs on dist, dist-preview, dist-all, not on a live build (live = normal + env; the dry run above checked the live output by grep: 0).
+- Agreed: reuse of `removed: ["entry"]`; data matches the pre-39df403 values; no redirect needed; no CLAUDE.md conflict; `visibleData` extension acceptable but to be mentioned (done above).
+- The two review fixes (`b68e7fb`, `b2f9636`) were not given to a second review agent; both were checked by break-once and the full run.
+
+## Options for Jithin (after live) — not built, risk [1]
+1. **Go-live guard ignores retired people** — `src/lib/go-live.ts` (`nameWarnings`, `people()`, the team `doctorConsent` map): skip `gone(p)` like every other collection there. Today no effect (both retired records have consent off and no name note); without it, a retired person with consent or a name note would still block the build or print a warning (over-strict, never hides a problem).
+2. **Data check rejects a clinic that lists a retired person** — `src/lib/schemas.ts` (`validateData`, the clinic → doctor/dietitian reference check). Today no clinic lists one; without it, a retired doctor listed at a clinic would still be counted in that clinic page's "N doctors" line (`src/pages/[clinic].astro`).
+
+## Screenshots
+**No shots.** No shown page changed: Task 17 was skipped (no facts changed), and the retired records were never on a page of the normal or live build (consent off). They only disappear from the local preview build.
+
+## Merge prep (read only — NO merge)
+- `git fetch`: `origin/main` = **14a2b98** (as expected, not moved). `website/fix-2-golive-prep` is **0 behind, 29 ahead** at `b2f9636` (30 with this report).
+- Dry merge in a scratch worktree (`git merge --no-commit --no-ff website/fix-2-golive-prep` on `origin/main`): **0 conflicts**, 109 files changed (+4955 / −706); aborted, worktree removed.
+
+### Draft PR description (text only — not on GitHub)
+> **FIX-2 — go-live prep (website/fix-2-golive-prep → main)**
+>
+> **What changes**
+> - Go-live switch stays OFF: every page `noindex, nofollow`, `robots.txt` Disallow; `X-Robots-Tag: noindex` on any `*.vercel.app` host. With `PUBLIC_SITE_LIVE=true` robots.txt allows crawling and links `/sitemap.xml`.
+> - Live-build guard: a live build fails on any unconfirmed shown fact, any shown claim without an approval record, Privacy/Terms text that differs from `docs/legal-source/`, and prints staff-name warnings (now 0).
+> - Claims: every claim row carries Jithin's approval record (8 Dec: "Add the claims to the website. We will figure it out after live."), GLP-1 rows excepted (page OFF).
+> - Privacy and Terms show the current live text word for word (dates kept: 1 May / 2 May 2026).
+> - Confirm sheet `docs/confirm/facts-to-confirm.csv` (76 rows) + `npm run facts:apply` (dry run by default; REMOVE FROM SITE leaves an item out cleanly).
+> - No home sample collection wording anywhere; no "Endocrine" tag in JSON-LD.
+> - Staff names: all full names confirmed (0 warnings); two duplicate dietitian records retired (`removed: ["entry"]`), never built.
+> - Evidence cards 3 across, blog video 16:9, phone bottom bar never covers content; 301s checked (no chains, no blanket 301 to /).
+>
+> **Flags:** `PUBLIC_SITE_LIVE` false · malayalam OFF · glp1 OFF · reportCheck OFF · tracking OFF (no consent banner, no tracker, no Cookie settings button).
+>
+> **What goes live (when PUBLIC_SITE_LIVE=true is set — Jithin's call):** the 38 pages of `dist/`, with only Privacy and Terms as legal pages; the facts as confirmed in the sheet; the approved claims.
+> **What stays hidden:** the 7 legal pages with no live version (cookies, refunds, shipping, disclaimer, ai-use, grievance, accessibility — not built in a live build); Malayalam pages; GLP-1 page; report-check page; tracking; every doctor/dietitian page and card (consent off); the two retired records; draft-claims build and people preview (local only).
+>
+> **Before live:** Jithin fills `docs/confirm/facts-to-confirm.csv` → `npm run facts:apply -- <file> --write` → live build must print "go-live check passed".
+> **Review after live:** lawyer — Privacy and Terms (`docs/confirm/claims-to-review-after-live.csv`, Lawyer rows); claim owners (Dr. Rakesh, Nirmal, lawyer) — the approved claims in the same CSV, including the amber "cure" warning sentence.
+>
+> **Tests:** `npm test` exit 0 at b2f9636 (unit 369, Playwright 826, people 150, switches-all 20, draft 185; link check 0 broken; noindex on all 38 pages).
+
+## Assumptions
+1. "Use the existing mechanism" = `removed: ["entry"]` (already used for 6 other collections); the reason goes in the existing `notes` field, so no new field.
+2. Retired records keep the Task 15 name and source (allowed: "may keep the new name"); only `verified` and `confirm` were undone.
+3. "Every built URL (normal, live, preview)" checked by building `e4d4d93` three ways in a scratch worktree (live with made-up facts); the preview-only URLs do not get a 301 (repo rule: a 301 must reach a page that exists) — question 1.
+4. Guards (a)/(b) run in the normal, people-preview and every-switch builds; the live build was checked by grep in the dry run.
+5. Base for the count comparison: the full run at `39df403` (follow-up 4).
+
+## NOT done
+- Task 17 (Jithin's filled facts sheet) — skipped, no file.
+- Merge into main, PR on GitHub, Vercel / Phase 6, DNS, `PUBLIC_SITE_LIVE=true` — Jithin.
+- Lawyer review of Privacy/Terms (after live); claims review after live (`docs/confirm/claims-to-review-after-live.csv`).
+- Options 1–2 above (after live).
+
+## Questions for Jithin
+1. No redirect for `/dietitians/mariyam.html` and `/dietitians/shabna.html` (they only existed in the local preview build, and the target pages are not built while consent is off). OK — or add the two 301s once Maryam Husna / Fathima Sabna have consent and their pages exist?
+2. Send the filled `facts-to-confirm.csv` path for Task 17 when ready.
