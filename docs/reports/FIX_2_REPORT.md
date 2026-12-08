@@ -361,3 +361,68 @@ Q1 can anything pass the live guard without a record: **none** (an empty/missing
 ## Assumptions
 1. "Both claims approved" = hero AND Our Story (the number is shown by both).
 2. In `facts:apply`, GLP-1 and tracking inputs were aligned with the live build too (same stale-summary problem), not only the legal count.
+
+---
+# Follow-up 3 — Task 12 addendum (legal pages = live text) and Verify (8 Dec 2026)
+**Skills:** loaded: incremental-implementation, systematic-debugging, test-driven-development, verification-before-completion, git-workflow-and-versioning, dmpro-build-safety, requesting-code-review, accessibility. Missing: none.
+
+## Commits (work branch `website/fix-2-golive-prep`, pushed)
+| sha | message |
+|---|---|
+| `5b8c753` | feat: privacy and terms pages show the current live text word for word (Task 12) |
+| `bb76c9d` | fix: review findings on Task 12 — "reviewed" needs a source or note; scan still reads remission/specialist on the legal pages |
+Shots branch `shots/website-fix-2`: `5459ed1` docs: website-fix-2 follow-up 3 screenshots (folder `followup-3/`, with `steps.txt`, `axe.txt`; README updated).
+
+## What was done
+- Pasted text saved as `docs/legal-source/privacy.txt` and `docs/legal-source/terms.txt` (URL + "copied 8 Dec 2026 … from Navaneeth's browser" on top; **the time was not in the message**, the file says so).
+- **Dropped from both pastes (menu/footer, not page text), nothing else:** the menu list "About, Clinics, Our Team, Programmes"; the button line "Book Appointment"; the eyebrow word "Legal" above the title; everything from "[SugarCARE](…index.html)" / "With you, like family…" down to the footer line "© 2026 HomoRx Healthtech Pvt Ltd · … Cookie settings". Nothing was cut off and the two pages were not mixed (each starts with its own title, 52 / 53 lines, 11 numbered sections each).
+- Pages are generated from the source (`scripts/legal-live-gen.mjs` → `src/data/legal-live.ts`); effective dates kept (Privacy 1 May 2026, Terms 2 May 2026); same URLs; Terms keeps the "Note for legal review" box (Jithin's pick A). Both recorded `legalReviewed` with reason "Same text as current live site — Jithin, 8 Dec 2026; lawyer review after live".
+- Live-build guard: the words of each page are compared with `docs/legal-source/` on every build (line `legal/<slug>: the page text differs from … (at item N …)`). Added after the review: a page marked reviewed needs a source file or a review note.
+- `docs/confirm/claims-to-review-after-live.csv`: two Lawyer rows (privacy, terms) with the note "Privacy mentions Meta Pixel / cookie settings; both OFF on new site. Terms has 'Note for legal review' box." → 123 rows. Six old draft-sentence rows for the two pages were removed (they described text that is gone).
+
+## Tests (expected | actual)
+| check | expected | actual |
+|---|---|---|
+| unit (`npm run test:unit`) | all pass | 357 pass / 0 fail |
+| full `npm test`, all stages, run before the review fix | exit 0 | exit 0; default Playwright 822 passed / 0 failed; the other stages 38, 150, 39, 267, 144, 4, 16, 185 passed, 0 failed |
+| after the review fix: unit + compliance + legal-live specs | pass | 357 unit; 23 Playwright passed |
+| word for word vs `docs/legal-source/` | equal | legal-live.test.ts + legal-live.spec.ts pass; the review agent's own script: 52 / 53 lines exact |
+| **break once** (scratch worktree, removed, git status clean after): one word changed in `legal-live.ts` ("30" → "31 days") | live build fails | FAILED: `legal/privacy: the page text differs from docs/legal-source/privacy.txt (at item 41 …)`; legal-live unit 3 fail |
+| **break once**: `legalReviewed` set false | live build fails | FAILED: both `legal/…: not reviewed by the lawyer` lines |
+| **break once** (allow-list): guarantee sentence on another page / one letter changed / longer sentence | still hits | hits (allow-list.test.ts) |
+| 17 Playwright failures after the swap, all old-world expectations (old titles, DRAFT notice, "Last updated", old sentences in the claims scan, banned-word hit on "not a guarantee of results", "Cookie settings" text in Privacy, 11 px overflow at 320) | fixed without weakening | fixed (see decisions); re-run green |
+
+## Dry run (76 facts filled with made-up values, `facts:apply --write`, live build, worktree `/tmp/facts-dryrun` at `5b8c753`, removed after)
+```
+60 confirmed, 16 changed, 0 removed, 0 still not confirmed — live build will PASS
+  the live build still has 0 problem(s): 0 on this sheet, 0 draft claims (own approval), 0 legal pages (lawyer's review), 0 patient count (a claim)
+[WARN] [sugarcare-data-check] go-live WARNING — 4 people's full names are not confirmed (see docs/data-to-confirm.md):
+[sugarcare-data-check] go-live check passed
+[build] 38 page(s) built …   [sugarcare-offlive-prune] left out: cookies, refunds, shipping, disclaimer, ai-use, grievance, accessibility
+```
+**0 blocking lines.** Only the 4 staff-name warnings remain.
+
+## Accessibility and screenshots
+axe (WCAG 2.0/2.1 A + AA) on /privacy.html and /terms.html at 1440 and 390, light and dark: **0 violations on all 8** (`followup-3/axe.txt`). The site has no dark theme: the "dark" shots are the browser asking for dark and show the same white page. 320 px sideways overflow (long e-mail address) fixed with `overflow-wrap: anywhere` in `LegalPage.astro`.
+
+## Review (independent sub-agent, did not write the code)
+- Q1 anything passing the live guard without a record: none found. **Gap A (low)**: `legalReviewed: true` was a hand-set boolean → fixed (`bb76c9d`: reviewed needs a source or a review note; unit test). Gap B (low, noted): page title/description are not compared with the source (a test checks the title).
+- Q2 any legal word changed: **no** — exact match on every line; the 11 numbered headings are real headings.
+- Q3 exceptions: the guarantee exception is exact-sentence, terms.html only. The scan skip was wider than needed → **fixed**: the two pages skip only number/outcome words; "remission" and "specialist" are still scanned on them.
+- Q4: CLAUDE.md does not yet mention the new guarantee exception → see questions.
+
+## Decisions / assumptions
+1. Page titles are now the live titles ("Privacy Policy", "Terms & Conditions"); footer/nav labels unchanged ("Privacy policy", "Terms of use"). The "Last updated" line and the DRAFT notice are not shown on these two pages (the live text has its own effective date).
+2. The legal text is an exception to "facts only from `src/data/`" (phone, e-mail, address are verbatim from the old page).
+3. Terms note box is shown as a boxed note in the site's warning colours, same words.
+4. `docs/claims-to-review.md` regenerated.
+
+## Clashes between the live text and the new site (for Jithin / lawyer; NOT changed)
+Privacy says the site uses the Meta Pixel and mentions Cookie settings — both are OFF on the new site and there is no live cookie page. The Terms contain the "Note for legal review" box and name the courts/jurisdiction and refund/grievance references (live text, left as is by Jithin's 8 Dec answer 1).
+
+## Questions for Jithin
+1. The Terms say outcomes "are not a guarantee of results"; the banned-word rule hits "guarantee". I added ONE exact-sentence exception (terms.html only, `tests/helpers/allow-list.ts`), like the "cure" one. OK? (CLAUDE.md is not changed — it is yours to edit.)
+2. The scan no longer treats these two pages' numbers/outcome words as site claims (the lawyer reads them after live, rows in the CSV). OK?
+
+## NOT done
+Staff full names (Ameena, Fiyas, Mariyam, Shabna): waiting for Jithin's OK (4 warnings). Lawyer review of Privacy and Terms (after live). Time of copy of the pastes.
