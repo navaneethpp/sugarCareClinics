@@ -1,0 +1,16 @@
+1440 light (browser asked for light; the site has no dark theme)  /privacy.html  top + full page
+   body background rgb(255, 255, 255)
+1440 light (browser asked for light; the site has no dark theme)  /terms.html  top + full page
+   body background rgb(255, 255, 255)
+1440 dark (browser asked for dark; the site has no dark theme)  /privacy.html  top + full page
+   body background rgb(255, 255, 255)
+1440 dark (browser asked for dark; the site has no dark theme)  /terms.html  top + full page
+   body background rgb(255, 255, 255)
+390 light (browser asked for light; the site has no dark theme)  /privacy.html  top + full page
+   body background rgb(255, 255, 255)
+390 light (browser asked for light; the site has no dark theme)  /terms.html  top + full page
+   body background rgb(255, 255, 255)
+390 dark (browser asked for dark; the site has no dark theme)  /privacy.html  top + full page
+   body background rgb(255, 255, 255)
+390 dark (browser asked for dark; the site has no dark theme)  /terms.html  top + full page
+   body background rgb(255, 255, 255)

@@ -1,0 +1,8 @@
+1440 light /privacy.html: 0 violation(s)
+1440 light /terms.html: 0 violation(s)
+1440 dark /privacy.html: 0 violation(s)
+1440 dark /terms.html: 0 violation(s)
+390 light /privacy.html: 0 violation(s)
+390 light /terms.html: 0 violation(s)
+390 dark /privacy.html: 0 violation(s)
+390 dark /terms.html: 0 violation(s)

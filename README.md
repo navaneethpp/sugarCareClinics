@@ -17,3 +17,6 @@ Draft claims (hero "60,000+", the amber warning sentence with the word that is a
 
 ## followup-2 (FIX-2 follow-up 2, 8 Dec 2026)
 `followup-2/1440-light/` and `followup-2/390-light/`: home hero; the home "Tests, treatment and medicines" row (3 tiles); the WhatsApp chat stories row; the Metabolic check section; the FAQ; the Our story tiles; the end of a blog post; the footer Legal column; and the tap-only walk home → each footer Legal link → back (files `09-walk-*`). `followup-2/steps.txt` lists every step. Light only: the site has no dark theme, so there are no dark shots. At 390 the fixed bottom bar can sit over the lower edge of a cropped section.
+
+## followup-3 (FIX-2 follow-up 3, 8 Dec 2026)
+`followup-3/{1440,390}-{light,dark}/`: `/privacy.html` and `/terms.html` (the live site's text word for word; Terms with its "Note for legal review" box): `*-top.png` (first screen) and `*-full.png` (full page). `followup-3/steps.txt` lists every step; `followup-3/axe.txt` has the axe result (WCAG 2.0/2.1 A + AA): 0 violations on all 8 page/size/scheme combinations. The site has no dark theme: the "dark" folders are the browser asked for dark and show the same white page (body background rgb(255, 255, 255)). Full-page captures: same caveat as above.
