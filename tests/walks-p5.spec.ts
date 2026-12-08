@@ -171,7 +171,7 @@ if (!ALL) {
         const col = as.map((a) => a.closest('ul')?.previousElementSibling?.textContent?.trim() === 'Legal' ? a.getAttribute('href')! : '').filter(Boolean);
         return [...new Set(col)];
       });
-      expect(legal.length, 'legal links in the footer').toBeGreaterThanOrEqual(6);
+      expect(legal.length, 'legal links in the footer').toBeGreaterThanOrEqual(3) // Terms, Privacy, Sitemap (the 7 pages with no live version are not linked);
       for (const href of legal) {
         await w.tap(`footer ${href}`, page.locator(`footer a[href="${href}"]:visible`).first());
         await expect(page.locator('h1'), href).toHaveCount(1);

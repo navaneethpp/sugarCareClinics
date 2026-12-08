@@ -67,10 +67,11 @@ test('walk 4: every header and footer link that is not pending opens a real page
   // Phase 3 built the company, blog and legal pages; Phase 4 (task 4.3) built /cookies.html — nothing is pending
   expect(PENDING.size).toBe(0);
   expect(live.sort()).toEqual([
-    '/', '/about.html', '/accessibility.html', '/ai-use.html', '/blog.html', '/clinics.html', '/contact.html', '/cookies.html',
-    '/dietitians.html', '/disclaimer.html', '/doctors.html', '/grievance.html', '/in-the-news.html', '/metabolic-check.html',
-    '/online-consultation.html', '/our-story.html', '/pricing.html', '/privacy.html', '/programmes.html', '/refunds.html',
-    '/shipping.html', '/sitemap.html', '/terms.html', '/weight-care.html', '/what-we-treat.html',
+    // the 7 pages with no live version (cookies, refunds, shipping, disclaimer, ai-use, grievance, accessibility) are never linked (8 Dec 2026)
+    '/', '/about.html', '/blog.html', '/clinics.html', '/contact.html',
+    '/dietitians.html', '/doctors.html', '/in-the-news.html', '/metabolic-check.html',
+    '/online-consultation.html', '/our-story.html', '/pricing.html', '/privacy.html', '/programmes.html',
+    '/sitemap.html', '/terms.html', '/weight-care.html', '/what-we-treat.html',
   ]);
   for (const href of live) {
     const link = page.locator(`.site-header a[href="${href}"]:visible, footer a[href="${href}"]:visible`).first();
@@ -123,15 +124,13 @@ test('phase 3 walk 3: Home → blog card → post → More articles → Blog →
   await expect(page).toHaveURL(/\/clinics\.html$/);
 });
 
-test('phase 3 walk 4: Home → Privacy policy (footer) → Grievance officer → WhatsApp (contact strip); Sitemap → Terms', async ({ page }) => {
+test('phase 3 walk 4: Home → Privacy policy (footer) → no grievance link on it → Sitemap → Terms → WhatsApp (contact strip)', async ({ page }) => {
   await stubWhatsApp(page);
   await page.goto('/');
   await page.locator('footer a[href="/privacy.html"]').click();
   await expect(page).toHaveURL(/\/privacy\.html$/);
   await expect(page.locator('.legal-draft')).toBeVisible();
-  await page.locator('main a[href="/grievance.html"]').click();
-  await expect(page).toHaveURL(/\/grievance\.html$/);
-  await expect(page.locator('main h2', { hasText: 'How to raise a complaint' })).toBeVisible();
+  await expect(page.locator('main a[href="/grievance.html"]')).toHaveCount(0); // no live grievance page (8 Dec 2026)
   await page.locator('footer a[href="/sitemap.html"]').click();
   await expect(page).toHaveURL(/\/sitemap\.html$/);
   await page.locator('main .sitemap-list a[href="/terms.html"]').click();
@@ -155,18 +154,12 @@ test('phase 4 walk 1: Home → tap play → a youtube-nocookie.com iframe is req
   expect(asked.every((u) => u.startsWith('https://www.youtube-nocookie.com/embed/'))).toBe(true);
 });
 
-test('phase 4 walk 2: Home → footer Cookie policy → back → footer Privacy → the cookie policy link on that page', async ({ page }) => {
+test('phase 4 walk 2: Home → footer has no Cookie policy link → footer Privacy → no cookie policy link on that page', async ({ page }) => {
   await page.goto('/');
-  await page.locator('footer a[href="/cookies.html"]').click();
-  await expect(page).toHaveURL(/\/cookies\.html$/);
-  await expect(page.locator('h1')).toHaveText('Cookie policy');
-  await page.goBack();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('footer a[href="/cookies.html"]')).toHaveCount(0); // no live cookie page (8 Dec 2026): built in preview only
   await page.locator('footer a[href="/privacy.html"]').click();
   await expect(page).toHaveURL(/\/privacy\.html$/);
-  await page.locator('main a[href="/cookies.html"]').first().click();
-  await expect(page).toHaveURL(/\/cookies\.html$/);
-  await expect(page.locator('h1')).toHaveText('Cookie policy');
+  await expect(page.locator('main a[href="/cookies.html"]')).toHaveCount(0);
 });
 
 test('phase 4 walk 4: Home → phone menu → Our story (secondary list) → Backed by → a backer’s own site (new tab)', async ({ page }) => {

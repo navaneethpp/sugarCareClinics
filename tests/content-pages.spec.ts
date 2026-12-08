@@ -4,6 +4,7 @@ import path from 'node:path';
 import { site } from '../src/data/site';
 import { stripAllowedPercent } from './helpers/allow-list';
 import { distDir } from './helpers/dist';
+import { DRAFT } from './helpers/draft';
 
 // Phase 3 checks on the normal build (dist/): trust, content and legal pages.
 const ROOT = process.cwd();
@@ -126,8 +127,8 @@ test('our story: demo sections in order, 6-item news strip, PedalStart only, no 
   await expect(main.locator('h2')).toHaveText(['How we work', 'Backed by', 'In the news', 'Investors and partners', 'Book a visit']);
   await expect(main.locator('h2#how-h')).toHaveClass(/sr-only/);
   await expect(main.locator('h3').first()).toHaveText('Clinic-in-Clinic');
-  // the patient count is a draft claim (FIX-2): shown only in the SHOW_DRAFT_CLAIMS=1 build
-  if (process.env.SHOW_DRAFT_CLAIMS === '1') await expect(main).toContainText('60,000+');
+  // the patient count is a claim row: shown once it carries its approval record (8 Dec 2026) or in the SHOW_DRAFT_CLAIMS=1 build
+  if (DRAFT) await expect(main).toContainText('60,000+');
   else await expect(main).not.toContainText('60,000');
   // every card has a heading with words (an empty fact hides its card, never leaves a blank heading)
   for (const t of await main.locator('.story-card h3').allTextContents()) expect(t.trim()).not.toBe('');
@@ -193,7 +194,8 @@ for (const p of posts) {
     await expect(main).not.toContainText(/reviewed by/i);
     await expect(main.locator('time')).toHaveCount(0);
     await expect(main).toContainText('General information, not a substitute for your doctor’s advice.');
-    await expect(main.locator('a[href="/disclaimer.html"]')).toHaveText('Medical disclaimer');
+    // the disclaimer page has no live version (8 Dec 2026): the sentence stays, the link is gone
+    await expect(main.locator('a[href="/disclaimer.html"]')).toHaveCount(0);
     await expect(main.locator('a[href="/clinics.html"]').first()).toBeVisible();
     await expect(main.locator('a[href="/blog.html"]').first()).toBeVisible();
     // no photo; the only picture is the poster of a click-to-play video (a post with a video block)
@@ -282,7 +284,7 @@ test('legal wording rules: AI page (a doctor decides), disclaimer (no patient st
   expect(a11y).toMatch(/WhatsApp 92920 25379|92920 25379/);
 });
 
-test('contact: call with hours, WhatsApp, email (filled), clinics, grievance; no form, no DRAFT notice; contact strip', async ({ page }) => {
+test('contact: call with hours, WhatsApp, email (filled), clinics; no form, no DRAFT notice; contact strip', async ({ page }) => {
   await page.goto('/contact.html');
   const main = page.locator('main');
   await expect(page.locator('h1')).toHaveText('Contact us');
@@ -291,7 +293,7 @@ test('contact: call with hours, WhatsApp, email (filled), clinics, grievance; no
   await expect(main.locator('a[href^="https://wa.me/919292025379"]').first()).toBeVisible();
   await expect(main.locator(`a[href="mailto:${site.email}"]`)).toHaveCount(1);
   await expect(main.locator('a[href="/clinics.html"]').first()).toBeVisible();
-  await expect(main.locator('a[href="/grievance.html"]')).toHaveCount(1);
+  await expect(main.locator('a[href="/grievance.html"]')).toHaveCount(0); // no live grievance page (8 Dec 2026)
   await expect(main).toContainText('HomoRx Healthtech Private Limited');
   await expect(main.locator('form, input, textarea')).toHaveCount(0);
   await expect(main.locator('.legal-draft')).toHaveCount(0);

@@ -38,7 +38,7 @@ test('/sitemap.xml exists, is the same index Astro writes, and points at sitemap
 
 test('the sitemap lists only built, indexable pages: no 404, gallery, GLP-1, Malayalam or people pages (switches OFF, nobody has consent)', () => {
   const urls = [...read('sitemap-0.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  expect(urls.length).toBeGreaterThan(30);
+  expect(urls.length).toBeGreaterThan(25); // the 7 pages with no live version are out of the sitemap (8 Dec 2026)
   const bad: string[] = [];
   for (const u of urls) {
     const p = new URL(u).pathname;
@@ -51,6 +51,7 @@ test('the sitemap lists only built, indexable pages: no 404, gallery, GLP-1, Mal
   expect(bad).toEqual([]);
   // and the other way round: every built page except the error page is listed
   const listed = new Set(urls.map((u) => { const p = new URL(u).pathname; return p === '/' ? 'index.html' : p.replace(/^\//, ''); }));
+  // the 7 pages with no live version (src/data/legal.ts onLive:false) are built in preview builds but never listed (8 Dec 2026)
   const unlisted = htmlFiles(DIST).filter((f) => f !== '404.html' && !listed.has(f));
-  expect(unlisted).toEqual([]);
+  expect(unlisted).toEqual(['accessibility.html', 'ai-use.html', 'cookies.html', 'disclaimer.html', 'grievance.html', 'refunds.html', 'shipping.html']);
 });

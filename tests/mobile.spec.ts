@@ -153,7 +153,7 @@ test.describe('phones', () => {
     const wrapped = await page.locator('.site-footer .fcol-legal li a').evaluateAll((as) =>
       as.filter((a) => { const r = document.createRange(); r.selectNodeContents(a); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1; })
         .map((a) => a.textContent?.trim()));
-    expect(await page.locator('.site-footer .fcol-legal li a').count()).toBeGreaterThan(5);
+    expect(await page.locator('.site-footer .fcol-legal li a').count()).toBeGreaterThan(2) // Terms, Privacy, Sitemap: the 7 pages with no live version are not linked (8 Dec 2026);
     expect(wrapped).toEqual([]);
   });
 });
