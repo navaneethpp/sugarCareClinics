@@ -61,6 +61,14 @@ export function goLiveWarnings(data: Pick<GoLiveData, 'doctors' | 'dietitians'>)
   return nameWarnings(data).map((w) => `${w.ref}: ${w.name} — ${w.why}`);
 }
 
+/** FIX-2 follow-up 3 (Task 11): the "60,000+" count is verified when BOTH claims that show it (hero + Our Story) carry a complete approval record
+ *  (Task 9). One source of truth: the claim rows, not a hand-set flag. Without claim rows the old rule stands. */
+export const PATIENT_CLAIM_IDS = ['heroPatients', 'ourStoryPatients'] as const;
+export function patientCountApproved(claims?: { id?: string; approved: boolean }[]): boolean {
+  if (!claims) return false;
+  return PATIENT_CLAIM_IDS.every((id) => claims.some((c) => c.id === id && c.approved));
+}
+
 /** claims: the health claims and business terms the site shows (scripts/claims-to-review.mjs) — each must be approved */
 export function goLiveProblems(
   data: GoLiveData,
@@ -178,7 +186,7 @@ export function goLiveProblems(
   const delivery: [keyof CompanyFacts['delivery'], string][] = [['areas', 'areas'], ['time', 'time'], ['charges', 'charges']];
   for (const [k, label] of delivery) if (!site.delivery[k] && !siteGone(`delivery.${k}`)) out.push(`site: delivery — ${label} is empty`);
   if (site.callHours.text && !site.callHours.verified) out.push('site: call-line hours not verified');
-  if (site.patients.text && !site.patients.verified) out.push(`site: patient count "${site.patients.text}" not verified`);
+  if (site.patients.text && !site.patients.verified && !patientCountApproved(opts.claims)) out.push(`site: patient count "${site.patients.text}" not verified`);
   // A claim counts when the live site SHOWS it: GLP-1 rows only while the glp1 switch is ON, tracking-only rows only while tracking is ON.
   // (Jithin 8 Dec: "a live build fails if any shown claim lacks an approval record"; the GLP-1 page has its own two sign-offs above.)
   for (const c of opts.claims ?? []) {

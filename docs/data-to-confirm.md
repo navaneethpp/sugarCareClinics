@@ -18,7 +18,7 @@ Names are kept as they are (Jithin, 3 Dec 2026). Six full names were confirmed o
 
 ## Summary
 
-Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
+Rows: **323** (unverified 93, empty 185, to confirm 20, to decide 14, notes 11).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -82,7 +82,7 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 | Blog post: What your HbA1c number means | 1 | 4 | 0 |
 | Blog post: Looking after a parent’s diabetes from the Gulf | 1 | 4 | 0 |
 | Price: Metabolic Health Check | 3 | 0 | 0 |
-| Company facts | 1 | 16 | 0 |
+| Company facts | 0 | 16 | 0 |
 | Legal pages | 9 | 0 | 0 |
 | Videos | 21 | 0 | 0 |
 | Malayalam pages | 0 | 0 | 0 |
@@ -97,7 +97,7 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 | Nirmal | 17 |
 | Dr. Rakesh | 33 |
 | Lawyer | 16 |
-| Jithin | 164 |
+| Jithin | 163 |
 | Jithin (data held in DM Pro or the Google profile) | 94 |
 
 ## Details
@@ -677,7 +677,6 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 | Delivery areas (Kerala) | — | empty | Nirmal (wording: lawyer) |
 | Delivery time (working days) | — | empty | Nirmal (wording: lawyer) |
 | Delivery charges | — | empty | Nirmal (wording: lawyer) |
-| Patients (Our Story) | 60,000+ | unverified | Jithin |
 
 ### Legal pages (src/data/legal.ts)
 

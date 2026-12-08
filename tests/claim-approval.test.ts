@@ -117,3 +117,36 @@ test('wiring: the live build passes the real claim rows to the go-live guard (as
   assert.match(cfg, /claims:\s*CLAIMS/);
   assert.match(cfg, /import\s*\{[^}]*\bCLAIMS\b[^}]*\}\s*from\s*'\.\/scripts\/claims-to-review\.mjs'/);
 });
+
+// ---- FIX-2 follow-up 3, Task 11: the 60,000+ guard line follows the claim approval (one source of truth) ----
+import { patientCountApproved } from '../src/lib/go-live.ts';
+import { site as realSite } from '../src/data/site.ts';
+const patientLine = (claims: any[]) => goLiveProblems(data(), realSite as any, { claims, glp1: { on: false, lawyerReviewed: true, signedOff: true } }).filter((p) => /patient count/.test(p));
+
+test('Task 11: heroPatients and ourStoryPatients approved (Task 9) → no "patient count not verified" line; site.ts is NOT hand-set (verified stays false)', () => {
+  assert.equal(realSite.patients.verified, false);
+  assert.equal(patientCountApproved(CLAIMS), true);
+  assert.deepEqual(patientLine(CLAIMS), []);
+});
+
+test('Task 11 (break once): remove the approval record of heroPatients → the line comes back and names the count', () => {
+  const rows = CLAIMS.map((c: any) => (c.id === 'heroPatients' ? { ...c, approval: undefined, approved: false } : { ...c }));
+  assert.equal(patientCountApproved(rows), false);
+  assert.deepEqual(patientLine(rows), ['site: patient count "60,000+" not verified']);
+});
+
+test('Task 11: the Our Story card counts too — remove only ourStoryPatients\' record → the line comes back', () => {
+  const rows = CLAIMS.map((c: any) => (c.id === 'ourStoryPatients' ? { ...c, approval: undefined, approved: false } : { ...c }));
+  assert.deepEqual(patientLine(rows), ['site: patient count "60,000+" not verified']);
+});
+
+test('Task 11: without claim rows (old callers) the old rule stands: unverified blocks', () => {
+  assert.equal(patientCountApproved([]), false);
+  assert.equal(patientCountApproved(undefined), false);
+});
+
+test('Task 11: the data-to-confirm sheet reads the same source (no "Patients (Our Story)" row while approved)', async () => {
+  const { siteRows } = await import('../scripts/to-confirm.mjs');
+  assert.equal(siteRows(realSite as any, patientCountApproved(CLAIMS)).some((r: any) => r.field === 'Patients (Our Story)'), false);
+  assert.equal(siteRows(realSite as any, false).some((r: any) => r.field === 'Patients (Our Story)'), true);
+});

@@ -10,7 +10,8 @@ import { loadDir, validateData } from '../src/lib/schemas.ts';
 import { visibleData } from '../src/lib/removed.ts';
 import { formatPrice, placeMapUrl } from '../src/lib/format.ts';
 import { clinicConsultation, summariseWeek } from '../src/lib/hours.ts';
-import { nameWarnings } from '../src/lib/go-live.ts';
+import { nameWarnings, patientCountApproved } from '../src/lib/go-live.ts';
+import { CLAIMS } from './claims-to-review.mjs';
 
 const WHO = { google: 'Google profile / DM Pro', dmpro: 'DM Pro', jithin: 'Jithin', nirmal: 'Nirmal (wording: lawyer)', rakesh: 'Dr. Rakesh' };
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -120,7 +121,7 @@ export function toConfirmRows(data) {
 }
 
 /** Company facts (src/data/site.ts) that are still empty or unverified. Every empty one hides its line on the site. */
-export function siteRows(site) {
+export function siteRows(site, patientsApproved = false) {
   const section = 'Company facts (src/data/site.ts)';
   const get = (k) => k.split('.').reduce((o, x) => o?.[x], site);
   const fields = [
@@ -143,7 +144,7 @@ export function siteRows(site) {
   ];
   const rows = site ? fields.filter(([k]) => !get(k)).map(([, label, who]) => ({ section, field: label, value: '—', status: 'empty', who })) : [];
   if (site?.callHours?.text && !site.callHours.verified) rows.push({ section, field: 'Call-line hours', value: site.callHours.text, status: 'unverified', who: WHO.jithin });
-  if (site?.patients?.text && !site.patients.verified) rows.push({ section, field: 'Patients (Our Story)', value: site.patients.text, status: 'unverified', who: WHO.jithin });
+  if (site?.patients?.text && !site.patients.verified && !patientsApproved) rows.push({ section, field: 'Patients (Our Story)', value: site.patients.text, status: 'unverified', who: WHO.jithin });
   return rows;
 }
 
@@ -235,7 +236,7 @@ export function whoBucket(who) {
 }
 
 export function toConfirmMarkdown(data, site, legal, extraRows = []) {
-  const rows = [...toConfirmRows(data), ...(site ? siteRows(site) : []), ...legalRows(legal), ...extraRows];
+  const rows = [...toConfirmRows(data), ...(site ? siteRows(site, patientCountApproved(CLAIMS)) : []), ...legalRows(legal), ...extraRows];
   const sections = [...new Set(rows.map((r) => r.section))];
   // same list as the go-live warning, as "- Name (doctors/slug): why"
   const names = nameWarnings(data).map((w) => `- ${w.name} (${w.ref}): ${w.why}`);
