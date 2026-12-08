@@ -30,6 +30,7 @@
     "lh:pages": "node scripts/lighthouse-pages.mjs",
     "scan:claims": "node scripts/compliance-scan.mjs dist dist-all",
     "claims": "npm run build && node scripts/claims-to-review.mjs",
+    "claims:after-live": "node scripts/claims-after-live.mjs",
     "facts:sheet": "node scripts/facts-sheet.ts",
     "facts:apply": "node scripts/facts-apply.ts"
   },

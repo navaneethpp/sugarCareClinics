@@ -1,0 +1,112 @@
+// FIX-2 follow-up 2, Task 9 (Jithin, 8 Dec 2026): every claim row except GLP-1 goes live as written, with an approval RECORD.
+// The guard reads `approved`, which is derived from the record. Break it: delete a record, or fill it half → the live build fails naming the claim's id.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { CLAIMS } from '../scripts/claims-to-review.mjs';
+import { gatedClaims } from '../src/data/gated-claims.ts';
+import { GO_LIVE_APPROVAL, hasApproval, claimId, REVIEW_STATUSES } from '../src/lib/claim-approval.ts';
+import { goLiveProblems } from '../src/lib/go-live.ts';
+import { loadDir, validateData } from '../src/lib/schemas.ts';
+
+const glp1 = CLAIMS.filter((c: any) => c.when === 'glp1');
+const rest = CLAIMS.filter((c: any) => c.when !== 'glp1');
+
+test('the approval record: all four fields, a real date, a known status', () => {
+  assert.equal(hasApproval(GO_LIVE_APPROVAL), true);
+  assert.deepEqual(GO_LIVE_APPROVAL, { approved_by: 'Jithin', date: '2026-12-08', basis: 'go-live decision – review after launch', review_status: 'pending' });
+  for (const bad of [undefined, null, {}, { ...GO_LIVE_APPROVAL, approved_by: '' }, { ...GO_LIVE_APPROVAL, basis: ' ' }, { ...GO_LIVE_APPROVAL, date: '8 Dec 2026' }, { ...GO_LIVE_APPROVAL, date: '2026-13-45' }, { ...GO_LIVE_APPROVAL, review_status: 'maybe' }]) {
+    assert.equal(hasApproval(bad as any), false, JSON.stringify(bad));
+  }
+  for (const s of REVIEW_STATUSES) assert.equal(hasApproval({ ...GO_LIVE_APPROVAL, review_status: s }), true);
+});
+
+test('claim ids: stable, "c-" + 8 hex, a gated claim keeps its key; every row has a unique id', () => {
+  assert.match(claimId('Some exact words.'), /^c-[0-9a-f]{8}$/);
+  assert.equal(claimId('Some exact words.'), claimId('Some exact words.'));
+  assert.notEqual(claimId('Some exact words.'), claimId('Some exact words'));
+  assert.equal(claimId('whatever', 'heroPatients'), 'heroPatients');
+  const ids = CLAIMS.map((c: any) => c.id);
+  assert.ok(ids.every((i: unknown) => typeof i === 'string' && i.length > 3));
+  assert.equal(new Set(ids).size, ids.length, 'ids are unique');
+});
+
+test('every claim row except GLP-1 is approved by Jithin (8 Dec 2026, review pending); no GLP-1 row is', () => {
+  assert.ok(glp1.length > 0 && rest.length > 100);
+  for (const c of rest as any[]) {
+    assert.equal(c.approved, true, `not approved: ${c.id} "${c.text}"`);
+    assert.deepEqual(c.approval, GO_LIVE_APPROVAL, c.id);
+  }
+  for (const c of glp1 as any[]) {
+    assert.equal(c.approved, false, `GLP-1 row approved: ${c.id}`);
+    assert.equal(c.approval, undefined, c.id);
+  }
+  // the GLP-1 title row is one of them: the page stays off
+  assert.ok(glp1.some((c: any) => c.who === 'Lawyer'));
+});
+
+test('the six gated claims (hero 60,000+, Our Story count, amber warning, three HbA1c readings) carry the record too, and their words are unchanged', () => {
+  for (const [key, c] of Object.entries(gatedClaims)) {
+    assert.equal(c.approved, true, key);
+    assert.deepEqual((c as any).approval, GO_LIVE_APPROVAL, key);
+  }
+  assert.equal(gatedClaims.cureWarning.text, 'Be careful of any product that promises to cure diabetes or lets you stop medicines on your own.');
+  assert.equal(gatedClaims.heroPatients.text, '60,000+ patients in Kerala');
+  assert.equal(gatedClaims.hba1cLow.text, 'Below 5.7% — usual range');
+  assert.equal(CLAIMS.filter((c: any) => c.key === 'cureWarning').length, 1);
+});
+
+test('the claim rows are the ones the report listed: 141 rows today (143 − the 2 home-sample rows removed by Task 10) = 127 approved + 14 GLP-1', () => {
+  assert.equal(CLAIMS.length, 141);
+  assert.equal(rest.length, 127);
+  assert.equal(glp1.length, 14);
+});
+
+// ---- the guard ----
+const site = {
+  cin: 'X', gstin: 'X', registeredOffice: 'X', pharmacyLicence: 'X',
+  grievance: { name: 'X', email: 'x@example.test', phone: '' },
+  callHours: { text: '9 am to 5 pm', verified: true }, patients: { text: '1,000+', verified: true }, courtsCity: 'X', analyticsTool: '',
+  refunds: { appointmentNoticeHours: '1', medicineReturnDays: '1', refundWorkingDays: '1' }, delivery: { areas: 'X', time: 'X', charges: 'X' },
+};
+const data = () => {
+  const d = structuredClone(validateData(loadDir(path.join(import.meta.dirname, 'fixtures/valid'))).data) as any;
+  for (const list of Object.values(d)) for (const e of list as any[]) e.verified = true;
+  for (const p of d.programmes) p.pricePerMonth.verified = true;
+  for (const p of d.packages) { p.price.verified = true; if (p.separatePrice) p.separatePrice.verified = true; }
+  d.clinics.find((c: any) => c.type === 'online').tagline = 'Video consultation';
+  for (const c of d.clinics) c.mapsVerified = true;
+  for (const c of d.clinics.filter((x: any) => x.type === 'clinic')) { c.addressVerified = true; }
+  return d;
+};
+const claimProblems = (claims: any[], opts: any = {}) => goLiveProblems(data(), site as any, { claims, ...opts }).filter((p) => p.startsWith('claims:'));
+
+test('guard, real rows: with the shipped switches OFF the claims step passes (GLP-1 rows are not shown, so they do not count)', () => {
+  assert.deepEqual(claimProblems(CLAIMS, { glp1: { on: false, lawyerReviewed: true, signedOff: true }, tracking: false }), []);
+});
+
+test('guard: delete ONE approval record → exactly that claim blocks, and the message names its id', () => {
+  const rows = CLAIMS.map((c: any) => ({ ...c }));
+  const victim = rows.find((c: any) => c.text.startsWith('Doctors call this cardio-kidney-metabolic'))!;
+  delete victim.approval; victim.approved = false;
+  const p = claimProblems(rows, { glp1: { on: false, lawyerReviewed: true, signedOff: true } });
+  assert.equal(p.length, 1);
+  assert.match(p[0], new RegExp(`claims: not approved — "Doctors call this cardio-kidney-metabolic \\(CKM\\) health\\." \\(id ${victim.id}\\)`));
+});
+
+test('guard: a NEW claim row without a record blocks (the guard did not go soft)', () => {
+  const rows = [...CLAIMS, { id: claimId('A new promise.'), text: 'A new promise.', approved: false }];
+  const p = claimProblems(rows, { glp1: { on: false, lawyerReviewed: true, signedOff: true } });
+  assert.equal(p.length, 1);
+  assert.match(p[0], /"A new promise\." \(id c-[0-9a-f]{8}\)/);
+});
+
+test('guard: GLP-1 rows count only when the glp1 switch is ON; tracking-only rows only when tracking is ON', () => {
+  const g = { id: 'c-glp1test', text: 'GLP-1 line', approved: false, when: 'glp1' };
+  const t = { id: 'c-trktest', text: 'Tracking line', approved: false, when: 'on' };
+  assert.deepEqual(claimProblems([g, t], { glp1: { on: false, lawyerReviewed: true, signedOff: true }, tracking: false }), []);
+  assert.equal(claimProblems([g, t], { glp1: { on: true, lawyerReviewed: true, signedOff: true }, tracking: false }).length, 1);
+  assert.equal(claimProblems([g, t], { glp1: { on: false, lawyerReviewed: true, signedOff: true }, tracking: true }).length, 1);
+  // no switch info given at all (older callers): every row counts, as before
+  assert.equal(claimProblems([g, t]).length, 2);
+});

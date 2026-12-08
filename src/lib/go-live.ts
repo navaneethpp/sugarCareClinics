@@ -81,7 +81,7 @@ export function goLiveProblems(
     glp1?: { on: boolean; lawyerReviewed: boolean; signedOff: boolean };
     /** the videos the site shows (src/data/videos.ts) */
     videos?: readonly { id: string; title: string; verified: boolean; audioChecked: boolean }[];
-    claims?: readonly { text: string; approved: boolean }[];
+    claims?: readonly { id?: string; text: string; approved: boolean; when?: string }[];
     /** legal pages (src/data/legal.ts): each needs the lawyer's review */
     legal?: readonly { slug: string; title: string; legalReviewed: boolean }[];
   } = {},
@@ -179,6 +179,12 @@ export function goLiveProblems(
   for (const [k, label] of delivery) if (!site.delivery[k] && !siteGone(`delivery.${k}`)) out.push(`site: delivery — ${label} is empty`);
   if (site.callHours.text && !site.callHours.verified) out.push('site: call-line hours not verified');
   if (site.patients.text && !site.patients.verified) out.push(`site: patient count "${site.patients.text}" not verified`);
-  for (const c of opts.claims ?? []) if (!c.approved) out.push(`claims: not approved — "${c.text}"`);
+  // A claim counts when the live site SHOWS it: GLP-1 rows only while the glp1 switch is ON, tracking-only rows only while tracking is ON.
+  // (Jithin 8 Dec: "a live build fails if any shown claim lacks an approval record"; the GLP-1 page has its own two sign-offs above.)
+  for (const c of opts.claims ?? []) {
+    if (c.when === 'glp1' && opts.glp1 && !opts.glp1.on) continue;
+    if (c.when === 'on' && opts.tracking === false && !opts.testTracking) continue;
+    if (!c.approved) out.push(`claims: not approved — "${c.text}"${c.id ? ` (id ${c.id})` : ''}`);
+  }
   return out;
 }

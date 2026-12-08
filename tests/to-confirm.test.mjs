@@ -184,7 +184,7 @@ test('videos: the caption line under a video is one more row for Jithin (series/
   assert.deepEqual(videoRows(undefined), []);
 });
 
-test('the generated docs carry the new rows: the podcast caption line (data-to-confirm.md) and the cookie / YouTube wording check (claims-to-review.md, still not approved)', async () => {
+test('the generated docs carry the new rows: the podcast caption line (data-to-confirm.md) and the cookie / YouTube wording check (claims-to-review.md, approved by the go-live decision of 8 Dec)', async () => {
   const { readFileSync } = await import('node:fs');
   const root = path.resolve(import.meta.dirname, '..');
   const confirm = readFileSync(path.join(root, 'docs/data-to-confirm.md'), 'utf8');
@@ -193,7 +193,7 @@ test('the generated docs carry the new rows: the podcast caption line (data-to-c
   const row = claims.split('\n').find((l) => l.includes('This website has no forms, and it uses no cookies or tracking.'));
   assert.ok(row, 'the privacy row is in the claims list');
   assert.match(row, /says no cookies while the next paragraph says YouTube may store its own data after a tap — lawyer to word/);
-  assert.match(row, /\| no \|$/); // Approved column: still no
+  assert.match(row, /\| yes \|$/); // Approved column: yes (go-live decision, 8 Dec 2026)
   const { CLAIMS } = await import('../scripts/claims-to-review.mjs');
-  assert.equal(CLAIMS.find((c) => c.text === 'This website has no forms, and it uses no cookies or tracking.').approved, false);
+  assert.equal(CLAIMS.find((c) => c.text === 'This website has no forms, and it uses no cookies or tracking.').approved, true);
 });

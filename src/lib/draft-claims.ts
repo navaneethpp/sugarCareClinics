@@ -1,4 +1,5 @@
-// Draft-claims switch (FIX-2, Task 1). The claims in src/data/gated-claims.ts are hidden until approved:true.
+// Draft-claims switch (FIX-2, Task 1). The claims in src/data/gated-claims.ts are hidden until they carry an approval record (approved is derived from it).
+// 8 Dec 2026: all six rows now carry Jithin's go-live record, so they show on every build; take a record away and the claim is hidden again.
 // SHOW_DRAFT_CLAIMS=1 is the review build only (dist-draft/): it shows every gated claim so Dr. Rakesh and the lawyer can read it
 // in place. It can never be combined with PUBLIC_SITE_LIVE=true (the build fails and lists the unapproved claims).
 //
@@ -51,8 +52,8 @@ export const shown = (key: GatedKey): boolean => claimOn(gatedClaims[key], draft
 export const groupShown = (group: ClaimGroup): boolean => groupOn(claimGroups[group], gatedClaims, draftOn());
 
 /** the home amber warning: the claim (or its fallback) and then "Ask your doctor first." */
-export const evidenceWarning = (draft: boolean = draftOn()): string => `${claimWords(gatedClaims.cureWarning, draft)} ${ASK_DOCTOR}`;
+export const evidenceWarning = (draft: boolean = draftOn(), claims: Record<'cureWarning', GatedClaim> = gatedClaims): string => `${claimWords(claims.cureWarning, draft)} ${ASK_DOCTOR}`;
 
 /** the patient count for the hero and Our Story: site.patients.text only while its claim is on; '' = hide */
-export const patientCount = (count: string, key: 'heroPatients' | 'ourStoryPatients', draft: boolean = draftOn()): string =>
-  claimOn(gatedClaims[key], draft) ? count : '';
+export const patientCount = (count: string, key: 'heroPatients' | 'ourStoryPatients', draft: boolean = draftOn(), claims: Record<'heroPatients' | 'ourStoryPatients', GatedClaim> = gatedClaims): string =>
+  claimOn(claims[key], draft) ? count : '';

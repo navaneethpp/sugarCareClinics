@@ -315,18 +315,18 @@ test.describe('home › section order and counts', () => {
     ]);
   });
 
-  test('counts: 10 clinics, 8 treat tiles, 4 programmes, chats, 6 news, 4 articles, 8 videos, 11 questions', async ({ page }) => {
+  test('counts: 10 clinics, 8 treat tiles, 4 programmes, chats, 6 news, 4 articles, 8 videos, 10 questions', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#home-clinics .clinic-card')).toHaveCount(10);
     await expect(page.locator('#home-treat .tile')).toHaveCount(8);
     await expect(page.locator('#home-plans .plan')).toHaveCount(4);
-    // the demo has 6 chats; the site builds 4: the meal-photo chat (picture licence) and the Malayalam-reply chat (DD5) are
-    // left out — docs/demo-parity.md "Needs decision"
-    await expect(page.locator('#home-how .chat')).toHaveCount(4);
+    // the demo has 6 chats; the site builds 3: the meal-photo chat (picture licence), the Malayalam-reply chat (DD5) and the
+    // home blood-sample chat (Task 10a: we do not collect samples at home) are left out — docs/demo-parity.md "Needs decision"
+    await expect(page.locator('#home-how .chat')).toHaveCount(3);
     await expect(page.locator('.news-card')).toHaveCount(6); // all 6 are in the page; phones show the first 3 (Phase 3 design review)
     await expect(page.locator('main .post-card')).toHaveCount(4);
     await expect(page.locator('#home-videos .yt-box')).toHaveCount(8);
-    await expect(page.locator('main details')).toHaveCount(11);
+    await expect(page.locator('main details')).toHaveCount(10);
   });
 
   test('In the news page: 11 items', async ({ page }) => {
@@ -373,7 +373,9 @@ test.describe('tap-only walk over the new parts', () => {
     const home = () => tap('logo', page.locator('.site-header a.logo, .site-header a[href="/"]').first());
 
     // on the home page, buttons that do not leave it
-    await tap('Next chat', page.getByRole('button', { name: 'Next chat' }), false);
+    // 3 chats (Task 10a) fit side by side at 1440: nothing to scroll there, so the button is correctly off; on the phone it is a tap
+    if (await page.getByRole('button', { name: 'Next chat' }).isEnabled()) await tap('Next chat', page.getByRole('button', { name: 'Next chat' }), false);
+    else await expect(page.locator('.chats').first()).toBeVisible();
     await tap('Next videos', page.getByRole('button', { name: 'Next videos' }), false);
 
     if (PREVIEW) {

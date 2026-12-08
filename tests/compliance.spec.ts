@@ -15,7 +15,7 @@ import { FINDINGS, coveredBy } from '../scripts/compliance-findings.mjs';
 //   3. an outcome line carries "Individual results may vary" on the same page
 //   4. no photograph of anyone: the only images are the logo, the self-hosted video posters (no frames, alt="") and the press logo
 const ALL = process.env.SW_ALL === '1';
-const DRAFT = process.env.SHOW_DRAFT_CLAIMS === '1'; // FIX-2: the review build shows the draft claims; the normal build hides them
+import { DRAFT } from './helpers/draft'; // FIX-2: the review build shows the draft claims; the normal build too once every row carries its approval record (8 Dec)
 const DIR = distDir();
 const build = ALL ? 'all' : 'both';
 const NEVER = ['cure', 'reverse', 'reversal', 'diabetes-free', 'free from diabetes', 'guarantee', 'best', 'no.1', '100%', 'റിവേഴ്സൽ', 'മുക്തി', 'പൂർണ്ണമായി', 'മാറ്റിയെടുക്കാം'];
@@ -55,7 +55,7 @@ test.describe(`B5 compliance — ${ALL ? 'every switch ON (dist-all/)' : 'normal
     expect(stale).toEqual([]);
   });
 
-  test('draft claims (FIX-2): their findings rows match only in the SHOW_DRAFT_CLAIMS=1 build; the normal build shows none of them', () => {
+  test('draft claims (FIX-2): their findings rows match in the builds that show them (the review build; the normal build once the rows are approved)', () => {
     const found = [...(scanDir(DIR) as Map<string, unknown>).keys()];
     const all = pages().map((p) => pageText(p.html)).join('\n');
     const draftRows = FINDINGS.filter((f) => f.draft);

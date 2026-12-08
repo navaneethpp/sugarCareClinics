@@ -38,6 +38,7 @@ no code from the old website and nothing from DM Pro.
 | `npm run preview` | serve `dist/` on port 4322 |
 | `npm test` | unit tests + build + Playwright (both sizes) + link check + noindex check + gallery tests |
 | `npm run test:gallery` | gallery build (`INCLUDE_GALLERY=1` → `dist-gallery/`, `/components.html`) + its Playwright checks |
+| `npm run claims:after-live` | writes `docs/confirm/claims-to-review-after-live.csv` from a built `dist/`: one row per approved claim for its owner (after-launch review) |
 | `npm run test:draft` | the review build `SHOW_DRAFT_CLAIMS=1` → `dist-draft/` (draft claims shown) + its Playwright checks |
 | `npm run facts:sheet` | writes `docs/confirm/facts-to-confirm.csv`: one row per fact the live build would show and Jithin must confirm (`-- --check` fails when the committed file is out of date) |
 | `npm run facts:apply -- <filled.csv>` | applies Jithin's answers (OK / CHANGE / REMOVE FROM SITE / NOT SURE). Dry run by default (writes nothing); `--write` applies; refuses the whole file on any bad row. Never commits, never touches claims |
@@ -78,16 +79,22 @@ background one, stop it with `npx astro preview stop` / `npx astro dev stop` —
 - Use cure / reversal / "diabetes-free" wording anywhere (copy, alt text, meta, file names). ONE exception (Jithin, 6 Dec 2026): the word "cure" may
   appear inside the home page's amber warning sentence "Be careful of any product that promises to cure diabetes or lets you stop medicines on
   your own." — that exact full sentence, as an exact-string entry in `tests/helpers/allow-list.ts`. Not a word-level or pattern exception: the
-  same word in any other sentence, or one letter changed, still fails. Dr. Rakesh AND the lawyer sign it off before go-live.
+  same word in any other sentence, or one letter changed, still fails. Dr. Rakesh AND the lawyer sign it off before go-live — on 8 Dec 2026 Jithin decided it goes live as written, and they review it AFTER launch (`docs/confirm/claims-to-review-after-live.csv`).
 - Set `PUBLIC_SITE_LIVE=true` before Jithin says the site goes live.
 
 ## Always
 - **Go-live switch** `PUBLIC_SITE_LIVE` (default false). False: every page has
   `<meta name="robots" content="noindex, nofollow">` and `robots.txt` says `Disallow: /`.
   Only the exact string `true` turns it on (then indexing is allowed and robots.txt links the sitemap).
-- **Draft claims** (FIX-2): claims in `src/data/gated-claims.ts` (hero "60,000+ patients", the amber "cure" warning, the HbA1c readings) show ONLY when
-  `approved: true` on their row, or in a build made with `SHOW_DRAFT_CLAIMS=1` (→ `dist-draft/`, review only). Without it the page uses the row's fallback
-  wording or leaves the item out. `PUBLIC_SITE_LIVE=true` with `SHOW_DRAFT_CLAIMS=1` fails the build. Never type a gated claim's words in a page.
+- **Claims** (FIX-2; Jithin's go-live decision of 8 Dec 2026: "Add the claims to the website. We will figure it out after live."): a claim row is APPROVED only when it carries a complete
+  approval record (`approved_by`, `date`, `basis`, `review_status`: `src/lib/claim-approval.ts`; rows in `scripts/claims-to-review.mjs` and, for the six a page can hide, `src/data/gated-claims.ts`).
+  `approved` is derived from the record. Every row except the GLP-1 rows carries Jithin's record and is shown as written; the list the owners answer after launch is
+  `docs/confirm/claims-to-review-after-live.csv` (`npm run claims:after-live`). A shown claim WITHOUT a record fails a live build and the message names its id; a gated claim without a record is
+  hidden (fallback wording, or the item is left out) except in the review build `SHOW_DRAFT_CLAIMS=1` → `dist-draft/`. GLP-1 rows count only while the glp1 switch is ON (page OFF, hard stop).
+  `PUBLIC_SITE_LIVE=true` with `SHOW_DRAFT_CLAIMS=1` fails the build. Never type a gated claim's words in a page. Never reword a claim without its owner.
+- **Pages with no live version** (Jithin, 8 Dec 2026): the old site has exactly two legal pages, `/privacy.html` and `/terms.html`. The other seven (`cookies`, `refunds`, `shipping`, `disclaimer`, `ai-use`, `grievance`, `accessibility`:
+  `onLive: false` in `src/data/legal.ts`) are never linked, never in a sitemap, noindex, built in preview builds only (a live build deletes them: `src/lib/offlive.ts`).
+- **No home sample collection** (Nirmal, 13 Nov 2026): the site never says we collect samples at home (tests fail on the phrases). Medicine home DELIVERY is a different service and stays. No "Endocrine" tag in JSON-LD.
 - **Live addresses:** every address in `docs/url-map.csv` is kept at the same path in the new site,
   or gets a 301 — Jithin decides which. Never drop one on your own.
 - **Facts only from `src/data/`:** clinics, phones (929… = WhatsApp, 799… = call) and prices are read

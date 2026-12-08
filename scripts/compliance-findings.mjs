@@ -48,7 +48,7 @@ export const FINDINGS = [
   { id: 'doctor-count', kind: 'number', build: 'both', level: 'medium', match: /^\d doctors see patients here/, text: '2 doctors / 3 doctors see patients here at the consultation hours above.',
     pages: '/calicut.html, /kondotty.html (2), /padinjarangadi.html (3)', rule: 'R4: a count from src/content/clinics that no one has confirmed with a record. The doctors are not named (no consent).',
     safe: 'Keep once the count is confirmed. Or: "Our doctors see patients here at the consultation hours above."', who: 'Nirmal' },
-  { id: 'chat-example', kind: 'number', build: 'both', level: 'medium', match: /^Your medicines run out in 5 days\.$/, text: 'Your medicines run out in 5 days. (the WhatsApp week on the home page: "Patient: 128", "Got my test results", "Booked for tomorrow, 7–8 am")',
+  { id: 'chat-example', kind: 'number', build: 'both', level: 'medium', match: /^Your medicines run out in 5 days\.$/, text: 'Your medicines run out in 5 days. (the WhatsApp week on the home page: "Patient: 128", "Got my test results")',
     pages: '/', rule: 'R7: a staged chat with a patient and a reading (128) is not labelled as an example, so it can read as a real patient. R3: no real patient may be shown without written consent.',
     safe: 'Add the line "An example conversation — not a real patient." under "Swipe to see a week with SugarCARE".', who: 'Jithin' },
   { id: 'chat-name', kind: 'manual', build: 'both', level: 'medium', match: /Anjali · your coordinator/, text: 'SC Anjali · your coordinator (name on the chat card)',

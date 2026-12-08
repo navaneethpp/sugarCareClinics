@@ -1,0 +1,128 @@
+#!/usr/bin/env node
+// Writes docs/confirm/claims-to-review-after-live.csv (FIX-2 follow-up 2, Task 9; Jithin, 8 Dec 2026): one row per APPROVED claim,
+// sorted by owner, then page. The claims went live as written ("We will figure it out after live"); this is the list the owners
+// read AFTER launch and answer KEEP / CHANGE / REMOVE. Nothing here changes the site. (A `claims:apply` script is later work.)
+//   npm run build && node scripts/claims-after-live.mjs            (reads dist/, and dist-tracking/ when it exists)
+// Rows come from the ONE claims list (scripts/claims-to-review.mjs): same ids, same words, same approval record.
+import { existsSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { CLAIMS, claimPages } from './claims-to-review.mjs';
+import { mlPages } from '../src/data/ml.ts';
+import { legalPages } from '../src/data/legal.ts';
+
+export const COLUMNS = ['id', 'pages', 'claim_text_EN', 'claim_text_ML', 'owner', 'why_it_needs_review', 'status', 'REVIEW_ANSWER', 'CORRECT_TEXT', 'NOTE'];
+export const OWNERS = ['Dr. Rakesh', 'Nirmal', 'Lawyer', 'Jithin'];
+export const STATUS_LIVE = 'LIVE – approved by Jithin 8 Dec, review pending';
+export const STATUS_NOT_SHOWN = 'APPROVED – approved by Jithin 8 Dec, review pending; not shown on the live site (its page or switch is off)';
+
+// Owner rule (Jithin): health, outcome, treatment, remission, stats about disease → Dr. Rakesh · patient numbers, prices, discounts,
+// "most chosen", service promises, hours → Nirmal · cure / warning wording, legal, grievance, privacy → Lawyer · names, backers, company facts → Jithin.
+// The row's own `who` decides first; these exact-start overrides settle the rows whose `who` is blank but whose subject is not health.
+const OWNER_BY_START = [
+  ['Most chosen', 'Nirmal'],
+  ['Your prescribed medicines from our licensed pharmacy', 'Nirmal'],
+  ['Your doctor checks sugar, heart, kidneys and weight together', 'Nirmal'],
+  ['Every page is checked with automated accessibility tests', 'Nirmal'],
+  ['Our backers are investors', 'Jithin'],
+  ['Our care team includes doctors', 'Jithin'],
+  ['Our own care platform', 'Jithin'],
+  ['Medical advice is given only by our doctors', 'Lawyer'],
+  ['We use AI only to help', 'Lawyer'],
+  ['AI helps our doctors and care team', 'Lawyer'],
+  ['We do not sell your data', 'Lawyer'],
+  ['We use access controls, encryption and logs', 'Lawyer'],
+  ['reply “DELETE” on WhatsApp', 'Lawyer'],
+  ['We acknowledge complaints within 24 hours', 'Lawyer'],
+];
+const OWNER_BY_WHO = { 'Dr. Rakesh': 'Dr. Rakesh', Nirmal: 'Nirmal', Jithin: 'Nirmal', 'Nirmal + lawyer': 'Lawyer', Lawyer: 'Lawyer', 'Dr. Rakesh + Lawyer': 'Lawyer', 'Jithin / Dr. Rakesh': 'Dr. Rakesh' };
+export function ownerOf(c) {
+  const hit = OWNER_BY_START.find(([s]) => c.text.startsWith(s));
+  if (hit) return hit[1];
+  return OWNER_BY_WHO[c.who ?? 'Dr. Rakesh'] ?? 'Dr. Rakesh';
+}
+
+// Plain-words reasons for the gated rows (their own `why` talks about the old hidden-until-approved switch).
+const WHY_BY_KEY = {
+  heroPatients: 'A patient number with no record on file behind it.',
+  ourStoryPatients: 'The same patient number, on the Our Story page, with no record on file behind it.',
+  cureWarning: 'The warning box uses the word "cure" (it warns AGAINST cure claims). Meta ad review also scans for "cure". The lawyer should word it.',
+  hba1cLow: 'A medical cut-off figure (HbA1c %). Dr. Rakesh to confirm the number.',
+  hba1cMid: 'A medical cut-off figure (HbA1c %). Dr. Rakesh to confirm the numbers.',
+  hba1cHigh: 'A medical cut-off figure (HbA1c %). Dr. Rakesh to confirm the number.',
+};
+const plainWhy = (c) => {
+  if (WHY_BY_KEY[c.key]) return WHY_BY_KEY[c.key];
+  if (/^watch with sound/i.test(c.why)) return 'A video. A person must watch it with sound and check that nothing in it promises a cure or reversal and that no patient is shown without consent.';
+  if (/^whole post/i.test(c.why)) return 'A whole article. The owner reads and signs off the whole post.';
+  return cap(c.why.replace(/\s*[—-]\s*(sign off|says no cookies).*$/i, ''));
+};
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1) + (/[.!?]$/.test(s) ? '' : '.');
+
+// Notes Jithin asked for (8 Dec), keyed by the start of the claim's words.
+const NOTE_BY_START = [
+  ['60,000+ patients', 'No record on file for this number. The WhatsApp bot already says "thousands".'],
+  ['patients across Kerala trust SugarCARE', 'The 60,000+ number again (Our Story card). No record on file; the WhatsApp bot already says "thousands".'],
+  ['February 2026 numbers (three clinics, 40,000 patients)', 'The "over 40,000 patients" figure belongs to the Preventify network, not to SugarCARE alone.'],
+  ['Kerala’s diabetes rate is about twice', 'There is an approved line elsewhere: "1 in 4 Keralites have diabetes". Dr. Rakesh is the gate for any diabetes-rate statistic.'],
+  ['Kerala\'s diabetes rate is about twice', 'There is an approved line elsewhere: "1 in 4 Keralites have diabetes". Dr. Rakesh is the gate for any diabetes-rate statistic.'],
+  ['Remission and Early Management Programme', 'Programme name uses "remission". Dr. Rakesh pending.'],
+  ['Most chosen', 'Needs data behind it (how many patients choose this programme).'],
+  ['Be careful of any product that promises to cure', 'Lawyer: wording. Meta also scans for "cure". It is the one sentence the house rules allow the word in (exact sentence, home page only).'],
+];
+const noteOf = (c) => NOTE_BY_START.find(([s]) => c.text.startsWith(s))?.[1] ?? '';
+
+const CLINIC_SLUGS = new Set(readdirSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/content/clinics')).map((f) => `/${f.replace(/\.json$/, '')}.html`));
+/** "/, /about.html, every clinic page (10)": clinic pages are folded into one phrase, long lists end with "and N more" */
+function pagesLabel(pages) {
+  const clinic = pages.filter((p) => CLINIC_SLUGS.has(p));
+  if (pages.length >= 30) return `every page (${pages.length})`;
+  const other = pages.filter((p) => !CLINIC_SLUGS.has(p)).sort();
+  const shown = other.slice(0, 6);
+  return [...shown, ...(other.length > 6 ? [`and ${other.length - 6} more pages`] : []), ...(clinic.length > 2 ? [`every clinic page (${clinic.length})`] : clinic)].join(', ');
+}
+const mlPairs = mlPages.flatMap((p) => flat(p));
+function flat(o) { return o && typeof o === 'object' ? ('ml' in o && 'en' in o ? [o] : Object.values(o).flatMap(flat)) : []; }
+const mlOf = (text) => mlPairs.find((t) => t.en === text)?.ml ?? '';
+
+const cell = (v) => { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+
+/** the rows (pure: the page lists are passed in) */
+export function afterLiveRows(claims, whereOff, whereOn, offLivePaths) {
+  const rows = claims.filter((c) => c.approved).map((c) => {
+    const pages = [...(c.when === 'on' ? whereOn : whereOff).get(c.text) ?? []];
+    const live = pages.filter((p) => !offLivePaths.has(p));
+    const shown = c.when !== 'on' && c.when !== 'glp1' && live.length > 0;
+    return {
+      id: c.id,
+      pages: pagesLabel(pages) || (c.when === 'on' ? '— (tracking switch ON only)' : '— (no built page found)'),
+      first: pages[0] ?? '~',
+      en: c.text,
+      ml: mlOf(c.text),
+      owner: ownerOf(c),
+      why: plainWhy(c),
+      status: shown ? STATUS_LIVE : STATUS_NOT_SHOWN,
+      note: noteOf(c),
+    };
+  });
+  rows.sort((a, b) => OWNERS.indexOf(a.owner) - OWNERS.indexOf(b.owner) || a.first.localeCompare(b.first) || a.en.localeCompare(b.en));
+  return rows;
+}
+export const toCsv = (rows) =>
+  [COLUMNS.join(','), ...rows.map((r) => [r.id, r.pages, r.en, r.ml, r.owner, r.why, r.status, '', '', r.note].map(cell).join(','))].join('\r\n') + '\r\n';
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const dist = path.join(root, 'dist');
+  if (!existsSync(dist)) throw new Error('no dist/ — run npm run build first');
+  const tracking = path.join(root, 'dist-tracking');
+  const whereOff = claimPages(dist);
+  const whereOn = existsSync(tracking) ? claimPages(tracking, 'on') : new Map();
+  const offLive = new Set(legalPages.filter((l) => !l.onLive).map((l) => `/${l.slug}.html`));
+  const rows = afterLiveRows(CLAIMS, whereOff, whereOn, offLive);
+  const file = path.join(root, 'docs/confirm/claims-to-review-after-live.csv');
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, toCsv(rows));
+  const by = Object.fromEntries(OWNERS.map((o) => [o, rows.filter((r) => r.owner === o).length]));
+  console.log(`wrote ${file}: ${rows.length} rows`, JSON.stringify(by));
+}

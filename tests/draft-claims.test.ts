@@ -69,26 +69,37 @@ test('every real gated claim has its words, a fallback decision and a reason', (
   }
 });
 
-test('the amber warning: default = the fallback wording, review build = the demo sentence; both end "Ask your doctor first."', () => {
-  const off = evidenceWarning(false);
-  const on = evidenceWarning(true);
-  assert.equal(on, `${gatedClaims.cureWarning.text} ${ASK_DOCTOR}`);
+// FIX-2 follow-up 2 (8 Dec 2026): the real rows now carry Jithin's go-live record, so they show without the switch. The HIDDEN path
+// is still tested, on the real rows with the record taken away (a copy; the data file is not touched).
+const noRecord = <T extends GatedClaim>(c: T): T => ({ ...c, approval: undefined, approved: false });
+
+test('the amber warning: with its record = the approved-list sentence on every build; without it = the fallback wording; both end "Ask your doctor first."', () => {
+  assert.equal(evidenceWarning(false), `${gatedClaims.cureWarning.text} ${ASK_DOCTOR}`);
+  assert.equal(evidenceWarning(true), `${gatedClaims.cureWarning.text} ${ASK_DOCTOR}`);
+  const hidden = { cureWarning: noRecord(gatedClaims.cureWarning) };
+  const off = evidenceWarning(false, hidden);
   assert.equal(off, `${gatedClaims.cureWarning.fallback} ${ASK_DOCTOR}`);
   assert.doesNotMatch(off, /\bcur(e|es|ed|ing)\b/i);
-  assert.match(on, /\bcure\b/);
+  assert.equal(evidenceWarning(true, hidden), `${gatedClaims.cureWarning.text} ${ASK_DOCTOR}`, 'the review build shows it whatever the record');
+  assert.match(evidenceWarning(false), /\bcure\b/);
 });
 
-test('the patient count: shown only while its claim is on; "" hides the item', () => {
-  assert.equal(patientCount('60,000+', 'heroPatients', false), '');
-  assert.equal(patientCount('60,000+', 'ourStoryPatients', false), '');
-  assert.equal(patientCount('60,000+', 'heroPatients', true), '60,000+');
+test('the patient count: shown while its claim is on; "" hides the item (record taken away)', () => {
+  assert.equal(patientCount('60,000+', 'heroPatients', false), '60,000+');
+  assert.equal(patientCount('60,000+', 'ourStoryPatients', false), '60,000+');
+  const hidden = { heroPatients: noRecord(gatedClaims.heroPatients), ourStoryPatients: noRecord(gatedClaims.ourStoryPatients) };
+  assert.equal(patientCount('60,000+', 'heroPatients', false, hidden), '');
+  assert.equal(patientCount('60,000+', 'ourStoryPatients', false, hidden), '');
+  assert.equal(patientCount('60,000+', 'heroPatients', true, hidden), '60,000+');
 });
 
-test('the HbA1c group names exactly the three readings, and no fallback exists for them', () => {
+test('the HbA1c group names exactly the three readings, and no fallback exists for them; one record missing hides the whole list', () => {
   assert.deepEqual([...claimGroups['hba1c-readings']], ['hba1cLow', 'hba1cMid', 'hba1cHigh']);
   for (const k of claimGroups['hba1c-readings']) assert.equal(gatedClaims[k].fallback, '', k);
-  assert.equal(groupOn(claimGroups['hba1c-readings'], gatedClaims, false), false);
-  assert.equal(groupOn(claimGroups['hba1c-readings'], gatedClaims, true), true);
+  assert.equal(groupOn(claimGroups['hba1c-readings'], gatedClaims, false), true);
+  const oneMissing = { ...gatedClaims, hba1cMid: noRecord(gatedClaims.hba1cMid) };
+  assert.equal(groupOn(claimGroups['hba1c-readings'], oneMissing, false), false);
+  assert.equal(groupOn(claimGroups['hba1c-readings'], oneMissing, true), true);
 });
 
 test('every fallback is free of the words the rules ban', () => {
