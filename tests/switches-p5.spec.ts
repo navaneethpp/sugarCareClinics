@@ -128,12 +128,19 @@ test.describe(`B4 switches — ${ALL ? 'every switch ON (dist-all/, test build)'
     test(`${p.label} pages (one per person, behind that person's consent): ` + (ALL ? 'every page built and linked from the list' : 'no page built, none linked, none in the sitemap'), async () => {
       const slugs = readdirSync(path.join('src/content', p.dir)).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''));
       expect(slugs.length).toBeGreaterThan(5);
+      // FIX-2 follow-up 5 (Task 16): a retired record (`removed: ["entry"]`) is never built or linked, in any build
+      // the two Jithin retired (8 Dec 2026 18:11) are typed here on purpose: un-retiring one in the data must fail, not drop it from this list
+      const decided: string[] = p.dir === 'dietitians' ? ['mariyam', 'shabna'] : [];
+      const retired = new Set([...decided, ...slugs.filter((s) => (JSON.parse(readFileSync(path.join('src/content', p.dir, `${s}.json`), 'utf8')).removed ?? []).includes('entry'))]);
       const rows = [];
       for (const s of slugs) {
         const r: Row = { id: s, label: `${p.label} ${s}`, address: `/${p.dir}/${s}.html` };
         const v = await row(r);
         rows.push({ s, ...v });
-        if (ALL) {
+        if (ALL && retired.has(s)) {
+          expect(v.built, `${s} (retired)`).toBe(false);
+          expect(v.linked, `${s} (retired)`).toEqual([]);
+        } else if (ALL) {
           expect(v.built, s).toBe(true);
           expect(v.linked, `${s} linked from ${p.list}`).toContain(p.list.slice(1));
         } else {
