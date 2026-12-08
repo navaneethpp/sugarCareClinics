@@ -39,7 +39,7 @@ const maps = online ? '' : placeMapUrl(clinic.mapsUrl);
 const DAYS: [Day, string][] = [['mon', 'Monday'], ['tue', 'Tuesday'], ['wed', 'Wednesday'], ['thu', 'Thursday'], ['fri', 'Friday'], ['sat', 'Saturday'], ['sun', 'Sunday']];
 const hasHours = DAYS.some(([d]) => (clinic.hours?.[d] ?? []).length > 0);
 const f = faqs({ check: pkg.price.rupees });
-const questions = [f.parents, f.homeSample, f.medicines, f.treatOnly, f.checkWhat];
+const questions = [f.parents, f.medicines, f.treatOnly, f.checkWhat];
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Clinics', path: '/clinics.html' }, { name: clinic.name, path: `/${clinic.slug}.html` }];
 const title = online ? 'Online consultation' : `Diabetes clinic in ${clinic.town}`;
 const description = online

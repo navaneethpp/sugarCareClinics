@@ -36,7 +36,7 @@ const programmes = await getProgrammes();
 const pkg = await getPackage('metabolic-health-check');
 const f = faqs({ check: pkg.price.rupees, checkSeparate: pkg.separatePrice?.rupees });
 // demo home FAQ, in the demo's order
-const questions = [f.treatOnly, f.herbal, f.checkWhat, f.notSure, f.complications, f.homeSample, f.weightDiet, f.cancel, f.kind, f.parents, f.medicines];
+const questions = [f.treatOnly, f.herbal, f.checkWhat, f.notSure, f.complications, f.weightDiet, f.cancel, f.kind, f.parents, f.medicines];
 const callText = formatPhone(site.call.digits, site.call.groups);
 // draft claims (FIX-2): the patient count and the amber warning are shown as drafts only in the SHOW_DRAFT_CLAIMS=1 review build
 const heroPatients = patientCount(site.patients.text, 'heroPatients');
@@ -130,7 +130,7 @@ const warning = evidenceWarning();
       <hr class="sc-rule-short" />
       <h2>{tests.title}</h2>
       <p class="muted big">{tests.lead}</p>
-      <Tiles items={tests.tiles} wide />
+      <Tiles items={tests.tiles} three />
     </div>
   </section>
 

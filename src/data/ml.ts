@@ -248,16 +248,6 @@ const data = {
             },
             {
               "h": {
-                "en": "Samples picked up from home",
-                "ml": "സാമ്പിൾ വീട്ടിൽ നിന്ന്"
-              },
-              "p": {
-                "en": "Our team collects your blood sample at home. Results come to you on WhatsApp.",
-                "ml": "ഞങ്ങളുടെ ടീം വീട്ടിൽ വന്ന് രക്ത സാമ്പിൾ എടുക്കും. റിസൾട്ട് WhatsApp-ൽ ലഭിക്കും."
-              }
-            },
-            {
-              "h": {
                 "en": "Medicines delivered home",
                 "ml": "മരുന്ന് വീട്ടിലെത്തും"
               },
@@ -310,10 +300,6 @@ const data = {
               "h": {
                 "en": "Give your samples",
                 "ml": "സാമ്പിൾ നൽകൂ"
-              },
-              "p": {
-                "en": "Blood and urine, at home or at the clinic. Come fasting for 8–10 hours — water is fine.",
-                "ml": "രക്തവും മൂത്രവും, വീട്ടിലോ ക്ലിനിക്കിലോ. 8–10 മണിക്കൂർ ഭക്ഷണം കഴിക്കാതെ — വെള്ളം കുടിക്കാം."
               }
             },
             {

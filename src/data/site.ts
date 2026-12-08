@@ -10,7 +10,7 @@ export const site = {
   /** home page <title> and footer brand line, from the demo */
   homeTitle: 'SugarCARE Clinics — diabetes, BP and weight care in Kerala',
   homeDescription:
-    'Doctor-led care for diabetes, BP, cholesterol, weight, thyroid and kidney health in your own town in Kerala. Tests, home sample pickup, medicines delivered home and a care team on WhatsApp.',
+    'Doctor-led care for diabetes, BP, cholesterol, weight, thyroid and kidney health in your own town in Kerala. Tests, medicines delivered home and a care team on WhatsApp.',
   brandLine: 'Doctor-led diabetes and metabolic care in your own town.',
   logo: '/sugarcare-logo.svg',
 
