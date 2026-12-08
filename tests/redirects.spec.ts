@@ -28,10 +28,10 @@ test('old addresses: 200, 301 to a page that exists, or the same 404', async ({}
       if (res.status === 200) now = '200';
       else if (res.status === 301) {
         to = res.headers.get('location') ?? '';
-        // review fix: a destination must be a path on this site; never fetch an absolute address (that would reach the live site)
-        if (!/^\/[^/]/.test(to)) { problems.push(`${r.path}: 301 destination "${to}" is not a path on this site — not fetched`); now = '301 → NOT A PATH'; table.push({ path: r.path, live: r.status, action: r.proposed_action, now, to }); continue; }
         // FIX-2 Task 3: never a blanket redirect to the home page, unless the csv row says so (proposed_action "301 /")
         if (to === '/' && r.proposed_action.trim() !== '301 /') problems.push(`${r.path}: 301 to "/" — the csv row (${r.proposed_action}) does not say so; the closest page is the one to go to`);
+        // review fix: a destination must be a path on this site; never fetch an absolute address (that would reach the live site)
+        if (to !== '/' && !/^\/[^/]/.test(to)) { problems.push(`${r.path}: 301 destination "${to}" is not a path on this site — not fetched`); now = '301 → NOT A PATH'; table.push({ path: r.path, live: r.status, action: r.proposed_action, now, to }); continue; }
         const target = new URL(to, srv.url);
         const t = await fetch(target, { redirect: 'manual' });
         now = t.status === 200 ? '301 → 200' : `301 → ${t.status} (BROKEN)`;

@@ -19,6 +19,8 @@ test('vercel.json: X-Robots-Tag "noindex, nofollow" for any *.vercel.app host, v
   assert.equal(rule.source, '/(.*)', 'every path');
   assert.equal(rule.has?.length, 1);
   assert.equal(rule.has[0].type, 'host');
+  // review fix: an exact-suffix condition (no regex anchoring to get wrong): Vercel "has" value object { suf }
+  assert.deepEqual(rule.has[0].value, { suf: '.vercel.app' });
   assert.equal(rule.headers.length, 1);
   assert.equal(rule.headers[0].value, 'noindex, nofollow');
 });

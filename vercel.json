@@ -44,7 +44,7 @@
       "has": [
         {
           "type": "host",
-          "value": ".*\\.vercel\\.app"
+          "value": { "suf": ".vercel.app" }
         }
       ],
       "headers": [

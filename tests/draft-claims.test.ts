@@ -59,8 +59,14 @@ test('no problem when only one of the two is set', () => {
 });
 
 // ---- the real rows ----
-test('every real gated claim starts unapproved (nobody has signed any of them off yet)', () => {
-  for (const k of gatedKeys) assert.equal(gatedClaims[k].approved, false, k);
+// (review fix, 8 Dec) no test pins the real rows to approved:false: turning a claim on is ONE edit, approved:true on its row.
+// While a row is unapproved, tests/draft-claims.spec.ts checks the default build hides it; once approved, those checks step aside.
+test('every real gated claim has its words, a fallback decision and a reason', () => {
+  for (const k of gatedKeys) {
+    assert.ok(gatedClaims[k].text.length > 10, `${k}: text`);
+    assert.ok(gatedClaims[k].why.length > 5, `${k}: why`);
+    assert.equal(typeof gatedClaims[k].approved, 'boolean', `${k}: approved`);
+  }
 });
 
 test('the amber warning: default = the fallback wording, review build = the demo sentence; both end "Ask your doctor first."', () => {

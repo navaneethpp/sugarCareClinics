@@ -5,6 +5,7 @@ import Icon from './Icon.astro';
 import type { Tile } from '../data/copy';
 interface Props { items: Tile[]; wide?: boolean; /** exactly 3 tiles: 3 across from 900px, and no empty slot on a tablet (demo .tiles = auto-fit) */ three?: boolean; level?: 'h2' | 'h3' }
 const { items, wide = false, three = false, level = 'h3' } = Astro.props;
+if (three && items.length !== 3) throw new Error(`Tiles three: needs exactly 3 tiles, got ${items.length} (the 3-across layout leaves an empty slot otherwise)`);
 const H = level;
 ---
 <ul class:list={['tiles', wide && 'tiles-wide', three && 'tiles-three']} role="list">

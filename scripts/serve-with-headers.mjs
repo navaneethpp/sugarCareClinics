@@ -32,7 +32,14 @@ export function hasMatches(has, req = {}) {
   const host = String(req.host ?? '').toLowerCase().replace(/:\d+$/, '');
   return (has ?? []).every((c) => {
     if (c.type !== 'host') throw new Error(`vercel.json "has" type "${c.type}" is not supported by this test server`);
-    return typeof c.value === 'string' && new RegExp(`^(?:${c.value})$`, 'i').test(host);
+    // Vercel: `value` is a string (regex-like) or an object of conditions (eq, suf, pre, re …). This test server knows the forms vercel.json uses.
+    if (typeof c.value === 'string') return new RegExp(`^(?:${c.value})$`, 'i').test(host);
+    if (c.value && typeof c.value === 'object') {
+      const keys = Object.keys(c.value);
+      if (keys.some((k) => !['eq', 'suf', 'pre'].includes(k))) throw new Error(`vercel.json "has" host condition ${keys.join(',')} is not supported by this test server`);
+      return (c.value.eq === undefined || host === c.value.eq.toLowerCase()) && (c.value.suf === undefined || host.endsWith(c.value.suf.toLowerCase())) && (c.value.pre === undefined || host.startsWith(c.value.pre.toLowerCase()));
+    }
+    return false;
   });
 }
 
