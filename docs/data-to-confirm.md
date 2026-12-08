@@ -11,7 +11,7 @@ doctor consultation hours), so they are listed only so someone can fill them in.
 
 None.
 
-Names are kept as they are (Jithin, 3 Dec 2026). Six full names were confirmed on 8 Dec 2026 (Jithin's sheet, and Jithin for Dt. Anjana Sakthidharan) and are no longer listed: Dr. Sameena M N, Dr. Mimitha A.M, Dr. Krishnendu U.K, Dr. Liminu P, Dr. Neelima P, Dt. Anjana Sakthidharan. The last four followed later on 8 Dec 2026 (Jithin, 17:29): Dt. Maryam Husna (dietitians/mariyam, the same person as Tirur's Dt. Maryam Husna), Dt. Fathima Sabna (dietitians/shabna, the same person as Chemmad's Dt. Fathima Sabna), Dr. Ameena O K and Dr. Fiyas Jasim P K (kept as they were). Any name listed above has no confirmed full name. A live build prints this list as a WARNING; it does not fail.
+Names are kept as they are (Jithin, 3 Dec 2026). Six full names were confirmed on 8 Dec 2026 (Jithin's sheet, and Jithin for Dt. Anjana Sakthidharan) and are no longer listed: Dr. Sameena M N, Dr. Mimitha A.M, Dr. Krishnendu U.K, Dr. Liminu P, Dr. Neelima P, Dt. Anjana Sakthidharan. The last four followed later on 8 Dec 2026 (Jithin, 17:29): Dt. Maryam Husna and Dt. Fathima Sabna (the old records dietitians/mariyam and dietitians/shabna were the same people as dietitians/maryam-husna, Tirur, and dietitians/fathima-sabna, Chemmad; Jithin retired the two old records the same day, 18:11 — they are never built or listed), Dr. Ameena O K and Dr. Fiyas Jasim P K (kept as they were). Any name listed above has no confirmed full name. A live build prints this list as a WARNING; it does not fail.
 
 ## Summary
 
