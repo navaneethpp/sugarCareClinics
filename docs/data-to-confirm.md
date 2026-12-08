@@ -15,7 +15,7 @@ Names are kept as they are (Jithin, 3 Dec 2026). Six full names were confirmed o
 
 ## Summary
 
-Rows: **317** (unverified 85, empty 185, to confirm 22, to decide 14, notes 11).
+Rows: **301** (unverified 85, empty 171, to confirm 20, to decide 14, notes 11).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -41,8 +41,6 @@ Rows: **317** (unverified 85, empty 185, to confirm 22, to decide 14, notes 11).
 | Doctor: Dr. Fiyas Jasim P K | 0 | 4 | 1 |
 | Doctor: Dr. Mufeeda | 0 | 6 | 1 |
 | Dietitian: Dt. Anjana Sakthidharan | 0 | 6 | 1 |
-| Dietitian: Dt. Fathima Sabna | 0 | 7 | 1 |
-| Dietitian: Dt. Maryam Husna | 0 | 7 | 1 |
 | Dietitian: Dt. Fathima Sabna | 0 | 7 | 0 |
 | Dietitian: Dt. Fathima Dilsha | 0 | 7 | 0 |
 | Dietitian: Dt. Shahida | 0 | 7 | 0 |
@@ -94,8 +92,8 @@ Rows: **317** (unverified 85, empty 185, to confirm 22, to decide 14, notes 11).
 | Nirmal | 17 |
 | Dr. Rakesh | 33 |
 | Lawyer | 14 |
-| Jithin | 163 |
-| Jithin (data held in DM Pro or the Google profile) | 90 |
+| Jithin | 157 |
+| Jithin (data held in DM Pro or the Google profile) | 80 |
 
 ## Details
 
@@ -307,32 +305,6 @@ Rows: **317** (unverified 85, empty 185, to confirm 22, to decide 14, notes 11).
 | Photo | — | empty | Jithin |
 | Consent (card and page) | no | empty | Jithin |
 | To confirm | role "Dietitian and care coordinator lead" and the about text are from the demo, not the sheet | confirm | Jithin |
-
-### Dietitian: Dt. Fathima Sabna (shabna)
-
-| Field | Now | Status | Who can confirm |
-|---|---|---|---|
-| Qualifications | — | empty | DM Pro |
-| Registration no. | — | empty | DM Pro |
-| Clinics | — | empty | DM Pro |
-| Timings | — | empty | DM Pro |
-| Languages | — | empty | DM Pro |
-| Photo | — | empty | Jithin |
-| Consent (card and page) | no | empty | Jithin |
-| To confirm | the about text is from the demo, not the sheet | confirm | Jithin |
-
-### Dietitian: Dt. Maryam Husna (mariyam)
-
-| Field | Now | Status | Who can confirm |
-|---|---|---|---|
-| Qualifications | — | empty | DM Pro |
-| Registration no. | — | empty | DM Pro |
-| Clinics | — | empty | DM Pro |
-| Timings | — | empty | DM Pro |
-| Languages | — | empty | DM Pro |
-| Photo | — | empty | Jithin |
-| Consent (card and page) | no | empty | Jithin |
-| To confirm | the about text is from the demo, not the sheet | confirm | Jithin |
 
 ### Dietitian: Dt. Fathima Sabna (fathima-sabna)
 
