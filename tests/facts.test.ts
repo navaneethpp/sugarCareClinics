@@ -312,3 +312,15 @@ test('the real data was not changed by any of this', async () => {
   const out = execFileSync('git', ['status', '--short', 'src/content'], { cwd: REPO, encoding: 'utf8' });
   assert.equal(out.trim(), '', 'git status of src/content is clean');
 });
+
+// ---------- FIX-2 follow-up 3, Task 13: the summary counts what the live build counts ----------
+test('summary: with every fact filled, only the 2 legal pages that have a live version are left (not 9), GLP-1 rows (page OFF) are not counted, the patient count follows its claim', () => {
+  const root = makeRoot();
+  const file = path.join(root, 'filled.csv');
+  writeFileSync(file, sheet(realFacts, allOk));
+  const dry = cli([file, '--root', root, '--date', TODAY]);
+  assert.equal(dry.code, 0, dry.out);
+  assert.match(dry.out, /0 still not confirmed — live build will FAIL \(if applied\)/);
+  assert.match(dry.out, /the live build still has 2 problem\(s\): 0 on this sheet, 0 draft claims \(own approval\), 2 legal pages \(lawyer's review\), 0 patient count \(a claim\)/);
+  rmSync(root, { recursive: true, force: true });
+});
