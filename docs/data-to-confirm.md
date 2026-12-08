@@ -18,7 +18,7 @@ Names are kept as they are (Jithin, 3 Dec 2026). Six full names were confirmed o
 
 ## Summary
 
-Rows: **323** (unverified 93, empty 185, to confirm 20, to decide 14, notes 11).
+Rows: **321** (unverified 91, empty 185, to confirm 20, to decide 14, notes 11).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -83,7 +83,7 @@ Rows: **323** (unverified 93, empty 185, to confirm 20, to decide 14, notes 11).
 | Blog post: Looking after a parent’s diabetes from the Gulf | 1 | 4 | 0 |
 | Price: Metabolic Health Check | 3 | 0 | 0 |
 | Company facts | 0 | 16 | 0 |
-| Legal pages | 9 | 0 | 0 |
+| Legal pages | 7 | 0 | 0 |
 | Videos | 21 | 0 | 0 |
 | Malayalam pages | 0 | 0 | 0 |
 | GLP-1 care page | 0 | 0 | 0 |
@@ -96,7 +96,7 @@ Rows: **323** (unverified 93, empty 185, to confirm 20, to decide 14, notes 11).
 |---|---|
 | Nirmal | 17 |
 | Dr. Rakesh | 33 |
-| Lawyer | 16 |
+| Lawyer | 14 |
 | Jithin | 163 |
 | Jithin (data held in DM Pro or the Google profile) | 94 |
 
@@ -682,8 +682,6 @@ Rows: **323** (unverified 93, empty 185, to confirm 20, to decide 14, notes 11).
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
-| Terms of use (/terms.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
-| Privacy policy (/privacy.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
 | Cookie policy (/cookies.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
 | Cancellation and refunds (/refunds.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
 | Shipping and delivery (/shipping.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |

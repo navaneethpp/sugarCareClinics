@@ -56,9 +56,9 @@ test('the six gated claims (hero 60,000+, Our Story count, amber warning, three 
   assert.equal(CLAIMS.filter((c: any) => c.key === 'cureWarning').length, 1);
 });
 
-test('the claim rows are the ones the report listed: 141 rows today (143 − the 2 home-sample rows removed by Task 10) = 127 approved + 14 GLP-1', () => {
-  assert.equal(CLAIMS.length, 141);
-  assert.equal(rest.length, 127);
+test('the claim rows are the ones the report listed: 137 rows today (143 − 2 home-sample rows (Task 10) − 6 sentences that only the old draft Privacy/Terms text had + 2 rows for the live Privacy/Terms pages (Task 12)) = 123 approved + 14 GLP-1', () => {
+  assert.equal(CLAIMS.length, 137);
+  assert.equal(rest.length, 123);
   assert.equal(glp1.length, 14);
 });
 

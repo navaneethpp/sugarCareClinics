@@ -19,6 +19,8 @@ import path from 'node:path';
 import { draftRequested, liveWithDraftProblems } from './src/lib/draft-claims.ts';
 import { aliasSitemap } from './scripts/lib/sitemap-alias.mjs';
 import { offLiveSlugs, pruneOffLivePages } from './src/lib/offlive.ts';
+import { legalSourceProblems } from './src/lib/legal-source.ts';
+import { legalLive } from './src/data/legal-live.ts';
 
 // Go-live switch PUBLIC_SITE_LIVE is read in src/lib/site-live.ts (default: not live).
 // Printed on every build so nobody ships indexable pages by accident (e.g. from a stray .env file).
@@ -61,7 +63,7 @@ const dataCheck = {
         // warning first (never fails the build): full names still unconfirmed (Jithin, 3 Dec 2026)
         const warnings = goLiveWarnings(data);
         if (warnings.length) logger.warn(`go-live WARNING — ${warnings.length} people's full names are not confirmed (see docs/data-to-confirm.md):\n  ${warnings.join('\n  ')}`);
-        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, testSwitches: TEST_SWITCHES, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), malayalam: { on: flags.malayalam || TEST_SWITCHES.includes('malayalam'), pages: mlPages }, glp1: { on: flags.glp1 || TEST_SWITCHES.includes('glp1'), lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff }, videos: shownVideos(), claims: CLAIMS, legal: legalPages.filter((l) => l.onLive) });
+        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, testSwitches: TEST_SWITCHES, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), malayalam: { on: flags.malayalam || TEST_SWITCHES.includes('malayalam'), pages: mlPages }, glp1: { on: flags.glp1 || TEST_SWITCHES.includes('glp1'), lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff }, videos: shownVideos(), claims: CLAIMS, legal: legalPages.filter((l) => l.onLive), legalSource: legalSourceProblems(legalPages.filter((l) => l.onLive), legalLive) });
         if (problems.length) throw new Error(`go-live check FAILED — ${problems.length} problem(s) (see docs/data-to-confirm.md):\n  ${problems.join('\n  ')}`);
         logger.info('go-live check passed');
       }

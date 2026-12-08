@@ -12,14 +12,21 @@ export interface LegalPage {
   description: string;
   lastUpdated: string;
   legalReviewed: boolean;
+  /** FIX-2 follow-up 3 (Jithin's pick A, 8 Dec 2026): the page is the CURRENT LIVE text, word for word, from this file; the go-live guard compares the words */
+  source?: string;
+  /** why legalReviewed is true while the lawyer has not read it */
+  reviewNote?: string;
 }
+
+/** recorded on a page that carries the live text of the old site (Jithin, 8 Dec 2026) */
+export const LIVE_TEXT_REVIEW = 'Same text as current live site — Jithin, 8 Dec 2026; lawyer review after live';
 
 /** demo label on every draft page ("Draft — for lawyer review"): the notice's own label says Draft, so the text does not repeat it */
 export const draftNotice = 'For lawyer review. This page may change.';
 
 export const legalPages: LegalPage[] = [
-  { slug: 'terms', onLive: true, title: 'Terms of use', description: 'Terms for using the SugarCARE Clinics website and WhatsApp services, run by HomoRx Healthtech Private Limited. Draft for lawyer review.', lastUpdated: '2026-12-04', legalReviewed: false },
-  { slug: 'privacy', onLive: true, title: 'Privacy policy', description: 'What personal data SugarCARE Clinics (HomoRx Healthtech Private Limited) keeps, why, who sees it and your rights. Draft for lawyer review.', lastUpdated: '2026-12-05', legalReviewed: false },
+  { slug: 'terms', onLive: true, title: 'Terms & Conditions', description: 'The Terms & Conditions of SugarCARE Clinics, issued by HomoRx Healthtech Pvt Ltd. Effective 2 May 2026.', lastUpdated: '2026-05-02', legalReviewed: true, source: 'docs/legal-source/terms.txt', reviewNote: LIVE_TEXT_REVIEW },
+  { slug: 'privacy', onLive: true, title: 'Privacy Policy', description: 'The Privacy Policy of SugarCARE Clinics, issued by HomoRx Healthtech Pvt Ltd. Effective 1 May 2026.', lastUpdated: '2026-05-01', legalReviewed: true, source: 'docs/legal-source/privacy.txt', reviewNote: LIVE_TEXT_REVIEW },
   { slug: 'cookies', onLive: false, title: 'Cookie policy', description: 'What the SugarCARE Clinics website stores in your browser, what it measures and how to change your choice. Draft for lawyer review.', lastUpdated: '2026-12-05', legalReviewed: false },
   { slug: 'refunds', onLive: false, title: 'Cancellation and refunds', description: 'How to cancel a SugarCARE programme, appointment, lab test or medicine order, and how to ask for a refund. Draft for lawyer review.', lastUpdated: '2026-12-04', legalReviewed: false },
   { slug: 'shipping', onLive: false, title: 'Shipping and delivery', description: 'How SugarCARE’s licensed pharmacy delivers prescribed medicines, and what to do if a parcel is late or damaged. Draft for lawyer review.', lastUpdated: '2026-12-04', legalReviewed: false },

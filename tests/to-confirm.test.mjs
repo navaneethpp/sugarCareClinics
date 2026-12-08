@@ -190,10 +190,9 @@ test('the generated docs carry the new rows: the podcast caption line (data-to-c
   const confirm = readFileSync(path.join(root, 'docs/data-to-confirm.md'), 'utf8');
   assert.match(confirm, /SugarCARE Podcast Ep\. 1 · Malayalam · 28 min[^\n]*\| unverified \| Jithin \|/);
   const claims = readFileSync(path.join(root, 'docs/claims-to-review.md'), 'utf8');
-  const row = claims.split('\n').find((l) => l.includes('This website has no forms, and it uses no cookies or tracking.'));
-  assert.ok(row, 'the privacy row is in the claims list');
-  assert.match(row, /says no cookies while the next paragraph says YouTube may store its own data after a tap — lawyer to word/);
+  // Task 12 (8 Dec): the old draft privacy sentences ("This website has no forms…") are gone with the draft text; the two live legal pages are rows instead
+  assert.ok(!claims.includes('This website has no forms, and it uses no cookies or tracking.'));
+  const row = claims.split('\n').find((l) => l.includes('This Privacy Policy is issued by HomoRx Healthtech Pvt Ltd'));
+  assert.ok(row, 'the live Privacy Policy row is in the claims list');
   assert.match(row, /\| yes \|$/); // Approved column: yes (go-live decision, 8 Dec 2026)
-  const { CLAIMS } = await import('../scripts/claims-to-review.mjs');
-  assert.equal(CLAIMS.find((c) => c.text === 'This website has no forms, and it uses no cookies or tracking.').approved, true);
 });

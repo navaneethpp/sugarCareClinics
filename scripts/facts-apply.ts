@@ -13,6 +13,8 @@ import { parseCsv, openFacts } from '../src/lib/facts.ts';
 import { loadDir, validateData } from '../src/lib/schemas.ts';
 import { goLiveProblems } from '../src/lib/go-live.ts';
 import { legalPages } from '../src/data/legal.ts';
+import { legalSourceProblems } from '../src/lib/legal-source.ts';
+import { legalLive } from '../src/data/legal-live.ts';
 import { CLAIMS } from './claims-to-review.mjs';
 import { flags } from '../src/data/flags.ts';
 import { glp1 } from '../src/data/glp1.ts';
@@ -62,7 +64,7 @@ async function verdict(dir: string) {
   const site = (await import(pathToFileURL(path.join(dir, 'src/data/site.ts')).href + bust)).site;
   const vids = await import(pathToFileURL(path.join(dir, 'src/data/videos.ts')).href + bust);
   // the same inputs the live build uses (astro.config.mjs): only pages with a live version, GLP-1 rows only while its switch is ON
-  const problems = goLiveProblems(data, site, { videos: vids.shownVideos(), claims: CLAIMS, legal: legalPages.filter((l) => l.onLive), tracking: flags.tracking, glp1: { on: flags.glp1, lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff } });
+  const problems = goLiveProblems(data, site, { videos: vids.shownVideos(), claims: CLAIMS, legal: legalPages.filter((l) => l.onLive), legalSource: legalSourceProblems(legalPages.filter((l) => l.onLive), legalLive), tracking: flags.tracking, glp1: { on: flags.glp1, lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff } });
   const other = { claims: problems.filter((p) => p.startsWith('claims:')).length, legal: problems.filter((p) => p.startsWith('legal/')).length, patients: problems.filter((p) => p.startsWith('site: patient count')).length };
   const onSheet = problems.length - other.claims - other.legal - other.patients;
   return { total: problems.length, onSheet, other };

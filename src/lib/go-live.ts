@@ -92,6 +92,8 @@ export function goLiveProblems(
     claims?: readonly { id?: string; text: string; approved: boolean; when?: string }[];
     /** legal pages (src/data/legal.ts): each needs the lawyer's review */
     legal?: readonly { slug: string; title: string; legalReviewed: boolean }[];
+    /** Task 12: lines from legalSourceProblems() — a page marked as the live text whose words differ from docs/legal-source */
+    legalSource?: readonly string[];
   } = {},
 ): string[] {
   const out: string[] = [];
@@ -156,6 +158,7 @@ export function goLiveProblems(
     if (!t.verified) out.push(`team/${t.slug}: name or title not verified`);
     for (const note of t.confirm ?? []) out.push(`team/${t.slug}: to confirm — ${note}`);
   }
+  for (const p of opts.legalSource ?? []) out.push(p);
   for (const l of opts.legal ?? []) if (!l.legalReviewed) out.push(`legal/${l.slug}: ${l.title} not reviewed by the lawyer (legalReviewed false)`);
 
   const company: [Exclude<keyof CompanyFacts, 'callHours' | 'grievance' | 'patients' | 'courtsCity' | 'analyticsTool' | 'refunds' | 'delivery'>, string][] = [['cin', 'CIN'], ['gstin', 'GSTIN'], ['registeredOffice', 'registered office'], ['pharmacyLicence', 'pharmacy drug licence']];

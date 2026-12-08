@@ -48,7 +48,7 @@ test('PUBLIC_SITE_LIVE=true with unverified demo data: the build FAILS and print
     // FIX-2 follow-up 2 (Jithin, 8 Dec): every shown claim row carries an approval record, so the claims step passes; the facts still fail the build
     assert.doesNotMatch(r.text, /claims: not approved/);
     // Phase 3: legal pages, company facts, posts, backers, news
-    assert.match(r.text, /legal\/privacy: Privacy policy not reviewed by the lawyer \(legalReviewed false\)/);
+    assert.doesNotMatch(r.text, /legal\//); // Task 12 (8 Dec): Privacy and Terms are the live text, recorded as reviewed by decision; the guard checks their words against docs/legal-source instead
     assert.match(r.text, /site: CIN is empty/);
     assert.match(r.text, /site: GSTIN is empty/);
     assert.match(r.text, /site: registered office is empty/);
@@ -87,7 +87,7 @@ test('live build with the Phase 4 switches forced on: refused, every reason list
     assert.match(r.text, /TEST_TRACKING=1 forces the tracking switch on/);
     assert.match(r.text, /TEST_SWITCHES=malayalam,glp1 forces switches on/);
     assert.doesNotMatch(r.text, /legal\/cookies/); // Task 9b: the cookie policy has no live version, so it is not in the legal review list
-    assert.match(r.text, /legal\/privacy: Privacy policy not reviewed by the lawyer/);
+    assert.doesNotMatch(r.text, /legal\//); // Task 12
     assert.match(r.text, /ml\/index: Malayalam text not signed off by a native reader/);
     assert.match(r.text, /ml\/our-story: Malayalam text not signed off by a native reader/);
     assert.match(r.text, /glp1: the GLP-1 page is not reviewed by the lawyer/);
@@ -106,8 +106,7 @@ test('live build, the shipped switches (all OFF): no Phase 4 switch problem is l
     assert.notEqual(r.status, 0);
     assert.doesNotMatch(r.text, /glp1:|ml\/|TEST_TRACKING|TEST_SWITCHES|allow-list file/);
     assert.doesNotMatch(r.text, /legal\/(cookies|refunds|shipping|disclaimer|ai-use|grievance|accessibility)/); // Task 9b: pages with no live version are not part of the legal review list
-    assert.match(r.text, /legal\/privacy: Privacy policy not reviewed by the lawyer/);
-    assert.match(r.text, /legal\/terms: Terms of use not reviewed by the lawyer/);
+    assert.doesNotMatch(r.text, /legal\//); // Task 12: no legal line while the two pages equal their source
     assert.match(r.text, /videos\/kerala-diabetes-capital: /); // shown videos are always listed until checked
     assert.doesNotMatch(r.text, /claims: not approved/); // the privacy row is approved too (go-live decision 8 Dec); GLP-1 rows are not shown while the switch is OFF
   } finally {

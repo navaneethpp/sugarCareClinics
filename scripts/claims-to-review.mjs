@@ -96,16 +96,14 @@ const RAW_CLAIMS = [
   { text: 'our pharmacy delivers in Kerala, so refills don’t depend on someone driving to town.', why: 'delivery promise (areas to confirm)', who: 'Nirmal', approval: GO_LIVE_APPROVAL },
   // Phase 3 — legal and information pages (DRAFT; wording also goes to the lawyer). Health and AI: Dr. Rakesh;
   // business and data promises: Nirmal.
-  { text: 'Medical advice is given only by our doctors after a consultation.', why: 'terms: who gives medical advice', approval: GO_LIVE_APPROVAL },
   { text: 'We use AI only to help our team work faster. It never decides your treatment.', why: 'AI use statement', approval: GO_LIVE_APPROVAL },
   { text: 'AI helps our doctors and care team. A doctor decides your treatment and signs every prescription.', why: 'AI rule: a doctor decides and signs', approval: GO_LIVE_APPROVAL },
   { text: 'WhatsApp: AI may sort and translate messages so the right person replies sooner.', why: 'where AI is used (is this live?)', who: 'Nirmal', approval: GO_LIVE_APPROVAL },
   { text: 'Do not start, stop or change any medicine without speaking to your doctor.', why: 'medicine safety line', approval: GO_LIVE_APPROVAL },
   { text: 'Very low or very high sugar with symptoms, chest pain, breathlessness, confusion — call 108 or go to the nearest hospital now.', why: 'emergency signs and number', approval: GO_LIVE_APPROVAL },
-  { text: 'This website has no forms, and it uses no cookies or tracking.', why: 'privacy: what this website does (tracking switch OFF) — says no cookies while the next paragraph says YouTube may store its own data after a tap — lawyer to word', who: 'Nirmal + lawyer', when: 'off', approval: GO_LIVE_APPROVAL },
-  { text: 'We do not sell your data. Health details are never used for ads.', why: 'privacy promise', who: 'Nirmal', approval: GO_LIVE_APPROVAL },
-  { text: 'We use access controls, encryption and logs, and keep logs for at least one year.', why: 'security promise', who: 'Nirmal', approval: GO_LIVE_APPROVAL },
-  { text: 'reply “DELETE” on WhatsApp', why: 'consent withdrawal process (does the WhatsApp desk act on it?)', who: 'Nirmal', approval: GO_LIVE_APPROVAL },
+  // Task 12 (Jithin's pick A, 8 Dec 2026): the two live legal pages are the old site's text, word for word. One row each (its first paragraph stands for the whole page).
+  { key: 'legal-privacy', text: 'This Privacy Policy is issued by HomoRx Healthtech Pvt Ltd, the legal entity behind SugarCARE Clinics. By using our services — whether at a clinic, via WhatsApp, or through our website — you agree to the practices described here.', why: 'WHOLE PAGE: the Privacy Policy is the current live text of the old site, copied word for word (docs/legal-source/privacy.txt); the lawyer has not read it', who: 'Lawyer', approval: GO_LIVE_APPROVAL },
+  { key: 'legal-terms', text: 'These Terms & Conditions constitute a legal agreement between you (the patient or their authorised representative) and HomoRx Healthtech Pvt Ltd, operating as SugarCARE Clinics. By enrolling in any SugarCARE programme, booking a consultation, or using our WhatsApp coordinator service, you agree to these terms.', why: 'WHOLE PAGE: the Terms & Conditions are the current live text of the old site, copied word for word (docs/legal-source/terms.txt), including its own "Note for legal review" box; the lawyer has not read it', who: 'Lawyer', approval: GO_LIVE_APPROVAL },
   { text: 'We acknowledge complaints within 24 hours and aim to resolve them within 15 days.', why: 'grievance timelines', who: 'Nirmal', approval: GO_LIVE_APPROVAL },
   { text: 'The current month is not refunded once a visit or service has been used.', why: 'refund term', who: 'Nirmal', approval: GO_LIVE_APPROVAL },
   { text: 'Refundable if the sample has not been collected.', why: 'lab test refund term', who: 'Nirmal', approval: GO_LIVE_APPROVAL },
@@ -124,7 +122,6 @@ const RAW_CLAIMS = [
   { text: 'Call and WhatsApp work the same whichever you choose.', why: 'cookie policy: Reject changes nothing for the visitor (B24 "Can I still WhatsApp you if I say no?")', who: 'Nirmal + lawyer', when: 'on', approval: GO_LIVE_APPROVAL },
   { text: 'We never send health details. Visits to pages about health topics and blog articles are not counted, and a tap on those pages is sent without the page address.', why: 'cookie policy: no health data (src/lib/track-events.ts)', who: 'Nirmal + lawyer', when: 'on', approval: GO_LIVE_APPROVAL },
   { text: 'Use Cookie settings at the bottom of any page to change your choice at any time.', why: 'cookie policy: how to change the choice', who: 'Nirmal + lawyer', when: 'on', approval: GO_LIVE_APPROVAL },
-  { text: 'This website has no forms. It measures visits to some pages and taps on Call and WhatsApp only after you choose Accept in the cookie banner, and it never sends health details.', why: 'privacy: what this website does (tracking switch ON)', who: 'Nirmal + lawyer', when: 'on', approval: GO_LIVE_APPROVAL },
   { text: 'With your OK we measure visits to some pages and taps on Call and WhatsApp, to learn what helps people. We never send health details.', why: 'consent banner text (tracking switch ON)', who: 'Nirmal + lawyer', when: 'on', approval: GO_LIVE_APPROVAL },
   // Phase 4 (task 4.4) — one row per video: our tests cannot hear it, so a person watches it WITH SOUND.
   ...videos.map((v) => ({ text: v.title, why: `Watch with sound (YouTube ${v.youtubeId}): no cure / reversal claim, no patient shown without consent`, who: 'Jithin / Dr. Rakesh', approval: GO_LIVE_APPROVAL })),

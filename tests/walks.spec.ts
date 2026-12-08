@@ -129,7 +129,7 @@ test('phase 3 walk 4: Home → Privacy policy (footer) → no grievance link on 
   await page.goto('/');
   await page.locator('footer a[href="/privacy.html"]').click();
   await expect(page).toHaveURL(/\/privacy\.html$/);
-  await expect(page.locator('.legal-draft')).toBeVisible();
+  await expect(page.locator('h1')).toHaveText('Privacy Policy'); // the live text (8 Dec 2026), no DRAFT notice
   await expect(page.locator('main a[href="/grievance.html"]')).toHaveCount(0); // no live grievance page (8 Dec 2026)
   await page.locator('footer a[href="/sitemap.html"]').click();
   await expect(page).toHaveURL(/\/sitemap\.html$/);

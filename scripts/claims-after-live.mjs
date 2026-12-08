@@ -70,7 +70,11 @@ const NOTE_BY_START = [
   ['Most chosen', 'Needs data behind it (how many patients choose this programme).'],
   ['Be careful of any product that promises to cure', 'Lawyer: wording. Meta also scans for "cure". It is the one sentence the house rules allow the word in (exact sentence, home page only).'],
 ];
-const noteOf = (c) => NOTE_BY_START.find(([s]) => c.text.startsWith(s))?.[1] ?? '';
+const NOTE_BY_KEY = {
+  'legal-privacy': 'Privacy mentions Meta Pixel / cookie settings; both OFF on new site. Terms has \'Note for legal review\' box.',
+  'legal-terms': 'Privacy mentions Meta Pixel / cookie settings; both OFF on new site. Terms has \'Note for legal review\' box.',
+};
+const noteOf = (c) => NOTE_BY_KEY[c.key] ?? NOTE_BY_START.find(([s]) => c.text.startsWith(s))?.[1] ?? '';
 
 const CLINIC_SLUGS = new Set(readdirSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../src/content/clinics')).map((f) => `/${f.replace(/\.json$/, '')}.html`));
 /** "/, /about.html, every clinic page (10)": clinic pages are folded into one phrase, long lists end with "and N more" */

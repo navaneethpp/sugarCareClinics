@@ -69,9 +69,14 @@ export const sentences = (text) => text.split(/(?<=[.?!।])\s+|\n+/).map((s) =>
 const isFact = (s) => /(?:₹|Rs\.?\s?\d|\+91|\b\d{3}\s?\d{4}\s?\d{3}\b|\b\d{1,2}(?::\d\d)?\s?(?:am|pm)\b|\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b.*\d|\b\d{6}\b)/i.test(s);
 
 /** scan one built folder → Map(sentence → { terms:Set, numbers:Set, pages:Set }) */
+/** The two legal pages are the live site's text word for word (docs/legal-source/, Jithin pick A, 8 Dec 2026). Their numbers (dates, 7 years, 30 days) and the
+ *  "individual results vary" line are the lawyer's text, not site claims: the live build compares every word with docs/legal-source and needs the approval
+ *  records legal-privacy / legal-terms; the lawyer reads them after live (docs/confirm/claims-to-review-after-live.csv). Not scanned here as site claims. */
+export const LEGAL_LIVE_FILES = ['privacy.html', 'terms.html'];
+
 export function scanDir(dir) {
   const found = new Map();
-  for (const file of walk(dir).filter((f) => f.endsWith('.html'))) {
+  for (const file of walk(dir).filter((f) => f.endsWith('.html') && !LEGAL_LIVE_FILES.includes(path.relative(dir, f)))) {
     const page = '/' + path.relative(dir, file).split(path.sep).join('/').replace(/^index\.html$/, '');
     const html = readFileSync(file, 'utf8');
     for (const s of new Set(sentences(pageText(html)))) {

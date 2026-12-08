@@ -215,7 +215,7 @@ for (const p of posts) {
 
 // ---------- 3.4: legal pages, contact, sitemap ----------
 const LEGAL: { slug: string; title: string; updated?: string }[] = [
-  { slug: 'terms', title: 'Terms of use' }, { slug: 'privacy', title: 'Privacy policy', updated: '5 December 2026' },
+  // privacy + terms: the live site's text word for word (8 Dec 2026) — checked in tests/legal-live.spec.ts, no DRAFT notice, no "Last updated" line
   { slug: 'cookies', title: 'Cookie policy', updated: '5 December 2026' },
   { slug: 'refunds', title: 'Cancellation and refunds' }, { slug: 'shipping', title: 'Shipping and delivery' },
   { slug: 'disclaimer', title: 'Medical disclaimer' }, { slug: 'ai-use', title: 'How we use AI' },
@@ -258,7 +258,7 @@ test('legal: lines with an empty company fact are hidden (courts, refund days, d
   expect([site.courtsCity, site.refunds.appointmentNoticeHours, site.refunds.medicineReturnDays, site.refunds.refundWorkingDays,
     site.delivery.areas, site.delivery.time, site.delivery.charges, site.grievance.name, site.grievance.email, site.grievance.phone, site.registeredOffice]).toEqual(Array(11).fill(''));
   const pageText = async (u: string) => { await page.goto(u); return page.locator('main').innerText(); };
-  expect(await pageText('/terms.html')).not.toMatch(/Courts at|jurisdiction/);
+  // /terms.html is the live text word for word since 8 Dec 2026 (it names its own courts); the empty courtsCity fact no longer touches it
   const refunds = await pageText('/refunds.html');
   expect(refunds).not.toMatch(/hours before|within\s+days|working days/);
   expect(refunds).toContain('Lab tests');

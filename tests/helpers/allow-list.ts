@@ -35,3 +35,19 @@ export function stripAllowedPercent(file: string, text: string): string {
     return t.replace(new RegExp(`(^|\\s)${escaped}(?=\\s|$)`, 'g'), '$1 ');
   }, text);
 }
+
+/** Legal live text (Jithin pick A, 8 Dec 2026): the Terms page is the live site's text word for word, and one sentence says outcomes "are not a guarantee of
+ *  results" (a denial, not a promise). The word "guarantee" stays banned everywhere else: this is ONE exact sentence on /terms.html. The lawyer reads it after live
+ *  (docs/confirm/claims-to-review-after-live.csv, row legal-terms). */
+export const GUARANTEE_SENTENCE = 'Patient stories and outcomes shared on our website and in our materials represent individual experiences and are not a guarantee of results.';
+const GUARANTEE_FILE = 'terms.html';
+
+/** the text of a built file without the allowed sentence (only in terms.html; only where it stands as a whole sentence) */
+export function stripAllowedGuarantee(file: string, text: string): string {
+  if (file !== GUARANTEE_FILE) return text;
+  const escaped = GUARANTEE_SENTENCE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(new RegExp(`(^|\\s)${escaped}(?=\\s|$)`, 'g'), '$1 ');
+}
+
+/** the compliance scan works on sentences (it may add a closing full stop): is this scanned sentence on this page the allowed one? (page as '/terms.html') */
+export const isAllowedGuaranteeSentence = (page: string, sentence: string): boolean => page === '/' + GUARANTEE_FILE && sentence.replace(/\.+$/, '.') === GUARANTEE_SENTENCE;

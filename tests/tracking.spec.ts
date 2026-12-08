@@ -86,7 +86,7 @@ test.describe('tracking OFF (normal build)', () => {
   test('no banner, no Cookie settings, no tracker code in any page or script', () => {
     const assets = readdirSync(path.join(DIST, '_astro')).filter((f) => f.endsWith('.js'));
     for (const f of files()) {
-      const h = html(f);
+      const h = f === 'privacy.html' ? html(f).replace(/<main[\s\S]*<\/main>/, '') : html(f); // the Privacy text (live text, word for word) names "Cookie settings" in a sentence; links and controls are checked
       expect(h, f).not.toMatch(/cookie-banner|data-cookie-open|data-consent|Cookie settings|sc-consent|scAdapters/);
     }
     for (const a of assets) expect(readFileSync(path.join(DIST, '_astro', a), 'utf8'), a).not.toMatch(/sc-consent|scAdapters/);
@@ -459,29 +459,12 @@ test.describe('cookie policy and privacy text by switch', () => {
     }
   });
 
-  test('privacy "This website": OFF = no cookies or tracking + YouTube line; ON = only after Accept (no link to the cookie policy while it has no live version)', async ({ page }) => {
+  test('privacy: the live text of the old site (Task 12, 8 Dec 2026) — the same words in both builds, whatever the tracking switch says', async ({ page }) => {
     await page.goto('/privacy.html');
-    const h2 = page.locator('main h2', { hasText: 'This website' });
-    await expect(h2).toHaveCount(1);
-    // the section = everything between this h2 and the next
-    const section = await h2.evaluate((el) => {
-      const out: string[] = []; const links: string[] = [];
-      for (let n = el.nextElementSibling; n && n.tagName !== 'H2'; n = n.nextElementSibling) {
-        out.push((n as HTMLElement).innerText);
-        n.querySelectorAll('a').forEach((a) => links.push(a.getAttribute('href')!));
-      }
-      return { text: out.join('\n'), links };
-    });
-    expect(section.text).toContain(YT);
-    if (ON) {
-      expect(section.text).toContain('only after you choose Accept in the cookie banner, and it never sends health details.');
-      // the cookie policy has no live version (8 Dec 2026): it is built in this preview build, but no page links to it
-      expect(section.links).toEqual([]);
-      expect(section.text).not.toContain('uses no cookies or tracking');
-    } else {
-      expect(section.text).toContain('This website has no forms, and it uses no cookies or tracking.');
-      expect(section.text).not.toMatch(MEASURE);
-    }
+    // no "This website" section any more: the page is the old site's Privacy Policy, word for word (tests/legal-live.test.ts + the guard compare it with docs/legal-source)
+    await expect(page.locator('main h2', { hasText: /^This website$/ })).toHaveCount(0);
+    await expect(page.locator('main')).toContainText('We only use the Meta Pixel if you accept cookies in our banner.');
+    await expect(page.locator('main a[href="/cookies.html"]')).toHaveCount(0); // no live cookie policy: nothing links to it
   });
 
   test('claims list: every cookie / privacy / banner sentence of this build is on a page; the other state\'s sentences are not', async () => {

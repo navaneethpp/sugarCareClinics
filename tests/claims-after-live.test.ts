@@ -16,7 +16,7 @@ test('the CSV has the agreed columns and ONE row per approved claim: same count,
   assert.deepEqual(head, COLUMNS);
   assert.deepEqual(COLUMNS, ['id', 'pages', 'claim_text_EN', 'claim_text_ML', 'owner', 'why_it_needs_review', 'status', 'REVIEW_ANSWER', 'CORRECT_TEXT', 'NOTE']);
   assert.equal(body.length, approved.length);
-  assert.equal(body.length, 127);
+  assert.equal(body.length, 123);
   assert.deepEqual(body.map((r) => r.id).sort(), approved.map((c) => c.id).sort());
   const byId = new Map(approved.map((c) => [c.id, c]));
   for (const r of body) assert.equal(r.claim_text_EN, byId.get(r.id).text, `${r.id}: the words are the site's words, not rewritten`);
@@ -42,7 +42,8 @@ test('owner rule: patient numbers, prices, "most chosen", service promises → N
   assert.equal(by('Most chosen'), 'Nirmal');
   assert.equal(by('No contract. Cancel any month'), 'Nirmal');
   assert.equal(by('Be careful of any product that promises to cure'), 'Lawyer');
-  assert.equal(by('We do not sell your data'), 'Lawyer');
+  assert.equal(by('This Privacy Policy is issued by'), 'Lawyer');
+  assert.equal(by('These Terms & Conditions constitute'), 'Lawyer');
   assert.equal(by('We acknowledge complaints within 24 hours'), 'Lawyer');
   assert.equal(by('Our backers are investors'), 'Jithin');
   assert.equal(by('Our care team includes doctors'), 'Jithin');

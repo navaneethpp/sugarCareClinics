@@ -9,9 +9,10 @@ import { site } from './site';
 import { formatPhone } from '../lib/format';
 import { trackingOn } from '../lib/tracking';
 import { isOffLivePath } from '../lib/offlive';
+import { legalLive } from './legal-live';
 
 export type Line = string | null;
-export type Block = { p: Line } | { ul: Line[] } | { ol: Line[] } | { links: { label: string; href: string }[] };
+export type Block = { p: Line } | { note: string } | { ul: Line[] } | { ol: Line[] } | { links: { label: string; href: string }[] };
 export interface Section { h2?: string; blocks: Block[] }
 
 const call = formatPhone(site.call.digits, site.call.groups);
@@ -44,52 +45,10 @@ const cookiesOn: Section[] = [
   { h2: 'Videos', blocks: [{ p: youtube }] },
   { h2: 'Questions', blocks: [{ links: [{ label: 'Privacy policy', href: '/privacy.html' }, { label: 'Contact us', href: '/contact.html' }] }] },
 ];
-const privacyWebsite: Section = trackingOn
-  ? { h2: 'This website', blocks: [
-    { p: 'This website has no forms. It measures visits to some pages and taps on Call and WhatsApp only after you choose Accept in the cookie banner, and it never sends health details. When you call us or send a WhatsApp message, the details below apply.' },
-    { p: youtube },
-    { links: [{ label: 'Cookie policy', href: '/cookies.html' }] },
-  ] }
-  : { h2: 'This website', blocks: [
-    { p: 'This website has no forms, and it uses no cookies or tracking. When you call us or send a WhatsApp message, the details below apply.' },
-    { p: youtube },
-    { links: [{ label: 'Cookie policy', href: '/cookies.html' }] },
-  ] };
-
 export const legalText: Record<string, Section[]> = {
-  terms: [
-    { blocks: [{ p: `These terms apply to sugarcareclinics.com and our WhatsApp services, run by ${site.legalName} (“SugarCARE”, “we”). By using them you agree to these terms.` }] },
-    { h2: 'Our services', blocks: [{ p: 'We provide information, bookings, programmes, consultations by registered medical practitioners, lab tests and pharmacy services. Medical advice is given only by our doctors after a consultation.' }] },
-    { h2: 'Your responsibilities', blocks: [{ p: 'Give accurate details, use the services lawfully, and book only for yourself or someone who has agreed. In an emergency, call 108 or go to the nearest hospital — do not rely on the website or WhatsApp.' }] },
-    { h2: 'Payments', blocks: [{ p: 'Prices are on our Pricing page. Cancellations and refunds follow our refund policy.' }, { links: [{ label: 'Pricing', href: '/pricing.html' }, { label: 'Cancellation and refunds', href: '/refunds.html' }] }] },
-    { h2: 'Content', blocks: [{ p: `All content on this site, including text, images, the SugarCARE name and logo, belongs to ${site.legalName}. You may not copy it for commercial use without our written permission.` }] },
-    { h2: 'Liability', blocks: [{ p: 'We take reasonable care to keep information correct but it is general and may change. To the extent the law allows, we are not liable for indirect losses from using the website.' }] },
-    { h2: 'Law and disputes', blocks: [{ p: 'These terms are governed by the laws of India.' }, { p: when([site.courtsCity], () => `Courts at ${site.courtsCity}, Kerala have jurisdiction.`) }] },
-    { h2: 'Questions', blocks: [{ links: [{ label: 'Contact us', href: '/contact.html' }] }] },
-  ],
-
-  privacy: [
-    { blocks: [{ p: `This notice explains what personal data ${site.legalName} (SugarCARE Clinics) collects, why, and your rights under the Digital Personal Data Protection Act, 2023 and the IT Rules.` }] },
-    privacyWebsite,
-    { h2: 'What we collect', blocks: [{ ul: [
-      'Contact details: name, phone, WhatsApp number, email, address for delivery.',
-      'Health information you or your doctor give us: history, readings, reports, prescriptions.',
-      'Booking and payment records.',
-    ] }] },
-    { h2: 'Why we use it', blocks: [{ ul: [
-      'To book visits, provide care, follow up on WhatsApp, deliver medicines and bill you.',
-      'To answer questions you send.',
-      'To meet legal duties (medical records, tax).',
-      'For reminders and offers only if you agree.',
-    ] }] },
-    { h2: 'Who sees it', blocks: [{ p: 'Only our care team and service providers who work for us (for example hosting, WhatsApp messaging, labs, delivery), under contract. We do not sell your data. Health details are never used for ads.' }] },
-    { h2: 'How long we keep it', blocks: [{ p: 'As long as needed for your care and as the law requires.' }] },
-    { h2: 'Your rights', blocks: [
-      { p: 'You can ask to see, correct or delete your data, withdraw consent, and name someone to act for you. Withdrawing is as easy as giving consent: reply “DELETE” on WhatsApp, or tell us on a call. You can also complain to the Data Protection Board of India.' },
-      { links: [{ label: 'Grievance officer', href: '/grievance.html' }] },
-    ] },
-    { h2: 'Security', blocks: [{ p: 'We use access controls, encryption and logs, and keep logs for at least one year.' }] },
-  ],
+  // Terms and Privacy: the CURRENT LIVE text, word for word (docs/legal-source, src/data/legal-live.ts) — Jithin's pick A, 8 Dec 2026
+  terms: legalLive.terms.sections as Section[],
+  privacy: legalLive.privacy.sections as Section[],
 
   refunds: [
     { h2: 'Programmes', blocks: [{ p: `Cancel any month by telling your coordinator or calling ${call} before the next billing date. The current month is not refunded once a visit or service has been used.` }] },
