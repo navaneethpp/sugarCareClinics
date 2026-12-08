@@ -459,7 +459,7 @@ test.describe('cookie policy and privacy text by switch', () => {
     }
   });
 
-  test('privacy "This website": OFF = no cookies or tracking + YouTube line; ON = only after Accept + link to the cookie policy', async ({ page }) => {
+  test('privacy "This website": OFF = no cookies or tracking + YouTube line; ON = only after Accept (no link to the cookie policy while it has no live version)', async ({ page }) => {
     await page.goto('/privacy.html');
     const h2 = page.locator('main h2', { hasText: 'This website' });
     await expect(h2).toHaveCount(1);
@@ -475,7 +475,8 @@ test.describe('cookie policy and privacy text by switch', () => {
     expect(section.text).toContain(YT);
     if (ON) {
       expect(section.text).toContain('only after you choose Accept in the cookie banner, and it never sends health details.');
-      expect(section.links).toEqual(['/cookies.html']);
+      // the cookie policy has no live version (8 Dec 2026): it is built in this preview build, but no page links to it
+      expect(section.links).toEqual([]);
       expect(section.text).not.toContain('uses no cookies or tracking');
     } else {
       expect(section.text).toContain('This website has no forms, and it uses no cookies or tracking.');

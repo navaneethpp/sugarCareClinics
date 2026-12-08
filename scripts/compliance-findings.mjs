@@ -85,7 +85,6 @@ export const FINDINGS = [
     safe: 'In tier-2 and tier-3 towns, follow-up care can be hard to find.', who: 'Jithin + Lawyer' },
   // ---- Malayalam
   { id: 'ml-3-months', kind: 'number', build: 'all', level: 'low', match: /^ഓരോ 3 മാസവും\.$/, text: 'ഓരോ 3 മാസവും (every 3 months)', pages: '/ml.html (malayalam switch ON only)', rule: 'R4: the same schedule as the English page.', safe: 'Keep.', who: 'Dr. Rakesh + native reader' },
-  { id: 'ml-fasting', kind: 'number', build: 'all', level: 'low', match: /^8–10 മണിക്കൂർ ഭക്ഷണം കഴിക്കാതെ/, text: '8–10 മണിക്കൂർ ഭക്ഷണം കഴിക്കാതെ — വെള്ളം കുടിക്കാം (fasting 8–10 hours, water is fine)', pages: '/ml/metabolic-check.html (malayalam switch ON only)', rule: 'R4: the same instruction as the English page.', safe: 'Keep.', who: 'Dr. Rakesh + native reader' },
   // ---- found by reading, not by the scan
   { id: 'no-disclaimer-programmes', kind: 'manual', build: 'both', level: 'medium', match: /Remission and Early Management Programme/, text: 'Outcome wording without "Individual results may vary" on /programmes.html and /pricing.html (the line is on / and /weight-care.html only)',
     pages: '/programmes.html, /pricing.html', rule: 'R3: every outcome claim carries the disclaimer on the same page.', safe: 'Add under the programme card: "Individual results may vary."', who: 'Lawyer + Jithin' },
