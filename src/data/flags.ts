@@ -12,6 +12,11 @@ export const flags = {
    *  builds), so even ON nothing is sent until an adapter is added. Test builds: TEST_TRACKING=1 (dist-tracking/).
    *  (Replaces the old `cookieSettings` switch, which only showed the footer link.) */
   tracking: false,
+  /** HOME-INTERACTIVE (9 Dec 2026, for Jithin's review): the home page's plate PHOTO with tappable portions, the body map
+   *  (instead of the 3-circle picture) and two more WhatsApp cards (Malayalam, voice note). OFF = the home page is byte-for-byte
+   *  main's. All their words are DRAFT rows (scripts/claims-to-review.mjs, when 'homeInteractive'). Preview builds only:
+   *  PREVIEW_HOME_INTERACTIVE=1 (src/lib/switches.ts); a live build or a Vercel production build refuses that variable. */
+  homeInteractive: false,
 } as const;
 
 export type Flag = keyof typeof flags;

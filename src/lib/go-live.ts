@@ -79,6 +79,8 @@ export function goLiveProblems(
     testTracking?: boolean;
     /** TEST_SWITCHES=…: switches forced on for a test build */
     testSwitches?: readonly string[];
+    /** HOME-INTERACTIVE: the `homeInteractive` switch (on) and whether PREVIEW_HOME_INTERACTIVE=1 turned it on (preview) */
+    homeInteractive?: { on: boolean; preview: boolean };
     /** the `tracking` switch (src/data/flags.ts): ON needs the analytics tool named in the cookie policy */
     tracking?: boolean;
     /** src/lib/track-events.ts exists (the event allow-list); checked only while tracking is ON */
@@ -100,6 +102,7 @@ export function goLiveProblems(
   if (opts.previewAllPeople) out.push('PREVIEW_ALL_PEOPLE=1 builds profiles without consent — local review only, never live');
   if (opts.testSwitches?.length) out.push(`TEST_SWITCHES=${opts.testSwitches.join(',')} forces switches on — test builds only, never live`);
   if (opts.testTracking) out.push('TEST_TRACKING=1 forces the tracking switch on — test builds only, never live');
+  if (opts.homeInteractive?.preview) out.push('PREVIEW_HOME_INTERACTIVE=1 turns the homeInteractive switch on — preview builds only, never live');
 
   for (const c of data.clinics) {
     if (gone(c)) continue; // removed from the site (REMOVE FROM SITE): nothing of it is shown
@@ -194,6 +197,7 @@ export function goLiveProblems(
   // (Jithin 8 Dec: "a live build fails if any shown claim lacks an approval record"; the GLP-1 page has its own two sign-offs above.)
   for (const c of opts.claims ?? []) {
     if (c.when === 'glp1' && opts.glp1 && !opts.glp1.on) continue;
+    if (c.when === 'homeInteractive' && !opts.homeInteractive?.on) continue;
     if (c.when === 'on' && opts.tracking === false && !opts.testTracking) continue;
     if (!c.approved) out.push(`claims: not approved — "${c.text}"${c.id ? ` (id ${c.id})` : ''}`);
   }

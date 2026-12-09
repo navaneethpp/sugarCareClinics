@@ -21,6 +21,7 @@ import { aliasSitemap } from './scripts/lib/sitemap-alias.mjs';
 import { offLiveSlugs, pruneOffLivePages } from './src/lib/offlive.ts';
 import { legalSourceProblems } from './src/lib/legal-source.ts';
 import { legalLive } from './src/data/legal-live.ts';
+import { homeInteractiveSwitch } from './src/lib/switches.ts';
 
 // Go-live switch PUBLIC_SITE_LIVE is read in src/lib/site-live.ts (default: not live).
 // Printed on every build so nobody ships indexable pages by accident (e.g. from a stray .env file).
@@ -63,7 +64,7 @@ const dataCheck = {
         // warning first (never fails the build): full names still unconfirmed (Jithin, 3 Dec 2026)
         const warnings = goLiveWarnings(data);
         if (warnings.length) logger.warn(`go-live WARNING — ${warnings.length} people's full names are not confirmed (see docs/data-to-confirm.md):\n  ${warnings.join('\n  ')}`);
-        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, testSwitches: TEST_SWITCHES, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), malayalam: { on: flags.malayalam || TEST_SWITCHES.includes('malayalam'), pages: mlPages }, glp1: { on: flags.glp1 || TEST_SWITCHES.includes('glp1'), lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff }, videos: shownVideos(), claims: CLAIMS, legal: legalPages.filter((l) => l.onLive), legalSource: legalSourceProblems(legalPages.filter((l) => l.onLive), legalLive) });
+        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, testSwitches: TEST_SWITCHES, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), malayalam: { on: flags.malayalam || TEST_SWITCHES.includes('malayalam'), pages: mlPages }, glp1: { on: flags.glp1 || TEST_SWITCHES.includes('glp1'), lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff }, videos: shownVideos(), claims: CLAIMS, homeInteractive: { on: HOME_INTERACTIVE.on, preview: HOME_INTERACTIVE.preview }, legal: legalPages.filter((l) => l.onLive), legalSource: legalSourceProblems(legalPages.filter((l) => l.onLive), legalLive) });
         if (problems.length) throw new Error(`go-live check FAILED — ${problems.length} problem(s) (see docs/data-to-confirm.md):\n  ${problems.join('\n  ')}`);
         logger.info('go-live check passed');
       }
@@ -97,7 +98,12 @@ if (TEST_SWITCHES.length) console.log(`[site] TEST_SWITCHES=${TEST_SWITCHES.join
 // dist-draft/ — never dist/, and never together with PUBLIC_SITE_LIVE=true (the build fails and lists the unapproved claims). Read in src/lib/draft-claims.ts.
 const DRAFT = draftRequested();
 if (DRAFT) console.log('[site] SHOW_DRAFT_CLAIMS=1 — draft claims are SHOWN, into dist-draft/ (review build, never live)');
-const OUT_DIR = process.env.SC_OUT_DIR || (GALLERY ? './dist-gallery' : PREVIEW ? './dist-preview' : TEST_TRACKING ? './dist-tracking' : TEST_SWITCHES.length ? './dist-switches' : DRAFT ? './dist-draft' : './dist');
+// HOME-INTERACTIVE (9 Dec 2026): PREVIEW_HOME_INTERACTIVE=1 turns the homeInteractive switch ON for a PREVIEW build only (src/lib/switches.ts;
+// refused on a Vercel production build and on a live build). On Vercel (VERCEL=1) it builds into dist/ as usual, so a Preview deployment
+// serves it; on this laptop it builds into dist-home-interactive/, never dist/.
+const HOME_INTERACTIVE = homeInteractiveSwitch(process.env);
+if (HOME_INTERACTIVE.preview) console.log('[site] PREVIEW_HOME_INTERACTIVE=1 — homeInteractive switch ON (preview build only, never live)');
+const OUT_DIR = process.env.SC_OUT_DIR || (HOME_INTERACTIVE.preview && process.env.VERCEL !== '1' ? './dist-home-interactive' : GALLERY ? './dist-gallery' : PREVIEW ? './dist-preview' : TEST_TRACKING ? './dist-tracking' : TEST_SWITCHES.length ? './dist-switches' : DRAFT ? './dist-draft' : './dist');
 
 export default defineConfig({
   outDir: OUT_DIR,
