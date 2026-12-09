@@ -317,6 +317,7 @@ test.describe('pageGradient ON (preview build)', () => {
       });
       expect(texts.length, `${url}: texts found on the page background`).toBeGreaterThan(0);
       const fails: string[] = [];
+      const lowest = new Map<string, { r: number; line: string }>();  // per text colour + field: the lowest ratio (the report's table)
       for (const t of texts) {
         for (const [field, base] of [['purple', d.purple], ['orange', d.orange]] as const) {
           let bg = base.slice();
@@ -325,8 +326,11 @@ test.describe('pageGradient ON (preview build)', () => {
           const need = t.px >= 24 && t.bold ? 3 : 4.5;
           const r = ratio(fg, bg);
           if (r < need) fails.push(`${t.what}: ${r.toFixed(2)}:1 on the ${field} field (needs ${need})`);
+          const key = `${field} | rgb(${t.color.slice(0, 3).join(', ')})${t.layers.length ? ' on a see-through bg' : ''}`;
+          if (!lowest.has(key) || r < lowest.get(key)!.r) lowest.set(key, { r, line: `${r.toFixed(2)} on rgb(${bg.map(Math.round).join(', ')}) ${t.what}` });
         }
       }
+      for (const [k, v] of lowest) console.log(`[contrast] ${page.viewportSize()!.width} | ${url} | ${k} | ${v.line}`);
       expect(fails, `${url}: text under the contrast floor on the page background`).toEqual([]);
     });
   }
