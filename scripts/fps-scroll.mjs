@@ -4,7 +4,9 @@
 // Starts its own `astro preview` on 4322 per folder (port must be free), stops it after. Chrome DevTools Protocol scrolls the page
 // (Input.synthesizeScrollGesture, default source: a touch gesture does not scroll an emulated phone in headless Chromium) while a
 // Chrome trace records the compositor frames; over exactly 5 s it counts frames presented (DrawFrame) and dropped (DroppedFrame).
-// requestAnimationFrame frames (main thread) are reported too. The 4× throttle slows the main thread, not the compositor.
+// The headline is the main thread's requestAnimationFrame rate and the dropped frames; presented frames are context (a running compositor
+// animation presents every vsync anyway). The 4× throttle slows the main thread, not the compositor or raster; headless Chromium
+// composites in software. So it shows whether scrolling stays smooth on a slow phone CPU, not the exact cost on a real GPU.
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import os from 'node:os';
@@ -19,6 +21,8 @@ const builds = args.filter((a) => a.includes('=')).map((a) => a.split('='));
 const PORT = 4322;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function serve(dir) {
+  // the port must be free: never time somebody else's server under this build's name (CLAUDE.md: ports)
+  try { await fetch(`http://localhost:${PORT}/`); throw new Error(`port ${PORT} is in use — stop that server first`); } catch (e) { if (/in use/.test(e.message)) throw e; }
   const p = spawn('npx', ['astro', 'preview', '--port', String(PORT), '--ignore-lock', '--outDir', dir], { stdio: 'ignore', detached: true });
   for (let i = 0; i < 60; i++) { try { if ((await fetch(`http://localhost:${PORT}/`)).ok) return p; } catch {} await wait(500); }
   throw new Error('preview did not start');
@@ -65,4 +69,7 @@ for (const [label, dir] of builds) {
   } finally { process.kill(-server.pid); await wait(1500); }
 }
 await browser.close();
-for (const r of rows) console.log(`| ${r.label} | ${r.fps.toFixed(1)} | ${r.all} | ${r.dropped} | ${r.raf.toFixed(1)} | ${r.long} | ${r.p95.toFixed(1)} ms | ${r.scrolled} px | ${r.fps < 45 ? 'BELOW 45' : 'ok'} |`);
+// headline = the main thread's frames (requestAnimationFrame) and the dropped frames; the compositor's presented frames are context only:
+// a running compositor animation (the drift) presents a frame every vsync whether or not the scroll is smooth (review, 9 Dec)
+console.log('| build | rAF frames/s (main thread) | dropped frames | gaps > 33 ms | p95 frame gap | presented frames/s (compositor; runs) | scrolled in 5 s | flag |');
+for (const r of rows) console.log(`| ${r.label} | ${r.raf.toFixed(1)} | ${r.dropped} | ${r.long} | ${r.p95.toFixed(1)} ms | ${r.fps.toFixed(1)} (${r.all}) | ${r.scrolled} px | ${r.raf < 45 ? 'BELOW 45' : 'ok'} |`);

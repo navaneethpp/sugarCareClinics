@@ -35,7 +35,7 @@
     "facts:apply": "node scripts/facts-apply.ts",
     "test:card-depth": "PREVIEW_CARD_DEPTH=1 SC_OUT_DIR=./dist-card-depth playwright test tests/card-depth.spec.ts tests/csp.spec.ts && node scripts/check-links.mjs dist-card-depth",
     "fps:page-gradient": "node scripts/fps-scroll.mjs \"pageGradient OFF=dist\" \"pageGradient ON=dist-page-gradient\" --runs 3",
-    "test:page-gradient": "PREVIEW_PAGE_GRADIENT=1 SC_OUT_DIR=./dist-page-gradient playwright test tests/page-gradient.spec.ts tests/csp.spec.ts && node scripts/check-links.mjs dist-page-gradient && PREVIEW_PAGE_GRADIENT=1 PREVIEW_CARD_DEPTH=1 PREVIEW_HOME_INTERACTIVE=1 SC_OUT_DIR=./dist-all-three playwright test tests/page-gradient.spec.ts tests/csp.spec.ts && node scripts/check-links.mjs dist-all-three",
+    "test:page-gradient": "PREVIEW_PAGE_GRADIENT=1 SC_OUT_DIR=./dist-page-gradient playwright test tests/page-gradient.spec.ts tests/csp.spec.ts && node scripts/check-links.mjs dist-page-gradient && PREVIEW_PAGE_GRADIENT=1 PREVIEW_CARD_DEPTH=1 PREVIEW_HOME_INTERACTIVE=1 SC_OUT_DIR=./dist-all-three playwright test tests/page-gradient.spec.ts tests/csp.spec.ts && node scripts/check-links.mjs dist-all-three && PREVIEW_PAGE_GRADIENT=1 PREVIEW_ALL_PEOPLE=1 SC_OUT_DIR=./dist-page-gradient playwright test tests/page-gradient.spec.ts -g \"every text|fine print: every|ON build has\"",
     "test:home-interactive": "PREVIEW_HOME_INTERACTIVE=1 SC_OUT_DIR=./dist-home-interactive playwright test tests/home-interactive.spec.ts tests/csp.spec.ts tests/compliance.spec.ts && node scripts/check-links.mjs dist-home-interactive"
   },
   "dependencies": {

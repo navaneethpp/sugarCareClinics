@@ -8,11 +8,14 @@
 
    1. The layer: one fixed, full-screen layer behind all content (z-index -1, taps go through). Two soft colour fields on the white page:
       brand purple, the larger one, top left, up to 20 % at its centre; brand orange, the smaller one, bottom right, up to 25 %. Each fades
-      to clear at the edge of its ellipse (no hard stop). Sizes and travel are in vw / vh, so the fields keep their places on any screen and
-      never overlap (tests/page-gradient.spec.ts samples the loop at 0 / 25 / 50 / 75 / 100 %). Fine print: purple 20 % is the darkest the
+      to clear at the edge of its ellipse (no hard stop). Places, sizes and travel are all in vw / vh (both fields placed from the top left,
+      so a phone's toolbar or a scrollbar never moves one towards the other): the fields keep their places on any screen and never overlap
+      — closest at 50 % of the loop, 12 % of the screen apart (tests/page-gradient.spec.ts checks the loop at 0 / 25 / 50 / 75 / 100 %). Fine print: purple 20 % is the darkest the
       secondary grey allows (4.93:1); the fine-print grey fails even at 20 %, so it is shown in the secondary grey on the page (3.).
    2. Movement: both fields drift on one 50 s loop, ease-in-out, by 8 % of the screen across and 6 % down (opposite ways), transform
       only. Reduced motion: no movement (the fields stay, static). Print: no layer, no card shadow — plain white.
+   4. The figures drawn in see-through purple (the home body map, the CKM circles) sit on a plain white panel, so a field passing behind
+      never blurs their outline (review, 9 Dec).
    3. Light bands (.blk-lav) see-through, so the page shows; IN cards (data-card-depth) solid white + the soft shadow, no tint (also when
       cardDepth is ON); the fine-print grey on the page in the secondary grey token (Navaneeth, 9 Dec: option 3); inside cards unchanged. */
 :root {
@@ -38,14 +41,14 @@
 /* orange #E86A1A: 25 % at the centre → clear at the edge (the only orange here; never text, a button or a border); an ellipse 45 % × 45 %
    of the screen, centred at 87.5 % / 87.5 % */
 .page-bg::after {
-  right: -10vw; bottom: -10vh; width: 45vw; height: 45vh;
+  left: 65vw; top: 65vh; width: 45vw; height: 45vh;
   background-image: radial-gradient(closest-side, rgb(232 106 26 / 0.25), rgb(232 106 26 / 0.20) 25%, rgb(232 106 26 / 0.125) 50%, rgb(232 106 26 / 0.05) 75%, rgb(232 106 26 / 0));
   animation-name: pg-drift-orange;
 }
 @keyframes pg-drift-purple { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(8vw, 6vh); } }
 @keyframes pg-drift-orange { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-8vw, -6vh); } }
 @media (prefers-reduced-motion: reduce) {
-  .page-bg::before, .page-bg::after { animation: none; }
+  .page-bg::before, .page-bg::after { animation: none; will-change: auto; }
 }
 
 /* light bands: see-through (dark bands, header and footer keep theirs) */
@@ -62,7 +65,10 @@ html [data-card-depth='headed'] > .chat-bar { box-shadow: var(--pg-card-shadow);
 html [data-card-depth='headed'] > .chat-body { background-color: var(--surface-2) !important; box-shadow: var(--pg-card-shadow); }
 
 /* fine print that sits on the page: the secondary grey (the fine-print grey is under 4.5:1 there); inside cards it stays */
-html .fine:not([data-card-depth] *), html .byline, html .crumbs li + li::before, html .dc-role, html .dc-clinics { color: var(--sc-muted) !important; }
+html .fine:not([data-card-depth] *), html .byline, html .crumbs li + li::before, html .dc-role, html .dc-clinics, html .pp-facts dt { color: var(--sc-muted) !important; }
+
+/* the see-through figures on a plain white panel (4.) */
+html .hi-body-fig, html .ckm-svg { background-color: var(--surface-2); border-radius: var(--r-lg); }
 
 @media print {
   .page-bg { display: none !important; }
