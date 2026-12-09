@@ -36,13 +36,14 @@ test('hero: one h1, demo words, lead price = cheapest programme, Book a visit �
 // FIX-2 follow-up 6 (Task 18): the demo's hero image, self-hosted, as the demo lays it out. Breaks it catches: no image or no alt; a
 // claim or a name in the alt; an image from another host (CSP); no width/height (layout shift); lazy or low priority (it is the hero);
 // no AVIF/WebP; too heavy; at 1440 not beside the text on the right in a rounded card; at 390 not below the text and buttons, full width.
-const HERO_ALT = 'A SugarCARE care team member going through a health plan with a patient and his daughter';
+// Jithin, 8 Dec 2026 (follow-up 6b): neutral words — the picture may be AI-generated, so it does not say "SugarCARE" or "patient"
+const HERO_ALT = 'A health worker going through a health plan with an older man and his daughter';
 test('hero image: the demo picture, plain alt, self-hosted AVIF + WebP + JPEG, sized, eager and high priority, ≤ 200 KB', async ({ page }) => {
   const pic = page.locator('.hero picture');
   await expect(pic).toHaveCount(1);
   const img = pic.locator('img');
   await expect(img).toHaveAttribute('alt', HERO_ALT);
-  expect(await img.getAttribute('alt'), 'plain: no names, numbers or claims').not.toMatch(/\b(Dr|Dt)\.|\d|best|cure|revers|guarantee|remission/i);
+  expect(await img.getAttribute('alt'), 'plain: no names, numbers or claims').not.toMatch(/\b(Dr|Dt)\.|\d|best|cure|revers|guarantee|remission|SugarCARE|patient/i);
   await expect(img).toHaveAttribute('width', /^\d+$/);
   await expect(img).toHaveAttribute('height', /^\d+$/);
   await expect(img).toHaveAttribute('loading', 'eager');
