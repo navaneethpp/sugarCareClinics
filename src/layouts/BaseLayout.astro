@@ -18,10 +18,13 @@ import { trackingOn } from '../lib/tracking';
 import { pageType } from '../lib/tap';
 import { excludedHere } from '../lib/excluded';
 
-import { malayalamOn, cardDepthOn } from '../lib/switches';
+import { malayalamOn, cardDepthOn, pageGradientOn } from '../lib/switches';
 // CARD-DEPTH (switch `cardDepth`, OFF; preview builds: PREVIEW_CARD_DEPTH=1): the card tint + shadow. A separate file, linked only while ON,
 // so the OFF pages are byte-for-byte the base build's (tests/card-depth.spec.ts).
 import cardDepthCss from '../styles/card-depth.css?url';
+// PAGE-GRADIENT (switch `pageGradient`, OFF; preview builds: PREVIEW_PAGE_GRADIENT=1): the drifting page background, solid white cards.
+// Its stylesheet and its layer element are printed only while ON (tests/page-gradient.spec.ts).
+import pageGradientCss from '../styles/page-gradient.css?url';
 import { mlPathFor } from '../data/ml';
 import { site } from '../data/site';
 
@@ -52,8 +55,10 @@ const excluded = excludedHere(Astro.url.pathname);
     <Seo {...props} />
     <slot name="head" />
     {cardDepthOn && <link rel="stylesheet" href={cardDepthCss} />}
+    {pageGradientOn && <link rel="stylesheet" href={pageGradientCss} />}
   </head>
   <body data-page-type={trackingOn ? pageType(Astro.url) : undefined}>
+    {pageGradientOn && <div class="page-bg" aria-hidden="true"></div>}
     <a class="skip-link" href="#main" lang="en">Skip to content</a>
     {/* measuring OFF (switch `tracking`): no banner, no tracker in the HTML at all. Never on a page excluded from every event. (A JS comment, not an HTML one: nothing about a switch that is OFF may reach the built HTML.) */}
     {trackingOn && !excluded && <CookieBanner />}
