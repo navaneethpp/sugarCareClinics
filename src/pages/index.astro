@@ -13,6 +13,7 @@ import Tiles from '../components/Tiles.astro';
 import CkmDiagram from '../components/CkmDiagram.astro';
 import PlateDiagram from '../components/PlateDiagram.astro';
 import PlatePhoto from '../components/home/PlatePhoto.astro';
+import BodyMap from '../components/home/BodyMap.astro';
 import HomeTeam from '../components/HomeTeam.astro';
 import CheckBox from '../components/CheckBox.astro';
 import Steps from '../components/Steps.astro';
@@ -97,8 +98,9 @@ const warning = evidenceWarning();
           <hr class="sc-rule-short" />
           <h2>{treat.title}</h2>
           <p class="muted big">{treat.lead}</p>
+          {homeInteractiveOn && <p class="hi-hint">{homeInteractive.body.hint}</p>}
         </div>
-        <CkmDiagram />
+        {homeInteractiveOn ? <BodyMap /> : <CkmDiagram />}
       </div>
       <Tiles items={treat.tiles} />
       <p class="fine">{treat.fine}</p>

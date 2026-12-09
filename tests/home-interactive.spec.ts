@@ -169,3 +169,109 @@ test.describe('homeInteractive ON — the draft words', () => {
     expect([...where].filter(([, pages]) => pages.join() !== '/').map(([t, pages]) => `${t} → ${pages.join(', ') || 'nowhere'}`)).toEqual([]);
   });
 });
+
+// Task B — the body map (body-map.html, 9 Dec 2026). Lines are Dr. Rakesh's to sign off; links exactly as the demo.
+const BODY = '#home-treat';
+const DOTS = [
+  { k: 'sugar', name: 'Sugar', line: 'High sugar slowly harms the small blood vessels of the heart and kidneys.', links: ['sugar>heart', 'sugar>kid'], lit: ['heart', 'kid'] },
+  { k: 'bp', name: 'BP', line: 'High BP makes the heart work harder and strains the kidneys.', links: ['bp>heart', 'bp>kid'], lit: ['heart', 'kid'] },
+  { k: 'chol', name: 'Cholesterol', line: 'Cholesterol builds up inside the blood vessels of the heart.', links: ['chol>heart'], lit: ['heart'] },
+  { k: 'wt', name: 'Weight', line: 'Extra weight, mostly around the waist, pushes up sugar, BP and cholesterol.', links: ['wt>heart', 'wt>kid', 'wt>sugar', 'wt>bp'], lit: ['heart', 'kid', 'sugar', 'bp'] },
+  { k: 'heart', name: 'Heart', line: 'Sugar, BP, cholesterol and weight all add load on the heart.', links: ['sugar>heart', 'bp>heart', 'chol>heart', 'wt>heart'], lit: ['sugar', 'bp', 'chol', 'wt'] },
+  { k: 'kid', name: 'Kidneys', line: 'Sugar and BP are the two biggest strains on the kidneys.', links: ['sugar>kid', 'bp>kid', 'wt>kid'], lit: ['sugar', 'bp', 'wt'] },
+] as const;
+const ALL_LINKS = ['sugar>heart', 'sugar>kid', 'bp>heart', 'bp>kid', 'chol>heart', 'wt>heart', 'wt>kid', 'wt>sugar', 'wt>bp'];
+const dot = (page: Page, k: string) => page.locator(`${BODY} .hi-dot[data-k="${k}"]`);
+async function expectDot(page: Page, d: (typeof DOTS)[number]) {
+  const box = page.locator(`${BODY} .hi-body-box`);
+  await expect(box).toBeVisible();
+  await expect(box.locator('b')).toHaveText(d.name);
+  await expect(box.locator('span')).toHaveText(d.line);
+  await expect(page.locator(`${BODY} .hi-ln.is-on`)).toHaveCount(d.links.length);
+  const on = await page.locator(`${BODY} .hi-ln.is-on`).evaluateAll((ls) => ls.map((l) => `${l.getAttribute('data-from')}>${l.getAttribute('data-to')}`));
+  expect(on.sort()).toEqual([...d.links].sort());
+  await expect(dot(page, d.k)).toHaveClass(/is-up/);
+  for (const o of DOTS.filter((x) => x.k !== d.k)) await expect(dot(page, o.k)).toHaveClass((d.lit as readonly string[]).includes(o.k) ? /is-lit/ : /is-dim/);
+}
+
+test.describe('homeInteractive ON — Task B, the body map', () => {
+  test.skip(!ON, 'switch ON build only (npm run test:home-interactive)');
+
+  test('idle: live heading and words, the hint, the figure (no face) with heart, kidneys, cuff and waist, six dots, nine links, no box', async ({ page }) => {
+    await open(page, BODY);
+    const s = page.locator(BODY);
+    await expect(s.locator('h2')).toHaveText('Diabetes is rarely just about sugar.');
+    await expect(s.locator('.ckm p.big')).toHaveText('High sugar, BP, cholesterol and extra weight feed each other and, over time, strain the heart and kidneys. Doctors call this cardio-kidney-metabolic (CKM) health. So one team checks and treats them together — and catches problems early, when they are easiest to manage.');
+    await expect(s.locator('.hi-hint')).toHaveText('Tap a dot on the body to see how it\'s linked.');
+    await expect(s.locator('.ckm-svg')).toHaveCount(0);
+    await expect(s.locator('[data-hi-body]')).toHaveAttribute('role', 'group');
+    await expect(s.locator('[data-hi-body]')).toHaveAttribute('aria-label', 'Body map');
+    await expect(s.locator('.hi-body-fig svg .hi-organ')).toHaveCount(3);
+    await expect(s.locator('.hi-body-fig svg .hi-cuff')).toHaveCount(1);
+    await expect(s.locator('.hi-body-fig svg .hi-waist')).toHaveCount(1);
+    await expect(s.locator('.hi-body-fig svg circle.hi-b3')).toHaveCount(3); // head + two hands: no face drawn
+    await expect(s.locator('.hi-dot')).toHaveText(['Sugar', 'BP', 'Cholesterol', 'Weight', 'Heart', 'Kidneys']);
+    for (const b of await s.locator('.hi-dot').all()) { await expect(b).toHaveAttribute('aria-pressed', 'false'); expect(await b.evaluate((e) => e.tagName)).toBe('BUTTON'); }
+    const links = await s.locator('.hi-ln').evaluateAll((ls) => ls.map((l) => `${l.getAttribute('data-from')}>${l.getAttribute('data-to')}`));
+    expect(links.sort()).toEqual([...ALL_LINKS].sort());
+    await expect(s.locator('.hi-ln.is-on')).toHaveCount(0);
+    await expect(s.locator('.hi-body-box')).toHaveAttribute('aria-live', 'polite');
+    await expect(s.locator('.hi-body-box')).not.toBeVisible();
+    // no booking button added (the live section has none); tiles and the link stay
+    await expect(s.getByRole('link', { name: /book/i })).toHaveCount(0);
+    await expect(s.getByRole('button', { name: /book/i })).toHaveCount(0);
+    await expect(s.getByRole('link', { name: 'See what we treat' })).toBeVisible();
+  });
+
+  for (const d of DOTS) {
+    test(`tap ${d.name}: the dot lifts, its links draw, the linked dots stay bright, the rest dim, the box shows its line; tap again closes`, async ({ page }) => {
+      await open(page, BODY);
+      await dot(page, d.k).click();
+      await expectDot(page, d);
+      await expect(dot(page, d.k)).toHaveAttribute('aria-pressed', 'true');
+      await expect.poll(() => lifted(page, `${BODY} .hi-dot[data-k="${d.k}"] .hi-dot-face`)).not.toBe('none');
+      expect(await dot(page, d.k).locator('.hi-dot-face').evaluate((el) => getComputedStyle(el).filter)).toMatch(/drop-shadow/);
+      await expect.poll(() => page.locator(`${BODY} .hi-ln.is-on`).first().evaluate((el) => +getComputedStyle(el).opacity)).toBeGreaterThan(0.5);
+      await dot(page, d.k).click();
+      await expect(page.locator(`${BODY} .hi-body-box`)).not.toBeVisible();
+      await expect(page.locator(`${BODY} .hi-ln.is-on`)).toHaveCount(0);
+      await expect(page.locator(`${BODY} .hi-dot.is-up, ${BODY} .hi-dot.is-dim, ${BODY} .hi-dot.is-lit`)).toHaveCount(0);
+    });
+  }
+
+  test('a tap outside the figure closes the box', async ({ page }) => {
+    await open(page, BODY);
+    await dot(page, 'wt').click();
+    await expectDot(page, DOTS[3]);
+    await page.locator(`${BODY} h2`).click();
+    await expect(page.locator(`${BODY} .hi-body-box`)).not.toBeVisible();
+  });
+
+  test('hover (mouse) shows a dot\'s links and line; leaving hides them', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'no hover on a phone');
+    await open(page, BODY);
+    for (const d of DOTS) { await dot(page, d.k).hover(); await expectDot(page, d); }
+    await page.mouse.move(5, 5);
+    await expect(page.locator(`${BODY} .hi-body-box`)).not.toBeVisible();
+  });
+
+  test('keyboard: Tab goes Sugar → BP → Cholesterol → Weight → Heart → Kidneys, Enter / Space toggle, Escape closes; focus is visible', async ({ page }) => {
+    await open(page, BODY);
+    await dot(page, 'sugar').focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    for (const [i, d] of DOTS.entries()) {
+      if (i) await page.keyboard.press('Tab');
+      await expect(dot(page, d.k)).toBeFocused();
+      expect(await dot(page, d.k).evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+    }
+    await page.keyboard.press('Enter');
+    await expectDot(page, DOTS[5]);
+    await page.keyboard.press('Space');
+    await expect(page.locator(`${BODY} .hi-body-box`)).not.toBeVisible();
+    await page.keyboard.press('Space');
+    await expectDot(page, DOTS[5]);
+    await page.keyboard.press('Escape');
+    await expect(page.locator(`${BODY} .hi-body-box`)).not.toBeVisible();
+  });
+});

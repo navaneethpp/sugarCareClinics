@@ -158,6 +158,19 @@ export const homeInteractive = {
       fish: { name: 'Fish curry', box: 'Fish curry (1 piece)', kcal: '180 kcal', carbs: '6 g', protein: '20 g' },
     },
   },
+  /** Task B — demo body-map.html (lines: Dr. Rakesh). `to`: the links each dot draws; Heart and Kidneys show every link that ends at them. */
+  body: {
+    hint: 'Tap a dot on the body to see how it\'s linked.',
+    label: 'Body map',
+    dots: {
+      sugar: { name: 'Sugar', line: 'High sugar slowly harms the small blood vessels of the heart and kidneys.' },
+      bp: { name: 'BP', line: 'High BP makes the heart work harder and strains the kidneys.' },
+      chol: { name: 'Cholesterol', line: 'Cholesterol builds up inside the blood vessels of the heart.' },
+      wt: { name: 'Weight', line: 'Extra weight, mostly around the waist, pushes up sugar, BP and cholesterol.' },
+      heart: { name: 'Heart', line: 'Sugar, BP, cholesterol and weight all add load on the heart.' },
+      kid: { name: 'Kidneys', line: 'Sugar and BP are the two biggest strains on the kidneys.' },
+    },
+  },
 } as const;
 
 /** demo #home-plans */

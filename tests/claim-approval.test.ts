@@ -68,11 +68,11 @@ test('the six gated claims (hero 60,000+, Our Story count, amber warning, three 
 });
 
 test('the claim rows are the ones the report listed: 137 rows today (143 − 2 home-sample rows (Task 10) − 6 sentences that only the old draft Privacy/Terms text had + 2 rows for the live Privacy/Terms pages (Task 12)) = 123 approved + 14 GLP-1', () => {
-  // + the HOME-INTERACTIVE draft rows (9 Dec 2026): plate 5
-  assert.equal(CLAIMS.length, 137 + 5);
+  // + the HOME-INTERACTIVE draft rows (9 Dec 2026): plate 5, body map 7
+  assert.equal(CLAIMS.length, 137 + 12);
   assert.equal(rest.length, 123);
   assert.equal(glp1.length, 14);
-  assert.equal(hiDraft.length, 5);
+  assert.equal(hiDraft.length, 12);
 });
 
 // ---- the guard ----

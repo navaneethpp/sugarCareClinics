@@ -22,6 +22,9 @@ export const HOME_INTERACTIVE_ROWS = [
   ...Object.values(hi.plate.portions).map((p) => ({ text: hiBox(p), why: 'nutrition numbers for the portion in the photo (calories, carbs, protein) — demo plate.html, source of the numbers not on file', who: 'Anjana' })),
   { text: hi.plate.footnote, why: 'footnote under the nutrition numbers', who: 'Anjana' },
   { text: hi.plate.hint, why: 'hint line under the plate words (how to use the photo)', who: 'Jithin' },
+  // Task B — body map (lines: Dr. Rakesh)
+  ...Object.values(hi.body.dots).map((d) => ({ text: d.line, why: `body-map line for "${d.name}" — cause-and-effect statement (demo body-map.html)`, who: 'Dr. Rakesh' })),
+  { text: hi.body.hint, why: 'hint line under the "Diabetes is rarely just about sugar" words (how to use the body map)', who: 'Jithin' },
 ].map((r) => ({ ...r, when: 'homeInteractive' }));
 
 /** the gated claims as claim rows (gated: true = on a page only while approved, or in the SHOW_DRAFT_CLAIMS=1 review build) */

@@ -1,0 +1,108 @@
+---
+// HOME-INTERACTIVE Task B (switch `homeInteractive`, OFF): the body map from the demo body-map.html (9 Dec 2026), in place of the
+// 3-circle picture. A flat purple figure in kurta and trousers (no face) with heart, kidneys, a BP cuff and a dashed waist; six dots.
+// A dot (hover with a mouse, tap, or Tab + Enter / Space) lifts, draws its links, keeps the linked dots bright, dims the rest and
+// shows its line in the box under the figure (DRAFT lines, owner Dr. Rakesh). Tap again, tap anywhere else or Escape closes.
+// Figure shapes, dot places and links copied from the demo (viewBox -70 0 460 440). The dots are real <button>s laid over the
+// figure (positions: classes in src/styles/home-interactive.css — no inline style, CSP); the links are drawn here at build time.
+import { homeInteractive } from '../../data/copy';
+
+const t = homeInteractive.body;
+type K = keyof typeof t.dots;
+/** body-map.html P: place on the figure, label side (lx), organ or not, links it draws (to) */
+const P: Record<K, { x: number; y: number; left: boolean; org: boolean; to: K[] }> = {
+  sugar: { x: 78, y: 252, left: true, org: false, to: ['heart', 'kid'] },
+  bp: { x: 227, y: 151, left: false, org: false, to: ['heart', 'kid'] },
+  chol: { x: 97, y: 150, left: true, org: false, to: ['heart'] },
+  wt: { x: 160, y: 256, left: false, org: false, to: ['heart', 'kid', 'sugar', 'bp'] },
+  heart: { x: 144, y: 136, left: false, org: true, to: [] },
+  kid: { x: 160, y: 199, left: false, org: true, to: [] },
+};
+const keys = Object.keys(P) as K[];
+// body-map.html addLine(): a gentle curve from A to B, bowed 18 units to one side
+const lines = keys.flatMap((a) => P[a].to.map((b) => {
+  const A = P[a], B = P[b];
+  const mx = (A.x + B.x) / 2 + (A.y > B.y ? 18 : -18), my = (A.y + B.y) / 2;
+  return { from: a, to: b, d: `M${A.x} ${A.y} Q${mx} ${my} ${B.x} ${B.y}` };
+}));
+---
+<div class="hi-body" data-hi-body role="group" aria-label={t.label}>
+  <div class="hi-body-fig">
+    <svg viewBox="-70 0 460 440" aria-hidden="true" focusable="false">
+      <g>
+        <path class="hi-b2" d="M126 298 L124 416 Q124 424 132 424 L150 424 Q157 424 157 416 L158 298 Z" /><path class="hi-b2" d="M 194 298 L 196 416 Q 196 424 188 424 L 170 424 Q 163 424 163 416 L 162 298 Z" />
+        <ellipse class="hi-b2" cx="138" cy="427" rx="16" ry="6" /><ellipse class="hi-b2" cx="182" cy="427" rx="16" ry="6" />
+        <path class="hi-b1" d="M106 104 Q92 110 88 130 L70 232 Q68 244 78 246 L86 244 Q92 240 94 230 L110 150 Z" /><path class="hi-b1" d="M 214 104 Q 228 110 232 130 L 250 232 Q 252 244 242 246 L 234 244 Q 228 240 226 230 L 210 150 Z" />
+        <circle class="hi-b3" cx="78" cy="252" r="10" /><circle class="hi-b3" cx="242" cy="252" r="10" />
+        <path class="hi-b1" d="M126 92 Q160 84 194 92 L214 104 Q222 108 224 122 L230 176 L222 302 Q160 312 98 302 L90 176 L96 122 Q98 108 106 104 Z" />
+        <path class="hi-neck" d="M148 92 L160 112 L172 92" />
+        <rect class="hi-b3" x="150" y="70" width="20" height="22" rx="8" />
+        <circle class="hi-b3" cx="160" cy="46" r="28" />
+        <path class="hi-organ" d="M144 152 C130 142 124 132 130 125 C135 119 142 122 144 127 C146 122 153 119 158 125 C164 132 158 142 144 152 Z" />
+        <path class="hi-organ" d="M150 186 C141 184 138 194 140 202 C142 211 151 212 152 205 C153 200 149 198 151 193 C152 189 154 187 150 186 Z" />
+        <path class="hi-organ" d="M170 186 C179 184 182 194 180 202 C178 211 169 212 168 205 C167 200 171 198 169 193 C168 189 166 187 170 186 Z" />
+        <rect class="hi-cuff" x="214" y="140" width="26" height="22" rx="5" transform="rotate(-8 227 151)" />
+        <path class="hi-waist" d="M98 250 Q160 262 222 250" />
+      </g>
+      <g>{lines.map((l) => <path class="hi-ln" d={l.d} data-from={l.from} data-to={l.to} />)}</g>
+    </svg>
+    {keys.map((k) => (
+      <button type="button" class:list={['hi-dot', `hi-dot-${k}`, P[k].left ? 'is-left' : 'is-right', P[k].org && 'is-org']} data-k={k} aria-pressed="false" aria-controls="hi-body-box">
+        <span class="hi-dot-face"><span class="hi-dot-ring" aria-hidden="true"></span><span class="hi-dot-label">{t.dots[k].name}</span></span>
+      </button>
+    ))}
+  </div>
+  <div class="hi-body-box" id="hi-body-box" aria-live="polite"></div>
+  {keys.map((k) => <template data-k={k}><b>{t.dots[k].name}</b><span>{t.dots[k].line}</span></template>)}
+</div>
+
+<script>
+  // Only classes and attributes change (no inline style: CSP). Nothing is sent or saved.
+  for (const root of document.querySelectorAll<HTMLElement>('[data-hi-body]')) {
+    const box = root.querySelector<HTMLElement>('.hi-body-box')!;
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('.hi-dot')];
+    const lines = [...root.querySelectorAll<SVGPathElement>('.hi-ln')];
+    const says = new Map([...root.querySelectorAll<HTMLTemplateElement>('template')].map((t) => [t.dataset.k, t]));
+    let held: string | null = null;
+    let shown: string | null = null;
+    const show = (k: string | null) => {
+      if (k === shown) return;
+      shown = k;
+      const lit = new Set<string>();
+      // as body-map.html: a risk dot shows the links it draws; Heart and Kidneys show every link that ends at them
+      const organ = k !== null && dots.some((d) => d.dataset.k === k && d.classList.contains('is-org'));
+      for (const l of lines) {
+        const on = k !== null && (l.dataset.from === k || (organ && l.dataset.to === k));
+        l.classList.toggle('is-on', on);
+        if (on) { lit.add(l.dataset.from!); lit.add(l.dataset.to!); }
+      }
+      for (const d of dots) {
+        const j = d.dataset.k!;
+        d.classList.toggle('is-up', j === k);
+        d.classList.toggle('is-lit', k !== null && j !== k && lit.has(j));
+        d.classList.toggle('is-dim', k !== null && j !== k && !lit.has(j));
+      }
+      if (k) {
+        box.replaceChildren(says.get(k)!.content.cloneNode(true));
+        box.classList.add('is-on');
+      } else {
+        box.classList.remove('is-on');
+        box.replaceChildren();
+      }
+    };
+    const hold = (k: string | null) => {
+      held = k;
+      for (const d of dots) d.setAttribute('aria-pressed', String(d.dataset.k === k));
+      show(k);
+    };
+    for (const d of dots) {
+      const k = d.dataset.k!;
+      d.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !held) show(k); });
+      d.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !held) show(null); });
+      d.addEventListener('click', (e) => { e.stopPropagation(); hold(held === k ? null : k); });
+    }
+    // a tap anywhere else, or Escape, closes
+    document.addEventListener('click', () => { if (held) hold(null); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && shown) hold(null); });
+  }
+</script>
