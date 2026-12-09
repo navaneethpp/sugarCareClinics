@@ -799,3 +799,38 @@ Verdict "ready with fixes"; no critical finding. Confirmed: source sha256 = the 
 2. For the real photo: landscape, at least ~1,600 × 1,100 px, people on the right half (the frame crops to the right of centre). OK as the brief?
 3. The alt calls the person "a SugarCARE care team member" while the picture may be AI-generated. Keep it until the real photo arrives (your words), or use neutral words such as "A care team member going through a health plan with a patient and his daughter"?
 4. Task 17: send the filled `facts-to-confirm.csv` path when ready.
+
+---
+# FIX-2 follow-up 6b — Jithin's answers to follow-up 6 (8 Dec 2026)
+**Status:** CLAUDE.md exception added; hero alt changed; checks green; pushed `website/fix-2-golive-prep`. Task 17 (facts) still parked. Stopped.
+
+**Skills:** as follow-up 6 (loaded, none missing). **Environment:** base `e0cd67b`, `git status` clean, branch equal to `origin`; ports 4321/4322 free.
+
+## Answers and what was done
+| # | Jithin's answer | done |
+|---|---|---|
+| 1 | Add the exception to CLAUDE.md, exactly the given line, under Images; change nothing else | `2be9cdb`: one added line (+1 / −0), an indented sub-bullet directly under **Images**, text exactly as given. The parent rule line is unchanged. (`design-source/README.md` still says "DO NOT use" banner.jpg — not touched; only CLAUDE.md was asked.) |
+| 2 | Photo brief OK; add written consent from everyone in the photo; no patients without a signed photo consent | Brief for the real hero photo: landscape, at least ~1,600 × 1,100 px, people on the right half; **written consent from everyone in the photo; no patient in it without a signed photo consent**. |
+| 3 | Alt → "A health worker going through a health plan with an older man and his daughter"; update the alt test | `0da4fe8`: `src/data/copy.ts` (`hero.photoAlt`) and `tests/home.spec.ts` (`HERO_ALT`); the plain-alt check now also bans "SugarCARE" and "patient" |
+| 4 | Facts sheet still waiting | Task 17 parked; facts untouched |
+
+## Commits (pushed)
+| sha | message |
+|---|---|
+| `0da4fe8` | fix: hero alt in neutral words — 'A health worker going through a health plan with an older man and his daughter' (Jithin, 8 Dec 2026) |
+| `2be9cdb` | docs: CLAUDE.md — banner.jpg allowed as the home hero only, until a real consented clinic photo (Jithin, 8 Dec 2026) |
+| (this commit) | docs: FIX-2 follow-up 6b report |
+
+## Tests (as agreed: hero + compliance specs and unit tests, not the full suite — text only changed)
+| check | expected | actual |
+|---|---|---|
+| alt test with the new words, red first | fail | 2 failed (390 + 1440): received the old alt |
+| build + `home.spec.ts` + `compliance.spec.ts` | pass | 23 passed, 7 skipped; built `dist/index.html` alt = the new words |
+| `npm run test:unit` | pass | 371 / 0 fail |
+| **break:** old alt put back in `copy.ts` | fail | FAILED (390 + 1440): received "A SugarCARE care team member…"; restored, rebuilt |
+
+## Review (independent sub-agent, read-only) — on `e0cd67b..2be9cdb`
+Verdict **ready**; no critical or important finding. CLAUDE.md: exactly one line, text exact, sub-bullet under Images = "under Images". Old alt gone from `src/`, `tests/`, `scripts/`, `docs/confirm/` (kept only in this report as history); the after-live row has no alt in it, so unchanged. Only 3 files changed. Minor, not changed: the banned words `cure`/`best`/`revers` in the alt check have no word boundaries (a future alt like "secure" would fail) — not an issue with today's alt.
+
+## NOT done
+- Task 17 (facts sheet) — waiting for Jithin. Real consented hero photo (brief above). Merge, deploy, `PUBLIC_SITE_LIVE=true` — Jithin.
