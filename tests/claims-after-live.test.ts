@@ -4,11 +4,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { CLAIMS } from '../scripts/claims-to-review.mjs';
-import { COLUMNS, OWNERS, STATUS_LIVE, STATUS_NOT_SHOWN, ownerOf, afterLiveRows, imageRows } from '../scripts/claims-after-live.mjs';
+import { COLUMNS, OWNERS, STATUS_LIVE, STATUS_NOT_SHOWN, ownerOf, afterLiveRows, imageRows, draftRows, HOME_INTERACTIVE_DECISIONS, DRAFT_OWNERS, STATUS_DRAFT } from '../scripts/claims-after-live.mjs';
 import { parseCsv } from '../src/lib/facts.ts';
 
 const FILE = path.join(import.meta.dirname, '../docs/confirm/claims-to-review-after-live.csv');
-const rows = () => { const [head, ...body] = parseCsv(readFileSync(FILE, 'utf8')); return { head, body: body.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))) }; };
+// HOME-INTERACTIVE (9 Dec 2026): the DRAFT section (rows of the homeInteractive switch + Jithin's decisions) is tested on its own below;
+// `rows()` is the approved part as before, `draftPart()` the draft part
+const DRAFT_IDS = new Set([...draftRows(CLAIMS).map((r: any) => r.id), ...HOME_INTERACTIVE_DECISIONS.map((d: any) => d.id)]);
+const allRows = () => { const [head, ...body] = parseCsv(readFileSync(FILE, 'utf8')); return { head, body: body.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? '']))) }; };
+const rows = () => { const r = allRows(); return { head: r.head, body: r.body.filter((x) => !DRAFT_IDS.has(x.id)) }; };
+const draftPart = () => allRows().body.filter((x) => DRAFT_IDS.has(x.id));
 const approved = CLAIMS.filter((c: any) => c.approved) as any[];
 
 // FIX-2 follow-up 6 (Jithin, 8 Dec 2026): one row that is not a claim — the hero image, to be replaced after launch.
@@ -105,4 +110,33 @@ test('afterLiveRows: a made-up approved claim on a page that is not live is list
   assert.equal(out.length, 2);
   assert.equal(out.find((r: any) => r.id === 'c-a').status, STATUS_NOT_SHOWN);
   assert.equal(out.find((r: any) => r.id === 'c-b').status, STATUS_LIVE);
+});
+
+test('HOME-INTERACTIVE: the DRAFT section lists every draft row once, with its owner, word for word, after the approved rows', () => {
+  const hi = (CLAIMS as any[]).filter((c) => c.when === 'homeInteractive');
+  const d = draftPart();
+  assert.deepEqual(d.filter((r) => !r.id.startsWith('image-') && !r.id.startsWith('decision-')).map((r) => r.id).sort(), hi.map((c) => c.id).sort());
+  for (const c of hi) {
+    const r = d.find((x) => x.id === c.id)!;
+    assert.equal(r.owner, c.who, c.id);
+    assert.equal(r.claim_text_EN || r.claim_text_ML, c.text, `${c.id}: the words are the page's words`);
+    assert.equal(r.status, STATUS_DRAFT, c.id);
+    assert.equal(r.REVIEW_ANSWER, '', c.id);
+  }
+  for (const r of d) assert.ok(DRAFT_OWNERS.includes(r.owner), `${r.id}: ${r.owner}`);
+  const all = allRows().body.map((r) => r.id);
+  assert.ok(all.indexOf(d[0].id) > all.indexOf(IMAGE_ROW), 'the draft section comes after the approved rows');
+  assert.match(STATUS_DRAFT, /^DRAFT/);
+});
+
+test('HOME-INTERACTIVE: the AI plate photo and the shadow exception are listed for Jithin', () => {
+  const photo = draftPart().find((r) => r.id === 'image-plate-photo')!;
+  assert.equal(photo.claim_text_EN, 'Plate photo is AI-made (food only)');
+  assert.equal(photo.owner, 'Jithin');
+  assert.equal(draftPart().find((r) => r.id === 'decision-hi-shadow')!.owner, 'Jithin');
+});
+
+test('draftRows refuses a homeInteractive row that is approved, or whose owner is not one of the named owners', () => {
+  assert.throws(() => draftRows([{ id: 'c-x', text: 'x', why: 'y', who: 'Anjana', approved: true, when: 'homeInteractive' }]), /no longer a draft/);
+  assert.throws(() => draftRows([{ id: 'c-x', text: 'x', why: 'y', who: 'Someone', approved: false, when: 'homeInteractive' }]), /not one of/);
 });

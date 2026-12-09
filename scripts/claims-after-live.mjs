@@ -129,6 +129,34 @@ export function imageRows(homeHtml) {
     note: 'Temporary exception Jithin gave in chat on 8 Dec 2026, until a real consented clinic photo replaces it. Not a claim: answer CHANGE when the new photo is ready.',
   }];
 }
+/** HOME-INTERACTIVE (9 Dec 2026): the DRAFT rows. Their words are on the home page only while the `homeInteractive` switch is ON (preview
+ *  builds); none has an approval record. Listed here so each owner signs off BEFORE the switch is turned on; after the approved rows,
+ *  sorted by owner. Plus the decisions that are Jithin's (not words): the AI photo, the shadow exception. */
+export const DRAFT_OWNERS = ['Anjana', 'Dr. Rakesh', 'Native reader', 'Nidhin / Anjana', 'Jithin'];
+export const STATUS_DRAFT = 'DRAFT – not on the live site: homeInteractive switch OFF (preview builds only); sign off before the switch is turned on';
+export function draftRows(claims) {
+  const rows = claims.filter((c) => c.when === 'homeInteractive').map((c) => {
+    if (c.approved) throw new Error(`${c.id}: a homeInteractive row has an approval record — it is no longer a draft (move it to the approved rows)`);
+    if (!DRAFT_OWNERS.includes(c.who)) throw new Error(`${c.id}: owner "${c.who}" is not one of ${DRAFT_OWNERS.join(', ')}`);
+    return { id: c.id, pages: '/ (homeInteractive switch ON only)', first: '/', en: c.ml ? '' : c.text, ml: c.ml ? c.text : '', owner: c.who, why: cap(c.why), status: STATUS_DRAFT, note: c.note ?? '' };
+  });
+  rows.sort((a, b) => DRAFT_OWNERS.indexOf(a.owner) - DRAFT_OWNERS.indexOf(b.owner));
+  return rows;
+}
+export const HOME_INTERACTIVE_DECISIONS = [
+  {
+    id: 'image-plate-photo',
+    pages: '/ (homeInteractive switch ON only)', first: '/', en: 'Plate photo is AI-made (food only)', ml: '', owner: 'Jithin',
+    why: 'The home plate photo (Keep eating Kerala food) is AI-made: food only, no person. OK to use it on the site?',
+    status: STATUS_DRAFT, note: 'File src/assets/home/smarter-plate.webp (from the demo smarter.webp). The house rule bans AI faces; AI food photos are allowed by the brand guide.',
+  },
+  {
+    id: 'decision-hi-shadow',
+    pages: '/ (homeInteractive switch ON only)', first: '/', en: 'Soft shadow under the lifted plate part and the lifted body-map dot', ml: '', owner: 'Jithin',
+    why: 'The brand rules say no heavy shadows. The 3D lift (move + soft shadow, only while a part is active) is the exception Jithin gave for these demos. Keep it?',
+    status: STATUS_DRAFT, note: 'Shadow: drop-shadow(0 18px 18px 35% ink) + (0 4px 5px 20% ink) on the plate part; (0 10px 10px 35% ink) on the dot. Visitors who ask for less motion get no lift.',
+  },
+];
 export const toCsv = (rows) =>
   [COLUMNS.join(','), ...rows.map((r) => [r.id, r.pages, r.en, r.ml, r.owner, r.why, r.status, '', '', r.note].map(cell).join(','))].join('\r\n') + '\r\n';
 
@@ -140,10 +168,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const whereOff = claimPages(dist);
   const whereOn = existsSync(tracking) ? claimPages(tracking, 'on') : new Map();
   const offLive = new Set(legalPages.filter((l) => !l.onLive).map((l) => `/${l.slug}.html`));
-  const rows = [...afterLiveRows(CLAIMS, whereOff, whereOn, offLive), ...imageRows(readFileSync(path.join(dist, 'index.html'), 'utf8'))];
+  const rows = [...afterLiveRows(CLAIMS, whereOff, whereOn, offLive), ...imageRows(readFileSync(path.join(dist, 'index.html'), 'utf8')), ...draftRows(CLAIMS), ...HOME_INTERACTIVE_DECISIONS];
   const file = path.join(root, 'docs/confirm/claims-to-review-after-live.csv');
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, toCsv(rows));
-  const by = Object.fromEntries(OWNERS.map((o) => [o, rows.filter((r) => r.owner === o).length]));
+  const by = Object.fromEntries([...new Set([...OWNERS, ...DRAFT_OWNERS])].map((o) => [o, rows.filter((r) => r.owner === o).length]));
   console.log(`wrote ${file}: ${rows.length} rows`, JSON.stringify(by));
 }

@@ -59,3 +59,17 @@ test('go-live: a homeInteractive draft row is not counted while the switch is OF
   const on = goLiveProblems(fixture(), site, { homeInteractive: { on: true, preview: false }, claims: [draftRow] });
   assert.ok(on.includes('claims: not approved — "A draft line" (id c-hitest)'), on.join('\n'));
 });
+
+// the claims check on the draft words: none may promise a cure or reversal, give a risk score or say a number about the visitor
+test('the draft words: no cure / reversal / remission / diabetes-free / guarantee wording, no risk score, nothing about "your" numbers', async () => {
+  const { HOME_INTERACTIVE_ROWS } = await import('../scripts/claims-to-review.mjs');
+  const { TERMS } = await import('../scripts/compliance-scan.mjs');
+  const { homeInteractive } = await import('../src/data/copy.ts');
+  const words = [...HOME_INTERACTIVE_ROWS.map((r: { text: string }) => r.text), homeInteractive.plate.alt];
+  const VISITOR = [/risk\s*score/i, /\byour (?:risk|score|result|reading|sugar|hba1c|level)s?\b/i, /\byou (?:have|are at)\b/i];
+  const hits = words.flatMap((w: string) => [
+    ...(TERMS as [string, RegExp][]).filter(([, re]) => re.test(w)).map(([l]) => `${l}: ${w}`),
+    ...VISITOR.filter((re) => re.test(w)).map((re) => `${re}: ${w}`),
+  ]);
+  assert.deepEqual(hits, []);
+});

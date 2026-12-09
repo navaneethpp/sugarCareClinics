@@ -10,7 +10,9 @@ import { goLiveProblems } from '../src/lib/go-live.ts';
 import { loadDir, validateData } from '../src/lib/schemas.ts';
 
 const glp1 = CLAIMS.filter((c: any) => c.when === 'glp1');
-const rest = CLAIMS.filter((c: any) => c.when !== 'glp1');
+// HOME-INTERACTIVE (9 Dec 2026): draft rows, shown only while the homeInteractive switch is ON (preview builds) — no approval record yet
+const hiDraft = CLAIMS.filter((c: any) => c.when === 'homeInteractive');
+const rest = CLAIMS.filter((c: any) => c.when !== 'glp1' && c.when !== 'homeInteractive');
 
 test('the approval record: all four fields, a real date, a known status', () => {
   assert.equal(hasApproval(GO_LIVE_APPROVAL), true);
@@ -45,6 +47,15 @@ test('every claim row except GLP-1 is approved by Jithin (8 Dec 2026, review pen
   assert.ok(glp1.some((c: any) => c.who === 'Lawyer'));
 });
 
+test('HOME-INTERACTIVE draft rows: none is approved, none has a record, each names its owner', () => {
+  assert.ok(hiDraft.length > 0);
+  for (const c of hiDraft as any[]) {
+    assert.equal(c.approved, false, `draft row approved: ${c.id}`);
+    assert.equal(c.approval, undefined, c.id);
+    assert.ok(['Anjana', 'Dr. Rakesh', 'Native reader', 'Nidhin / Anjana', 'Jithin'].includes(c.who), `${c.id}: owner ${c.who}`);
+  }
+});
+
 test('the six gated claims (hero 60,000+, Our Story count, amber warning, three HbA1c readings) carry the record too, and their words are unchanged', () => {
   for (const [key, c] of Object.entries(gatedClaims)) {
     assert.equal(c.approved, true, key);
@@ -57,9 +68,11 @@ test('the six gated claims (hero 60,000+, Our Story count, amber warning, three 
 });
 
 test('the claim rows are the ones the report listed: 137 rows today (143 − 2 home-sample rows (Task 10) − 6 sentences that only the old draft Privacy/Terms text had + 2 rows for the live Privacy/Terms pages (Task 12)) = 123 approved + 14 GLP-1', () => {
-  assert.equal(CLAIMS.length, 137);
+  // + the HOME-INTERACTIVE draft rows (9 Dec 2026): plate 5
+  assert.equal(CLAIMS.length, 137 + 5);
   assert.equal(rest.length, 123);
   assert.equal(glp1.length, 14);
+  assert.equal(hiDraft.length, 5);
 });
 
 // ---- the guard ----

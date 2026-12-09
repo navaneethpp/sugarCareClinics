@@ -12,6 +12,17 @@ import { glp1, glp1Claims } from '../src/data/glp1.ts';
 import { FINDINGS } from './compliance-findings.mjs';
 import { gatedClaims } from '../src/data/gated-claims.ts';
 import { GO_LIVE_APPROVAL, claimId, hasApproval } from '../src/lib/claim-approval.ts';
+import { homeInteractive as hi } from '../src/data/copy.ts';
+
+/** HOME-INTERACTIVE draft rows (when 'homeInteractive'): every sentence the three sections add. Plate rows hold the WHOLE box as the page
+ *  reads it (name, then Calories / Carbs / Protein). Button and dot names (Rice, Sugar, Heart …) are labels, not claims: not listed. */
+const hiBox = (p) => `${p.box} ${hi.plate.labels[0]} ${p.kcal} ${hi.plate.labels[1]} ${p.carbs} ${hi.plate.labels[2]} ${p.protein}`;
+export const HOME_INTERACTIVE_ROWS = [
+  // Task A — plate photo (numbers: Anjana)
+  ...Object.values(hi.plate.portions).map((p) => ({ text: hiBox(p), why: 'nutrition numbers for the portion in the photo (calories, carbs, protein) — demo plate.html, source of the numbers not on file', who: 'Anjana' })),
+  { text: hi.plate.footnote, why: 'footnote under the nutrition numbers', who: 'Anjana' },
+  { text: hi.plate.hint, why: 'hint line under the plate words (how to use the photo)', who: 'Jithin' },
+].map((r) => ({ ...r, when: 'homeInteractive' }));
 
 /** the gated claims as claim rows (gated: true = on a page only while approved, or in the SHOW_DRAFT_CLAIMS=1 review build) */
 const gatedRows = Object.entries(gatedClaims).map(([key, c]) => ({ text: c.text, why: c.why, ...(c.who ? { who: c.who } : {}), approval: c.approval, gated: true, key }));
@@ -153,6 +164,10 @@ const RAW_CLAIMS = [
   { text: 'Your dietitian will adjust this to your readings, your medicines and how active you are.', why: 'process promise (matta rice article)', approval: GO_LIVE_APPROVAL },
   { text: 'Is matta rice okay if you have diabetes?', why: 'medical question as a title (matta rice article)', approval: GO_LIVE_APPROVAL },
   { text: 'The 3-month sugar test, explained in plain words.', why: 'card text (HbA1c article)', approval: GO_LIVE_APPROVAL },
+  // HOME-INTERACTIVE (9 Dec 2026) — DRAFT rows: on the home page ONLY while the `homeInteractive` switch is ON (preview builds,
+  // PREVIEW_HOME_INTERACTIVE=1 → dist-home-interactive/). No approval record: a live build with the switch ON fails until each is signed off.
+  // Words: src/data/copy.ts (homeInteractive), copied from the demos. `who` = the owner named in the task (after-live list, DRAFT section).
+  ...HOME_INTERACTIVE_ROWS,
 ];
 
 /** Every row, with its id and `approved`. `approved` is DERIVED from the approval record (src/lib/claim-approval.ts): no record, or a half-filled one,
@@ -175,14 +190,15 @@ function htmlFiles(dir, base = dir) {
   });
 }
 
-/** claim text → list of page paths ("/clinics.html") in distDir that show it. `build`: 'off' = the normal build
+/** claim text → list of page paths ("/clinics.html") in distDir that show it. `build`: 'homeInteractive' = the PREVIEW_HOME_INTERACTIVE=1 build
+ *  (only the HOME-INTERACTIVE draft rows); 'off' = the normal build
  *  (claims with when 'on' are left out), 'on' = the TEST_TRACKING=1 build (only claims with when 'on'), 'draft' = the
  *  SHOW_DRAFT_CLAIMS=1 build (only the gated claims that are not approved yet: the normal build hides them). */
 export function claimPages(distDir, build = 'off') {
   const pages = htmlFiles(distDir).filter((f) => f !== '404.html').map((f) => [`/${f === 'index.html' ? '' : f}`, strip(readFileSync(path.join(distDir, f), 'utf8'))]);
   // a gated claim that is not approved is on a page only in the SHOW_DRAFT_CLAIMS=1 review build ('draft'); an approved one is a normal row
   const hidden = (c) => c.gated && !c.approved;
-  const list = CLAIMS.filter((c) => (build === 'draft' ? hidden(c) : !hidden(c) && (build === 'on' ? c.when === 'on' : build === 'glp1' ? c.when === 'glp1' : c.when !== 'on' && c.when !== 'glp1')));
+  const list = CLAIMS.filter((c) => (build === 'draft' ? hidden(c) : !hidden(c) && (build === 'on' ? c.when === 'on' : build === 'glp1' ? c.when === 'glp1' : build === 'homeInteractive' ? c.when === 'homeInteractive' : c.when !== 'on' && c.when !== 'glp1' && c.when !== 'homeInteractive')));
   return new Map(list.map((c) => [c.text, pages.filter(([, text]) => text.includes(c.text)).map(([p]) => p)]));
 }
 
@@ -201,6 +217,8 @@ export function claimsMarkdown(distDir, trackingDir, switchesDir, draftDir) {
     ? (whereDraft.has(c.text) ? `${shortList(whereDraft.get(c.text)) || '— (not on a page yet)'} (hidden until approved; review build SHOW_DRAFT_CLAIMS=1 only)` : '— (hidden until approved: run `npm run test:draft` to list pages)')
     : c.when === 'glp1'
     ? (whereGlp1.has(c.text) ? `${shortList(whereGlp1.get(c.text)) || '— (not on a page yet)'} (glp1 switch ON only)` : '— (glp1 switch ON only: run `npm run test:switches` first to list pages)')
+    : c.when === 'homeInteractive'
+    ? '/ (homeInteractive switch ON only — preview builds; DRAFT, not signed off)'
     : c.when === 'on'
     ? (whereOn.has(c.text) ? `${shortList(whereOn.get(c.text)) || '— (not on a page yet)'} (tracking switch ON only)` : '— (tracking switch ON only: run `npm run test:tracking` first to list pages)')
     : `${shortList(where.get(c.text)) || '— (not on a page yet)'}${c.when === 'off' ? ' (tracking switch OFF only)' : ''}`;

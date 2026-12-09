@@ -1,0 +1,49 @@
+/* HOME-INTERACTIVE (9 Dec 2026) — styles of the three home sections behind the `homeInteractive` switch (OFF).
+   Linked ONLY while the switch is ON (src/pages/index.astro imports this file with ?url and adds the <link> then), so the
+   OFF home page loads exactly main's stylesheets. Tokens only; no orange, no gradient. The 3D lift (transform + a soft
+   shadow) is on only while a part is active — Jithin's shadow exception for these demos. Reduced motion: no lift, no
+   line drawing; the states still change. No inline style anywhere (CSP): every position is a class here. */
+
+/* the hint line under the section words */
+.hi-hint { margin: 16px 0 0; color: var(--brand-fg); font-weight: 700; font-size: 16px; }
+
+/* ——— Task A: the plate photo (plate.html) ——— */
+.hi-plate { position: relative; width: 100%; max-width: 520px; margin: 0 auto; aspect-ratio: 1; }
+.hi-plate-base, .hi-plate-lift, .hi-plate-rim, .hi-plate-cut, .hi-plate-dim, .hi-plate-hits { position: absolute; inset: 0; }
+.hi-plate img { display: block; width: 100%; height: 100%; }
+.hi-plate-dim { background: var(--surface-2); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.hi-plate-dim.is-on { opacity: 0.5; }
+/* the lifted copy: one per portion, cut to the plate rim and to that portion */
+.hi-plate-lift { opacity: 0; pointer-events: none; transform-origin: 50% 48.6%; transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s; }
+.hi-plate-lift.is-on { opacity: 1; filter: drop-shadow(0 18px 18px rgba(26, 14, 80, 0.35)) drop-shadow(0 4px 5px rgba(26, 14, 80, 0.2)); }
+.hi-plate-rim { clip-path: circle(46.8% at 50% 48.6%); }
+.hi-plate-cut-rice { clip-path: polygon(0% 0%, 56% 0%, 56% 57%, 47% 50%, 8% 47%, 0% 47%); }
+.hi-plate-cut-veg { clip-path: polygon(56% 0%, 100% 0%, 100% 100%, 56% 100%); }
+.hi-plate-cut-fish { clip-path: polygon(0% 47%, 8% 47%, 47% 50%, 56% 57%, 56% 100%, 0% 100%); }
+/* plate.html moves each part 22 units away from the plate centre, 10 up, and 3.5% bigger */
+.hi-plate-lift-rice.is-on { transform: translate(-1.82%, -2.24%) scale(1.035); }
+.hi-plate-lift-veg.is-on { transform: translate(2.2%, -0.89%) scale(1.035); }
+.hi-plate-lift-fish.is-on { transform: translate(-1.7%, 0.4%) scale(1.035); }
+.hi-plate-hits polygon { fill: transparent; cursor: pointer; }
+/* the portion buttons: for the keyboard and screen readers; seen as a label only while focused from the keyboard */
+.hi-plate-btn { position: absolute; z-index: 2; transform: translate(-50%, -50%); min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--edge-brand); border-radius: var(--r-pill); background: var(--surface-2); color: var(--brand-fg); font: 700 15px var(--font); opacity: 0; pointer-events: none; }
+.hi-plate-btn:focus-visible { opacity: 1; pointer-events: auto; outline: 2px solid var(--brand-fg); outline-offset: 2px; }
+.hi-plate-btn-rice { left: 27.8%; top: 33.5%; }
+.hi-plate-btn-veg { left: 78%; top: 50%; }
+.hi-plate-btn-fish { left: 27.8%; top: 66.8%; }
+/* the nutrition box (plate.html .tip), next to the lifted part; kept inside the photo on a phone */
+.hi-plate-tip { position: absolute; z-index: 3; width: 214px; max-width: 74%; padding: 10px 14px; border: 1px solid var(--sc-border); border-radius: var(--r-md); background: var(--surface-2); box-shadow: var(--sh-3); color: var(--sc-ink); opacity: 0; visibility: hidden; pointer-events: none; transform: translate(-50%, -50%) scale(0.96); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
+.hi-plate-tip.is-on { opacity: 1; visibility: visible; transform: translate(-50%, -50%) scale(1); }
+.hi-plate-tip[data-k='rice'] { left: max(26%, 111px); top: 32.3%; }
+.hi-plate-tip[data-k='veg'] { left: min(78%, calc(100% - 111px)); top: 50.1%; }
+.hi-plate-tip[data-k='fish'] { left: max(26.1%, 111px); top: 68.2%; }
+.hi-plate-tip b { display: block; margin-bottom: 6px; color: var(--brand-fg); font-size: 14px; font-weight: 800; }
+.hi-plate-tip dl { display: grid; grid-template-columns: auto auto; gap: 2px 14px; margin: 0; font-size: 14px; }
+.hi-plate-tip dt { color: var(--sc-muted); }
+.hi-plate-tip dd { margin: 0; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hi-plate-tip small { display: block; margin-top: 6px; color: var(--sc-faint); font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hi-plate-lift.is-on { transform: none; }
+  .hi-plate-tip, .hi-plate-tip.is-on { transform: translate(-50%, -50%); }
+}

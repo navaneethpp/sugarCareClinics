@@ -12,6 +12,7 @@ import ClinicCard from '../components/ClinicCard.astro';
 import Tiles from '../components/Tiles.astro';
 import CkmDiagram from '../components/CkmDiagram.astro';
 import PlateDiagram from '../components/PlateDiagram.astro';
+import PlatePhoto from '../components/home/PlatePhoto.astro';
 import HomeTeam from '../components/HomeTeam.astro';
 import CheckBox from '../components/CheckBox.astro';
 import Steps from '../components/Steps.astro';
@@ -34,6 +35,11 @@ import { organization, faqPage } from '../lib/jsonld';
 import { getClinics, getProgrammes, getPackage } from '../lib/content';
 import { tap } from '../lib/tap';
 import { patientCount, evidenceWarning } from '../lib/draft-claims';
+// HOME-INTERACTIVE (switch `homeInteractive`, OFF; preview builds: PREVIEW_HOME_INTERACTIVE=1): plate photo, body map, two more WhatsApp cards.
+// Their stylesheet is a separate file, linked only while the switch is ON — so the OFF page is byte-for-byte main's (tests/home-interactive.spec.ts).
+import { homeInteractiveOn } from '../lib/switches';
+import { homeInteractive } from '../data/copy';
+import homeInteractiveCss from '../styles/home-interactive.css?url';
 
 const clinics = await getClinics();
 const programmes = await getProgrammes();
@@ -47,6 +53,7 @@ const heroPatients = patientCount(site.patients.text, 'heroPatients');
 const warning = evidenceWarning();
 ---
 <BaseLayout description={site.homeDescription} jsonLd={[organization(site), faqPage(questions)]}>
+  {homeInteractiveOn && <link slot="head" rel="stylesheet" href={homeInteractiveCss} />}
   <section class="hero">
     <div class="wrap hero-grid">
     <div class="hero-in">
@@ -153,14 +160,16 @@ const warning = evidenceWarning();
 
   <section class="blk" id="home-plate">
     <div class="wrap plate">
-      <PlateDiagram />
+      {homeInteractiveOn ? <PlatePhoto /> : <PlateDiagram />}
       <div>
         <hr class="sc-rule-short" />
         <h2>{plate.title}</h2>
         <p class="muted big">{plate.lead}</p>
+        {homeInteractiveOn ? <p class="hi-hint">{homeInteractive.plate.hint}</p> : (
         <ul class="legend">
           {plate.legend.map((l) => <li><i class={`dot-${l.dot}`}></i><span>{l.text}</span></li>)}
         </ul>
+        )}
         <p class="fine">{plate.fine}</p>
       </div>
     </div>

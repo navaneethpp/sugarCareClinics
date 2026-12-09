@@ -139,6 +139,27 @@ export const plate = {
   fine: 'General guide. Your dietitian adjusts it for you.',
 };
 
+/** HOME-INTERACTIVE — DRAFT (9 Dec 2026). Shown ONLY while the `homeInteractive` switch is ON (src/data/flags.ts, OFF; preview builds:
+ *  PREVIEW_HOME_INTERACTIVE=1). Words copied word for word from the demos plate.html, body-map.html and whatsapp.html (~/Downloads/home-interactive,
+ *  reference only, not committed). Every sentence is a DRAFT row in scripts/claims-to-review.mjs (when 'homeInteractive', no approval record),
+ *  listed in docs/confirm/claims-to-review-after-live.csv with its owner. Owners: plate numbers Anjana; body-map lines Dr. Rakesh; Malayalam the
+ *  native reader; voice notes Nidhin / Anjana; hints and labels Jithin. Never reword a line without its owner. */
+export const homeInteractive = {
+  draft: true,
+  /** Task A — demo plate.html (smarter plate) */
+  plate: {
+    hint: 'Hover over or tap a part of the plate.',
+    alt: 'A Kerala lunch on a steel plate: half vegetables, a quarter red rice and a quarter fish curry',
+    labels: ['Calories', 'Carbs', 'Protein'],
+    footnote: 'Approx. for the portion shown',
+    portions: {
+      rice: { name: 'Rice', box: 'Red rice (about 1 cup)', kcal: '170 kcal', carbs: '36 g', protein: '4 g' },
+      veg: { name: 'Vegetables', box: 'Thoran and avial (about 1½ cups)', kcal: '150 kcal', carbs: '15 g', protein: '5 g' },
+      fish: { name: 'Fish curry', box: 'Fish curry (1 piece)', kcal: '180 kcal', carbs: '6 g', protein: '20 g' },
+    },
+  },
+} as const;
+
 /** demo #home-plans */
 export const plans = {
   title: 'Simple monthly programmes',

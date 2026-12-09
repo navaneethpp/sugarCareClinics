@@ -1,0 +1,99 @@
+---
+// HOME-INTERACTIVE Task A (switch `homeInteractive`, OFF): the Kerala plate as a real photo, from the demo plate.html (9 Dec 2026).
+// Hover, tap or the keyboard lifts one portion (rice, vegetables, fish) out of the photo, dims the rest and shows its nutrition box
+// (DRAFT numbers, owner Anjana). The photo is AI-made (food only): row image-plate-photo in the after-live list.
+// Portions: plate.html's polygons on a 0–1000 grid over the photo, cut to the plate rim (circle 500, 486, r 468).
+// - pointer: transparent SVG polygons (hover with a mouse previews; a tap or click holds it; tap again or anywhere else closes)
+// - keyboard / screen reader: one real <button> per portion (aria-pressed), shown as a label only while focused; Escape closes
+// - the four <img> are the SAME picture (same srcset), so the lifted parts need no extra download: a tap sends no request
+// Styles: src/styles/home-interactive.css (linked by the home page only while the switch is ON). No inline style (CSP).
+import { Picture } from 'astro:assets';
+import photo from '../../assets/home/smarter-plate.webp';
+import { homeInteractive } from '../../data/copy';
+
+const t = homeInteractive.plate;
+const PORTIONS = [
+  { k: 'rice', pts: '0,0 560,0 560,570 470,500 80,470 0,470' },
+  { k: 'veg', pts: '560,0 1000,0 1000,1000 560,1000' },
+  { k: 'fish', pts: '0,470 80,470 470,500 560,570 560,1000 0,1000' },
+] as const;
+const pic = {
+  src: photo,
+  formats: ['webp'],
+  fallbackFormat: 'jpg',
+  widths: [480, 720, 1040, photo.width],
+  sizes: '(min-width: 900px) 520px, calc(100vw - 40px)',
+  loading: 'lazy',
+  decoding: 'async',
+} as const;
+---
+<div class="hi-plate" data-hi-plate>
+  <div class="hi-plate-base"><Picture {...pic} alt={t.alt} /></div>
+  <div class="hi-plate-dim" aria-hidden="true"></div>
+  {PORTIONS.map((p) => (
+    <div class={`hi-plate-lift hi-plate-lift-${p.k}`} data-k={p.k} aria-hidden="true">
+      <div class="hi-plate-rim"><div class={`hi-plate-cut hi-plate-cut-${p.k}`}><Picture {...pic} alt="" /></div></div>
+    </div>
+  ))}
+  <svg class="hi-plate-hits" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
+    <defs><clipPath id="hi-plate-rim"><circle cx="500" cy="486" r="468" /></clipPath></defs>
+    <g clip-path="url(#hi-plate-rim)">{PORTIONS.map((p) => <polygon points={p.pts} data-k={p.k} />)}</g>
+  </svg>
+  {PORTIONS.map((p) => (
+    <button type="button" class={`hi-plate-btn hi-plate-btn-${p.k}`} data-k={p.k} aria-pressed="false" aria-controls="hi-plate-tip">{t.portions[p.k].name}</button>
+  ))}
+  <div class="hi-plate-tip" id="hi-plate-tip" aria-live="polite"></div>
+  {PORTIONS.map((p) => {
+    const n = t.portions[p.k];
+    return (
+      <template data-k={p.k}>
+        <b>{n.box}</b>
+        <dl><dt>{t.labels[0]}</dt><dd>{n.kcal}</dd><dt>{t.labels[1]}</dt><dd>{n.carbs}</dd><dt>{t.labels[2]}</dt><dd>{n.protein}</dd></dl>
+        <small>{t.footnote}</small>
+      </template>
+    );
+  })}
+</div>
+
+<script>
+  // Only classes and attributes change (no inline style: CSP). Nothing is sent or saved.
+  for (const root of document.querySelectorAll<HTMLElement>('[data-hi-plate]')) {
+    const tip = root.querySelector<HTMLElement>('.hi-plate-tip')!;
+    const dim = root.querySelector<HTMLElement>('.hi-plate-dim')!;
+    const lifts = [...root.querySelectorAll<HTMLElement>('.hi-plate-lift')];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('.hi-plate-btn')];
+    const boxes = new Map([...root.querySelectorAll<HTMLTemplateElement>('template')].map((t) => [t.dataset.k, t]));
+    let held: string | null = null;
+    let shown: string | null = null;
+    const show = (k: string | null) => {
+      if (k === shown) return;
+      shown = k;
+      for (const l of lifts) l.classList.toggle('is-on', l.dataset.k === k);
+      dim.classList.toggle('is-on', k !== null);
+      if (k) {
+        tip.replaceChildren(boxes.get(k)!.content.cloneNode(true));
+        tip.dataset.k = k;
+        tip.classList.add('is-on');
+      } else {
+        tip.classList.remove('is-on');
+        tip.replaceChildren();
+      }
+    };
+    const hold = (k: string | null) => {
+      held = k;
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.k === k));
+      show(k);
+    };
+    const toggle = (k: string) => hold(held === k ? null : k);
+    for (const pg of root.querySelectorAll<SVGPolygonElement>('polygon')) {
+      const k = pg.dataset.k!;
+      pg.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !held) show(k); });
+      pg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !held) show(null); });
+      pg.addEventListener('click', (e) => { e.stopPropagation(); toggle(k); });
+    }
+    for (const b of buttons) b.addEventListener('click', (e) => { e.stopPropagation(); toggle(b.dataset.k!); });
+    // a tap anywhere else, or Escape, closes
+    document.addEventListener('click', () => { if (held) hold(null); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && shown) hold(null); });
+  }
+</script>
