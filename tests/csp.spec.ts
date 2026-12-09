@@ -39,7 +39,7 @@ async function watch(page: Page) {
   return { problems, outside, violations: () => page.evaluate(() => (window as unknown as { __csp: string[] }).__csp) };
 }
 
-test.describe(`CSP — ${ALL ? 'every switch ON (dist-all/)' : 'normal build (dist/)'}`, () => {
+test.describe(`CSP — ${ALL ? 'every switch ON (dist-all/)' : `${path.basename(DIR)}/`}`, () => {
   test('the third-party domains the built files can LOAD from are exactly YouTube\'s no-cookie player', () => {
     const r = thirdPartyDomains(DIR);
     console.log(`third-party LOAD domains (${ALL ? 'all switches ON' : 'normal build'}): ${Object.keys(r.loads).join(', ') || '(none)'}; navigation only: ${Object.keys(r.navigation).join(', ')}`);

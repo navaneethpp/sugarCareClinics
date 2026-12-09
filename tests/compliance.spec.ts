@@ -25,7 +25,7 @@ test.beforeEach(({}, info) => { test.skip(info.project.name !== 'mobile-390', 'f
 const htmlFiles = (d = DIR): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? htmlFiles(path.join(d, e.name)) : e.name.endsWith('.html') ? [path.join(d, e.name)] : []));
 const pages = () => htmlFiles().map((f) => ({ page: '/' + path.relative(DIR, f).split(path.sep).join('/'), html: readFileSync(f, 'utf8') }));
 
-test.describe(`B5 compliance — ${ALL ? 'every switch ON (dist-all/)' : 'normal build (dist/)'}`, () => {
+test.describe(`B5 compliance — ${ALL ? 'every switch ON (dist-all/)' : `${path.basename(DIR)}/`}`, () => {
   test('forbidden words: none on any page, in any alt text, title, description or file name (EN and Malayalam)', () => {
     const labels = new Set(NEVER);
     const hits: string[] = [];
@@ -76,9 +76,12 @@ test.describe(`B5 compliance — ${ALL ? 'every switch ON (dist-all/)' : 'normal
   test('no photograph of anyone: only the logo, the self-hosted video posters and the press logo are images (+ the home hero banner, home only)', () => {
     const allowed = [/^\/sugarcare-logo\.svg$/, /^\/img\/video\/poster-(?:tall|wide)\.svg$/, /^\/img\/backers\/pedalstart\.png$/];
     const heroBanner = /^\/_astro\/banner\.[\w-]+\.jpg$/;
+    // HOME-INTERACTIVE (9 Dec 2026): the plate photo — food only, no person (AI-made: after-live row image-plate-photo) — on the home page,
+    // and only in the build with the homeInteractive switch ON (PREVIEW_HOME_INTERACTIVE=1); the normal build has no such image
+    const platePhoto = process.env.PREVIEW_HOME_INTERACTIVE === '1' ? /^\/_astro\/smarter-plate\.[\w-]+\.jpg$/ : null;
     const bad: string[] = [];
     for (const { page, html } of pages()) for (const m of html.matchAll(/<img\b[^>]*\ssrc="([^"]+)"/g)) {
-      if (allowed.some((re) => re.test(m[1])) || (page === '/index.html' && heroBanner.test(m[1]))) continue;
+      if (allowed.some((re) => re.test(m[1])) || (page === '/index.html' && (heroBanner.test(m[1]) || platePhoto?.test(m[1])))) continue;
       bad.push(`${page}: ${m[1]}`);
     }
     expect(bad).toEqual([]);

@@ -12,7 +12,7 @@
     "preview": "astro preview --port 4322 --ignore-lock",
     "astro": "astro",
     "urlmap": "node scripts/crawl-live-urls.mjs",
-    "test": "npm run test:unit && playwright test && node scripts/check-links.mjs && npm run test:gallery && npm run test:people && npm run test:tracking && npm run test:switches && npm run test:csp-all && npm run test:walks-all && npm run test:switches-all && npm run test:draft",
+    "test": "npm run test:unit && playwright test && node scripts/check-links.mjs && npm run test:gallery && npm run test:people && npm run test:tracking && npm run test:switches && npm run test:csp-all && npm run test:walks-all && npm run test:switches-all && npm run test:draft && npm run test:home-interactive",
     "test:quick": "playwright test --project=mobile-390",
     "links": "npm run build && node scripts/check-links.mjs",
     "lh": "npm run build && node scripts/lighthouse.mjs",
@@ -33,7 +33,7 @@
     "claims:after-live": "node scripts/claims-after-live.mjs",
     "facts:sheet": "node scripts/facts-sheet.ts",
     "facts:apply": "node scripts/facts-apply.ts",
-    "test:home-interactive": "PREVIEW_HOME_INTERACTIVE=1 SC_OUT_DIR=./dist-home-interactive playwright test tests/home-interactive.spec.ts tests/csp.spec.ts && node scripts/check-links.mjs dist-home-interactive"
+    "test:home-interactive": "PREVIEW_HOME_INTERACTIVE=1 SC_OUT_DIR=./dist-home-interactive playwright test tests/home-interactive.spec.ts tests/csp.spec.ts tests/compliance.spec.ts && node scripts/check-links.mjs dist-home-interactive"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",

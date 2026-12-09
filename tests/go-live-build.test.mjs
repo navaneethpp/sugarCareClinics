@@ -18,7 +18,7 @@ function build(env, outName) {
   const r = spawnSync(ASTRO, ['build'], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', SHOW_DRAFT_CLAIMS: '', ...env, SC_OUT_DIR: out },
+    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', SHOW_DRAFT_CLAIMS: '', PREVIEW_HOME_INTERACTIVE: '', VERCEL_ENV: '', ...env, SC_OUT_DIR: out },
     timeout: 120_000,
   });
   return { ...r, out, text: `${r.stdout}\n${r.stderr}` };
@@ -152,4 +152,47 @@ test('a normal build (no switch) shows the claims Jithin approved on 8 Dec (60,0
     assert.match(readFileSync(path.join(r.out, 'index.html'), 'utf8'), /promises to cure diabetes/);
     assert.match(readFileSync(path.join(r.out, 'index.html'), 'utf8'), /60,000\+ patients in Kerala/);
   } finally { rmSync(path.dirname(r.out), { recursive: true, force: true }); }
+});
+
+// HOME-INTERACTIVE (9 Dec 2026): PREVIEW_HOME_INTERACTIVE=1 is for PREVIEW builds only — a live build and a Vercel production build refuse it.
+test('PUBLIC_SITE_LIVE=true with PREVIEW_HOME_INTERACTIVE=1: the build FAILS, names the variable and lists the unapproved draft rows', () => {
+  const r = build({ PUBLIC_SITE_LIVE: 'true', PREVIEW_HOME_INTERACTIVE: '1' });
+  try {
+    assert.notEqual(r.status, 0);
+    assert.match(r.text, /PREVIEW_HOME_INTERACTIVE=1 turns the homeInteractive switch on — preview builds only, never live/);
+    assert.match(r.text, /claims: not approved — "High sugar slowly harms the small blood vessels of the heart and kidneys\."/);
+    assert.match(r.text, /claims: not approved — "Red rice \(about 1 cup\) Calories 170 kcal Carbs 36 g Protein 4 g"/);
+    assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');
+  } finally {
+    rmSync(r.out, { recursive: true, force: true });
+  }
+});
+
+test('Vercel production build (VERCEL_ENV=production) with PREVIEW_HOME_INTERACTIVE=1: refused before anything is built', () => {
+  const r = build({ VERCEL_ENV: 'production', PREVIEW_HOME_INTERACTIVE: '1' });
+  try {
+    assert.notEqual(r.status, 0);
+    assert.match(r.text, /PREVIEW_HOME_INTERACTIVE=1 on a Vercel production build/);
+    assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');
+  } finally {
+    rmSync(r.out, { recursive: true, force: true });
+  }
+});
+
+test('preview build (PREVIEW_HOME_INTERACTIVE=1, VERCEL_ENV=preview): builds, with the three sections; the normal build has none of them', () => {
+  const on = build({ VERCEL_ENV: 'preview', PREVIEW_HOME_INTERACTIVE: '1' });
+  const off = build({});
+  try {
+    assert.equal(on.status, 0, on.text.slice(-2000));
+    assert.equal(off.status, 0, off.text.slice(-2000));
+    const a = readFileSync(path.join(on.out, 'index.html'), 'utf8');
+    const b = readFileSync(path.join(off.out, 'index.html'), 'utf8');
+    for (const mark of ['data-hi-plate', 'data-hi-body', 'data-hi-vn', '/_astro/home-interactive.']) {
+      assert.ok(a.includes(mark), `ON build lacks ${mark}`);
+      assert.ok(!b.includes(mark), `OFF build has ${mark}`);
+    }
+  } finally {
+    rmSync(on.out, { recursive: true, force: true });
+    rmSync(off.out, { recursive: true, force: true });
+  }
 });
