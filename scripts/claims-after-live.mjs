@@ -156,6 +156,12 @@ export const HOME_INTERACTIVE_DECISIONS = [
     why: 'The brand rules say no heavy shadows. The 3D lift (move + soft shadow, only while a part is active) is the exception Jithin gave for these demos. Keep it?',
     status: STATUS_DRAFT, note: 'Shadow: drop-shadow(0 18px 18px 35% ink) + (0 4px 5px 20% ink) on the plate part; (0 10px 10px 35% ink) on the dot. Visitors who ask for less motion get no lift.',
   },
+  {
+    id: 'decision-hi-malayalam-on-en',
+    pages: '/ (homeInteractive switch ON only)', first: '/', en: 'A Malayalam chat card on the English home page', ml: '', owner: 'Jithin',
+    why: 'The brand guide says not to mix Malayalam and English in one view (a language toggle instead). This card shows a Malayalam chat on the English page, as the demo does. OK?',
+    status: STATUS_DRAFT, note: 'The words are marked lang="ml" and use Noto Sans Malayalam (self-hosted). The malayalam switch (EN / മല toggle) stays OFF.',
+  },
 ];
 export const toCsv = (rows) =>
   [COLUMNS.join(','), ...rows.map((r) => [r.id, r.pages, r.en, r.ml, r.owner, r.why, r.status, '', '', r.note].map(cell).join(','))].join('\r\n') + '\r\n';

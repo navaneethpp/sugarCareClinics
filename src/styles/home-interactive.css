@@ -4,6 +4,9 @@
    shadow) is on only while a part is active — Jithin's shadow exception for these demos. Reduced motion: no lift, no
    line drawing; the states still change. No inline style anywhere (CSP): every position is a class here. */
 
+/* the Malayalam chat card (Task C): Noto Sans Malayalam, self-hosted (Malayalam letters only; numbers stay Plus Jakarta Sans) */
+@import '@fontsource/noto-sans-malayalam/malayalam-400.css';
+
 /* the hint line under the section words */
 .hi-hint { margin: 16px 0 0; color: var(--brand-fg); font-weight: 700; font-size: 16px; }
 
@@ -90,6 +93,19 @@
 .hi-body-box.is-on { opacity: 1; visibility: visible; transform: none; }
 .hi-body-box b { display: block; margin-bottom: 2px; color: var(--brand-fg); font-size: 15px; font-weight: 800; }
 .hi-body-box span { font-size: 15px; line-height: 1.45; }
+
+/* ——— Task C: the two WhatsApp cards (whatsapp.html) ——— */
+.hi-ml { font-family: var(--font-ml); line-height: 1.7; }
+.hi-vn { display: flex; align-items: center; gap: 10px; min-width: 200px; }
+.hi-vn-btn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--sc-purple); color: var(--on-fill); cursor: pointer; }
+.hi-vn-btn:focus-visible { outline: 2px solid var(--brand-fg); outline-offset: 2px; }
+.hi-vn-btn svg { width: 16px; height: 16px; fill: currentColor; }
+.hi-vn-pause, .hi-vn.is-playing .hi-vn-play { display: none; }
+.hi-vn.is-playing .hi-vn-pause { display: block; }
+.hi-vn-wave { flex: 1; min-width: 0; height: 28px; }
+.hi-vn-wave rect { fill: var(--brand-fg); fill-opacity: 0.28; }
+.hi-vn-wave rect.is-on { fill-opacity: 1; }
+.hi-vn-dur { min-width: 32px; color: var(--sc-faint); font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
 
 @media (prefers-reduced-motion: reduce) {
   .hi-dot.is-up .hi-dot-face { transform: none; }

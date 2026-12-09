@@ -134,6 +134,11 @@ test('HOME-INTERACTIVE: the AI plate photo and the shadow exception are listed f
   assert.equal(photo.claim_text_EN, 'Plate photo is AI-made (food only)');
   assert.equal(photo.owner, 'Jithin');
   assert.equal(draftPart().find((r) => r.id === 'decision-hi-shadow')!.owner, 'Jithin');
+  assert.equal(draftPart().find((r) => r.id === 'decision-hi-malayalam-on-en')!.owner, 'Jithin');
+  // every named owner has rows: Anjana, Dr. Rakesh, the native reader, Nidhin / Anjana, Jithin
+  for (const o of DRAFT_OWNERS) assert.ok(draftPart().some((r) => r.owner === o), o);
+  // Malayalam rows carry their words in the Malayalam column
+  assert.equal(draftPart().filter((r) => r.owner === 'Native reader' && r.claim_text_ML && !r.claim_text_EN).length, 3);
 });
 
 test('draftRows refuses a homeInteractive row that is approved, or whose owner is not one of the named owners', () => {

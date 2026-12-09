@@ -1,14 +1,20 @@
 ---
 // Example WhatsApp chats (demo #home-how): a row of phone-sized cards that scrolls sideways.
 // The row is a focusable region, so arrow keys scroll it with no script; the ‹ › buttons (RowNav) need script.
-import { chats } from '../data/copy';
+import { chats, homeInteractive } from '../data/copy';
 import RowNav from './RowNav.astro';
-interface Props { level?: 'h2' | 'h3' }
-const { level = 'h3' } = Astro.props;
+import VoiceNote from './home/VoiceNote.astro';
+// extra (HOME-INTERACTIVE, switch `homeInteractive` ON only): the demo's Malayalam and voice-note cards at places 2 and 3 (DRAFT words).
+interface Props { level?: 'h2' | 'h3'; extra?: boolean }
+const { level = 'h3', extra = false } = Astro.props;
 const H = level;
+type Msg = { me?: boolean; t?: string; doc?: string; btns?: string[]; time?: string; ml?: string; voice?: number };
+const list: { cap: string; who: string; msgs: readonly Msg[] }[] = extra
+  ? [chats.list[0], homeInteractive.chats.ml, homeInteractive.chats.voice, ...chats.list.slice(1)]
+  : chats.list;
 ---
 <div class="chats" tabindex="0" role="region" aria-label="Example chats — scroll sideways for more">
-  {chats.list.map((c) => (
+  {list.map((c) => (
     <figure class="chat">
       <div class="chat-bar"><span class="chat-dot" aria-hidden="true">SC</span><div><H class="chat-who">{c.who}</H><small>SugarCARE Clinics</small></div></div>
       <div class="chat-body">
@@ -18,7 +24,7 @@ const H = level;
           ) : (
             <p class:list={['msg', m.me && 'msg-me']}>
               <span class="sr-only">{m.me ? 'Patient: ' : 'SugarCARE: '}</span>
-              {m.doc ? <span class="msg-doc">{m.doc}</span> : m.t}
+              {m.doc ? <span class="msg-doc">{m.doc}</span> : m.ml ? <span class="hi-ml" lang="ml">{m.ml}</span> : m.voice ? <VoiceNote seconds={m.voice} /> : m.t}
               {m.time && <time>{m.time}</time>}
             </p>
           ),

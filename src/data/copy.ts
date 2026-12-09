@@ -171,6 +171,26 @@ export const homeInteractive = {
       kid: { name: 'Kidneys', line: 'Sugar and BP are the two biggest strains on the kidneys.' },
     },
   },
+  /** Task C — demo whatsapp.html: two cards, at places 2 and 3 of the home chat row. Malayalam: the native reader; voice notes: Nidhin / Anjana
+   *  confirm the team answers them. No "New" chip (Jithin to decide). The voice notes are SAMPLES: no sound, the button only moves the wave. */
+  chats: {
+    ml: { cap: 'Chat in Malayalam', who: 'Anjali · your coordinator', msgs: [
+      { ml: 'നമസ്കാരം! ഇന്ന് രാവിലെ ഷുഗർ എത്ര ആയിരുന്നു?', time: '7:30' },
+      { me: true, ml: '132. ഇന്നലെ ഒരു കല്യാണത്തിന് പോയിരുന്നു.', time: '7:45' },
+      { ml: 'കുഴപ്പമില്ല. ഇന്ന് ചോറ് കുറച്ച്, പച്ചക്കറി കൂടുതൽ കഴിക്കൂ. നാളെ വീണ്ടും നോക്കാം.', time: '7:48' },
+    ] },
+    voice: { cap: 'Send a voice note', who: 'Anjali · your coordinator', msgs: [
+      { me: true, voice: 24, time: '6:10' },
+      { t: 'Thanks, I heard your message. Your dietitian will call you at 7 pm today.', time: '6:14' },
+      { voice: 18, time: '6:15' },
+      { me: true, t: 'Okay, thank you', time: '6:16' },
+    ] },
+    play: (s: number) => `Play sample voice note, ${s} seconds`,
+    pause: 'Pause sample voice note',
+    playing: 'Playing the sample voice note (no sound)',
+    paused: 'Paused',
+    ended: 'The sample voice note has ended',
+  },
 } as const;
 
 /** demo #home-plans */

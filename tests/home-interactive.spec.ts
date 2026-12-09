@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { distDir } from './helpers/dist';
+import { tooSmall, seriousAxe } from './helpers/checks';
 
 // HOME-INTERACTIVE (9 Dec 2026). The `homeInteractive` switch (src/data/flags.ts, OFF):
 //   switch OFF (the normal build, `npx playwright test`)   the home page is byte-for-byte main's at c7e4d88 (tests/expected/home-main-c7e4d88.html)
@@ -273,5 +274,188 @@ test.describe('homeInteractive ON — Task B, the body map', () => {
     await expectDot(page, DOTS[5]);
     await page.keyboard.press('Escape');
     await expect(page.locator(`${BODY} .hi-body-box`)).not.toBeVisible();
+  });
+});
+
+// Task C — two WhatsApp cards from whatsapp.html (9 Dec 2026). Malayalam: the native reader signs off; voice notes: Nidhin / Anjana confirm
+// they are answered. No sound: the play button only moves the waveform and the countdown.
+const CHATS = '#home-how';
+const ML = ['നമസ്കാരം! ഇന്ന് രാവിലെ ഷുഗർ എത്ര ആയിരുന്നു?', '132. ഇന്നലെ ഒരു കല്യാണത്തിന് പോയിരുന്നു.', 'കുഴപ്പമില്ല. ഇന്ന് ചോറ് കുറച്ച്, പച്ചക്കറി കൂടുതൽ കഴിക്കൂ. നാളെ വീണ്ടും നോക്കാം.'];
+const play = (page: Page, s: 24 | 18) => page.locator(`${CHATS} .hi-vn[data-s="${s}"] button`);
+const dur = (page: Page, s: 24 | 18) => page.locator(`${CHATS} .hi-vn[data-s="${s}"] .hi-vn-dur`);
+
+test.describe('homeInteractive ON — Task C, WhatsApp cards', () => {
+  test.skip(!ON, 'switch ON build only (npm run test:home-interactive)');
+
+  test('five cards in the agreed order with the demo captions, no "New" chip; the three live cards unchanged', async ({ page }) => {
+    await open(page, CHATS);
+    const s = page.locator(CHATS);
+    await expect(s.locator('figure.chat figcaption')).toHaveText(['Share your readings', 'Chat in Malayalam', 'Send a voice note', 'Send your reports', 'Medicines at your door']);
+    await expect(s.locator('.new')).toHaveCount(0);
+    await expect(s.locator('figure.chat').nth(0).locator('.msg')).toHaveText(['SugarCARE: Good morning! What was your fasting sugar today?7:30', 'Patient: 1287:42', 'SugarCARE: Thank you, noted. Your doctor will see it before Thursday’s visit.7:43']);
+    await expect(s.locator('figure.chat').nth(4).locator('.chat-btns span')).toHaveText(['Yes, deliver', 'I’ll collect at the clinic']);
+    await expect(s.locator('figure.chat').nth(3).locator('.msg-doc')).toHaveText('HbA1c_report.pdf');
+    await expect(s.locator('.chats-note')).toHaveText('Example chats with made-up names.');
+  });
+
+  test('the Malayalam card: the demo words, lang="ml", Noto Sans Malayalam (self-hosted, loaded), line-height 1.7', async ({ page }) => {
+    await open(page, CHATS);
+    const card = page.locator(`${CHATS} figure.chat`).nth(1);
+    await expect(card.locator('.chat-who')).toHaveText('Anjali · your coordinator');
+    const ml = card.locator('[lang="ml"]');
+    await expect(ml).toHaveText(ML);
+    await expect(card.locator('time')).toHaveText(['7:30', '7:45', '7:48']);
+    await expect(card.locator('.msg-me')).toHaveCount(1);
+    for (const m of await ml.all()) {
+      const st = await m.evaluate((el) => { const c = getComputedStyle(el); return { family: c.fontFamily, lh: parseFloat(c.lineHeight) / parseFloat(c.fontSize), size: parseFloat(c.fontSize) }; });
+      expect(st.family).toMatch(/^"?Noto Sans Malayalam/);
+      expect(st.lh).toBeCloseTo(1.7, 2);
+      expect(st.size).toBeGreaterThanOrEqual(14);
+    }
+    expect(await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Noto Sans Malayalam' && f.status === 'loaded'); })).toBe(true);
+  });
+
+  test('the voice-note card: two sample voice notes (24 s, 18 s) with real play buttons; the demo words and times', async ({ page }) => {
+    await open(page, CHATS);
+    const card = page.locator(`${CHATS} figure.chat`).nth(2);
+    await expect(card.locator('.msg')).toHaveCount(4);
+    await expect(play(page, 24)).toHaveAttribute('aria-label', 'Play sample voice note, 24 seconds');
+    await expect(play(page, 18)).toHaveAttribute('aria-label', 'Play sample voice note, 18 seconds');
+    await expect(dur(page, 24)).toHaveText('0:24');
+    await expect(dur(page, 18)).toHaveText('0:18');
+    await expect(card.locator('.msg').nth(1)).toContainText('Thanks, I heard your message. Your dietitian will call you at 7 pm today.');
+    await expect(card.locator('.msg').nth(3)).toContainText('Okay, thank you');
+    await expect(card.locator('time')).toHaveText(['6:10', '6:14', '6:15', '6:16']);
+    await expect(card.locator('.msg').nth(0)).toHaveClass(/msg-me/);
+    await expect(card.locator('.msg').nth(3)).toHaveClass(/msg-me/);
+    await expect(page.locator('audio, video')).toHaveCount(0);
+  });
+
+  test('play: the waveform fills and the countdown runs; pause stops both; it ends back at the start — no sound, nothing loaded', async ({ page }) => {
+    await open(page, CHATS);
+    const reqs = requests(page);
+    await play(page, 18).click();
+    await expect(play(page, 18)).toHaveAttribute('aria-label', 'Pause sample voice note');
+    await expect(page.locator(`${CHATS} .hi-vn[data-s="18"]`)).toHaveClass(/is-playing/);
+    await expect(dur(page, 18)).not.toHaveText('0:18');
+    await expect.poll(() => page.locator(`${CHATS} .hi-vn[data-s="18"] .hi-vn-wave rect.is-on`).count()).toBeGreaterThan(0);
+    await expect(page.locator(`${CHATS} .hi-vn[data-s="18"] .hi-vn-status`)).toHaveText('Playing the sample voice note (no sound)');
+    await play(page, 18).click();
+    await expect(play(page, 18)).toHaveAttribute('aria-label', 'Play sample voice note, 18 seconds');
+    const frozen = await dur(page, 18).textContent();
+    await page.waitForTimeout(700);
+    await expect(dur(page, 18)).toHaveText(frozen!);
+    await expect(page.locator(`${CHATS} .hi-vn[data-s="18"] .hi-vn-status`)).toHaveText('Paused');
+    await play(page, 18).click();
+    await expect(dur(page, 18)).toHaveText('0:18', { timeout: 8000 });
+    await expect(play(page, 18)).toHaveAttribute('aria-label', 'Play sample voice note, 18 seconds');
+    await expect(page.locator(`${CHATS} .hi-vn[data-s="18"] .hi-vn-status`)).toHaveText('The sample voice note has ended');
+    await expect(page.locator(`${CHATS} .hi-vn[data-s="18"] .hi-vn-wave rect.is-on`)).toHaveCount(24);
+    expect(reqs).toEqual([]);
+  });
+
+  test('keyboard: Tab reaches the play button, Enter plays, Space pauses; focus is visible', async ({ page }) => {
+    await open(page, CHATS);
+    await play(page, 24).focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    await expect(play(page, 24)).toBeFocused();
+    expect(await play(page, 24).evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
+    await page.keyboard.press('Enter');
+    await expect(play(page, 24)).toHaveAttribute('aria-label', 'Pause sample voice note');
+    await page.keyboard.press('Space');
+    await expect(play(page, 24)).toHaveAttribute('aria-label', 'Play sample voice note, 24 seconds');
+  });
+});
+
+// All three sections: nothing sent, nothing saved, reduced motion, axe, sizes
+test.describe('homeInteractive ON — every section: no request, nothing saved, reduced motion, accessibility', () => {
+  test.skip(!ON, 'switch ON build only (npm run test:home-interactive)');
+
+  async function useAll(page: Page, isMobile: boolean) {
+    for (const p of PORTIONS) {
+      const pt = await platePoint(page, p.at);
+      if (!isMobile) await page.mouse.move(pt.x, pt.y);
+      await page.mouse.click(pt.x, pt.y);
+      await page.mouse.click(pt.x, pt.y);
+    }
+    for (const d of DOTS) { if (!isMobile) await dot(page, d.k).hover(); await dot(page, d.k).click(); await dot(page, d.k).click(); }
+    await play(page, 24).click(); await page.waitForTimeout(600); await play(page, 24).click();
+    await page.getByRole('button', { name: 'Rice' }).focus(); await page.keyboard.press('Enter'); await page.keyboard.press('Escape');
+    await dot(page, 'kid').focus(); await page.keyboard.press('Space'); await page.keyboard.press('Escape');
+  }
+
+  test('a tap, hover or key on any of the three sections sends 0 network requests and saves nothing (no storage, no cookie)', async ({ page, isMobile }) => {
+    await page.goto('/');
+    for (const s of [BODY, PLATE, CHATS]) await page.locator(s).scrollIntoViewIfNeeded();
+    await page.waitForLoadState('networkidle');
+    await page.waitForFunction(() => [...document.querySelectorAll('#home-plate img')].every((i) => (i as HTMLImageElement).complete));
+    const reqs = requests(page);
+    await page.locator(PLATE).scrollIntoViewIfNeeded();
+    await useAll(page, isMobile);
+    expect(reqs, 'requests made by an interaction').toEqual([]);
+    expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length, cookie: document.cookie }))).toEqual({ local: 0, session: 0, cookie: '' });
+  });
+
+  test('the plate photo the browser picks is at most 160 KB, and the lifted parts reuse it (one image request)', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the 160 KB budget is for 1440');
+    const got: { url: string; bytes: number }[] = [];
+    page.on('response', async (r) => { if (/smarter-plate/.test(r.url())) got.push({ url: r.url(), bytes: (await r.body()).length }); });
+    await open(page, PLATE);
+    await page.waitForTimeout(300);
+    expect(got.length, JSON.stringify(got)).toBe(1);
+    expect(got[0].bytes).toBeLessThanOrEqual(160 * 1024);
+    console.log(`HOME-INTERACTIVE | plate photo at 1440: ${got[0].url.split('/').pop()} ${(got[0].bytes / 1024).toFixed(1)} KB`);
+  });
+
+  test('reduced motion: no lift and no line drawing — the states still change', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, PLATE);
+    const pt = await platePoint(page, PORTIONS[0].at);
+    await page.mouse.click(pt.x, pt.y);
+    await expectBox(page, PORTIONS[0].box);
+    await expect(page.locator(`${PLATE} .hi-plate-lift[data-k="rice"]`)).toHaveClass(/is-on/);
+    expect(await lifted(page, `${PLATE} .hi-plate-lift[data-k="rice"]`)).toBe('none');
+    await page.locator(BODY).scrollIntoViewIfNeeded();
+    await dot(page, 'heart').click();
+    await expectDot(page, DOTS[4]);
+    expect(await lifted(page, `${BODY} .hi-dot[data-k="heart"] .hi-dot-face`)).toBe('none');
+    expect(await page.locator(`${BODY} .hi-ln.is-on`).first().evaluate((el) => getComputedStyle(el).strokeDasharray)).toBe('none');
+    await play(page, 24).click();
+    await expect(dur(page, 24)).not.toHaveText('0:24');
+  });
+
+  test('axe: 0 serious or critical issues — idle, and with a plate part, a dot and a voice note active', async ({ page }) => {
+    await open(page, PLATE);
+    expect(await seriousAxe(page)).toEqual([]);
+    const pt = await platePoint(page, PORTIONS[1].at);
+    await page.mouse.click(pt.x, pt.y);
+    await expectBox(page, PORTIONS[1].box);
+    expect(await seriousAxe(page)).toEqual([]);
+    await dot(page, 'wt').click();
+    await expectDot(page, DOTS[3]);
+    expect(await seriousAxe(page)).toEqual([]);
+    await play(page, 24).click();
+    expect(await seriousAxe(page)).toEqual([]);
+  });
+
+  test('sizes: every tap target 44 px or more, every text 14 px or more — idle and active', async ({ page }) => {
+    await open(page, PLATE);
+    expect(await tooSmall(page)).toEqual([]);
+    const pt = await platePoint(page, PORTIONS[2].at);
+    await page.mouse.click(pt.x, pt.y);
+    await expectBox(page, PORTIONS[2].box);
+    expect(await tooSmall(page)).toEqual([]);
+    await dot(page, 'chol').click();
+    await expectDot(page, DOTS[2]);
+    expect(await tooSmall(page)).toEqual([]);
+  });
+
+  test('no inline style anywhere in the page (the CSP allows none) and the stylesheet is linked once, in <head>', () => {
+    const html = readFileSync(path.join(DIST, 'index.html'), 'utf8');
+    expect(html.match(/\sstyle="/g) ?? []).toEqual([]);
+    expect(html.match(/<style\b/g) ?? []).toEqual([]);
+    const head = html.slice(0, html.indexOf('</head>'));
+    expect(head.match(/<link rel="stylesheet" href="\/_astro\/home-interactive\.[\w-]+\.css"/g)?.length).toBe(1);
   });
 });

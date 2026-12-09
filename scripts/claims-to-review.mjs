@@ -25,6 +25,11 @@ export const HOME_INTERACTIVE_ROWS = [
   // Task B — body map (lines: Dr. Rakesh)
   ...Object.values(hi.body.dots).map((d) => ({ text: d.line, why: `body-map line for "${d.name}" — cause-and-effect statement (demo body-map.html)`, who: 'Dr. Rakesh' })),
   { text: hi.body.hint, why: 'hint line under the "Diabetes is rarely just about sugar" words (how to use the body map)', who: 'Jithin' },
+  // Task C — two WhatsApp cards (Malayalam: the native reader; voice notes: Nidhin / Anjana confirm they are answered)
+  ...hi.chats.ml.msgs.map((m) => ({ text: m.ml, ml: true, why: `Malayalam example chat (${m.me ? 'patient' : 'coordinator'}${/ചോറ്/.test(m.ml) ? ': less rice, more vegetables — diet advice' : ''}) — native reader to check it reads like Kerala speech`, who: 'Native reader' })),
+  { text: hi.chats.ml.cap, why: 'caption: Malayalam chat on the English home page', who: 'Jithin' },
+  ...hi.chats.voice.msgs.filter((m) => m.t).map((m) => ({ text: m.t, why: `voice-note example chat (${m.me ? 'patient' : 'coordinator'}) — confirm the team listens to voice notes and replies like this`, who: 'Nidhin / Anjana' })),
+  { text: hi.chats.voice.cap, why: 'caption: service promise that patients can send voice notes on WhatsApp', who: 'Nidhin / Anjana' },
 ].map((r) => ({ ...r, when: 'homeInteractive' }));
 
 /** the gated claims as claim rows (gated: true = on a page only while approved, or in the SHOW_DRAFT_CLAIMS=1 review build) */
