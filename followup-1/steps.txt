@@ -1,0 +1,4 @@
+CARD-DEPTH follow-up 1 screenshots (pageGradient). Code: website/card-depth @ 4420d79.
+Builds: dist-all-three = PREVIEW_PAGE_GRADIENT=1 PREVIEW_CARD_DEPTH=1 PREVIEW_HOME_INTERACTIVE=1 npx astro build; pg-off = PREVIEW_CARD_DEPTH=1 PREVIEW_HOME_INTERACTIVE=1 npx astro build.
+Each served with astro preview on 4322; Chromium via Playwright; light mode.
+Folders: 1440-light/, 390-light/ (whole pages, all-on vs pg-off), movement/ (0 s / 20 s / 40 s strip). Each folder has its own steps.txt.

@@ -18,3 +18,11 @@ What to look for:
 
   On these cards the tint would take a grey text under 4.5:1.
 - **Nothing else changes.** Buttons, chips, banners, header, footer, photos and videos are the same in `-on` and `-off`.
+
+## followup-1/ — CARD-DEPTH follow-up 1: the `pageGradient` switch (9 Dec 2026, code at `4420d79` on `website/card-depth`)
+- `1440-light/`, `390-light/`: home (whole page), programmes, clinics. `-all-on` = all three preview switches ON (homeInteractive, cardDepth,
+  pageGradient); `-pg-off` = the same with pageGradient OFF, for comparison. Whole pages are stitched one screen at a time while scrolling, so
+  the fixed background shows behind each part as a reader sees it there; the drift is paused at 0 s. Sticky header and floating buttons off
+  for the capture only.
+- `movement/`: home at 1440, top of the page, at 0 s, 20 s and 40 s of the 50 s loop; `home-1440-strip-0-20-40s.png` = the three side by side.
+- `steps.txt` in each folder. Made-up data only (the site's own sample content; no patient data).

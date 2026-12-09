@@ -1,0 +1,1 @@
+Home at 1440×900, all three switches ON, top of the page. The drift is paused at 0 s, 20 s and 40 s of its 50 s loop (Web Animations currentTime), one picture each; home-1440-strip-0-20-40s.png = the three side by side (dark gaps between them). Purple field top left moves right/down to 25 s and back; orange field bottom right moves the opposite way.

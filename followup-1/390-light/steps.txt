@@ -1,0 +1,7 @@
+CARD-DEPTH follow-up 1 screenshots, 390×844, light mode, Chromium (Playwright). -all-on = all three switches ON (homeInteractive, cardDepth, pageGradient); -pg-off = pageGradient OFF (homeInteractive + cardDepth ON) — for comparison.
+Whole pages are stitched from one screen at a time while scrolling, so the fixed page background shows behind each part as a reader sees it there. The drift is paused at 0 s of its 50 s loop for every whole page.
+For the capture only: sticky header, phone action bar off. The site is not changed.
+
+01-home-all-on.png / 01-home-pg-off.png — open / at 390 px: Home, whole page
+02-programmes-all-on.png / 02-programmes-pg-off.png — open /programmes.html at 390 px: Programmes, whole page
+03-clinics-all-on.png / 03-clinics-pg-off.png — open /clinics.html at 390 px: Clinics list, whole page
