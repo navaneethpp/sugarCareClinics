@@ -1,0 +1,18 @@
+HOME-INTERACTIVE preview build (PREVIEW_HOME_INTERACTIVE=1 → dist-home-interactive/, built at b31ea28), light mode, 1440 × 900. Open / each time, scroll so the plate / body figure / chat card is in the middle of the window, then do the step; the picture is the window (what a visitor sees):
+1. Open / → whole page, nothing tapped → 01-home-full.png
+2. Body map section, nothing tapped → 02-body-idle.png
+3. Click the Sugar dot → 03-body-sugar.png
+4. Click the BP dot → 04-body-bp.png
+5. Click the Cholesterol dot → 05-body-chol.png
+6. Click the Weight dot → 06-body-wt.png
+7. Click the Heart dot → 07-body-heart.png
+8. Click the Kidneys dot → 08-body-kid.png
+9. Plate section, nothing tapped → 09-plate-idle.png
+10. Click the Rice part of the plate → 10-plate-rice.png
+11. Click the Vegetables part of the plate → 11-plate-veg.png
+12. Click the Fish curry part of the plate → 12-plate-fish.png
+13. WhatsApp section, nothing tapped (cards 1–4 in view at 1440; card 1 at 390) — window centred on the row → 13-chats-idle.png
+14. Swipe / scroll the row to card 2 "Chat in Malayalam" → 14-chat-malayalam.png
+15. Card 3 "Send a voice note": play the 24-second sample, pause after about 1.5 s (wave part-filled, countdown stopped) → 15-chat-voice-24.png
+16. Card 3 "Send a voice note": play the 18-second sample, pause after about 1.5 s (wave part-filled, countdown stopped) → 16-chat-voice-18.png
+17. Card 3: play the 24-second sample and leave it playing (pause icon shown) → 17-chat-voice-playing.png
