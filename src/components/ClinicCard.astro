@@ -39,7 +39,7 @@ const maps = online ? '' : placeMapUrl(clinic.mapsUrl);
 const line = online ? clinic.tagline : clinic.address;
 const n = online || maps ? 3 : 2;
 ---
-<article class:list={['clinic-card', online && 'clinic-card-online']} id={`clinic-${clinic.slug}`}>
+<article class:list={['clinic-card', online && 'clinic-card-online']} id={`clinic-${clinic.slug}`} {...(online ? __CARD_DEPTH_SHADOW_ONLY__ : __CARD_DEPTH__)}>
   <H class="cc-name">
     {page ? (
       <a href={page}><Icon name={online ? 'video' : 'pin'} />{clinic.name}</a>

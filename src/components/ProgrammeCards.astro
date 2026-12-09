@@ -10,7 +10,7 @@ const H = level;
 ---
 <ul class="plans" role="list">
   {programmes.map((p) => (
-    <li class:list={['plan', p.badge && 'plan-star']}>
+    <li class:list={['plan', p.badge && 'plan-star']} {...__CARD_DEPTH__}>
       {p.badge && <span class="plan-tag">{p.badge}</span>}
       <H class="plan-h">{p.name}</H>
       <p class="plan-price">{formatPrice(p.pricePerMonth.rupees)}<small> / month</small></p>

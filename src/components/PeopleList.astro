@@ -42,7 +42,7 @@ const [before, after] = w.empty(call).split(call);
         <p class="fine">{w.help(call)}</p>
       </>
     ) : (
-      <div class="people-empty">
+      <div class="people-empty" {...__CARD_DEPTH__}>
         <p class="big">{before}<span class="nowrap">{call}</span>{after}</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="/clinics.html">Find your nearest clinic</a>

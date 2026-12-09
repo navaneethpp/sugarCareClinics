@@ -14,7 +14,7 @@ const H = level;
 const callText = formatPhone(site.call.digits, site.call.groups);
 ---
 <div class="pkg">
-  <div class="pkg-tests">
+  <div class="pkg-tests" {...__CARD_DEPTH__}>
     {check.groups.map((g) => (
       <>
         <H class="pkg-grp">{g.title}</H>
@@ -24,7 +24,7 @@ const callText = formatPhone(site.call.digits, site.call.groups);
       </>
     ))}
   </div>
-  <div class="pkg-buy">
+  <div class="pkg-buy" {...__CARD_DEPTH_SHADOW_ONLY__}>
     <p class="pkg-name">{pkg.name}</p>
     <p class="pkg-price">{formatPrice(pkg.price.rupees)}</p>
     {pkg.separatePrice && <p class="pkg-was">{check.separate(pkg.separatePrice.rupees)}</p>}

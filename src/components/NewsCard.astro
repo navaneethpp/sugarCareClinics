@@ -17,7 +17,7 @@ interface Props {
 const { outlet, date, kind, summary, url, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
 ---
-<div class="news-card">
+<div class="news-card" {...__CARD_DEPTH__}>
   <H class="nw-outlet">{outlet}</H>
   <p class="nw-date"><time datetime={date}>{newsDate(date)}</time> · {kind}</p>
   <p class="nw-summary">{summary}</p>

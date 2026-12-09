@@ -64,14 +64,14 @@ const description = online
 
       <ul class="cp-facts" role="list">
         {!online && clinic.address && (
-          <li>
+          <li {...__CARD_DEPTH__}>
             <Icon name="pin" size={24} />
             <div><h2 class="cp-k">Address</h2>
               <p class="cp-addr">{clinic.address}</p>
             </div>
           </li>
         )}
-        <li class="cp-hours">
+        <li class="cp-hours" {...__CARD_DEPTH__}>
           <Icon name="clock" size={24} />
           <div><h2 class="cp-k">Consultation hours</h2>
             {hasHours ? (
@@ -86,7 +86,7 @@ const description = online
             )}
           </div>
         </li>
-        <li>
+        <li {...__CARD_DEPTH__}>
           <Icon name="user" size={24} />
           <div><h2 class="cp-k">Doctors</h2>
             {doctors.length ? (
@@ -99,7 +99,7 @@ const description = online
           </div>
         </li>
         {callLine && (
-          <li>
+          <li {...__CARD_DEPTH__}>
             <Icon name="phone" size={24} />
             <div><h2 class="cp-k">Call to book</h2>
               <p class="cp-callline">{callLine}</p>

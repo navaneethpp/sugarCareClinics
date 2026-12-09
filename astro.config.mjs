@@ -131,7 +131,14 @@ export default defineConfig({
   // fail instead of silently moving to the next port if 4321/4322 is taken
   server: { port: 4321 },
   // assetsInlineLimit 0: no script, font or image is turned into an inline data: or <script> block (CSP: script-src 'self')
-  vite: { server: { strictPort: true }, preview: { strictPort: true }, build: { assetsInlineLimit: 0 } },
+  // CARD-DEPTH: the mark of the IN cards (src/styles/card-depth.css), as compile-time constants — `{...__CARD_DEPTH__}` on a card. OFF = {} (adds
+  // nothing). Constants, not a shared helper module: a new module imported by the cards changes the order Astro links their stylesheets,
+  // so the OFF pages would no longer be byte-for-byte the base build's.
+  vite: { server: { strictPort: true }, preview: { strictPort: true }, build: { assetsInlineLimit: 0 }, define: {
+    __CARD_DEPTH__: JSON.stringify(CARD_DEPTH.on ? { 'data-card-depth': '' } : {}),
+    __CARD_DEPTH_HEADED__: JSON.stringify(CARD_DEPTH.on ? { 'data-card-depth': 'headed' } : {}),
+    __CARD_DEPTH_SHADOW_ONLY__: JSON.stringify(CARD_DEPTH.on ? { 'data-card-depth': 'shadow-only' } : {}),
+  } },
   integrations: [
     dataCheck,
     pruneAssets,

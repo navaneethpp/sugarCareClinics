@@ -6,7 +6,7 @@ const H = level;
 ---
 <ol class="steps">
   {steps.map((s) => (
-    <li><H>{s.title}</H><p>{s.text}</p></li>
+    <li {...__CARD_DEPTH__}><H>{s.title}</H><p>{s.text}</p></li>
   ))}
 </ol>
 <style is:global>

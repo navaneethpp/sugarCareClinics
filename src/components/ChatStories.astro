@@ -15,7 +15,7 @@ const list: { cap: string; who: string; msgs: readonly Msg[] }[] = extra
 ---
 <div class="chats" tabindex="0" role="region" aria-label="Example chats — scroll sideways for more">
   {list.map((c) => (
-    <figure class="chat">
+    <figure class="chat" {...__CARD_DEPTH_HEADED__}>
       <div class="chat-bar"><span class="chat-dot" aria-hidden="true">SC</span><div><H class="chat-who">{c.who}</H><small>SugarCARE Clinics</small></div></div>
       <div class="chat-body">
         {c.msgs.map((m) =>

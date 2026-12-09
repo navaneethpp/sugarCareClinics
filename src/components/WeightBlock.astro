@@ -27,7 +27,7 @@ const callText = formatPhone(site.call.digits, site.call.groups);
   </div>
   <ul class="pts" role="list">
     {weight.points.map((p) => (
-      <li><span class="tile-ic"><Icon name={p.icon} size={24} /></span><div><S class="pts-h">{p.title}</S><p>{p.text}</p></div></li>
+      <li {...__CARD_DEPTH__}><span class="tile-ic"><Icon name={p.icon} size={24} /></span><div><S class="pts-h">{p.title}</S><p>{p.text}</p></div></li>
     ))}
   </ul>
 </div>

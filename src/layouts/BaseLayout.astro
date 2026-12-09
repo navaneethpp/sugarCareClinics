@@ -18,7 +18,10 @@ import { trackingOn } from '../lib/tracking';
 import { pageType } from '../lib/tap';
 import { excludedHere } from '../lib/excluded';
 
-import { malayalamOn } from '../lib/switches';
+import { malayalamOn, cardDepthOn } from '../lib/switches';
+// CARD-DEPTH (switch `cardDepth`, OFF; preview builds: PREVIEW_CARD_DEPTH=1): the card tint + shadow. A separate file, linked only while ON,
+// so the OFF pages are byte-for-byte the base build's (tests/card-depth.spec.ts).
+import cardDepthCss from '../styles/card-depth.css?url';
 import { mlPathFor } from '../data/ml';
 import { site } from '../data/site';
 
@@ -48,6 +51,7 @@ const excluded = excludedHere(Astro.url.pathname);
     <link rel="icon" href="data:," />
     <Seo {...props} />
     <slot name="head" />
+    {cardDepthOn && <link rel="stylesheet" href={cardDepthCss} />}
   </head>
   <body data-page-type={trackingOn ? pageType(Astro.url) : undefined}>
     <a class="skip-link" href="#main" lang="en">Skip to content</a>

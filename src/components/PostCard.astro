@@ -8,7 +8,7 @@ interface Props { post: Post; headingLevel?: 'h2' | 'h3' }
 const { post, headingLevel = 'h3' } = Astro.props;
 const H = headingLevel;
 ---
-<div class="post-card">
+<div class="post-card" {...__CARD_DEPTH__}>
   {post.kicker && <p class="pc-kicker">{post.kicker}</p>}
   <H class="pc-title">{post.title}</H>
   <p class="pc-desc">{post.description}</p>

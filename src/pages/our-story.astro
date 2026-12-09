@@ -41,8 +41,8 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
       <!-- the section's name (it was its aria-label) as a heading for screen readers, so the cards' h3 follow an h2 -->
       <h2 class="sr-only" id="how-h">How we work</h2>
       <ul class="story-cards" role="list">
-        {words.cards.map((c) => <li class="story-card"><h3>{c.title}</h3><p class="muted">{c.text}</p></li>)}
-        {storyPatients && <li class="story-card"><h3>{storyPatients}</h3><p class="muted">{words.patients}</p></li>}
+        {words.cards.map((c) => <li class="story-card" {...__CARD_DEPTH__}><h3>{c.title}</h3><p class="muted">{c.text}</p></li>)}
+        {storyPatients && <li class="story-card" {...__CARD_DEPTH__}><h3>{storyPatients}</h3><p class="muted">{words.patients}</p></li>}
       </ul>
       <ul class="link-row" role="list">
         <li><ExternalLink href={linkedin.url}>{words.linkedin}</ExternalLink></li>
@@ -58,7 +58,7 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
         <h2 id="team-h">{words.teamTitle}</h2>
         <ul class="team-grid" role="list">
           {team.map((t) => (
-            <li class="team-card">
+            <li class="team-card" {...__CARD_DEPTH__}>
               <span class="team-initials" aria-hidden="true">{initials(t.name)}</span>
               <h3>{t.name}</h3>
               <p class="muted">{t.title}</p>
@@ -76,7 +76,7 @@ const domain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
       <p class="muted big">{backersLead(backers, { people: words.backersLead, partners: words.backersLeadPartners })}</p>
       <ul class="backers" role="list">
         {backers.map((b) => (
-          <li class={b.logo ? 'bk bk-logo' : 'bk'}>
+          <li class={b.logo ? 'bk bk-logo' : 'bk'} {...__CARD_DEPTH__}>
             {b.logo && b.url ? (
               <ExternalLink href={b.url} class="bk-link"><img src={b.logo} alt={b.logoAlt} width="220" height="40" /><span class="bk-domain">{domain(b.url)}</span></ExternalLink>
             ) : (

@@ -12,14 +12,14 @@ const H = level;
   {items.map((t) => (
     <li>
       {t.href ? (
-        <a class="tile tile-link" href={t.href}>
+        <a class="tile tile-link" href={t.href} {...__CARD_DEPTH__}>
           <span class="tile-ic"><Icon name={t.icon} size={24} /></span>
           <H class="tile-h">{t.title}<Icon name="chevron-right" size={18} class="tile-go" /></H>
           <p>{t.text}</p>
           {t.fine && <p class="fine">{t.fine}</p>}
         </a>
       ) : (
-        <div class="tile">
+        <div class="tile" {...__CARD_DEPTH__}>
           <span class="tile-ic"><Icon name={t.icon} size={24} /></span>
           <H class="tile-h">{t.title}</H>
           <p>{t.text}</p>
