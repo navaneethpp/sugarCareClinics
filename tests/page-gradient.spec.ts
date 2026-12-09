@@ -230,6 +230,9 @@ test.describe('pageGradient ON (preview build)', () => {
         return { sel: c.sel, headed: !!c.headed, bg: s.backgroundColor, img: s.backgroundImage, shadow: s.boxShadow, bodyBg: body ? getComputedStyle(body).backgroundColor : null, bodyShadow: body ? getComputedStyle(body).boxShadow : null, barShadow: bar ? getComputedStyle(bar).boxShadow : null };
       })), { IN });
       for (const s of sels) expect(cards.some((c) => c.sel === s), `${url}: ${s} present`).toBe(true);
+      // the light bands are see-through (the page shows)
+      const bands = await page.evaluate(() => [...document.querySelectorAll('.blk-lav')].map((e) => getComputedStyle(e).backgroundColor));
+      for (const b of bands) expect(b, `${url}: light band see-through`).toBe('rgba(0, 0, 0, 0)');
       for (const c of cards) {
         if (c.headed) {
           expect([c.shadow, c.bodyBg, c.bodyShadow, c.barShadow, c.img], `${url} ${c.sel}: shadow on header + white chat body`).toEqual(['none', 'rgb(255, 255, 255)', SHADOW, SHADOW, 'none']);
