@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 // Brand checks on BUILT CSS (no browser): no gradients; orange only in the signature rule and the wordmark.
-const ORANGE = /var\(\s*--sc-orange(?:-hover|-10)?\s*\)|#e86a1a\b/i;
+const ORANGE = /var\(\s*--sc-orange(?:-hover|-10)?\s*\)|#e86a1a(?:[0-9a-f]{2})?\b|rgba?\(\s*232[\s,]+106[\s,]+26\b/i;  // also #e86a1a with an alpha (#e86a1a40) and rgb(232 106 26 / …) — CARD-DEPTH follow-up 1: the old \b missed them
 const ORANGE_ALLOWED_SELECTOR = /\.sc-rule|\.sc-brand/;
 
 export function builtCss(dir: string): { file: string; css: string }[] {
