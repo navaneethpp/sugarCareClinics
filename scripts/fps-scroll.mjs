@@ -1,8 +1,10 @@
 // CARD-DEPTH follow-up 1 (9 Dec 2026). Not part of npm test (timing depends on the machine). Results: docs/reports/CARD_DEPTH_REPORT.md.
 // CARD-DEPTH follow-up 1: frames per second on the home page at 390 px with a 4× CPU throttle, during a 5 s scroll.
 // usage (repo root; the builds must exist): node scripts/fps-scroll.mjs <label>=<dist folder> ... [--runs 3] [--trace <dir>]
-// Starts its own `astro preview` on 4322 per folder (port must be free), stops it after. Counts frames with requestAnimationFrame
-// while Chrome DevTools Protocol plays a touch scroll gesture (Input.synthesizeScrollGesture) down the page for 5 s.
+// Starts its own `astro preview` on 4322 per folder (port must be free), stops it after. Chrome DevTools Protocol scrolls the page
+// (Input.synthesizeScrollGesture, default source: a touch gesture does not scroll an emulated phone in headless Chromium) while a
+// Chrome trace records the compositor frames; over exactly 5 s it counts frames presented (DrawFrame) and dropped (DroppedFrame).
+// requestAnimationFrame frames (main thread) are reported too. The 4× throttle slows the main thread, not the compositor.
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import os from 'node:os';
