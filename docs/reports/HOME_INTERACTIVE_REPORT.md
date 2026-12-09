@@ -278,3 +278,49 @@ None of them are on the feature branch or under `docs/`.
 3. Keep the **soft shadow** under the lifted part and dot (only while active)?
 4. OK to show a **Malayalam chat card on the English home page** (the brand guide says one language per view)?
 5. For Dr. Rakesh: the Weight line says it pushes up "sugar, BP and cholesterol", but the demo draws no Weight → Cholesterol link. Add the link, or change the line?
+
+---
+
+# Follow-up 1 — Jithin's answers (9 Dec 2026)
+
+## Answers and what was done
+1. **AI plate photo, soft shadow, Malayalam card on the English page:** keep all three for the preview. Jithin decides after seeing it. **No change.** The three decision rows stay unrecorded, so a live build with the switch ON is still blocked by them.
+2. **Weight line:**
+   - Added the **Weight → Cholesterol** link, so the drawing matches the line "Extra weight, mostly around the waist, pushes up sugar, BP and cholesterol." The line itself is unchanged.
+   - Tapping Weight now draws 5 links (Heart, Kidneys, Sugar, BP, Cholesterol) and keeps Cholesterol bright. The map has 10 links in all.
+   - New sign-off row for Dr. Rakesh: `decision-hi-wt-chol-link`, "Dr. Rakesh: confirm Weight -> Cholesterol link". It is in `src/data/home-interactive-decisions.ts` and the after-live CSV (now 148 rows).
+   - While the switch is ON, the go-live guard lists it as `homeInteractive: Dr. Rakesh's decision not recorded — decision-hi-wt-chol-link …`. The guard line now names each decision's owner; Jithin's lines read exactly as before.
+3. **No "New" chip.** No change.
+
+## Commits (`website/home-interactive`, pushed)
+| sha | message |
+|---|---|
+| `f39f39b` | feat(home): body map draws Weight -> Cholesterol; Dr. Rakesh row to confirm the link (follow-up 1) |
+| (this commit) | docs: HOME-INTERACTIVE report — follow-up 1 |
+
+Files:
+- `src/components/home/BodyMap.astro` (Weight's `to` list + a comment)
+- `src/data/home-interactive-decisions.ts` (an owner on each row; the new row)
+- `src/lib/go-live.ts` (the owner in the guard line)
+- `scripts/claims-after-live.mjs` (comment only)
+- `docs/confirm/claims-to-review-after-live.csv`
+- `tests/home-interactive.spec.ts`, `tests/home-interactive.test.ts`, `tests/claims-after-live.test.ts`, `tests/go-live-build.test.mjs`
+
+## Tests (as agreed: body-map specs + unit tests only)
+| check | expected | actual |
+|---|---|---|
+| updated tests before the change (10 links; Weight lights Cholesterol; the 5th decision row for Dr. Rakesh) | fail | **red**: 7 body-map tests failed (390 + 1440); 2 unit tests failed (row missing) |
+| after the change: `npm run test:unit` | pass | **389 pass / 0 fail** (includes the real live build with the variable, which now also lists Dr. Rakesh's row) |
+| after the change: body-map specs (`home-interactive.spec.ts -g "body map"`, ON build, both sizes) | pass | **24 passed, 4 skipped** (the per-width and hover tests on the other size) |
+| OFF build: home page vs main @ `c7e4d88` | identical | `cmp` identical |
+| **break:** link removed (`wt` → `chol`) | fail | FAILED: idle (9 links instead of 10), tap Weight, tap outside, hover; restored |
+| **break:** the link row's owner set to Jithin | fail | FAILED: unit decisions test (1 fail); restored |
+
+Not run this time (as agreed): the full `npm test`, the other ON specs (plate, chats, axe, network, sizes) and new screenshots.
+- `shots/website-home-interactive` (`6d8ccde`) still shows Weight with 4 links.
+- The change touches only the body-map link list, the decision rows and the guard text.
+
+## NOT done
+- Not pushed this time: `shots/*` (as asked).
+- Unchanged from the main report: merge, deploy, the Vercel variable, Task 17 and the sign-offs.
+- Jithin's three decisions are waiting for his preview review. Dr. Rakesh's link row is added.
