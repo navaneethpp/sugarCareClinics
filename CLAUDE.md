@@ -107,6 +107,7 @@ background one, stop it with `npx astro preview stop` / `npx astro dev stop` —
   Fonts self-hosted via `@fontsource` — no Google Fonts, CDNs, analytics, pixels or map embeds (no third-party requests, tested).
   Logo `public/sugarcare-logo.svg` as-is, ≥44px tall, never "Clinics" next to it. No emoji; icons via `Icon.astro`.
 - **Images:** no AI faces; `banner.jpg` and `food/*` from the demo are NOT allowed; doctor photos only when that doctor's `consent` is true.
+  - Exception (Jithin, 8 Dec 2026): banner.jpg is allowed as the home hero image only, until a real consented clinic photo replaces it. All other demo images (food/*) stay banned.
 - **SEO:** every page passes `description` (build fails without) and `title` (except home). JSON-LD only via `src/lib/jsonld.ts` — no empty values, never ratings or reviews.
 - **Screens:** light mode only; text 14px minimum; tap targets 44px minimum; check at 390 and 1440.
 - **Verification before "done":** run every check and show the real output. Find the cause before
