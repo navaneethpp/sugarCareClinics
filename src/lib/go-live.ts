@@ -5,6 +5,7 @@ import type { Clinic, Doctor, Dietitian, Programme, Package, News, TeamMember, B
 import { placeMapUrl } from './format.ts';
 import { gone } from './removed.ts';
 import { CARD_DEPTH_DECISION } from '../data/card-depth-decision.ts';
+import { PAGE_GRADIENT_DECISION } from '../data/page-gradient-decision.ts';
 
 export interface GoLiveData {
   clinics: Clinic[];
@@ -84,6 +85,8 @@ export function goLiveProblems(
     homeInteractive?: { on: boolean; preview: boolean; decisions?: readonly { id: string; owner: string; en: string; approved: boolean }[] };
     /** CARD-DEPTH: the `cardDepth` switch (on), whether PREVIEW_CARD_DEPTH=1 turned it on (preview), and Jithin's decision (src/data/card-depth-decision.ts) */
     cardDepth?: { on: boolean; preview: boolean; decision?: { id: string; owner: string; en: string; approved: boolean } };
+    /** CARD-DEPTH follow-up 1: the `pageGradient` switch (on), whether PREVIEW_PAGE_GRADIENT=1 turned it on (preview), and Jithin's decision */
+    pageGradient?: { on: boolean; preview: boolean; decision?: { id: string; owner: string; en: string; approved: boolean } };
     /** the `tracking` switch (src/data/flags.ts): ON needs the analytics tool named in the cookie policy */
     tracking?: boolean;
     /** src/lib/track-events.ts exists (the event allow-list); checked only while tracking is ON */
@@ -113,6 +116,12 @@ export function goLiveProblems(
   if (opts.cardDepth?.on) {
     const d = opts.cardDepth.decision ?? CARD_DEPTH_DECISION;
     if (!d.approved) out.push(`cardDepth: ${d.owner}'s decision not recorded — ${d.id} ("${d.en}")`);
+  }
+  // PAGE-GRADIENT (follow-up 1): the same two lines for the pageGradient switch
+  if (opts.pageGradient?.preview) out.push('PREVIEW_PAGE_GRADIENT=1 turns the pageGradient switch on — preview builds only, never live');
+  if (opts.pageGradient?.on) {
+    const d = opts.pageGradient.decision ?? PAGE_GRADIENT_DECISION;
+    if (!d.approved) out.push(`pageGradient: ${d.owner}'s decision not recorded — ${d.id} ("${d.en}")`);
   }
 
   for (const c of data.clinics) {

@@ -33,5 +33,7 @@ dist-switches/
 dist-all/
 dist-home-interactive/
 dist-card-depth/
+dist-page-gradient/
+dist-all-three/
 .vercel
 .env*

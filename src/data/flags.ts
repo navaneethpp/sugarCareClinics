@@ -22,6 +22,12 @@ export const flags = {
    *  every built file is byte-for-byte the base build's (tests/expected/dist-deead17.sha256). Preview builds only: PREVIEW_CARD_DEPTH=1
    *  (src/lib/switches.ts); a live build, a Vercel production build and any Vercel build that is not a Preview refuse it. */
   cardDepth: false,
+  /** CARD-DEPTH follow-up 1 (9 Dec 2026, a design experiment for Jithin's review): a slowly drifting background of soft brand purple
+   *  (20 %) and orange (25 %) fields behind every page, light bands see-through, the IN cards solid white with the soft shadow, and the
+   *  fine print that sits on that background in the secondary grey. CLAUDE.md bans gradients and orange backgrounds, so OFF = every built
+   *  file is byte-for-byte the base build's. Preview builds only: PREVIEW_PAGE_GRADIENT=1 (src/lib/switches.ts); a live build, a Vercel
+   *  production build and any Vercel build that is not a Preview refuse it. Independent of homeInteractive and cardDepth. */
+  pageGradient: false,
 } as const;
 
 export type Flag = keyof typeof flags;

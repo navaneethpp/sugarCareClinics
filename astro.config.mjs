@@ -21,8 +21,9 @@ import { aliasSitemap } from './scripts/lib/sitemap-alias.mjs';
 import { offLiveSlugs, pruneOffLivePages } from './src/lib/offlive.ts';
 import { legalSourceProblems } from './src/lib/legal-source.ts';
 import { legalLive } from './src/data/legal-live.ts';
-import { homeInteractiveSwitch, homeInteractiveOutDir, cardDepthSwitch, cardDepthOutDir } from './src/lib/switches.ts';
+import { homeInteractiveSwitch, homeInteractiveOutDir, cardDepthSwitch, cardDepthOutDir, pageGradientSwitch, pageGradientOutDir } from './src/lib/switches.ts';
 import { CARD_DEPTH_DECISION } from './src/data/card-depth-decision.ts';
+import { PAGE_GRADIENT_DECISION } from './src/data/page-gradient-decision.ts';
 import { HOME_INTERACTIVE_DECISIONS } from './src/data/home-interactive-decisions.ts';
 
 // Go-live switch PUBLIC_SITE_LIVE is read in src/lib/site-live.ts (default: not live).
@@ -66,7 +67,7 @@ const dataCheck = {
         // warning first (never fails the build): full names still unconfirmed (Jithin, 3 Dec 2026)
         const warnings = goLiveWarnings(data);
         if (warnings.length) logger.warn(`go-live WARNING — ${warnings.length} people's full names are not confirmed (see docs/data-to-confirm.md):\n  ${warnings.join('\n  ')}`);
-        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, testSwitches: TEST_SWITCHES, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), malayalam: { on: flags.malayalam || TEST_SWITCHES.includes('malayalam'), pages: mlPages }, glp1: { on: flags.glp1 || TEST_SWITCHES.includes('glp1'), lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff }, videos: shownVideos(), claims: CLAIMS, homeInteractive: { on: HOME_INTERACTIVE.on, preview: HOME_INTERACTIVE.preview, decisions: HOME_INTERACTIVE_DECISIONS }, cardDepth: { on: CARD_DEPTH.on, preview: CARD_DEPTH.preview, decision: CARD_DEPTH_DECISION }, legal: legalPages.filter((l) => l.onLive), legalSource: legalSourceProblems(legalPages.filter((l) => l.onLive), legalLive) });
+        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, testSwitches: TEST_SWITCHES, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), malayalam: { on: flags.malayalam || TEST_SWITCHES.includes('malayalam'), pages: mlPages }, glp1: { on: flags.glp1 || TEST_SWITCHES.includes('glp1'), lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff }, videos: shownVideos(), claims: CLAIMS, homeInteractive: { on: HOME_INTERACTIVE.on, preview: HOME_INTERACTIVE.preview, decisions: HOME_INTERACTIVE_DECISIONS }, cardDepth: { on: CARD_DEPTH.on, preview: CARD_DEPTH.preview, decision: CARD_DEPTH_DECISION }, pageGradient: { on: PAGE_GRADIENT.on, preview: PAGE_GRADIENT.preview, decision: PAGE_GRADIENT_DECISION }, legal: legalPages.filter((l) => l.onLive), legalSource: legalSourceProblems(legalPages.filter((l) => l.onLive), legalLive) });
         if (problems.length) throw new Error(`go-live check FAILED — ${problems.length} problem(s) (see docs/data-to-confirm.md):\n  ${problems.join('\n  ')}`);
         logger.info('go-live check passed');
       }
@@ -114,7 +115,15 @@ const CARD_DEPTH = cardDepthSwitch(process.env);
 if (CARD_DEPTH.preview) console.log('[site] PREVIEW_CARD_DEPTH=1 — cardDepth switch ON (preview build only, never live)');
 const CD_OUT = cardDepthOutDir(process.env, HI_OUT.dir);
 if (CD_OUT.problems.length) throw new Error(`cardDepth switch: ${CD_OUT.problems.join('; ')}`);
-const OUT_DIR = CD_OUT.dir;
+// CARD-DEPTH follow-up 1 (9 Dec 2026): PREVIEW_PAGE_GRADIENT=1 turns the pageGradient switch ON (moving brand-colour page background,
+// solid white cards) for a PREVIEW build only, with the same guards; on this laptop into dist-page-gradient/ (or another preview folder).
+const PAGE_GRADIENT = pageGradientSwitch(process.env);
+if (PAGE_GRADIENT.preview) console.log('[site] PREVIEW_PAGE_GRADIENT=1 — pageGradient switch ON (preview build only, never live)');
+const PG_OUT = pageGradientOutDir(process.env, CD_OUT.dir);
+if (PG_OUT.problems.length) throw new Error(`pageGradient switch: ${PG_OUT.problems.join('; ')}`);
+const OUT_DIR = PG_OUT.dir;
+// the card mark is printed while EITHER card switch is ON: cardDepth styles it (tint + shadow), pageGradient makes the card solid white
+const CARD_MARK = CARD_DEPTH.on || PAGE_GRADIENT.on;
 
 export default defineConfig({
   outDir: OUT_DIR,
@@ -135,9 +144,9 @@ export default defineConfig({
   // nothing). Constants, not a shared helper module: a new module imported by the cards changes the order Astro links their stylesheets,
   // so the OFF pages would no longer be byte-for-byte the base build's.
   vite: { server: { strictPort: true }, preview: { strictPort: true }, build: { assetsInlineLimit: 0 }, define: {
-    __CARD_DEPTH__: JSON.stringify(CARD_DEPTH.on ? { 'data-card-depth': '' } : {}),
-    __CARD_DEPTH_HEADED__: JSON.stringify(CARD_DEPTH.on ? { 'data-card-depth': 'headed' } : {}),
-    __CARD_DEPTH_SHADOW_ONLY__: JSON.stringify(CARD_DEPTH.on ? { 'data-card-depth': 'shadow-only' } : {}),
+    __CARD_DEPTH__: JSON.stringify(CARD_MARK ? { 'data-card-depth': '' } : {}),
+    __CARD_DEPTH_HEADED__: JSON.stringify(CARD_MARK ? { 'data-card-depth': 'headed' } : {}),
+    __CARD_DEPTH_SHADOW_ONLY__: JSON.stringify(CARD_MARK ? { 'data-card-depth': 'shadow-only' } : {}),
   } },
   integrations: [
     dataCheck,

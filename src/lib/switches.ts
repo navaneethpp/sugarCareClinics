@@ -64,3 +64,28 @@ export function cardDepthOutDir(env: Record<string, string | undefined>, fallbac
 const cd = cardDepthSwitch(process.env);
 if (cd.problems.length) throw new Error(`cardDepth switch: ${cd.problems.join('; ')}`);
 export const cardDepthOn: boolean = cd.on;
+
+// CARD-DEPTH follow-up 1 (9 Dec 2026): PREVIEW_PAGE_GRADIENT=1 turns the pageGradient switch ON (moving brand-colour page background,
+// solid white cards) for a PREVIEW build only — the same guards as PREVIEW_CARD_DEPTH. Independent of the other two switches.
+export function pageGradientSwitch(env: Record<string, string | undefined>, flag: boolean = flags.pageGradient): { on: boolean; preview: boolean; problems: string[] } {
+  const v = env.PREVIEW_PAGE_GRADIENT ?? '';
+  const problems: string[] = [];
+  if (v !== '' && v !== '0' && v !== '1') problems.push(`PREVIEW_PAGE_GRADIENT must be "1" or empty (got "${v}")`);
+  const preview = v === '1';
+  if (preview && env.VERCEL_ENV === 'production') problems.push('PREVIEW_PAGE_GRADIENT=1 on a Vercel production build — it is for preview builds only (set it for the Preview environment only)');
+  else if (preview && env.VERCEL === '1' && env.VERCEL_ENV !== 'preview') problems.push(`PREVIEW_PAGE_GRADIENT=1 works on Vercel only for a Preview deployment (VERCEL_ENV=preview; got "${env.VERCEL_ENV ?? ''}")`);
+  return { on: flag || preview, preview, problems };
+}
+/** the output folder of a build with PREVIEW_PAGE_GRADIENT=1: on the laptop dist-page-gradient/ (never dist/) — or the folder another
+ *  preview switch already chose; on a Vercel Preview deployment the normal folder. `fallback` = the folder without this switch. */
+export function pageGradientOutDir(env: Record<string, string | undefined>, fallback: string): { dir: string; problems: string[] } {
+  if (env.PREVIEW_PAGE_GRADIENT !== '1') return { dir: fallback, problems: [] };
+  const vercelPreview = env.VERCEL === '1' && env.VERCEL_ENV === 'preview';
+  const baseOf = (d: string) => path.basename(path.resolve(d));
+  const dir = vercelPreview || env.SC_OUT_DIR || baseOf(fallback) !== 'dist' ? fallback : './dist-page-gradient';
+  return { dir, problems: !vercelPreview && baseOf(dir) === 'dist' ? [`PREVIEW_PAGE_GRADIENT=1 builds the page-gradient preview — never into dist (the real site folder); got "${dir}"`] : [] };
+}
+
+const pg = pageGradientSwitch(process.env);
+if (pg.problems.length) throw new Error(`pageGradient switch: ${pg.problems.join('; ')}`);
+export const pageGradientOn: boolean = pg.on;

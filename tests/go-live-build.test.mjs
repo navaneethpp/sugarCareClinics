@@ -18,7 +18,7 @@ function build(env, outName) {
   const r = spawnSync(ASTRO, ['build'], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', SHOW_DRAFT_CLAIMS: '', PREVIEW_HOME_INTERACTIVE: '', PREVIEW_CARD_DEPTH: '', VERCEL_ENV: '', ...env, SC_OUT_DIR: out },
+    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', SHOW_DRAFT_CLAIMS: '', PREVIEW_HOME_INTERACTIVE: '', PREVIEW_CARD_DEPTH: '', PREVIEW_PAGE_GRADIENT: '', VERCEL_ENV: '', ...env, SC_OUT_DIR: out },
     timeout: 120_000,
   });
   return { ...r, out, text: `${r.stdout}\n${r.stderr}` };
@@ -236,6 +236,51 @@ test('preview build (PREVIEW_CARD_DEPTH=1, VERCEL=1, VERCEL_ENV=preview): builds
         assert.ok(a.includes(mark), `ON ${page} lacks ${mark}`);
         assert.ok(!b.includes(mark), `OFF ${page} has ${mark}`);
       }
+    }
+  } finally {
+    rmSync(on.out, { recursive: true, force: true });
+    rmSync(off.out, { recursive: true, force: true });
+  }
+});
+
+// CARD-DEPTH follow-up 1 (9 Dec 2026): PREVIEW_PAGE_GRADIENT=1 is for PREVIEW builds only — a live build and a Vercel production build refuse it.
+test('PUBLIC_SITE_LIVE=true with PREVIEW_PAGE_GRADIENT=1: the build FAILS, names the variable and Jithin\'s decision; no pages written', () => {
+  const r = build({ PUBLIC_SITE_LIVE: 'true', PREVIEW_PAGE_GRADIENT: '1' });
+  try {
+    assert.notEqual(r.status, 0);
+    assert.match(r.text, /PREVIEW_PAGE_GRADIENT=1 turns the pageGradient switch on — preview builds only, never live/);
+    assert.match(r.text, /pageGradient: Jithin's decision not recorded — decision-page-gradient /);
+    assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');
+  } finally {
+    rmSync(r.out, { recursive: true, force: true });
+  }
+});
+
+test('Vercel production build (VERCEL_ENV=production) with PREVIEW_PAGE_GRADIENT=1: refused before anything is built', () => {
+  const r = build({ VERCEL_ENV: 'production', PREVIEW_PAGE_GRADIENT: '1' });
+  try {
+    assert.notEqual(r.status, 0);
+    assert.match(r.text, /PREVIEW_PAGE_GRADIENT=1 on a Vercel production build/);
+    assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');
+  } finally {
+    rmSync(r.out, { recursive: true, force: true });
+  }
+});
+
+test('preview build (PREVIEW_PAGE_GRADIENT=1, VERCEL=1, VERCEL_ENV=preview): the background layer, the card marks and the stylesheet; no card-depth tint file; the normal build has none', () => {
+  const on = build({ VERCEL: '1', VERCEL_ENV: 'preview', PREVIEW_PAGE_GRADIENT: '1' });
+  const off = build({});
+  try {
+    assert.equal(on.status, 0, on.text.slice(-2000));
+    assert.equal(off.status, 0, off.text.slice(-2000));
+    for (const page of ['index.html', 'clinics.html', 'programmes.html', 'blog.html']) {
+      const a = readFileSync(path.join(on.out, page), 'utf8');
+      const b = readFileSync(path.join(off.out, page), 'utf8');
+      for (const mark of ['class="page-bg"', 'data-card-depth', '/_astro/page-gradient.']) {
+        assert.ok(a.includes(mark), `ON ${page} lacks ${mark}`);
+        assert.ok(!b.includes(mark), `OFF ${page} has ${mark}`);
+      }
+      assert.ok(!a.includes('/_astro/card-depth.'), `ON ${page} links the cardDepth tint (that switch is OFF)`);
     }
   } finally {
     rmSync(on.out, { recursive: true, force: true });
