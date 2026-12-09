@@ -1,0 +1,11 @@
+CARD-DEPTH screenshots, 1440×900, light mode, Chromium (Playwright). Each picture twice: -on = switch ON (PREVIEW_CARD_DEPTH=1 build, dist-card-depth/), -off = switch OFF (normal build, dist/ = today's look).
+For the capture only: sticky header, floating WhatsApp button off (a full-page capture is stitched from several screens). The site is not changed.
+
+01-home-on.png / 01-home-off.png — open / at 1440 px: Home, whole page
+02-clinics-on.png / 02-clinics-off.png — open /clinics.html at 1440 px: Clinics list, whole page
+03-programmes-on.png / 03-programmes-off.png — open /programmes.html at 1440 px: Programmes, whole page
+04-blog-on.png / 04-blog-off.png — open /blog.html at 1440 px: Blog list, whole page
+05-key-clinic-cards-on.png / 05-key-clinic-cards-off.png — open / at 1440 px, scale 2: Home: "Find your nearest clinic" section (clinic cards; the online card has the shadow only)
+06-key-chat-cards-on.png / 06-key-chat-cards-off.png — open / at 1440 px, scale 2: Home: WhatsApp chat cards (shadow on header + chat body, no tint)
+07-key-programme-cards-on.png / 07-key-programme-cards-off.png — open /programmes.html at 1440 px, scale 2: Programmes: programme / price cards
+08-key-blog-cards-on.png / 08-key-blog-cards-off.png — open /blog.html at 1440 px, scale 2: Blog: first blog card
