@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { distDir } from './helpers/dist';
-import { isAllowedCureSentence } from './helpers/allow-list';
+import { isAllowedCureSentence, isAllowedGuaranteeSentence } from './helpers/allow-list';
 import { scanDir, sentences, pageText, TERMS } from '../scripts/compliance-scan.mjs';
 import { FINDINGS, coveredBy } from '../scripts/compliance-findings.mjs';
 
@@ -15,6 +15,7 @@ import { FINDINGS, coveredBy } from '../scripts/compliance-findings.mjs';
 //   3. an outcome line carries "Individual results may vary" on the same page
 //   4. no photograph of anyone: the only images are the logo, the self-hosted video posters (no frames, alt="") and the press logo
 const ALL = process.env.SW_ALL === '1';
+import { DRAFT } from './helpers/draft'; // FIX-2: the review build shows the draft claims; the normal build too once every row carries its approval record (8 Dec)
 const DIR = distDir();
 const build = ALL ? 'all' : 'both';
 const NEVER = ['cure', 'reverse', 'reversal', 'diabetes-free', 'free from diabetes', 'guarantee', 'best', 'no.1', '100%', 'റിവേഴ്സൽ', 'മുക്തി', 'പൂർണ്ണമായി', 'മാറ്റിയെടുക്കാം'];
@@ -29,7 +30,7 @@ test.describe(`B5 compliance — ${ALL ? 'every switch ON (dist-all/)' : 'normal
     const labels = new Set(NEVER);
     const hits: string[] = [];
     for (const { page, html } of pages()) for (const s of sentences(pageText(html))) for (const [label, re] of TERMS as [string, RegExp][]) {
-      if (labels.has(label) && re.test(s) && !(label === 'cure' && isAllowedCureSentence(page, s))) hits.push(`${page} [${label}] ${s.slice(0, 160)}`); // the one exact-string exception: tests/helpers/allow-list.ts
+      if (labels.has(label) && re.test(s) && !(label === 'cure' && isAllowedCureSentence(page, s)) && !(label === 'guarantee' && isAllowedGuaranteeSentence(page, s))) hits.push(`${page} [${label}] ${s.slice(0, 160)}`); // the one exact-string exception: tests/helpers/allow-list.ts
     }
     expect(hits).toEqual([]);
   });
@@ -50,8 +51,19 @@ test.describe(`B5 compliance — ${ALL ? 'every switch ON (dist-all/)' : 'normal
   test('no stale row: every row of the findings list still matches something in this build', () => {
     const found = [...(scanDir(DIR) as Map<string, unknown>).keys()];
     const all = pages().map((p) => pageText(p.html)).join('\n');
-    const stale = FINDINGS.filter((f) => f.build === 'both' || ALL).filter((f) => (f.kind === 'manual' ? !f.match.test(all) : !found.some((s) => f.match.test(s) && coveredBy(s, build)?.id === f.id))).map((f) => f.id);
+    const stale = FINDINGS.filter((f) => f.build === 'both' || ALL).filter((f) => DRAFT || !f.draft).filter((f) => (f.kind === 'manual' ? !f.match.test(all) : !found.some((s) => f.match.test(s) && coveredBy(s, build)?.id === f.id))).map((f) => f.id);
     expect(stale).toEqual([]);
+  });
+
+  test('draft claims (FIX-2): their findings rows match in the builds that show them (the review build; the normal build once the rows are approved)', () => {
+    const found = [...(scanDir(DIR) as Map<string, unknown>).keys()];
+    const all = pages().map((p) => pageText(p.html)).join('\n');
+    const draftRows = FINDINGS.filter((f) => f.draft);
+    expect(draftRows.map((f) => f.id).sort()).toEqual(['cure-warning', 'hba1c-readings', 'patients-60000', 'patients-60000-hero']);
+    for (const f of draftRows) {
+      const present = f.kind === 'manual' ? f.match.test(all) : found.some((s) => f.match.test(s));
+      expect(present, `${f.id} ${DRAFT ? 'must be in the review build' : 'must NOT be in the normal build'}`).toBe(DRAFT);
+    }
   });
 
   test('an outcome line carries the disclaimer on the same page ("What we aim for" → "Individual results may vary")', () => {
@@ -59,10 +71,16 @@ test.describe(`B5 compliance — ${ALL ? 'every switch ON (dist-all/)' : 'normal
     expect(bad).toEqual([]);
   });
 
-  test('no photograph of anyone: only the logo, the self-hosted video posters and the press logo are images', () => {
+  // ONE exception (FIX-2 follow-up 6, Jithin in chat, 8 Dec 2026, TEMPORARY): the demo banner, converted at build, as the home hero —
+  // on /index.html only, until a real consented clinic photo replaces it (after-live row image-hero-banner).
+  test('no photograph of anyone: only the logo, the self-hosted video posters and the press logo are images (+ the home hero banner, home only)', () => {
     const allowed = [/^\/sugarcare-logo\.svg$/, /^\/img\/video\/poster-(?:tall|wide)\.svg$/, /^\/img\/backers\/pedalstart\.png$/];
+    const heroBanner = /^\/_astro\/banner\.[\w-]+\.jpg$/;
     const bad: string[] = [];
-    for (const { page, html } of pages()) for (const m of html.matchAll(/<img\b[^>]*\ssrc="([^"]+)"/g)) if (!allowed.some((re) => re.test(m[1]))) bad.push(`${page}: ${m[1]}`);
+    for (const { page, html } of pages()) for (const m of html.matchAll(/<img\b[^>]*\ssrc="([^"]+)"/g)) {
+      if (allowed.some((re) => re.test(m[1])) || (page === '/index.html' && heroBanner.test(m[1]))) continue;
+      bad.push(`${page}: ${m[1]}`);
+    }
     expect(bad).toEqual([]);
   });
 });

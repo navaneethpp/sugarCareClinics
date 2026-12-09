@@ -42,7 +42,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Metabolic Health Check', p
     </div>
   </section>
 
-  <section class="blk" aria-labelledby="check-videos-h">
+  {clips.length > 0 && <section class="blk" aria-labelledby="check-videos-h">
     <div class="wrap">
       <hr class="sc-rule-short" />
       <h2 id="check-videos-h">{checkVideos.title}</h2>
@@ -53,7 +53,7 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Metabolic Health Check', p
       </div>
       <RowNav target=".shorts" prev="Previous videos" next="Next videos" />
     </div>
-  </section>
+  </section>}
 
   <section class="blk blk-lav">
     <div class="wrap narrow">

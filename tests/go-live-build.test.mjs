@@ -4,19 +4,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, existsSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ASTRO = path.join(ROOT, 'node_modules/.bin/astro');
 
-function build(env) {
-  const out = mkdtempSync(path.join(tmpdir(), 'sc-golive-'));
+function build(env, outName) {
+  // outName: build into <temp>/<outName> (FIX-2: the draft build must refuse a folder called "dist"); r.out is then that folder
+  const base = mkdtempSync(path.join(tmpdir(), 'sc-golive-'));
+  const out = outName ? path.join(base, outName) : base;
   const r = spawnSync(ASTRO, ['build'], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', ...env, SC_OUT_DIR: out },
+    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', SHOW_DRAFT_CLAIMS: '', ...env, SC_OUT_DIR: out },
     timeout: 120_000,
   });
   return { ...r, out, text: `${r.stdout}\n${r.stderr}` };
@@ -38,13 +40,15 @@ test('PUBLIC_SITE_LIVE=true with unverified demo data: the build FAILS and print
     assert.match(r.text, /clinics\/tirur: to confirm — English address missing/);
     assert.match(r.text, /clinics\/kanjirathani: map link is a search, not a place/); // the demo search link: Jithin gives the place link (Phase 6)
     // names: a warning printed before the failure list, never one of the problems
-    assert.match(r.text, /go-live WARNING — 10 people's full names are not confirmed/);
-    assert.match(r.text, /doctors\/sameena-mn: Dr\. Sameena M N — full name/);
+    // follow-up 4 (Jithin, 8 Dec 17:29): the last four names confirmed → no name warning at all
+    assert.doesNotMatch(r.text, /go-live WARNING/);
+    assert.doesNotMatch(r.text, /doctors\/(ameena-ok|fiyas-jasim-pk|sameena-mn)|dietitians\/(mariyam|shabna)/);
     assert.doesNotMatch(r.text, /to confirm — full name/);
     assert.match(r.text, /packages\/metabolic-health-check: price not verified/);
-    assert.match(r.text, /claims: not approved — "Remission and Early Management Programme"/);
+    // FIX-2 follow-up 2 (Jithin, 8 Dec): every shown claim row carries an approval record, so the claims step passes; the facts still fail the build
+    assert.doesNotMatch(r.text, /claims: not approved/);
     // Phase 3: legal pages, company facts, posts, backers, news
-    assert.match(r.text, /legal\/privacy: Privacy policy not reviewed by the lawyer \(legalReviewed false\)/);
+    assert.doesNotMatch(r.text, /legal\//); // Task 12 (8 Dec): Privacy and Terms are the live text, recorded as reviewed by decision; the guard checks their words against docs/legal-source instead
     assert.match(r.text, /site: CIN is empty/);
     assert.match(r.text, /site: GSTIN is empty/);
     assert.match(r.text, /site: registered office is empty/);
@@ -82,7 +86,8 @@ test('live build with the Phase 4 switches forced on: refused, every reason list
     assert.notEqual(r.status, 0);
     assert.match(r.text, /TEST_TRACKING=1 forces the tracking switch on/);
     assert.match(r.text, /TEST_SWITCHES=malayalam,glp1 forces switches on/);
-    assert.match(r.text, /legal\/cookies: Cookie policy not reviewed by the lawyer/);
+    assert.doesNotMatch(r.text, /legal\/cookies/); // Task 9b: the cookie policy has no live version, so it is not in the legal review list
+    assert.doesNotMatch(r.text, /legal\//); // Task 12
     assert.match(r.text, /ml\/index: Malayalam text not signed off by a native reader/);
     assert.match(r.text, /ml\/our-story: Malayalam text not signed off by a native reader/);
     assert.match(r.text, /glp1: the GLP-1 page is not reviewed by the lawyer/);
@@ -100,10 +105,51 @@ test('live build, the shipped switches (all OFF): no Phase 4 switch problem is l
   try {
     assert.notEqual(r.status, 0);
     assert.doesNotMatch(r.text, /glp1:|ml\/|TEST_TRACKING|TEST_SWITCHES|allow-list file/);
-    assert.match(r.text, /legal\/cookies: Cookie policy not reviewed by the lawyer/); // the cookie policy page is always built
+    assert.doesNotMatch(r.text, /legal\/(cookies|refunds|shipping|disclaimer|ai-use|grievance|accessibility)/); // Task 9b: pages with no live version are not part of the legal review list
+    assert.doesNotMatch(r.text, /legal\//); // Task 12: no legal line while the two pages equal their source
     assert.match(r.text, /videos\/kerala-diabetes-capital: /); // shown videos are always listed until checked
-    assert.match(r.text, /claims: not approved — "This website has no forms, and it uses no cookies or tracking\."/); // FIX-1 task 6: the privacy row is still listed
+    assert.doesNotMatch(r.text, /claims: not approved/); // the privacy row is approved too (go-live decision 8 Dec); GLP-1 rows are not shown while the switch is OFF
   } finally {
     rmSync(r.out, { recursive: true, force: true });
   }
+});
+
+// FIX-2 Task 1 (draft claims) on REAL builds. They live in this file, not their own, so no two astro builds run at once in the
+// same repo (node:test runs files in parallel; the content cache is shared).
+test('PUBLIC_SITE_LIVE=true with SHOW_DRAFT_CLAIMS=1: the build FAILS and lists the unapproved claims', () => {
+  const r = build({ PUBLIC_SITE_LIVE: 'true', SHOW_DRAFT_CLAIMS: '1' }, 'out-live-draft');
+  try {
+    assert.notEqual(r.status, 0, 'a live build with draft claims must fail');
+    assert.match(r.text, /cannot be combined with SHOW_DRAFT_CLAIMS=1/);
+    // all six gated claims carry Jithin's record now (8 Dec): none is listed as open, and the message says so (the listing itself is tested with made-up rows in draft-claims.test.ts)
+    assert.match(r.text, /every gated claim is already approved: drop SHOW_DRAFT_CLAIMS/);
+    assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no page was written');
+  } finally { rmSync(path.dirname(r.out), { recursive: true, force: true }); }
+});
+
+test('SHOW_DRAFT_CLAIMS=1 alone: builds, and the draft claims are in it', () => {
+  const r = build({ SHOW_DRAFT_CLAIMS: '1' }, 'dist-draft');
+  try {
+    assert.equal(r.status, 0, r.text.slice(-1500));
+    assert.match(readFileSync(path.join(r.out, 'index.html'), 'utf8'), /promises to cure diabetes/);
+    assert.match(r.text, /SHOW_DRAFT_CLAIMS=1/);
+  } finally { rmSync(path.dirname(r.out), { recursive: true, force: true }); }
+});
+
+test('SHOW_DRAFT_CLAIMS=1 refuses to write into a folder called "dist" (the real site folder)', () => {
+  const r = build({ SHOW_DRAFT_CLAIMS: '1' }, 'dist');
+  try {
+    assert.notEqual(r.status, 0);
+    assert.match(r.text, /SHOW_DRAFT_CLAIMS=1 shows draft claims and must never be built into dist/);
+    assert.equal(existsSync(path.join(r.out, 'index.html')), false);
+  } finally { rmSync(path.dirname(r.out), { recursive: true, force: true }); }
+});
+
+test('a normal build (no switch) shows the claims Jithin approved on 8 Dec (60,000+ and the amber warning), and nothing else is hidden', () => {
+  const r = build({}, 'out-normal');
+  try {
+    assert.equal(r.status, 0, r.text.slice(-1500));
+    assert.match(readFileSync(path.join(r.out, 'index.html'), 'utf8'), /promises to cure diabetes/);
+    assert.match(readFileSync(path.join(r.out, 'index.html'), 'utf8'), /60,000\+ patients in Kerala/);
+  } finally { rmSync(path.dirname(r.out), { recursive: true, force: true }); }
 });

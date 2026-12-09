@@ -69,7 +69,7 @@ test.describe('A2: the hero lead cap (40ch) is only on pages with a hero', () =>
         const probeP = document.createElement('p'); probeP.textContent = 'x'; h1.after(probeP);
         const first = inCh(probeP); probeP.remove();
         const own = h1.nextElementSibling?.tagName === 'P' ? inCh(h1.nextElementSibling) : null;
-        const later = [...document.querySelectorAll('main p')].filter((p) => !h1.nextElementSibling?.isSameNode(p)).slice(0, 3).map(inCh);
+        const later = [...document.querySelectorAll('main p')].filter((p) => !p.closest('.contact-strip') && !h1.nextElementSibling?.isSameNode(p)).slice(0, 3).map(inCh); // paragraphs of the closing contact strip have their own width, so they are left out
         return { first, own, later };
       });
       expect(r.first, `${f}: a paragraph right after the h1`).toBe(60);

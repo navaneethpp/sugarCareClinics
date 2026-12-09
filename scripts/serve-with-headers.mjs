@@ -3,7 +3,7 @@
 // `astro preview` ignores vercel.json, so the header and redirect tests (tests/csp.spec.ts, tests/redirects.spec.ts)
 // and the Lighthouse script use this small server instead. Static files only; nothing leaves the machine.
 //   node scripts/serve-with-headers.mjs [dir] [port]      (port 0 = any free port; prints the address)
-// Supported in vercel.json: "headers" (source: an exact path or a pattern with "(.*)"), "redirects" (exact source,
+// Supported in vercel.json: "headers" (source: an exact path or a pattern with "(.*)", optional "has" host condition), "redirects" (exact source,
 // destination, statusCode), cleanUrls/trailingSlash are not used by this site.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -26,11 +26,28 @@ export const sourceToRegExp = (source) => new RegExp(`^${source.split('(.*)').ma
 
 export const loadConfig = (file = path.join(ROOT, 'vercel.json')) => JSON.parse(readFileSync(file, 'utf8'));
 
-/** headers vercel.json adds for a request path (later rules win, as on Vercel) */
-export function headersFor(config, pathname) {
+/** a vercel.json "has" list (only type "host" is supported here): every condition must match the request host.
+ *  The value is a regular expression that must match the whole host (as on Vercel); the host is compared in lower case, without a port. */
+export function hasMatches(has, req = {}) {
+  const host = String(req.host ?? '').toLowerCase().replace(/:\d+$/, '');
+  return (has ?? []).every((c) => {
+    if (c.type !== 'host') throw new Error(`vercel.json "has" type "${c.type}" is not supported by this test server`);
+    // Vercel: `value` is a string (regex-like) or an object of conditions (eq, suf, pre, re …). This test server knows the forms vercel.json uses.
+    if (typeof c.value === 'string') return new RegExp(`^(?:${c.value})$`, 'i').test(host);
+    if (c.value && typeof c.value === 'object') {
+      const keys = Object.keys(c.value);
+      if (keys.some((k) => !['eq', 'suf', 'pre'].includes(k))) throw new Error(`vercel.json "has" host condition ${keys.join(',')} is not supported by this test server`);
+      return (c.value.eq === undefined || host === c.value.eq.toLowerCase()) && (c.value.suf === undefined || host.endsWith(c.value.suf.toLowerCase())) && (c.value.pre === undefined || host.startsWith(c.value.pre.toLowerCase()));
+    }
+    return false;
+  });
+}
+
+/** headers vercel.json adds for a request path (later rules win, as on Vercel). `req.host` is needed for rules with a "has" host condition. */
+export function headersFor(config, pathname, req = {}) {
   const out = {};
   for (const rule of config.headers ?? []) {
-    if (sourceToRegExp(rule.source).test(pathname)) for (const h of rule.headers) out[h.key] = h.value;
+    if (sourceToRegExp(rule.source).test(pathname) && hasMatches(rule.has, req)) for (const h of rule.headers) out[h.key] = h.value;
   }
   return out;
 }
@@ -63,7 +80,7 @@ export function serve({ dir = path.join(ROOT, 'dist'), port = 0, config = loadCo
       let status = 200;
       let file = await find(root, pathname);
       if (!file) { status = 404; file = await find(root, '/404.html'); }
-      const headers = { ...headersFor(config, pathname) };
+      const headers = { ...headersFor(config, pathname, { host: req.headers.host }) };
       if (!file) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', ...headers }).end('Not found'); return; }
       headers['Content-Type'] = TYPES[path.extname(file)] ?? 'application/octet-stream';
       let body = await readFile(file);

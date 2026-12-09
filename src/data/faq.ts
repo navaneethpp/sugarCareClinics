@@ -12,7 +12,6 @@ export function faqs(p: FaqPrices) {
     checkWhat: { q: 'What is in the Metabolic Health Check?', a: `HbA1c, lipids, liver tests (LFT), creatinine and urine albumin (UACR), plus an ABI leg blood-flow check, a nerve check of your feet and a doctor consultation — ${formatPrice(p.check)}. Come fasting for 8–10 hours.` },
     notSure: { q: 'I’m not sure if I have diabetes. Can you find out?', a: 'Yes. Your doctor orders the right tests — HbA1c, fasting sugar and others — and explains the results. Finding out early makes it easier to manage.' },
     complications: { q: 'Do you manage complications?', a: 'Yes. We check your kidneys, feet, nerves, eyes and heart regularly and treat problems early. If you need a specialist, we refer you and keep your plan in one place.' },
-    homeSample: { q: 'Can my blood sample be collected at home?', a: 'Yes, in selected areas. Our team comes to your home, and your results come to you on WhatsApp.' },
     weightDiet: { q: 'Is the weight programme just a diet?', a: 'No. It starts with a doctor’s check and tests, then a food plan from your dietitian and regular follow-up. Medicines are used only if your doctor decides they suit you.' },
     cancel: { q: 'Can I cancel any month?', a: 'Yes. Billing is monthly with no contract.' },
     kind: { q: 'What kind of treatment is it?', a: 'Evidence-based modern medicine, with diet and exercise changes and a care team that follows up.' },

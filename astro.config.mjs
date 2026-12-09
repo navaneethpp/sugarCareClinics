@@ -15,6 +15,12 @@ import { legalPages } from './src/data/legal.ts';
 import { flags } from './src/data/flags.ts';
 import { pruneUnusedAssets } from './scripts/prune-unused-assets.mjs';
 import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { draftRequested, liveWithDraftProblems } from './src/lib/draft-claims.ts';
+import { aliasSitemap } from './scripts/lib/sitemap-alias.mjs';
+import { offLiveSlugs, pruneOffLivePages } from './src/lib/offlive.ts';
+import { legalSourceProblems } from './src/lib/legal-source.ts';
+import { legalLive } from './src/data/legal-live.ts';
 
 // Go-live switch PUBLIC_SITE_LIVE is read in src/lib/site-live.ts (default: not live).
 // Printed on every build so nobody ships indexable pages by accident (e.g. from a stray .env file).
@@ -43,6 +49,10 @@ const dataCheck = {
   name: 'sugarcare-data-check',
   hooks: {
     'astro:config:setup': ({ logger }) => {
+      // draft claims: never on a live build, and never into the real site folder (checked before anything else is built)
+      const draftProblems = liveWithDraftProblems(live, DRAFT);
+      if (draftProblems.length) throw new Error(`draft-claims check FAILED:\n  ${draftProblems.join('\n  ')}`);
+      if (DRAFT && path.basename(path.resolve(OUT_DIR)) === 'dist') throw new Error('draft-claims check FAILED:\n  SHOW_DRAFT_CLAIMS=1 shows draft claims and must never be built into dist (the real site folder): use the default dist-draft');
       const { errors, data } = validateData(loadDir('./src/content'));
       if (errors.length) throw new Error(`data check FAILED:\n  ${errors.join('\n  ')}`);
       logger.info(`data check passed: ${Object.entries(data).map(([k, v]) => `${k} ${v.length}`).join(', ')}`);
@@ -53,7 +63,7 @@ const dataCheck = {
         // warning first (never fails the build): full names still unconfirmed (Jithin, 3 Dec 2026)
         const warnings = goLiveWarnings(data);
         if (warnings.length) logger.warn(`go-live WARNING — ${warnings.length} people's full names are not confirmed (see docs/data-to-confirm.md):\n  ${warnings.join('\n  ')}`);
-        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, testSwitches: TEST_SWITCHES, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), malayalam: { on: flags.malayalam || TEST_SWITCHES.includes('malayalam'), pages: mlPages }, glp1: { on: flags.glp1 || TEST_SWITCHES.includes('glp1'), lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff }, videos: shownVideos(), claims: CLAIMS, legal: legalPages });
+        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, testSwitches: TEST_SWITCHES, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), malayalam: { on: flags.malayalam || TEST_SWITCHES.includes('malayalam'), pages: mlPages }, glp1: { on: flags.glp1 || TEST_SWITCHES.includes('glp1'), lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff }, videos: shownVideos(), claims: CLAIMS, legal: legalPages.filter((l) => l.onLive), legalSource: legalSourceProblems(legalPages.filter((l) => l.onLive), legalLive) });
         if (problems.length) throw new Error(`go-live check FAILED — ${problems.length} problem(s) (see docs/data-to-confirm.md):\n  ${problems.join('\n  ')}`);
         logger.info('go-live check passed');
       }
@@ -83,11 +93,15 @@ if (TEST_TRACKING) console.log('[site] TEST_TRACKING=1 — tracking switch ON fo
 // Switch test build: TEST_SWITCHES=malayalam,glp1 turns those switches on for a test build ONLY, into dist-switches/
 const TEST_SWITCHES = (process.env.TEST_SWITCHES ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 if (TEST_SWITCHES.length) console.log(`[site] TEST_SWITCHES=${TEST_SWITCHES.join(',')} — switches ON for a test build, into dist-switches/ (never live)`);
-const OUT_DIR = process.env.SC_OUT_DIR || (GALLERY ? './dist-gallery' : PREVIEW ? './dist-preview' : TEST_TRACKING ? './dist-tracking' : TEST_SWITCHES.length ? './dist-switches' : './dist');
+// Draft-claims review build: SHOW_DRAFT_CLAIMS=1 shows the claims that are hidden until approved (src/data/gated-claims.ts), into
+// dist-draft/ — never dist/, and never together with PUBLIC_SITE_LIVE=true (the build fails and lists the unapproved claims). Read in src/lib/draft-claims.ts.
+const DRAFT = draftRequested();
+if (DRAFT) console.log('[site] SHOW_DRAFT_CLAIMS=1 — draft claims are SHOWN, into dist-draft/ (review build, never live)');
+const OUT_DIR = process.env.SC_OUT_DIR || (GALLERY ? './dist-gallery' : PREVIEW ? './dist-preview' : TEST_TRACKING ? './dist-tracking' : TEST_SWITCHES.length ? './dist-switches' : DRAFT ? './dist-draft' : './dist');
 
 export default defineConfig({
   outDir: OUT_DIR,
-  site: 'https://sugarcareclinics.com',
+  site: siteFacts.url,
   output: 'static',
   trailingSlash: 'never',
   build: {
@@ -108,7 +122,7 @@ export default defineConfig({
     sitemap({
       // never list the error page in the sitemap
       // and never a profile in the preview build (people without consent)
-      filter: (page) => !/\/404(\.html)?$/.test(page) && !/\/glp1-care(\.html)?$/.test(page) && !/\/components(\.html)?$/.test(page) && !(PREVIEW && /\/(doctors|dietitians)\//.test(page)),
+      filter: (page) => !/\/404(\.html)?$/.test(page) && !/\/glp1-care(\.html)?$/.test(page) && !/\/components(\.html)?$/.test(page) && !offLiveSlugs().some((s) => new RegExp(`/${s}(\\.html)?$`).test(page)) && !(PREVIEW && /\/(doctors|dietitians)\//.test(page)),
       // build.format 'file' serves pages as name.html (the live addresses); list them that way
       serialize: (item) => {
         const u = new URL(item.url);
@@ -116,5 +130,26 @@ export default defineConfig({
         return { ...item, url: u.href };
       },
     }),
+    // Pages with no live version (Task 9b) exist in preview builds only: a live build deletes them. (Never listed in a sitemap: the filter above.)
+    {
+      name: 'sugarcare-offlive-prune',
+      hooks: {
+        'astro:build:done': ({ dir, logger }) => {
+          if (!live) return;
+          const gone = pruneOffLivePages(fileURLToPath(dir));
+          if (gone.length) logger.info(`live build: left out the pages that have no live version: ${gone.join(', ')}`);
+        },
+      },
+    },
+    // /sitemap.xml (Jithin, 8 Dec 2026): the same index Astro writes as sitemap-index.xml, under the address search engines look for.
+    // Listed AFTER the sitemap integration so its files exist when this runs.
+    {
+      name: 'sugarcare-sitemap-alias',
+      hooks: {
+        'astro:build:done': ({ dir, logger }) => {
+          if (aliasSitemap(fileURLToPath(dir))) logger.info('sitemap.xml written (copy of sitemap-index.xml)');
+        },
+      },
+    },
   ],
 });

@@ -3,10 +3,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { site } from '../src/data/site';
 import { stripAllowedPercent } from './helpers/allow-list';
+import { distDir } from './helpers/dist';
+import { DRAFT } from './helpers/draft';
 
 // Phase 3 checks on the normal build (dist/): trust, content and legal pages.
 const ROOT = process.cwd();
-const DIST = path.join(ROOT, 'dist');
+const DIST = distDir(); // dist/, or dist-draft/ in the SHOW_DRAFT_CLAIMS=1 review build (FIX-2)
 function builtHtml(dir = DIST): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? builtHtml(path.join(dir, e.name)) : e.name.endsWith('.html') ? [path.relative(DIST, path.join(dir, e.name)).split(path.sep).join('/')] : []);
@@ -125,7 +127,9 @@ test('our story: demo sections in order, 6-item news strip, PedalStart only, no 
   await expect(main.locator('h2')).toHaveText(['How we work', 'Backed by', 'In the news', 'Investors and partners', 'Book a visit']);
   await expect(main.locator('h2#how-h')).toHaveClass(/sr-only/);
   await expect(main.locator('h3').first()).toHaveText('Clinic-in-Clinic');
-  await expect(main).toContainText('60,000+');
+  // the patient count is a claim row: shown once it carries its approval record (8 Dec 2026) or in the SHOW_DRAFT_CLAIMS=1 build
+  if (DRAFT) await expect(main).toContainText('60,000+');
+  else await expect(main).not.toContainText('60,000');
   // every card has a heading with words (an empty fact hides its card, never leaves a blank heading)
   for (const t of await main.locator('.story-card h3').allTextContents()) expect(t.trim()).not.toBe('');
   await expect(main.locator('#team')).toHaveCount(0);
@@ -190,7 +194,8 @@ for (const p of posts) {
     await expect(main).not.toContainText(/reviewed by/i);
     await expect(main.locator('time')).toHaveCount(0);
     await expect(main).toContainText('General information, not a substitute for your doctor’s advice.');
-    await expect(main.locator('a[href="/disclaimer.html"]')).toHaveText('Medical disclaimer');
+    // the disclaimer page has no live version (8 Dec 2026): the sentence stays, the link is gone
+    await expect(main.locator('a[href="/disclaimer.html"]')).toHaveCount(0);
     await expect(main.locator('a[href="/clinics.html"]').first()).toBeVisible();
     await expect(main.locator('a[href="/blog.html"]').first()).toBeVisible();
     // no photo; the only picture is the poster of a click-to-play video (a post with a video block)
@@ -210,7 +215,7 @@ for (const p of posts) {
 
 // ---------- 3.4: legal pages, contact, sitemap ----------
 const LEGAL: { slug: string; title: string; updated?: string }[] = [
-  { slug: 'terms', title: 'Terms of use' }, { slug: 'privacy', title: 'Privacy policy', updated: '5 December 2026' },
+  // privacy + terms: the live site's text word for word (8 Dec 2026) — checked in tests/legal-live.spec.ts, no DRAFT notice, no "Last updated" line
   { slug: 'cookies', title: 'Cookie policy', updated: '5 December 2026' },
   { slug: 'refunds', title: 'Cancellation and refunds' }, { slug: 'shipping', title: 'Shipping and delivery' },
   { slug: 'disclaimer', title: 'Medical disclaimer' }, { slug: 'ai-use', title: 'How we use AI' },
@@ -253,7 +258,7 @@ test('legal: lines with an empty company fact are hidden (courts, refund days, d
   expect([site.courtsCity, site.refunds.appointmentNoticeHours, site.refunds.medicineReturnDays, site.refunds.refundWorkingDays,
     site.delivery.areas, site.delivery.time, site.delivery.charges, site.grievance.name, site.grievance.email, site.grievance.phone, site.registeredOffice]).toEqual(Array(11).fill(''));
   const pageText = async (u: string) => { await page.goto(u); return page.locator('main').innerText(); };
-  expect(await pageText('/terms.html')).not.toMatch(/Courts at|jurisdiction/);
+  // /terms.html is the live text word for word since 8 Dec 2026 (it names its own courts); the empty courtsCity fact no longer touches it
   const refunds = await pageText('/refunds.html');
   expect(refunds).not.toMatch(/hours before|within\s+days|working days/);
   expect(refunds).toContain('Lab tests');
@@ -279,7 +284,7 @@ test('legal wording rules: AI page (a doctor decides), disclaimer (no patient st
   expect(a11y).toMatch(/WhatsApp 92920 25379|92920 25379/);
 });
 
-test('contact: call with hours, WhatsApp, email (filled), clinics, grievance; no form, no DRAFT notice; contact strip', async ({ page }) => {
+test('contact: call with hours, WhatsApp, email (filled), clinics; no form, no DRAFT notice; contact strip', async ({ page }) => {
   await page.goto('/contact.html');
   const main = page.locator('main');
   await expect(page.locator('h1')).toHaveText('Contact us');
@@ -288,7 +293,7 @@ test('contact: call with hours, WhatsApp, email (filled), clinics, grievance; no
   await expect(main.locator('a[href^="https://wa.me/919292025379"]').first()).toBeVisible();
   await expect(main.locator(`a[href="mailto:${site.email}"]`)).toHaveCount(1);
   await expect(main.locator('a[href="/clinics.html"]').first()).toBeVisible();
-  await expect(main.locator('a[href="/grievance.html"]')).toHaveCount(1);
+  await expect(main.locator('a[href="/grievance.html"]')).toHaveCount(0); // no live grievance page (8 Dec 2026)
   await expect(main).toContainText('HomoRx Healthtech Private Limited');
   await expect(main.locator('form, input, textarea')).toHaveCount(0);
   await expect(main.locator('.legal-draft')).toHaveCount(0);

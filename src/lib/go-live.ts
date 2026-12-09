@@ -3,6 +3,7 @@
 // People without consent are never shown, so they never block go-live. Normal (hidden) builds don't call it.
 import type { Clinic, Doctor, Dietitian, Programme, Package, News, TeamMember, Backer, Post } from './schemas.ts';
 import { placeMapUrl } from './format.ts';
+import { gone } from './removed.ts';
 
 export interface GoLiveData {
   clinics: Clinic[];
@@ -30,6 +31,8 @@ interface CompanyFacts {
   analyticsTool: string;
   refunds: { appointmentNoticeHours: string; medicineReturnDays: string; refundWorkingDays: string };
   delivery: { areas: string; time: string; charges: string };
+  /** company facts Jithin answered "REMOVE FROM SITE" (src/data/site.ts): the line stays hidden and does not block a live build */
+  removed?: readonly string[];
 }
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -58,6 +61,14 @@ export function goLiveWarnings(data: Pick<GoLiveData, 'doctors' | 'dietitians'>)
   return nameWarnings(data).map((w) => `${w.ref}: ${w.name} — ${w.why}`);
 }
 
+/** FIX-2 follow-up 3 (Task 11): the "60,000+" count is verified when BOTH claims that show it (hero + Our Story) carry a complete approval record
+ *  (Task 9). One source of truth: the claim rows, not a hand-set flag. Without claim rows the old rule stands. */
+export const PATIENT_CLAIM_IDS = ['heroPatients', 'ourStoryPatients'] as const;
+export function patientCountApproved(claims?: { id?: string; approved: boolean }[]): boolean {
+  if (!claims) return false;
+  return PATIENT_CLAIM_IDS.every((id) => claims.some((c) => c.id === id && c.approved));
+}
+
 /** claims: the health claims and business terms the site shows (scripts/claims-to-review.mjs) — each must be approved */
 export function goLiveProblems(
   data: GoLiveData,
@@ -78,9 +89,11 @@ export function goLiveProblems(
     glp1?: { on: boolean; lawyerReviewed: boolean; signedOff: boolean };
     /** the videos the site shows (src/data/videos.ts) */
     videos?: readonly { id: string; title: string; verified: boolean; audioChecked: boolean }[];
-    claims?: readonly { text: string; approved: boolean }[];
+    claims?: readonly { id?: string; text: string; approved: boolean; when?: string }[];
     /** legal pages (src/data/legal.ts): each needs the lawyer's review */
     legal?: readonly { slug: string; title: string; legalReviewed: boolean }[];
+    /** Task 12: lines from legalSourceProblems() — a page marked as the live text whose words differ from docs/legal-source */
+    legalSource?: readonly string[];
   } = {},
 ): string[] {
   const out: string[] = [];
@@ -89,12 +102,15 @@ export function goLiveProblems(
   if (opts.testTracking) out.push('TEST_TRACKING=1 forces the tracking switch on — test builds only, never live');
 
   for (const c of data.clinics) {
+    if (gone(c)) continue; // removed from the site (REMOVE FROM SITE): nothing of it is shown
     const at = `clinics/${c.slug}`;
     if (!c.verified) out.push(`${at}: not verified`);
     if (c.type === 'clinic') {
-      if (!c.address) out.push(`${at}: address is empty`);
+      if (gone(c, 'address')) { /* address removed: the clinic shows none */ }
+      else if (!c.address) out.push(`${at}: address is empty`);
       else if (c.addressVerified === false) out.push(`${at}: address not verified (${c.addressSource || 'no source'})`);
-      if (!c.mapsUrl) out.push(`${at}: map link is empty`);
+      if (gone(c, 'map')) { /* map link removed: no Directions button */ }
+      else if (!c.mapsUrl) out.push(`${at}: map link is empty`);
       else if (!placeMapUrl(c.mapsUrl)) out.push(`${at}: map link is a search, not a place (no Directions button)`);
       else if (!c.mapsVerified) out.push(`${at}: map link not verified (tap it)`);
       // clinic OPENING hours are not shown (not known), so they do not block go-live; consultation hours are shown
@@ -102,7 +118,7 @@ export function goLiveProblems(
     } else if (!c.tagline) {
       out.push(`${at}: tagline is empty`);
     }
-    for (const note of c.confirm ?? []) out.push(`${at}: to confirm — ${note}`);
+    for (const note of c.confirm ?? []) if (!gone(c, 'address') || !/address/i.test(note)) out.push(`${at}: to confirm — ${note}`);
   }
   const people = (list: (Doctor | Dietitian)[], kind: 'doctors' | 'dietitians') => {
     for (const p of list.filter((x) => x.consent)) {
@@ -116,21 +132,24 @@ export function goLiveProblems(
   people(data.doctors, 'doctors');
   people(data.dietitians, 'dietitians');
   for (const p of data.programmes) {
+    if (gone(p)) continue;
     if (!p.verified) out.push(`programmes/${p.slug}: not verified`);
     if (!p.pricePerMonth.verified) out.push(`programmes/${p.slug}: price a month not verified`);
   }
   for (const p of data.packages) {
+    if (gone(p)) continue;
     if (!p.verified) out.push(`packages/${p.slug}: not verified`);
     if (!p.price.verified) out.push(`packages/${p.slug}: price not verified`);
-    if (p.separatePrice && !p.separatePrice.verified) out.push(`packages/${p.slug}: price if booked test by test not verified`);
+    if (p.separatePrice && !gone(p, 'separatePrice') && !p.separatePrice.verified) out.push(`packages/${p.slug}: price if booked test by test not verified`);
   }
-  for (const n of data.news) if (!n.verified) out.push(`news/${n.slug}: not verified`);
+  for (const n of data.news) if (!gone(n) && !n.verified) out.push(`news/${n.slug}: not verified`);
   // Phase 3: posts (every one is built), backers and team members that are shown
   for (const p of data.posts ?? []) {
+    if (gone(p)) continue;
     if (!p.verified) out.push(`posts/${p.slug}: not verified`);
     if (!p.signedOff) out.push(`posts/${p.slug}: not signed off by Dr. Rakesh`);
   }
-  for (const b of (data.backers ?? []).filter((x) => x.kind === 'organisation' || x.consent)) {
+  for (const b of (data.backers ?? []).filter((x) => !gone(x) && (x.kind === 'organisation' || x.consent))) {
     if (!b.verified) out.push(`backers/${b.slug}: not verified`);
     for (const note of b.confirm ?? []) out.push(`backers/${b.slug}: to confirm — ${note}`);
   }
@@ -139,13 +158,15 @@ export function goLiveProblems(
     if (!t.verified) out.push(`team/${t.slug}: name or title not verified`);
     for (const note of t.confirm ?? []) out.push(`team/${t.slug}: to confirm — ${note}`);
   }
+  for (const p of opts.legalSource ?? []) out.push(p);
   for (const l of opts.legal ?? []) if (!l.legalReviewed) out.push(`legal/${l.slug}: ${l.title} not reviewed by the lawyer (legalReviewed false)`);
 
   const company: [Exclude<keyof CompanyFacts, 'callHours' | 'grievance' | 'patients' | 'courtsCity' | 'analyticsTool' | 'refunds' | 'delivery'>, string][] = [['cin', 'CIN'], ['gstin', 'GSTIN'], ['registeredOffice', 'registered office'], ['pharmacyLicence', 'pharmacy drug licence']];
-  for (const [k, label] of company) if (!site[k]) out.push(`site: ${label} is empty`);
-  if (!site.grievance.name) out.push('site: grievance officer name is empty');
-  if (!site.grievance.email && !site.grievance.phone) out.push('site: grievance officer email or phone is empty');
-  if (!site.courtsCity) out.push("site: courts' city (terms) is empty");
+  const siteGone = (k: string) => !!site.removed?.includes(k);
+  for (const [k, label] of company) if (!site[k] && !siteGone(k)) out.push(`site: ${label} is empty`);
+  if (!site.grievance.name && !siteGone('grievanceName')) out.push('site: grievance officer name is empty');
+  if (!site.grievance.email && !site.grievance.phone && !siteGone('grievanceContact')) out.push('site: grievance officer email or phone is empty');
+  if (!site.courtsCity && !siteGone('courtsCity')) out.push("site: courts' city (terms) is empty");
   if (opts.tracking && !site.analyticsTool) out.push('site: analytics tool (cookie policy) is empty while the tracking switch is ON');
   if (opts.tracking) {
     const cookies = (opts.legal ?? []).find((l) => l.slug === 'cookies');
@@ -164,11 +185,17 @@ export function goLiveProblems(
     if (!v.audioChecked) out.push(`videos/${v.id}: ${v.title} — sound not checked (audioChecked false)`);
   }
   const refunds: [keyof CompanyFacts['refunds'], string][] = [['appointmentNoticeHours', 'appointment notice hours'], ['medicineReturnDays', 'medicine return days'], ['refundWorkingDays', 'refund working days']];
-  for (const [k, label] of refunds) if (!site.refunds[k]) out.push(`site: refunds — ${label} is empty`);
+  for (const [k, label] of refunds) if (!site.refunds[k] && !siteGone(`refunds.${k}`)) out.push(`site: refunds — ${label} is empty`);
   const delivery: [keyof CompanyFacts['delivery'], string][] = [['areas', 'areas'], ['time', 'time'], ['charges', 'charges']];
-  for (const [k, label] of delivery) if (!site.delivery[k]) out.push(`site: delivery — ${label} is empty`);
+  for (const [k, label] of delivery) if (!site.delivery[k] && !siteGone(`delivery.${k}`)) out.push(`site: delivery — ${label} is empty`);
   if (site.callHours.text && !site.callHours.verified) out.push('site: call-line hours not verified');
-  if (site.patients.text && !site.patients.verified) out.push(`site: patient count "${site.patients.text}" not verified`);
-  for (const c of opts.claims ?? []) if (!c.approved) out.push(`claims: not approved — "${c.text}"`);
+  if (site.patients.text && !site.patients.verified && !patientCountApproved(opts.claims)) out.push(`site: patient count "${site.patients.text}" not verified`);
+  // A claim counts when the live site SHOWS it: GLP-1 rows only while the glp1 switch is ON, tracking-only rows only while tracking is ON.
+  // (Jithin 8 Dec: "a live build fails if any shown claim lacks an approval record"; the GLP-1 page has its own two sign-offs above.)
+  for (const c of opts.claims ?? []) {
+    if (c.when === 'glp1' && opts.glp1 && !opts.glp1.on) continue;
+    if (c.when === 'on' && opts.tracking === false && !opts.testTracking) continue;
+    if (!c.approved) out.push(`claims: not approved — "${c.text}"${c.id ? ` (id ${c.id})` : ''}`);
+  }
   return out;
 }

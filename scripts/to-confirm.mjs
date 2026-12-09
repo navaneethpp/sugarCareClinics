@@ -7,9 +7,11 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadDir, validateData } from '../src/lib/schemas.ts';
+import { visibleData } from '../src/lib/removed.ts';
 import { formatPrice, placeMapUrl } from '../src/lib/format.ts';
 import { clinicConsultation, summariseWeek } from '../src/lib/hours.ts';
-import { nameWarnings } from '../src/lib/go-live.ts';
+import { nameWarnings, patientCountApproved } from '../src/lib/go-live.ts';
+import { CLAIMS } from './claims-to-review.mjs';
 
 const WHO = { google: 'Google profile / DM Pro', dmpro: 'DM Pro', jithin: 'Jithin', nirmal: 'Nirmal (wording: lawyer)', rakesh: 'Dr. Rakesh' };
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -119,7 +121,7 @@ export function toConfirmRows(data) {
 }
 
 /** Company facts (src/data/site.ts) that are still empty or unverified. Every empty one hides its line on the site. */
-export function siteRows(site) {
+export function siteRows(site, patientsApproved = false) {
   const section = 'Company facts (src/data/site.ts)';
   const get = (k) => k.split('.').reduce((o, x) => o?.[x], site);
   const fields = [
@@ -142,7 +144,7 @@ export function siteRows(site) {
   ];
   const rows = site ? fields.filter(([k]) => !get(k)).map(([, label, who]) => ({ section, field: label, value: '—', status: 'empty', who })) : [];
   if (site?.callHours?.text && !site.callHours.verified) rows.push({ section, field: 'Call-line hours', value: site.callHours.text, status: 'unverified', who: WHO.jithin });
-  if (site?.patients?.text && !site.patients.verified) rows.push({ section, field: 'Patients (Our Story)', value: site.patients.text, status: 'unverified', who: WHO.jithin });
+  if (site?.patients?.text && !site.patients.verified && !patientsApproved) rows.push({ section, field: 'Patients (Our Story)', value: site.patients.text, status: 'unverified', who: WHO.jithin });
   return rows;
 }
 
@@ -197,11 +199,11 @@ export function parityRows() {
   const section = 'Demo parity — decisions (docs/reports/DEMO_PARITY_REPORT.md)';
   const d = (field, value, who = WHO.jithin) => ({ section, field, value, status: 'decide', who });
   return [
-    d('Home, hero trust row: "60,000+ patients in Kerala" is shown (Jithin, 6 Dec 2026). The number in src/data/site.ts has no record behind it (verified: false)', 'shown; needs a record before go-live', WHO.nirmal),
-    d('Home, "Modern medicine, backed by evidence": the demo\'s amber warning is shown word for word, including the word "cure" in that one exact sentence (Jithin, 6 Dec 2026). Fallback: "Be careful of any product that promises to make diabetes go away, or tells you to stop medicines on your own. Ask your doctor first."', 'shown; sign-off needed before go-live', 'Dr. Rakesh + lawyer'),
+    d('Home, hero trust row: "60,000+ patients in Kerala" (Jithin, 6 Dec 2026) is a DRAFT claim: hidden on the public build (the item is left out; Our Story\'s patient card too) until approved:true in src/data/gated-claims.ts. The number in src/data/site.ts has no record behind it (verified: false)', 'hidden; needs a record, then approved', WHO.nirmal),
+    d('Home, "Modern medicine, backed by evidence": the demo\'s amber warning, with the word "cure" in that one exact sentence (Jithin, 6 Dec 2026), is a DRAFT claim: hidden on the public build until approved:true in src/data/gated-claims.ts. Until then the public build shows the fallback: "Be careful of any product that promises to make diabetes go away, or tells you to stop medicines on your own. Ask your doctor first."', 'fallback shown; sign-off needed to show the demo sentence', 'Dr. Rakesh + lawyer'),
     d('Home, chats: the demo\'s meal-photo chat (photo cleared?) is not built; the Malayalam-reply (visit-confirm) chat comes when the Malayalam switch goes ON (Jithin, 6 Dec 2026)', '4 chats of the demo\'s 6'),
     d('Home, "Why we started": the demo\'s patient quote "HbA1c from 11 to 6 in one year" (a patient from Vadakara, shared with consent) is not built — patient story needs consent on record', 'quote not shown', 'Nirmal (consent) + lawyer'),
-    d('Blog, "What your HbA1c number means": the three readings (5.7%, 6.4%, 6.5%) are shown as the demo has them, as exact strings (Jithin, 6 Dec 2026)', 'shown; Dr. Rakesh signs off', 'Dr. Rakesh'),
+    d('Blog, "What your HbA1c number means": the three readings (5.7%, 6.4%, 6.5%) as the demo has them, as exact strings (Jithin, 6 Dec 2026), are DRAFT claims: the heading "How it is usually read" and the list are hidden on the public build until all three are approved:true in src/data/gated-claims.ts', 'hidden; Dr. Rakesh signs off', 'Dr. Rakesh'),
     d('Blog, "Is matta rice okay if you have diabetes?": the demo\'s fish-curry photo ("Photo: Athul Santhosh, Pexels") is under food/*, not allowed until the licence is confirmed', 'article without a photo'),
     d('Online consultation terms (demo page "online-consult"): Navaneeth said on 4 Dec that /online-consult.html is not a page; the demo has the terms text (Telemedicine Practice Guidelines, 2020). Build it as a page, or keep it out?', 'no page, no footer link', 'Jithin + lawyer'),
     d('Home, "Meet your care team": the whole section is hidden until at least one doctor or dietitian has consent ON in src/content (Jithin, 6 Dec 2026)', 'section absent', WHO.nirmal),
@@ -234,7 +236,7 @@ export function whoBucket(who) {
 }
 
 export function toConfirmMarkdown(data, site, legal, extraRows = []) {
-  const rows = [...toConfirmRows(data), ...(site ? siteRows(site) : []), ...legalRows(legal), ...extraRows];
+  const rows = [...toConfirmRows(data), ...(site ? siteRows(site, patientCountApproved(CLAIMS)) : []), ...legalRows(legal), ...extraRows];
   const sections = [...new Set(rows.map((r) => r.section))];
   // same list as the go-live warning, as "- Name (doctors/slug): why"
   const names = nameWarnings(data).map((w) => `- ${w.name} (${w.ref}): ${w.why}`);
@@ -252,7 +254,7 @@ export function toConfirmMarkdown(data, site, legal, extraRows = []) {
     '',
     ...(names.length ? names : ['None.']),
     '',
-    'Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list as a WARNING; it does not fail.',
+    'Names are kept as they are (Jithin, 3 Dec 2026). Six full names were confirmed on 8 Dec 2026 (Jithin\'s sheet, and Jithin for Dt. Anjana Sakthidharan) and are no longer listed: Dr. Sameena M N, Dr. Mimitha A.M, Dr. Krishnendu U.K, Dr. Liminu P, Dr. Neelima P, Dt. Anjana Sakthidharan. The last four followed later on 8 Dec 2026 (Jithin, 17:29): Dt. Maryam Husna and Dt. Fathima Sabna (the old records dietitians/mariyam and dietitians/shabna were the same people as dietitians/maryam-husna, Tirur, and dietitians/fathima-sabna, Chemmad; Jithin retired the two old records the same day, 18:11 — they are never built or listed), Dr. Ameena O K and Dr. Fiyas Jasim P K (kept as they were). Any name listed above has no confirmed full name. A live build prints this list as a WARNING; it does not fail.',
     '',
     '## Summary',
     '',
@@ -282,7 +284,7 @@ export function toConfirmMarkdown(data, site, legal, extraRows = []) {
 
 /** Write docs/data-to-confirm.md from src/content (+ company facts). Returns the file path. */
 export function writeToConfirm(root, site, legal, extraRows = []) {
-  const { data } = validateData(loadDir(path.join(root, 'src/content')));
+  const data = visibleData(validateData(loadDir(path.join(root, 'src/content'))).data);
   const file = path.join(root, 'docs/data-to-confirm.md');
   writeFileSync(file, toConfirmMarkdown(data, site, legal, extraRows));
   return file;

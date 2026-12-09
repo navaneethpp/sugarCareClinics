@@ -10,6 +10,7 @@ import { site, callLine } from '../data/site';
 import { emailBreaks, formatPhone, telHref, waHref } from '../lib/format';
 import { breadcrumbList, organization } from '../lib/jsonld';
 import { tap } from '../lib/tap';
+import { legalPage } from '../data/legal';
 
 const call = formatPhone(site.call.digits, site.call.groups);
 const wa = formatPhone(site.whatsapp.digits);
@@ -46,9 +47,13 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Contact us', path: '/conta
       <p>Clinic addresses and hours are on each clinic’s page.</p>
       <ul class="link-row" role="list"><li><a href="/clinics.html">Find your clinic</a></li></ul>
 
-      <h2>Complaints</h2>
-      <p>For complaints about our service or your data, see how to raise a complaint.</p>
-      <ul class="link-row" role="list"><li><a href="/grievance.html">How to raise a complaint</a></li></ul>
+      {legalPage('grievance').onLive && (
+        <>
+          <h2>Complaints</h2>
+          <p>For complaints about our service or your data, see how to raise a complaint.</p>
+          <ul class="link-row" role="list"><li><a href="/grievance.html">How to raise a complaint</a></li></ul>
+        </>
+      )}
 
       <h2>Follow us</h2>
       <ul class="link-row" role="list">

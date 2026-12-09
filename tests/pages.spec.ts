@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { stripAllowedCure, stripAllowedPercent } from './helpers/allow-list';
+import { stripAllowedCure, stripAllowedPercent, stripAllowedGuarantee } from './helpers/allow-list';
+import { distDir } from './helpers/dist';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -7,7 +8,7 @@ import path from 'node:path';
 // Phase 2 page checks on the normal build (dist/): NAP, consent gate, banned words, images, JSON-LD, sources.
 // Data is read from src/content — the same files the pages are built from.
 const ROOT = process.cwd();
-const DIST = path.join(ROOT, 'dist');
+const DIST = distDir(); // dist/, or dist-draft/ in the SHOW_DRAFT_CLAIMS=1 review build (FIX-2)
 const readJsonDir = (dir: string) =>
   readdirSync(path.join(ROOT, 'src/content', dir)).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(ROOT, 'src/content', dir, f), 'utf8')));
 const clinics = readJsonDir('clinics');
@@ -302,7 +303,7 @@ test.describe('banned words, banned images, live clinic addresses (normal build)
         if (!isHtml && label === 'kg / % promise') continue; // CSS/JS: 50%, %20 — not words people read
         // the one exact-string exception for "cure" (tests/helpers/allow-list.ts, Jithin 6 Dec 2026): one sentence, home page only
         // …and the one for the three HbA1c readings, in blog/hba1c.html only (same file, exact lines)
-        const scanned = !isHtml ? text : label === 'cure' ? stripAllowedCure(f, text) : label === 'kg / % promise' ? stripAllowedPercent(f, text) : text;
+        const scanned = !isHtml ? text : label === 'cure' ? stripAllowedCure(f, text) : label === 'kg / % promise' ? stripAllowedPercent(f, text) : label === 'guaranteed' ? stripAllowedGuarantee(f, text) : text;
         const m = scanned.match(re);
         if (m) hits.push(`${f}: ${label} — "…${scanned.slice(Math.max(0, m.index! - 40), m.index! + 40).replace(/\s+/g, ' ')}…"`);
       }
@@ -324,7 +325,15 @@ test.describe('banned words, banned images, live clinic addresses (normal build)
     expect(hits).toEqual([]);
   });
 
-  test('the demo banner (AI faces), the two food photos and the demo doctor photos are not in dist/', () => {
+  // FIX-2 follow-up 6: the demo banner is the home hero by a TEMPORARY exception (Jithin in chat, 8 Dec 2026 19:16), converted to
+  // AVIF/WebP/JPEG at build. The original file itself still never ships, the food photos stay banned, and the banner is on no other page.
+  test('the converted demo banner is only on the home page; no demo image (banner, food, doctor photos) is copied as-is into dist/', () => {
+    const htmlFiles = builtFiles().filter((f) => f.endsWith('.html'));
+    const withBanner = htmlFiles.filter((f) => /\/_astro\/banner\.[\w-]+\.(avif|webp|jpe?g)/.test(readFileSync(path.join(DIST, f), 'utf8')));
+    expect(withBanner).toEqual(['index.html']);
+    expect(builtFiles().filter((f) => /(appam|fish-curry|kadala)/i.test(f)), 'food photos stay banned').toEqual([]);
+    // re-encoded at build (so not byte-identical): a demo doctor photo or food photo imported through astro:assets keeps its file name
+    expect(builtFiles().filter((f) => /^_astro\/(rakesh|ajay|mimitha|appam[\w-]*|fish-curry[\w-]*)\.[\w-]+\.(avif|webp|jpe?g|png)$/i.test(f.split(path.sep).join('/'))), 'demo doctor/food photos, converted').toEqual([]);
     const sha = (buf: Buffer) => createHash('sha256').update(buf).digest('hex');
     const demo = path.join(ROOT, 'design-source/demo-v16/img');
     const banned = ['banner.jpg', 'food/appam-kadala-egg.jpg', 'food/fish-curry-veg.jpg', 'rakesh.jpg', 'ajay.jpg', 'mimitha.jpg'].map((f) => ({ f, h: sha(readFileSync(path.join(demo, f))) }));

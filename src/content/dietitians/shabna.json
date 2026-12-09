@@ -1,13 +1,19 @@
 {
   "slug": "shabna",
-  "name": "Dt. Shabna",
+  "name": "Dt. Fathima Sabna",
   "role": "Dietitian",
-  "about": "Dt. Shabna plans meals around the foods your family already cooks — rice, fish, thoran, appam — and adjusts them as your sugar, weight and tests change. Meal photos sent on WhatsApp get a reply from your dietitian.",
+  "about": "Dt. Fathima Sabna plans meals around the foods your family already cooks — rice, fish, thoran, appam — and adjusts them as your sugar, weight and tests change. Meal photos sent on WhatsApp get a reply from your dietitian.",
   "consent": false,
   "order": 1,
-  "source": "demo-v16 (30 Nov 2026)",
-  "checkedOn": "2026-12-03",
+  "source": "Jithin, 8 Dec 2026",
+  "checkedOn": "2026-12-08",
   "verified": false,
-  "nameCheck": "not in the sheet under this name — same person as Dt. Fathima Sabna (Chemmad)?",
-  "confirm": []
+  "nameCheck": "",
+  "confirm": [],
+  "removed": [
+    "entry"
+  ],
+  "notes": [
+    "retired: duplicate of dietitians/fathima-sabna (Jithin, 8 Dec 2026)"
+  ]
 }

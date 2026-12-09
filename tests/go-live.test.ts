@@ -116,7 +116,7 @@ test('health claims and business terms not yet approved block go-live; approved 
     { text: 'No contract. Cancel any month. Pay at the clinic.', approved: true },
   ];
   const p = goLiveProblems(allGood(), fullSite, { claims });
-  assert.deepEqual(p, ['claims: not approved — "Remission and Early Management Programme"']);
+  assert.deepEqual(p, ['claims: not approved — "Remission and Early Management Programme"']); // a row without an id: no id part
   assert.deepEqual(goLiveProblems(allGood(), fullSite, { claims: claims.map((c) => ({ ...c, approved: true })) }), []);
 });
 

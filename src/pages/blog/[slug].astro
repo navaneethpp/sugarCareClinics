@@ -12,6 +12,8 @@ import { formatDate } from '../../lib/format';
 import { inlineHtml } from '../../lib/inline';
 import { AUTHOR, reviewerShown } from '../../lib/blog';
 import { getPosts, getDoctors, getDietitians } from '../../lib/content';
+import { groupShown } from '../../lib/draft-claims';
+import { gatedClaims, claimGroups } from '../../data/gated-claims';
 import type { Post } from '../../lib/schemas';
 
 export async function getStaticPaths() {
@@ -21,6 +23,9 @@ const { post } = Astro.props as { post: Post };
 const people = [...(await getDoctors()), ...(await getDietitians())];
 const reviewer = reviewerShown(post, people);
 const url = `/blog/${post.slug}.html`;
+// draft claims (FIX-2): a heading or list tied to a claim group is built only while every claim in it is approved (or in the SHOW_DRAFT_CLAIMS=1 review build)
+const groupOf = (b: Post['body'][number]) => ('claim' in b && b.claim) || ('claimList' in b ? b.claimList : undefined);
+const body = post.body.filter((b) => { const g = groupOf(b); return !g || groupShown(g); });
 const crumbs = [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog.html' }, { name: post.title, path: url }];
 ---
 <BaseLayout
@@ -40,16 +45,16 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog.html' 
       {post.datePublished && <p class="byline">Published <time datetime={post.datePublished}>{formatDate(post.datePublished)}</time></p>}
       </div>
       <div class="post-body">
-        {post.body.map((b) =>
+        {body.map((b) =>
           'p' in b ? <p set:html={inlineHtml(b.p)} />
           : 'h2' in b ? <h2>{b.h2}</h2>
           : 'ul' in b ? <ul>{b.ul.map((li) => <li set:html={inlineHtml(li)} />)}</ul>
-          : 'video' in b ? <div class="post-video"><VideoPlayer video={videoById(b.video)} /></div>
+          : 'claimList' in b ? <ul>{claimGroups[b.claimList].map((k) => <li set:html={inlineHtml(gatedClaims[k].text)} />)}</ul>
+          : 'video' in b ? (videoById(b.video).removed ? null : <figure class="post-video"><VideoPlayer video={videoById(b.video)} frame="wide" /><figcaption>{videoById(b.video).title}</figcaption></figure>)
           : <ul class="link-row" role="list">{b.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>)}
       </div>
       <p class="fine post-disclaimer">General information, not a substitute for your doctor’s advice.</p>
       <ul class="link-row" role="list">
-        <li><a href="/disclaimer.html">Medical disclaimer</a></li>
         <li><a href="/blog.html">More articles</a></li>
       </ul>
     </div>
@@ -63,6 +68,8 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog.html' 
   .post-body { margin-top: 18px; }
   .post-body h2 { margin-top: 32px; }
   .post-body ul:not(.link-row) li + li { margin-top: 8px; }
-  .post-video { max-width: 300px; margin: 8px 0 20px; }
+  /* the video is as wide as the text and 16:9 (FIX-2): no tall card inside an article */
+  .post-video { margin: 8px 0 20px; }
+  .post-video figcaption { margin-top: 8px; font-size: 16px; font-weight: 600; }
   .post-disclaimer { margin-top: 32px; }
 </style>

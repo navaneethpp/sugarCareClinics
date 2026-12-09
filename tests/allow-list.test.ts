@@ -3,7 +3,7 @@
 //   - the same word in any other sentence, or on another page, is still a hit.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CURE_SENTENCE, stripAllowedCure, isAllowedCureSentence, HBA1C_LINES, stripAllowedPercent } from './helpers/allow-list.ts';
+import { GUARANTEE_SENTENCE, stripAllowedGuarantee, isAllowedGuaranteeSentence, CURE_SENTENCE, stripAllowedCure, isAllowedCureSentence, HBA1C_LINES, stripAllowedPercent } from './helpers/allow-list.ts';
 
 const CURE = /\bcur(e|es|ed|ing)\b/i;
 
@@ -84,4 +84,21 @@ test('BREAK-ONCE: another % figure on the hba1c page itself, or a reading with o
   ]) {
     assert.match(stripAllowedPercent('blog/hba1c.html', t), PERCENT, t);
   }
+});
+
+// ---- the Terms "not a guarantee of results" sentence (legal live text, 8 Dec 2026): one exact sentence, terms.html only ----
+const GUARANTEE = /\bguarant(?:ee|eed|ees|y)\b/i;
+test('the Terms guarantee sentence is allowed on terms.html only, as a whole sentence', () => {
+  assert.doesNotMatch(stripAllowedGuarantee('terms.html', `Before. ${GUARANTEE_SENTENCE} After.`), GUARANTEE);
+  assert.equal(isAllowedGuaranteeSentence('/terms.html', GUARANTEE_SENTENCE), true);
+});
+test('BREAK-ONCE: another page, a changed letter, a longer sentence or the word elsewhere still hits', () => {
+  for (const f of ['privacy.html', 'index.html', 'programmes.html']) {
+    assert.match(stripAllowedGuarantee(f, GUARANTEE_SENTENCE), GUARANTEE, f);
+    assert.equal(isAllowedGuaranteeSentence('/' + f, GUARANTEE_SENTENCE), false, f);
+  }
+  assert.match(stripAllowedGuarantee('terms.html', GUARANTEE_SENTENCE.replace('not a guarantee', 'a guarantee')), GUARANTEE);
+  assert.match(stripAllowedGuarantee('terms.html', GUARANTEE_SENTENCE.replace(/\.$/, ' for all.')), GUARANTEE);
+  assert.equal(isAllowedGuaranteeSentence('/terms.html', 'We guarantee results.'), false);
+  assert.match(stripAllowedGuarantee('terms.html', 'We guarantee results.'), GUARANTEE);
 });

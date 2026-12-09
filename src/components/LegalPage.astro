@@ -17,19 +17,20 @@ const sections = (legalText[page.slug] ?? []).map((s) => ({ ...s, blocks: shownB
 if (!sections.length) throw new Error(`legal page "${page.slug}" has no text in src/data/legal-text.ts`);
 const crumbs = [{ name: 'Home', path: '/' }, { name: page.title, path: `/${page.slug}.html` }];
 ---
-<BaseLayout title={page.title} description={page.description} jsonLd={[breadcrumbList(crumbs, site)]}>
+<BaseLayout title={page.title} description={page.description} jsonLd={[breadcrumbList(crumbs, site)]} noindex={!page.onLive}>
   <section class="blk">
     <div class="wrap narrow legal">
       <Breadcrumbs items={crumbs} />
       <hr class="sc-rule-short" />
       <h1 class="page-h1">{page.title}</h1>
       {!page.legalReviewed && <Notice label="Draft" icon="alert" class="legal-draft">{draftNotice}</Notice>}
-      <p class="fine">Last updated {formatDate(page.lastUpdated)}</p>
+      {!page.source && <p class="fine">Last updated {formatDate(page.lastUpdated)}</p>}
       {sections.map((s) => (
         <>
           {s.h2 && <h2>{s.h2}</h2>}
           {s.blocks.map((b) =>
             'p' in b ? <p>{b.p}</p>
+            : 'note' in b ? <div class="legal-note" role="note"><p>{b.note}</p></div>
             : 'ul' in b ? <ul>{b.ul.map((l) => <li>{l}</li>)}</ul>
             : 'ol' in b ? <ol>{b.ol.map((l) => <li>{l}</li>)}</ol>
             : <ul class="link-row" role="list">{b.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>)}
@@ -43,5 +44,9 @@ const crumbs = [{ name: 'Home', path: '/' }, { name: page.title, path: `/${page.
 <style>
   .legal h2 { margin-top: 32px; }
   .legal li + li { margin-top: 8px; }
+  .legal li, .legal p { overflow-wrap: anywhere; } /* long e-mail addresses in the live text must wrap at 320px */
+  /* the live Terms' "Note for legal review" box, shown as on the live page: a boxed note, same colours as the other notes (no orange) */
+  .legal-note { margin: 24px 0; padding: 16px 20px; border: 1px solid var(--sc-warn-edge); background: var(--sc-warn-bg); border-radius: 12px; max-width: 820px; color: var(--sc-warn-fg); }
+  .legal-note p { margin: 0; }
   .legal .link-row li + li { margin-top: 0; }
 </style>

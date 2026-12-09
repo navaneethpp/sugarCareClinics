@@ -1,9 +1,11 @@
 ---
-// Home — the demo's home sections in the demo's order, using only what exists (see docs/reports/PHASE_2_PLAN.md).
-// Left out on purpose: hero photo (demo banner has AI faces), "Check your report" button and teaser (switch OFF),
-// the patient quote beside
-// "Why we started", the demo's meal-photo chat, backers. Demo parity (6 Dec 2026): evidence, 3-circle picture, Kerala plate,
-// care team (consent only) and why we started were added — docs/demo-parity.md.
+// Home — the demo's home sections in the demo's order, using only what exists (see docs/reports/PHASE_2_PLAN.md, docs/demo-parity.md).
+// Hero picture (FIX-2 follow-up 6): the demo's banner.jpg, by a TEMPORARY exception Jithin gave in chat on 8 Dec 2026, until a real
+// consented clinic photo replaces it (row image-hero-banner in docs/confirm/claims-to-review-after-live.csv). Converted at build to AVIF/WebP/JPEG.
+// Left out on purpose: the "Check your report" button and teaser (switch OFF), the patient
+// quote beside "Why we started", the meal photo and the Malayalam-reply chat in the WhatsApp examples, and backers (they are on Our Story).
+// Built since (demo parity, 6 Dec 2026): evidence, 3-circle picture, Kerala plate, care team (consent only), why we started.
+// Draft claims (FIX-2): the hero patient count and the amber warning are gated (src/data/gated-claims.ts) — see src/lib/draft-claims.ts.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import ClinicCard from '../components/ClinicCard.astro';
@@ -18,6 +20,8 @@ import WeightBlock from '../components/WeightBlock.astro';
 import ProgrammeCards from '../components/ProgrammeCards.astro';
 import Faq from '../components/Faq.astro';
 import Notice from '../components/Notice.astro';
+import { Picture } from 'astro:assets';
+import heroPhoto from '../assets/hero/banner.jpg';
 import BookEnd from '../components/BookEnd.astro';
 import NewsStrip from '../components/NewsStrip.astro';
 import BlogStrip from '../components/BlogStrip.astro';
@@ -29,19 +33,23 @@ import { formatPhone, telHref } from '../lib/format';
 import { organization, faqPage } from '../lib/jsonld';
 import { getClinics, getProgrammes, getPackage } from '../lib/content';
 import { tap } from '../lib/tap';
+import { patientCount, evidenceWarning } from '../lib/draft-claims';
 
 const clinics = await getClinics();
 const programmes = await getProgrammes();
 const pkg = await getPackage('metabolic-health-check');
 const f = faqs({ check: pkg.price.rupees, checkSeparate: pkg.separatePrice?.rupees });
 // demo home FAQ, in the demo's order
-const questions = [f.treatOnly, f.herbal, f.checkWhat, f.notSure, f.complications, f.homeSample, f.weightDiet, f.cancel, f.kind, f.parents, f.medicines];
+const questions = [f.treatOnly, f.herbal, f.checkWhat, f.notSure, f.complications, f.weightDiet, f.cancel, f.kind, f.parents, f.medicines];
 const callText = formatPhone(site.call.digits, site.call.groups);
+// draft claims (FIX-2): the patient count and the amber warning are shown as drafts only in the SHOW_DRAFT_CLAIMS=1 review build
+const heroPatients = patientCount(site.patients.text, 'heroPatients');
+const warning = evidenceWarning();
 ---
 <BaseLayout description={site.homeDescription} jsonLd={[organization(site), faqPage(questions)]}>
   <section class="hero">
-    <!-- PHOTO SLOT: a real, consented photo of a SugarCARE clinic goes here (Jithin to supply). Never the demo banner, never a stock or AI face. -->
-    <div class="wrap hero-in">
+    <div class="wrap hero-grid">
+    <div class="hero-in">
       <hr class="sc-rule-short" />
       <h1 class="page-h1">{hero.title}</h1>
       <p class="lead muted big hero-lead">{hero.lead(programmes[0].pricePerMonth.rupees)}</p>
@@ -50,10 +58,17 @@ const callText = formatPhone(site.call.digits, site.call.groups);
       </div>
       <a class="callline" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}><Icon name="phone" size={24} /><span>{callText}<small>{callUsToBook}</small></span></a>
       <ul class="trust" role="list">
-        {site.patients.text && <li><Icon name="users" size={20} />{site.patients.text} {hero.patientsIn}</li>}
+        {heroPatients && <li><Icon name="users" size={20} />{heroPatients} {hero.patientsIn}</li>}
         <li><Icon name="stethoscope" size={20} />Doctor-led</li>
         <li><Icon name="shield-check" size={20} />Evidence-based modern medicine</li>
       </ul>
+    </div>
+    <!-- TEMPORARY (Jithin, 8 Dec 2026): the demo banner until a real, consented SugarCARE clinic photo replaces it. Never a stock or other AI face. -->
+    <div class="hero-img">
+      <Picture src={heroPhoto} formats={['avif', 'webp']} fallbackFormat="jpg" widths={[720, 1100, heroPhoto.width]}
+        sizes="(min-width: 1200px) 1206px, (min-width: 900px) calc((100vw - 96px) * 1.09), calc((100vw - 40px) * 2.04)"
+        alt={hero.photoAlt} loading="eager" fetchpriority="high" />
+    </div>
     </div>
   </section>
 
@@ -107,8 +122,8 @@ const callText = formatPhone(site.call.digits, site.call.groups);
       <hr class="sc-rule-short" />
       <h2>{evidence.title}</h2>
       <p class="muted big">{evidence.lead}</p>
-      <Tiles items={evidence.tiles} />
-      <Notice icon="alert"><p>{evidence.warning}</p></Notice>
+      <Tiles items={evidence.tiles} three />
+      <Notice icon="alert"><p>{warning}</p></Notice>
     </div>
   </section>
 
@@ -126,7 +141,7 @@ const callText = formatPhone(site.call.digits, site.call.groups);
       <hr class="sc-rule-short" />
       <h2>{tests.title}</h2>
       <p class="muted big">{tests.lead}</p>
-      <Tiles items={tests.tiles} wide />
+      <Tiles items={tests.tiles} three />
     </div>
   </section>
 
@@ -200,8 +215,15 @@ const callText = formatPhone(site.call.digits, site.call.groups);
   @media (min-width: 900px) { .ckm { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 64px; } }
   .hero { padding: 56px 0 40px; border-bottom: 1px solid var(--sc-border); }
   @media (max-width: 600px), (max-height: 500px) and (max-width: 950px) { .hero { padding-top: 24px; } }
-  .hero-in { max-width: 860px; margin-left: 0; margin-right: auto; }
-  @media (min-width: 1100px) { .hero-in { margin-left: calc((100% - var(--wrap)) / 2); } }
+  .hero-in { max-width: 860px; }
+  /* the demo's hero: text left, picture right in a rounded card from 900px; below the text and buttons on a phone.
+     The picture is wider than the frame; cover + the demo's focus point keep the three people in view. */
+  .hero-img { margin-top: 28px; aspect-ratio: 5 / 4.4; overflow: hidden; border-radius: var(--r-xl); border: 1px solid var(--sc-border); background: var(--tint-brand); }
+  .hero-img :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 76% 40%; }
+  @media (min-width: 900px) {
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: 56px; }
+    .hero-img { margin-top: 0; }
+  }
   .hero .lead { margin-top: 12px; }
   .hero .cta-row { margin-top: 24px; }
   .trust { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 20px 0 0; padding: 0; list-style: none; color: var(--sc-muted); font-size: 15px; font-weight: 600; }

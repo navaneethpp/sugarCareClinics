@@ -69,17 +69,24 @@ export const sentences = (text) => text.split(/(?<=[.?!।])\s+|\n+/).map((s) =>
 const isFact = (s) => /(?:₹|Rs\.?\s?\d|\+91|\b\d{3}\s?\d{4}\s?\d{3}\b|\b\d{1,2}(?::\d\d)?\s?(?:am|pm)\b|\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\b.*\d|\b\d{6}\b)/i.test(s);
 
 /** scan one built folder → Map(sentence → { terms:Set, numbers:Set, pages:Set }) */
+/** The two legal pages are the live site's text word for word (docs/legal-source/, Jithin pick A, 8 Dec 2026). Their numbers (dates, 7 years, 30 days) and the
+ *  "individual results vary" line are the lawyer's text, not site claims: the live build compares every word with docs/legal-source and needs the approval
+ *  records legal-privacy / legal-terms; the lawyer reads them after live (docs/confirm/claims-to-review-after-live.csv). Their numbers and outcome words are not scanned here as site claims;
+ *  "remission" and "specialist" ARE still scanned on them. */
+export const LEGAL_LIVE_FILES = ['privacy.html', 'terms.html'];
+
 export function scanDir(dir) {
   const found = new Map();
   for (const file of walk(dir).filter((f) => f.endsWith('.html'))) {
+    const legal = LEGAL_LIVE_FILES.includes(path.relative(dir, file));
     const page = '/' + path.relative(dir, file).split(path.sep).join('/').replace(/^index\.html$/, '');
     const html = readFileSync(file, 'utf8');
     for (const s of new Set(sentences(pageText(html)))) {
-      const terms = TERMS.filter(([, re]) => re.test(s)).map(([l]) => l);
+      const terms = TERMS.filter(([l, re]) => re.test(s) && (!legal || l === 'remission' || l === 'specialist')).map(([l]) => l);
       // a number claim is a number WITH a claim word; a sentence that only carries a price, phone number or opening time is a fact
       // a sentence that only carries a price, phone number or opening time is a fact — unless it also has a percent or an outcome word
       const factOnly = isFact(s) && !terms.length && !/%/.test(s) && !NUMBER_CLAIM.find(([l]) => l === 'outcome')[1].test(s);
-      const nums = factOnly ? [] : NUMBER_CLAIM.filter(([l, re]) => re.test(s) && (l === 'outcome-number' || l === 'aim' ? /\d/.test(s) : true)).map(([l]) => l);
+      const nums = factOnly || legal ? [] : NUMBER_CLAIM.filter(([l, re]) => re.test(s) && (l === 'outcome-number' || l === 'aim' ? /\d/.test(s) : true)).map(([l]) => l);
       if (!terms.length && !nums.length) continue;
       const r = found.get(s) ?? { terms: new Set(), numbers: new Set(), pages: new Set() };
       terms.forEach((t) => r.terms.add(t)); nums.forEach((n) => r.numbers.add(n)); r.pages.add(page);

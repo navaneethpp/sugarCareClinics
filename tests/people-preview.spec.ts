@@ -12,8 +12,10 @@ const ROOT = process.cwd();
 const readJsonDir = (dir: string) =>
   readdirSync(path.join(ROOT, 'src/content', dir)).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(ROOT, 'src/content', dir, f), 'utf8')));
 const clinics = readJsonDir('clinics');
-const doctors = readJsonDir('doctors');
-const dietitians = readJsonDir('dietitians');
+// retired records (`removed: ["entry"]`, FIX-2 follow-up 5) are never built, not even here: tests/retired-people.spec.ts
+const notRetired = (p: { removed?: string[] }) => !(p.removed ?? []).includes('entry');
+const doctors = readJsonDir('doctors').filter(notRetired);
+const dietitians = readJsonDir('dietitians').filter(notRetired);
 const people = [
   ...doctors.map((p) => ({ ...p, kind: 'doctors' as const, field: 'doctors' })),
   ...dietitians.map((p) => ({ ...p, kind: 'dietitians' as const, field: 'dietitians' })),
@@ -142,4 +144,46 @@ test('our story (preview build): team section with initials, names and titles fr
   await expect(sec.locator('img')).toHaveCount(0);
   expect(await seriousAxe(page)).toEqual([]);
   expect(await tooSmall(page)).toEqual([]);
+});
+
+// FIX-2 Task 6 (Jithin's sheet, 8 Dec 2026): the six confirmed full names, typed here on purpose (not read from src/).
+test('the confirmed full names are on the profile pages and the listing cards of the preview build', async ({ page }) => {
+  const names: [string, string][] = [
+    ['doctors/sameena-mn', 'Dr. Sameena M N'], ['doctors/mimitha-am', 'Dr. Mimitha A.M'], ['doctors/krishnendu-uk', 'Dr. Krishnendu U.K'],
+    ['doctors/liminu-p', 'Dr. Liminu P'], ['doctors/neelima-p', 'Dr. Neelima P'], ['dietitians/anjana-sakthidharan', 'Dt. Anjana Sakthidharan'],
+  ];
+  for (const [url, name] of names) {
+    await page.goto(`/${url}.html`);
+    await expect(page.locator('h1'), name).toHaveText(name);
+    await expect(page, name).toHaveTitle(new RegExp(name.replace(/[.]/g, '\\.')));
+  }
+  await page.goto('/doctors.html');
+  const doctorCards = await page.locator('.doctor-card').allInnerTexts();
+  for (const n of ['Dr. Sameena M N', 'Dr. Mimitha A.M', 'Dr. Krishnendu U.K', 'Dr. Liminu P', 'Dr. Neelima P']) expect(doctorCards.join('\n'), n).toContain(n);
+  await page.goto('/dietitians.html');
+  expect((await page.locator('.doctor-card').allInnerTexts()).join('\n')).toContain('Dt. Anjana Sakthidharan');
+  // no double space and no ALL-CAPS name anywhere in the listing
+  expect(doctorCards.join('\n')).not.toMatch(/SAMEENA|MIMITHA|KRISHNENDU|LIMINU|NEELIMA/);
+});
+
+// FIX-2 follow-up 4 (Jithin, 8 Dec 2026 17:29): the last four names, typed here on purpose. Same URLs as before (ids kept).
+test('follow-up 4/5: the four confirmed names are on their profile pages and listing cards of the preview build, each person once', async ({ page }) => {
+  // follow-up 5 (Task 16): mariyam and shabna are retired; the same people are shown once, from maryam-husna and fathima-sabna
+  const names: [string, string][] = [
+    ['dietitians/maryam-husna', 'Dt. Maryam Husna'], ['dietitians/fathima-sabna', 'Dt. Fathima Sabna'],
+    ['doctors/ameena-ok', 'Dr. Ameena O K'], ['doctors/fiyas-jasim-pk', 'Dr. Fiyas Jasim P K'],
+  ];
+  for (const [url, name] of names) {
+    await page.goto(`/${url}.html`);
+    await expect(page.locator('h1'), name).toHaveText(name);
+    await expect(page, name).toHaveTitle(new RegExp(name.replace(/[.]/g, '\\.')));
+  }
+  for (const old of ['dietitians/mariyam', 'dietitians/shabna']) expect((await page.goto(`/${old}.html`))?.status(), old).toBe(404);
+  await page.goto('/dietitians.html');
+  const dietitianNames = await page.locator('.doctor-card .dc-name').allInnerTexts();
+  for (const n of ['Dt. Maryam Husna', 'Dt. Fathima Sabna']) expect(dietitianNames.filter((x) => x === n), n).toHaveLength(1);
+  expect(dietitianNames.join('\n')).not.toMatch(/Mariyam|\bShabna\b/);
+  await page.goto('/doctors.html');
+  const doctorCards = (await page.locator('.doctor-card').allInnerTexts()).join('\n');
+  for (const n of ['Dr. Ameena O K', 'Dr. Fiyas Jasim P K']) expect(doctorCards, n).toContain(n);
 });

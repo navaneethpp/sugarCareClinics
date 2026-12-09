@@ -9,22 +9,13 @@ doctor consultation hours), so they are listed only so someone can fill them in.
 
 ## Names not confirmed (go-live warning)
 
-- Dr. Ameena O K (doctors/ameena-ok): full name: the sheet says "Dr Ameena", the demo "Dr. Ameena O K"
-- Dr. Fiyas Jasim P K (doctors/fiyas-jasim-pk): full name: the sheet says "Dr Fiyas Jasim", the demo "Dr. Fiyas Jasim P K"
-- Dr. Krishnendu U K (doctors/krishnendu-uk): full name: the sheet says "Dr Krishnendu", the demo "Dr. Krishnendu U K"
-- Dr. Liminu P (doctors/liminu-p): full name: the sheet says "Dr Liminu", the demo "Dr. Liminu P"
-- Dr. Mimitha A M (doctors/mimitha-am): full name: the sheet says "Dr Mimitha", the demo "Dr. Mimitha A M"
-- Dr. Neelima P (doctors/neelima-p): full name: the sheet says "Dr Neelima", the demo "Dr. Neelima P"
-- Dr. Sameena M N (doctors/sameena-mn): full name: the sheet says "Dr Sameena", the demo "Dr. Sameena M N"
-- Dt. Anjana Sakthidharan (dietitians/anjana-sakthidharan): full name: the sheet says "Dt. Anjana", the demo "Dt. Anjana Sakthidharan"
-- Dt. Mariyam (dietitians/mariyam): not in the sheet under this name — same person as Dt. Maryam Husna (Tirur)?
-- Dt. Shabna (dietitians/shabna): not in the sheet under this name — same person as Dt. Fathima Sabna (Chemmad)?
+None.
 
-Names are kept as they are (Jithin, 3 Dec 2026). A live build prints this list as a WARNING; it does not fail.
+Names are kept as they are (Jithin, 3 Dec 2026). Six full names were confirmed on 8 Dec 2026 (Jithin's sheet, and Jithin for Dt. Anjana Sakthidharan) and are no longer listed: Dr. Sameena M N, Dr. Mimitha A.M, Dr. Krishnendu U.K, Dr. Liminu P, Dr. Neelima P, Dt. Anjana Sakthidharan. The last four followed later on 8 Dec 2026 (Jithin, 17:29): Dt. Maryam Husna and Dt. Fathima Sabna (the old records dietitians/mariyam and dietitians/shabna were the same people as dietitians/maryam-husna, Tirur, and dietitians/fathima-sabna, Chemmad; Jithin retired the two old records the same day, 18:11 — they are never built or listed), Dr. Ameena O K and Dr. Fiyas Jasim P K (kept as they were). Any name listed above has no confirmed full name. A live build prints this list as a WARNING; it does not fail.
 
 ## Summary
 
-Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
+Rows: **301** (unverified 85, empty 171, to confirm 20, to decide 14, notes 11).
 
 | Entry | Unverified | Empty | To confirm |
 |---|---|---|---|
@@ -40,8 +31,8 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 | Clinic: Kanjirathani | 3 | 3 | 0 |
 | Doctor: Dr. Rakesh K R | 0 | 4 | 1 |
 | Doctor: Dr. Ajay Biju | 0 | 4 | 1 |
-| Doctor: Dr. Krishnendu U K | 0 | 4 | 1 |
-| Doctor: Dr. Mimitha A M | 0 | 4 | 1 |
+| Doctor: Dr. Krishnendu U.K | 0 | 4 | 1 |
+| Doctor: Dr. Mimitha A.M | 0 | 4 | 1 |
 | Doctor: Dr. Ameena O K | 0 | 4 | 1 |
 | Doctor: Dr. Ajmal | 0 | 5 | 1 |
 | Doctor: Dr. Sameena M N | 0 | 4 | 1 |
@@ -50,8 +41,6 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 | Doctor: Dr. Fiyas Jasim P K | 0 | 4 | 1 |
 | Doctor: Dr. Mufeeda | 0 | 6 | 1 |
 | Dietitian: Dt. Anjana Sakthidharan | 0 | 6 | 1 |
-| Dietitian: Dt. Shabna | 3 | 7 | 0 |
-| Dietitian: Dt. Mariyam | 3 | 7 | 0 |
 | Dietitian: Dt. Fathima Sabna | 0 | 7 | 0 |
 | Dietitian: Dt. Fathima Dilsha | 0 | 7 | 0 |
 | Dietitian: Dt. Shahida | 0 | 7 | 0 |
@@ -88,8 +77,8 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 | Blog post: What your HbA1c number means | 1 | 4 | 0 |
 | Blog post: Looking after a parent’s diabetes from the Gulf | 1 | 4 | 0 |
 | Price: Metabolic Health Check | 3 | 0 | 0 |
-| Company facts | 1 | 16 | 0 |
-| Legal pages | 9 | 0 | 0 |
+| Company facts | 0 | 16 | 0 |
+| Legal pages | 7 | 0 | 0 |
 | Videos | 21 | 0 | 0 |
 | Malayalam pages | 0 | 0 | 0 |
 | GLP-1 care page | 0 | 0 | 0 |
@@ -102,9 +91,9 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 |---|---|
 | Nirmal | 17 |
 | Dr. Rakesh | 33 |
-| Lawyer | 16 |
-| Jithin | 164 |
-| Jithin (data held in DM Pro or the Google profile) | 94 |
+| Lawyer | 14 |
+| Jithin | 157 |
+| Jithin (data held in DM Pro or the Google profile) | 80 |
 
 ## Details
 
@@ -210,7 +199,7 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 | Consent (card and page) | no | empty | Jithin |
 | To confirm | role "Physician" and the about text are from the demo, not the sheet | confirm | Jithin |
 
-### Doctor: Dr. Krishnendu U K (krishnendu-uk)
+### Doctor: Dr. Krishnendu U.K (krishnendu-uk)
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
@@ -220,7 +209,7 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 | Consent (card and page) | no | empty | Jithin |
 | To confirm | role "Physician" and the about text are from the demo, not the sheet | confirm | Jithin |
 
-### Doctor: Dr. Mimitha A M (mimitha-am)
+### Doctor: Dr. Mimitha A.M (mimitha-am)
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
@@ -316,36 +305,6 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 | Photo | — | empty | Jithin |
 | Consent (card and page) | no | empty | Jithin |
 | To confirm | role "Dietitian and care coordinator lead" and the about text are from the demo, not the sheet | confirm | Jithin |
-
-### Dietitian: Dt. Shabna (shabna)
-
-| Field | Now | Status | Who can confirm |
-|---|---|---|---|
-| Name | Dt. Shabna | unverified | DM Pro |
-| Role | Dietitian | unverified | DM Pro |
-| Qualifications | — | empty | DM Pro |
-| Registration no. | — | empty | DM Pro |
-| Clinics | — | empty | DM Pro |
-| Timings | — | empty | DM Pro |
-| Languages | — | empty | DM Pro |
-| About | in data | unverified | Jithin |
-| Photo | — | empty | Jithin |
-| Consent (card and page) | no | empty | Jithin |
-
-### Dietitian: Dt. Mariyam (mariyam)
-
-| Field | Now | Status | Who can confirm |
-|---|---|---|---|
-| Name | Dt. Mariyam | unverified | DM Pro |
-| Role | Dietitian | unverified | DM Pro |
-| Qualifications | — | empty | DM Pro |
-| Registration no. | — | empty | DM Pro |
-| Clinics | — | empty | DM Pro |
-| Timings | — | empty | DM Pro |
-| Languages | — | empty | DM Pro |
-| About | in data | unverified | Jithin |
-| Photo | — | empty | Jithin |
-| Consent (card and page) | no | empty | Jithin |
 
 ### Dietitian: Dt. Fathima Sabna (fathima-sabna)
 
@@ -683,14 +642,11 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 | Delivery areas (Kerala) | — | empty | Nirmal (wording: lawyer) |
 | Delivery time (working days) | — | empty | Nirmal (wording: lawyer) |
 | Delivery charges | — | empty | Nirmal (wording: lawyer) |
-| Patients (Our Story) | 60,000+ | unverified | Jithin |
 
 ### Legal pages (src/data/legal.ts)
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
-| Terms of use (/terms.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
-| Privacy policy (/privacy.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
 | Cookie policy (/cookies.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
 | Cancellation and refunds (/refunds.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
 | Shipping and delivery (/shipping.html) | DRAFT | unverified — lawyer to review | lawyer (business terms: Nirmal) |
@@ -757,11 +713,11 @@ Rows: **324** (unverified 94, empty 185, to confirm 20, to decide 14, notes 11).
 
 | Field | Now | Status | Who can confirm |
 |---|---|---|---|
-| Home, hero trust row: "60,000+ patients in Kerala" is shown (Jithin, 6 Dec 2026). The number in src/data/site.ts has no record behind it (verified: false) | shown; needs a record before go-live | decide | Nirmal (wording: lawyer) |
-| Home, "Modern medicine, backed by evidence": the demo's amber warning is shown word for word, including the word "cure" in that one exact sentence (Jithin, 6 Dec 2026). Fallback: "Be careful of any product that promises to make diabetes go away, or tells you to stop medicines on your own. Ask your doctor first." | shown; sign-off needed before go-live | decide | Dr. Rakesh + lawyer |
+| Home, hero trust row: "60,000+ patients in Kerala" (Jithin, 6 Dec 2026) is a DRAFT claim: hidden on the public build (the item is left out; Our Story's patient card too) until approved:true in src/data/gated-claims.ts. The number in src/data/site.ts has no record behind it (verified: false) | hidden; needs a record, then approved | decide | Nirmal (wording: lawyer) |
+| Home, "Modern medicine, backed by evidence": the demo's amber warning, with the word "cure" in that one exact sentence (Jithin, 6 Dec 2026), is a DRAFT claim: hidden on the public build until approved:true in src/data/gated-claims.ts. Until then the public build shows the fallback: "Be careful of any product that promises to make diabetes go away, or tells you to stop medicines on your own. Ask your doctor first." | fallback shown; sign-off needed to show the demo sentence | decide | Dr. Rakesh + lawyer |
 | Home, chats: the demo's meal-photo chat (photo cleared?) is not built; the Malayalam-reply (visit-confirm) chat comes when the Malayalam switch goes ON (Jithin, 6 Dec 2026) | 4 chats of the demo's 6 | decide | Jithin |
 | Home, "Why we started": the demo's patient quote "HbA1c from 11 to 6 in one year" (a patient from Vadakara, shared with consent) is not built — patient story needs consent on record | quote not shown | decide | Nirmal (consent) + lawyer |
-| Blog, "What your HbA1c number means": the three readings (5.7%, 6.4%, 6.5%) are shown as the demo has them, as exact strings (Jithin, 6 Dec 2026) | shown; Dr. Rakesh signs off | decide | Dr. Rakesh |
+| Blog, "What your HbA1c number means": the three readings (5.7%, 6.4%, 6.5%) as the demo has them, as exact strings (Jithin, 6 Dec 2026), are DRAFT claims: the heading "How it is usually read" and the list are hidden on the public build until all three are approved:true in src/data/gated-claims.ts | hidden; Dr. Rakesh signs off | decide | Dr. Rakesh |
 | Blog, "Is matta rice okay if you have diabetes?": the demo's fish-curry photo ("Photo: Athul Santhosh, Pexels") is under food/*, not allowed until the licence is confirmed | article without a photo | decide | Jithin |
 | Online consultation terms (demo page "online-consult"): Navaneeth said on 4 Dec that /online-consult.html is not a page; the demo has the terms text (Telemedicine Practice Guidelines, 2020). Build it as a page, or keep it out? | no page, no footer link | decide | Jithin + lawyer |
 | Home, "Meet your care team": the whole section is hidden until at least one doctor or dietitian has consent ON in src/content (Jithin, 6 Dec 2026) | section absent | decide | Nirmal (wording: lawyer) |

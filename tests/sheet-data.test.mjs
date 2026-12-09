@@ -97,12 +97,16 @@ test('Kanjirathani and Online consultation: not in the sheet — demo details ke
   assert.equal(clinic('kanjirathani').ownPage, false, 'card only (Nirmal)');
 });
 
+// FIX-2 (8 Dec 2026): six people have their full name confirmed (tests/names-fix2.test.ts); their source is the 8 Dec confirmation
+const CONFIRMED_8_DEC = ['Clinics and Doctor Details sheet, 8 Dec 2026', 'Jithin, 8 Dec 2026'];
+const sheetOrConfirmed = (src) => src === sheet.source || CONFIRMED_8_DEC.includes(src);
+
 test('doctors: degrees from the sheet (blank stays blank), source the sheet, consent still off', () => {
   for (const [slug, s] of Object.entries(sheet.doctors)) {
     const d = data.doctors.find((x) => x.slug === slug);
     assert.ok(d, slug);
     assert.equal(d.qualifications, s.qualifications, slug);
-    assert.equal(d.source, sheet.source, slug);
+    assert.ok(sheetOrConfirmed(d.source), `${slug}: source ${d.source}`);
     assert.equal(d.consent, false, slug);
   }
 });
@@ -111,7 +115,7 @@ test('dietitians from the sheet exist, source the sheet, consent off', () => {
   for (const slug of Object.keys(sheet.dietitians)) {
     const d = data.dietitians.find((x) => x.slug === slug);
     assert.ok(d, slug);
-    assert.equal(d.source, sheet.source, slug);
+    assert.ok(sheetOrConfirmed(d.source), `${slug}: source ${d.source}`);
     assert.equal(d.consent, false, slug);
   }
 });
@@ -131,7 +135,8 @@ test('people from the sheet: verified; a name that differs from the sheet carrie
   for (const [p, sheetName] of people) {
     assert.equal(p.verified, true, p.slug);
     // a name that differs from the sheet: a go-live WARNING (nameCheck), not a failure (Jithin: keep the names we have)
-    if (p.name !== sheetName) assert.match(p.nameCheck, new RegExp(`"(${sheetName.replace(/^Dr\. /, 'Dr ')}|${sheetName})"`), `${p.slug}: name differs from the sheet without a name check`);
+    if (CONFIRMED_8_DEC.includes(p.source)) assert.equal(p.nameCheck, '', `${p.slug}: full name confirmed 8 Dec 2026, so no name check`);
+    else if (p.name !== sheetName) assert.match(p.nameCheck, new RegExp(`"(${sheetName.replace(/^Dr\. /, 'Dr ')}|${sheetName})"`), `${p.slug}: name differs from the sheet without a name check`);
     else assert.equal(p.nameCheck, '', p.slug);
     assert.ok(!p.confirm.some((n) => /full name/.test(n)), `${p.slug}: names are warnings, not CONFIRM items`);
     if (p.about) assert.ok(p.confirm.some((n) => /about text/.test(n)), `${p.slug}: demo "about" text not flagged`);
@@ -140,7 +145,7 @@ test('people from the sheet: verified; a name that differs from the sheet carrie
 
 test('an "about" text never names a clinic the sheet does not link that person to', () => {
   const towns = data.clinics.map((c) => (c.type === 'online' ? 'Online consultation' : c.town));
-  for (const p of [...data.doctors, ...data.dietitians].filter((x) => x.source === sheet.source || x.source === answers.rakesh.source)) {
+  for (const p of [...data.doctors, ...data.dietitians].filter((x) => sheetOrConfirmed(x.source) || x.source === answers.rakesh.source)) {
     const mine = data.clinics.filter((c) => c.doctors.includes(p.slug) || c.dietitians.includes(p.slug)).map((c) => (c.type === 'online' ? 'Online consultation' : c.town));
     for (const t of towns) if (p.about.includes(t)) assert.ok(mine.includes(t), `${p.slug}: about names ${t}`);
   }

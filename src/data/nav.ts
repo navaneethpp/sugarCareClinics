@@ -3,6 +3,7 @@
 // listed in tests/pending-links.txt (the link check fails on any other broken link).
 import { flags, type Flag } from './flags.ts';
 import { malayalamOn, glp1On } from '../lib/switches.ts';
+import { isOffLivePath } from '../lib/offlive.ts';
 
 export interface NavLink {
   label: string;
@@ -77,5 +78,5 @@ export const menuMore: NavLink[] = [
   { label: 'Contact us', href: '/contact.html' },
 ];
 
-/** Drop links whose flag is OFF. */
-export const visible = (links: NavLink[]) => links.filter((l) => !l.flag || (l.flag === 'glp1' ? glp1On : l.flag === 'malayalam' ? malayalamOn : flags[l.flag]));
+/** Drop links whose flag is OFF, and links to pages that have no live version (src/lib/offlive.ts: Task 9b). */
+export const visible = (links: NavLink[]) => links.filter((l) => !isOffLivePath(l.href)).filter((l) => !l.flag || (l.flag === 'glp1' ? glp1On : l.flag === 'malayalam' ? malayalamOn : flags[l.flag]));

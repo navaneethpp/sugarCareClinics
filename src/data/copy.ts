@@ -23,11 +23,10 @@ export const treat = {
   fine: 'If you need a specialist, your doctor refers you and keeps your plan in one place.',
 };
 
-/** demo #home-evidence. The amber warning under the tiles is the demo's wording, character for character (Jithin, 6 Dec 2026).
- *  Its first sentence has the banned word "cure": that ONE exact sentence, on this page only, is allowed in tests/helpers/allow-list.ts
- *  (CLAUDE.md "Never"). Row in docs/claims-to-review.md: Dr. Rakesh AND the lawyer sign off before go-live; fallback wording is there. */
+/** demo #home-evidence. The amber warning under the tiles is NOT here: its words (the demo's sentence, with the banned word "cure",
+ *  and the fallback wording that the public build shows until Dr. Rakesh AND the lawyer sign it off) are one gated claim in
+ *  src/data/gated-claims.ts (cureWarning); the page reads it through src/lib/draft-claims.ts. */
 export const evidence = {
-  warning: 'Be careful of any product that promises to cure diabetes or lets you stop medicines on your own. Ask your doctor first.',
   title: 'Modern medicine, backed by evidence.',
   lead: 'Every treatment we use has been tested in proper research and is prescribed by a registered doctor. We track your progress with lab tests, not promises.',
   tiles: [
@@ -44,7 +43,6 @@ export const tests = {
   tiles: [
     { icon: 'flask', title: 'Tests to find out', text: 'HbA1c, sugar, cholesterol, thyroid, kidney and liver tests — so we know exactly what we are treating.' },
     { icon: 'shield-check', title: 'Complications checked early', text: 'Regular checks of kidneys, feet, nerves, eyes and heart, and problems treated in your plan.' },
-    { icon: 'home', title: 'Samples picked up from home', text: 'Our team collects your blood sample at home. Results come to you on WhatsApp.', fine: 'In selected areas.' },
     { icon: 'truck', title: 'Medicines delivered home', text: 'Your prescribed medicines from our licensed pharmacy, delivered before they run out.' },
   ] satisfies Tile[],
 };
@@ -68,7 +66,7 @@ export const check = {
   pageLead: (price: number) => `Sugar, heart, liver, kidneys, nerves and leg blood flow — checked together and explained by a doctor. ${formatPrice(price)}, doctor consultation included.`,
   groups: [
     {
-      title: 'Blood and urine sample — at home or at the clinic',
+      title: 'Blood and urine sample — at the clinic',
       tests: [
         ['HbA1c', 'Your average sugar over the last 3 months'],
         ['Lipids', 'Cholesterol and triglycerides — your heart risk'],
@@ -92,7 +90,7 @@ export const check = {
   waText: (price: number) => `Hi, I want to book the Metabolic Health Check (${formatPrice(price)}).`,
   steps: [
     { title: 'Book on WhatsApp', text: 'Tap the button. Our team confirms a day and time with you.' },
-    { title: 'Give your samples', text: 'Blood and urine, at home or at the clinic. Come fasting for 8–10 hours — water is fine.' },
+    { title: 'Give your samples', text: 'Blood and urine, at the clinic. Come fasting for 8–10 hours — water is fine.' },
     { title: 'Clinic visit', text: 'ABI and nerve checks, then your doctor goes through every result with you.' },
     { title: 'You decide', text: 'Get a clear picture and a suggested next step. There is no obligation to join a programme.' },
   ],
@@ -167,12 +165,6 @@ export const chats = {
       { me: true, t: 'Got my test results', time: '5:02' },
       { t: 'Thank you. Saved to your file. Your doctor will review it and we’ll message you by this evening.', time: '5:10' },
     ] },
-    { cap: 'Tests without leaving home', who: 'SugarCARE Lab', msgs: [
-      { t: 'Your 3-month tests are due. Shall we collect the blood sample from home?', time: '9:00' },
-      { btns: ['Collect from home', 'I’ll come to the clinic'] },
-      { me: true, t: 'Collect from home', time: '9:06' },
-      { t: 'Booked for tomorrow, 7–8 am. Please fast overnight — water is fine. Results will come here on WhatsApp.', time: '9:07' },
-    ] },
     { cap: 'Medicines at your door', who: 'SugarCARE Pharmacy', msgs: [
       { t: 'Your medicines run out in 5 days. Shall we deliver them home?', time: '10:00' },
       { btns: ['Yes, deliver', 'I’ll collect at the clinic'] },
@@ -184,9 +176,11 @@ export const chats = {
 
 /** demo hero */
 export const hero = {
-  /** first trust item: the number comes from src/data/site.ts (patients.text); empty there = the item is not shown */
+  /** first trust item: the number comes from src/data/site.ts (patients.text); empty there, or its claim not approved (src/data/gated-claims.ts), = the item is not shown */
   patientsIn: 'patients in Kerala',
   title: 'Diabetes, BP and weight, cared for together.',
+  /** the hero picture's alt (Jithin, 8 Dec 2026, follow-up 6b): plain and neutral — no names, no claims, not "SugarCARE" or "patient" (the picture may be AI-generated) */
+  photoAlt: 'A health worker going through a health plan with an older man and his daughter',
   lead: (fromPrice: number) => `Diabetes rarely comes alone. Your doctor checks sugar, heart, kidneys and weight together, and your care team stays with you month after month — in your own town, from ${formatPrice(fromPrice)} a month.`,
 };
 
@@ -264,7 +258,7 @@ export const story = {
     { title: 'Care between visits', text: 'A coordinator on WhatsApp keeps every patient on track week to week.' },
     { title: 'DM Pro', text: 'Our own care platform: records, prescriptions, labs, reminders and the WhatsApp care desk in one place.' },
   ],
-  /** the 4th card: the number comes from site.patients */
+  /** the 4th card: the number comes from site.patients; the card is built only while its claim is approved (src/data/gated-claims.ts) */
   patients: 'patients across Kerala trust SugarCARE with their care.',
   linkedin: 'Follow our company on LinkedIn',
   /** new words: the demo has no team section (shown only with consent) */

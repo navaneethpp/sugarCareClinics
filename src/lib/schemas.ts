@@ -5,6 +5,7 @@ import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { headerNav, footerColumns } from '../data/nav.ts';
 import { videos } from '../data/videos.ts';
+import { claimGroups } from '../data/gated-claims.ts';
 
 // ---- building blocks ----
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug: lower-case words joined by "-"');
@@ -34,6 +35,9 @@ const provenance = {
   /** remarks on data that IS verified (e.g. "Jithin to confirm the exact time") — listed, never block go-live */
   notes: z.array(z.string().trim().min(1, 'notes: empty note')).default([]),
 };
+/** Jithin's "REMOVE FROM SITE" answers (docs/confirm, `npm run facts:apply`): "entry" = the whole item is left out of the site;
+ *  clinics also "address" / "map", packages "separatePrice". A removed fact no longer blocks a live build (src/lib/removed.ts). */
+const removable = { removed: z.array(z.enum(['entry', 'address', 'map', 'separatePrice'])).default([]) };
 /** a price: whole rupees + its own verified flag */
 export const priceField = z.object({ rupees: price, verified: z.boolean().default(false) }).strict();
 
@@ -91,6 +95,7 @@ export const clinicSchema = z
     ownPage: z.boolean().default(true),
     /** position in lists (demo order); lower first */
     order: z.number().int().nonnegative().default(999),
+    ...removable,
     ...provenance,
   })
   .strict()
@@ -119,6 +124,8 @@ const personFields = {
   consent: z.boolean().default(false),
   /** position in lists (demo order); lower first */
   order: z.number().int().nonnegative().default(999),
+  /** ["entry"] = retired: never built, listed or counted (src/lib/removed.ts), file kept (FIX-2 follow-up 5) */
+  ...removable,
   ...provenance,
 };
 export const doctorSchema = z.object(personFields).strict();
@@ -136,6 +143,7 @@ export const programmeSchema = z
     summary: text,
     /** small tag on the card (demo: "Most chosen") — a claim: listed for review */
     badge: z.string().trim().optional(),
+    ...removable,
     ...provenance,
   })
   .strict();
@@ -150,6 +158,7 @@ export const packageSchema = z
     separatePrice: priceField.optional(),
     /** "Prices as on …" line */
     pricesAsOn: isoDate,
+    ...removable,
     ...provenance,
   })
   .strict();
@@ -171,6 +180,7 @@ export const newsSchema = z
     order: z.number().int().nonnegative().default(999),
     /** one of the items in the home and Our Story strips (demo: 6) */
     featured: z.boolean().default(false),
+    ...removable,
     ...provenance,
   })
   .strict();
@@ -211,6 +221,7 @@ export const backerSchema = z
     /** people only: shown ONLY when true */
     consent: z.boolean().default(false),
     order: z.number().int().nonnegative().default(999),
+    ...removable,
     ...provenance,
   })
   .strict()
@@ -220,10 +231,14 @@ export const backerSchema = z
   });
 
 /** a blog post body block; inline text may use **bold** only (src/lib/inline.ts); links go in a `links` block (44 px rows) */
+/** a heading or list that belongs to a draft claim group (src/data/gated-claims.ts claimGroups): built only while every claim in the group is approved (or in the SHOW_DRAFT_CLAIMS=1 review build) */
+const claimGroup = z.enum(Object.keys(claimGroups) as [keyof typeof claimGroups, ...(keyof typeof claimGroups)[]]);
 const block = z.union([
   z.object({ p: text }).strict(),
-  z.object({ h2: text }).strict(),
+  z.object({ h2: text, claim: claimGroup.optional() }).strict(),
   z.object({ ul: z.array(text).min(1) }).strict(),
+  /** the lines of a draft claim group as a list (the words live in src/data/gated-claims.ts, once); built only while the group is approved */
+  z.object({ claimList: claimGroup }).strict(),
   /** a click-to-play video: an id from src/data/videos.ts */
   z.object({ video: slug }).strict(),
   /** a row of links to pages on this site (shown as 44px taps, never inside a sentence) */
@@ -247,6 +262,7 @@ export const postSchema = z
     signedOff: z.boolean().default(false),
     body: z.array(block).min(1),
     order: z.number().int().nonnegative().default(999),
+    ...removable,
     ...provenance,
   })
   .strict();
