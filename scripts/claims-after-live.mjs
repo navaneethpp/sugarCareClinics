@@ -144,7 +144,7 @@ export function draftRows(claims) {
   rows.sort((a, b) => DRAFT_OWNERS.indexOf(a.owner) - DRAFT_OWNERS.indexOf(b.owner));
   return rows;
 }
-// Jithin's decisions for the switch live in src/data/home-interactive-decisions.ts (the go-live guard reads them while the switch is ON)
+// the decisions for the switch (Jithin; Dr. Rakesh for the Weight → Cholesterol link) live in src/data/home-interactive-decisions.ts (the go-live guard reads them while the switch is ON)
 export const HOME_INTERACTIVE_DECISIONS = DECISIONS.map((d) => ({
   id: d.id, pages: '/ (homeInteractive switch ON only)', first: '/', en: d.en, ml: '', owner: d.owner, why: d.why,
   status: d.approved ? 'recorded' : STATUS_DRAFT, note: d.note,

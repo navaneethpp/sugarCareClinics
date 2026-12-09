@@ -177,11 +177,13 @@ const DOTS = [
   { k: 'sugar', name: 'Sugar', line: 'High sugar slowly harms the small blood vessels of the heart and kidneys.', links: ['sugar>heart', 'sugar>kid'], lit: ['heart', 'kid'] },
   { k: 'bp', name: 'BP', line: 'High BP makes the heart work harder and strains the kidneys.', links: ['bp>heart', 'bp>kid'], lit: ['heart', 'kid'] },
   { k: 'chol', name: 'Cholesterol', line: 'Cholesterol builds up inside the blood vessels of the heart.', links: ['chol>heart'], lit: ['heart'] },
-  { k: 'wt', name: 'Weight', line: 'Extra weight, mostly around the waist, pushes up sugar, BP and cholesterol.', links: ['wt>heart', 'wt>kid', 'wt>sugar', 'wt>bp'], lit: ['heart', 'kid', 'sugar', 'bp'] },
+  { k: 'wt', name: 'Weight', line: 'Extra weight, mostly around the waist, pushes up sugar, BP and cholesterol.', links: ['wt>heart', 'wt>kid', 'wt>sugar', 'wt>bp', 'wt>chol'], lit: ['heart', 'kid', 'sugar', 'bp', 'chol'] },
   { k: 'heart', name: 'Heart', line: 'Sugar, BP, cholesterol and weight all add load on the heart.', links: ['sugar>heart', 'bp>heart', 'chol>heart', 'wt>heart'], lit: ['sugar', 'bp', 'chol', 'wt'] },
   { k: 'kid', name: 'Kidneys', line: 'Sugar and BP are the two biggest strains on the kidneys.', links: ['sugar>kid', 'bp>kid', 'wt>kid'], lit: ['sugar', 'bp', 'wt'] },
 ] as const;
-const ALL_LINKS = ['sugar>heart', 'sugar>kid', 'bp>heart', 'bp>kid', 'chol>heart', 'wt>heart', 'wt>kid', 'wt>sugar', 'wt>bp'];
+// follow-up 1 (Jithin, 9 Dec 2026): Weight → Cholesterol added, so the drawing matches the Weight line ("…sugar, BP and cholesterol").
+// Dr. Rakesh confirms the link (after-live row decision-hi-wt-chol-link).
+const ALL_LINKS = ['sugar>heart', 'sugar>kid', 'bp>heart', 'bp>kid', 'chol>heart', 'wt>heart', 'wt>kid', 'wt>sugar', 'wt>bp', 'wt>chol'];
 const dot = (page: Page, k: string) => page.locator(`${BODY} .hi-dot[data-k="${k}"]`);
 async function expectDot(page: Page, d: (typeof DOTS)[number]) {
   const box = page.locator(`${BODY} .hi-body-box`);
@@ -198,7 +200,7 @@ async function expectDot(page: Page, d: (typeof DOTS)[number]) {
 test.describe('homeInteractive ON — Task B, the body map', () => {
   test.skip(!ON, 'switch ON build only (npm run test:home-interactive)');
 
-  test('idle: live heading and words, the hint, the figure (no face) with heart, kidneys, cuff and waist, six dots, nine links, no box', async ({ page }) => {
+  test('idle: live heading and words, the hint, the figure (no face) with heart, kidneys, cuff and waist, six dots, ten links, no box', async ({ page }) => {
     await open(page, BODY);
     const s = page.locator(BODY);
     await expect(s.locator('h2')).toHaveText('Diabetes is rarely just about sugar.');

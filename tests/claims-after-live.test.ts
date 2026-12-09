@@ -135,6 +135,7 @@ test('HOME-INTERACTIVE: the AI plate photo and the shadow exception are listed f
   assert.equal(photo.owner, 'Jithin');
   assert.equal(draftPart().find((r) => r.id === 'decision-hi-shadow')!.owner, 'Jithin');
   assert.equal(draftPart().find((r) => r.id === 'decision-hi-malayalam-on-en')!.owner, 'Jithin');
+  assert.equal(draftPart().find((r) => r.id === 'decision-hi-wt-chol-link')!.owner, 'Dr. Rakesh'); // follow-up 1
   // every named owner has rows: Anjana, Dr. Rakesh, the native reader, Nidhin / Anjana, Jithin
   for (const o of DRAFT_OWNERS) assert.ok(draftPart().some((r) => r.owner === o), o);
   // Malayalam rows carry their words in the Malayalam column

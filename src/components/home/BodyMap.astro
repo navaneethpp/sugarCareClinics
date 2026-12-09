@@ -15,7 +15,8 @@ const P: Record<K, { x: number; y: number; side: 'left' | 'right' | 'top'; org: 
   sugar: { x: 78, y: 252, side: 'left', org: false, to: ['heart', 'kid'] },
   bp: { x: 227, y: 151, side: 'right', org: false, to: ['heart', 'kid'] },
   chol: { x: 97, y: 150, side: 'left', org: false, to: ['heart'] },
-  wt: { x: 160, y: 256, side: 'right', org: false, to: ['heart', 'kid', 'sugar', 'bp'] },
+  // wt → chol: not in body-map.html; added 9 Dec (Jithin, follow-up 1) so the drawing matches the Weight line. Dr. Rakesh confirms it.
+  wt: { x: 160, y: 256, side: 'right', org: false, to: ['heart', 'kid', 'sugar', 'bp', 'chol'] },
   heart: { x: 144, y: 136, side: 'top', org: true, to: [] },
   kid: { x: 160, y: 199, side: 'right', org: true, to: [] },
 };

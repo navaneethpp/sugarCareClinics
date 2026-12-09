@@ -102,13 +102,19 @@ test('the output folder: a local preview build goes to dist-home-interactive, ne
 
 // Review fix (finding 5): Jithin's decisions (AI photo, shadow, Malayalam on the English page, the labels) block a live build while the
 // switch is ON, like the draft rows. Breaks it catches: a decision skipped by the guard; a decision counted while the switch is OFF.
-test('Jithin\'s homeInteractive decisions: four rows, none approved yet, and the guard lists each one while the switch is ON', () => {
-  assert.deepEqual(HOME_INTERACTIVE_DECISIONS.map((d) => d.id), ['image-plate-photo', 'decision-hi-shadow', 'decision-hi-malayalam-on-en', 'decision-hi-labels']);
-  for (const d of HOME_INTERACTIVE_DECISIONS) { assert.equal(d.owner, 'Jithin'); assert.equal(d.approved, false, d.id); }
+// follow-up 1 (9 Dec): + Dr. Rakesh's row for the Weight → Cholesterol link (added to the drawing so it matches the Weight line).
+test('the homeInteractive decisions: four for Jithin and one for Dr. Rakesh, none approved yet, and the guard lists each one while the switch is ON', () => {
+  assert.deepEqual(HOME_INTERACTIVE_DECISIONS.map((d) => [d.id, d.owner]), [
+    ['image-plate-photo', 'Jithin'], ['decision-hi-shadow', 'Jithin'], ['decision-hi-malayalam-on-en', 'Jithin'], ['decision-hi-labels', 'Jithin'],
+    ['decision-hi-wt-chol-link', 'Dr. Rakesh'],
+  ]);
+  const link = HOME_INTERACTIVE_DECISIONS.find((d) => d.id === 'decision-hi-wt-chol-link')!;
+  assert.equal(link.en, 'Dr. Rakesh: confirm Weight -> Cholesterol link');
+  for (const d of HOME_INTERACTIVE_DECISIONS) assert.equal(d.approved, false, d.id);
   const on = goLiveProblems(fixture(), site, { homeInteractive: { on: true, preview: false, decisions: HOME_INTERACTIVE_DECISIONS } });
-  for (const d of HOME_INTERACTIVE_DECISIONS) assert.ok(on.includes(`homeInteractive: Jithin's decision not recorded — ${d.id} ("${d.en}")`), on.join('\n'));
+  for (const d of HOME_INTERACTIVE_DECISIONS) assert.ok(on.includes(`homeInteractive: ${d.owner}'s decision not recorded — ${d.id} ("${d.en}")`), on.join('\n'));
   const off = goLiveProblems(fixture(), site, { homeInteractive: { on: false, preview: false, decisions: HOME_INTERACTIVE_DECISIONS } });
-  assert.ok(!off.some((l) => l.includes("Jithin's decision")), off.join('\n'));
+  assert.ok(!off.some((l) => l.includes("'s decision")), off.join('\n'));
   const ok = goLiveProblems(fixture(), site, { homeInteractive: { on: true, preview: false, decisions: [{ ...HOME_INTERACTIVE_DECISIONS[0], approved: true }] } });
   assert.ok(!ok.some((l) => l.includes("Jithin's decision")), ok.join('\n'));
 });

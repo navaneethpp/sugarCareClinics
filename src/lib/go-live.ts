@@ -80,7 +80,7 @@ export function goLiveProblems(
     /** TEST_SWITCHES=…: switches forced on for a test build */
     testSwitches?: readonly string[];
     /** HOME-INTERACTIVE: the `homeInteractive` switch (on) and whether PREVIEW_HOME_INTERACTIVE=1 turned it on (preview) */
-    homeInteractive?: { on: boolean; preview: boolean; decisions?: readonly { id: string; en: string; approved: boolean }[] };
+    homeInteractive?: { on: boolean; preview: boolean; decisions?: readonly { id: string; owner: string; en: string; approved: boolean }[] };
     /** the `tracking` switch (src/data/flags.ts): ON needs the analytics tool named in the cookie policy */
     tracking?: boolean;
     /** src/lib/track-events.ts exists (the event allow-list); checked only while tracking is ON */
@@ -103,8 +103,8 @@ export function goLiveProblems(
   if (opts.testSwitches?.length) out.push(`TEST_SWITCHES=${opts.testSwitches.join(',')} forces switches on — test builds only, never live`);
   if (opts.testTracking) out.push('TEST_TRACKING=1 forces the tracking switch on — test builds only, never live');
   if (opts.homeInteractive?.preview) out.push('PREVIEW_HOME_INTERACTIVE=1 turns the homeInteractive switch on — preview builds only, never live');
-  // Jithin's decisions for the switch (src/data/home-interactive-decisions.ts): count only while it is ON, like its draft rows
-  if (opts.homeInteractive?.on) for (const d of opts.homeInteractive.decisions ?? []) if (!d.approved) out.push(`homeInteractive: Jithin's decision not recorded — ${d.id} ("${d.en}")`);
+  // the decisions for the switch (src/data/home-interactive-decisions.ts; Jithin, Dr. Rakesh): count only while it is ON, like its draft rows
+  if (opts.homeInteractive?.on) for (const d of opts.homeInteractive.decisions ?? []) if (!d.approved) out.push(`homeInteractive: ${d.owner}'s decision not recorded — ${d.id} ("${d.en}")`);
 
   for (const c of data.clinics) {
     if (gone(c)) continue; // removed from the site (REMOVE FROM SITE): nothing of it is shown

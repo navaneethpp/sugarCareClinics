@@ -163,6 +163,7 @@ test('PUBLIC_SITE_LIVE=true with PREVIEW_HOME_INTERACTIVE=1: the build FAILS, na
     assert.match(r.text, /claims: not approved — "High sugar slowly harms the small blood vessels of the heart and kidneys\."/);
     assert.match(r.text, /claims: not approved — "Red rice \(about 1 cup\) Calories 170 kcal Carbs 36 g Protein 4 g"/);
     for (const id of ['image-plate-photo', 'decision-hi-shadow', 'decision-hi-malayalam-on-en', 'decision-hi-labels']) assert.match(r.text, new RegExp(`homeInteractive: Jithin's decision not recorded — ${id} `));
+    assert.match(r.text, /homeInteractive: Dr\. Rakesh's decision not recorded — decision-hi-wt-chol-link /); // follow-up 1
     assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');
   } finally {
     rmSync(r.out, { recursive: true, force: true });
