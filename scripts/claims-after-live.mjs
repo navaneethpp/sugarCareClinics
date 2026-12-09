@@ -5,6 +5,7 @@
 //   npm run build && node scripts/claims-after-live.mjs            (reads dist/, and dist-tracking/ when it exists)
 // Rows come from the ONE claims list (scripts/claims-to-review.mjs): same ids, same words, same approval record.
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { HOME_INTERACTIVE_DECISIONS as DECISIONS } from '../src/data/home-interactive-decisions.ts';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CLAIMS, claimPages } from './claims-to-review.mjs';
@@ -143,26 +144,11 @@ export function draftRows(claims) {
   rows.sort((a, b) => DRAFT_OWNERS.indexOf(a.owner) - DRAFT_OWNERS.indexOf(b.owner));
   return rows;
 }
-export const HOME_INTERACTIVE_DECISIONS = [
-  {
-    id: 'image-plate-photo',
-    pages: '/ (homeInteractive switch ON only)', first: '/', en: 'Plate photo is AI-made (food only)', ml: '', owner: 'Jithin',
-    why: 'The home plate photo (Keep eating Kerala food) is AI-made: food only, no person. OK to use it on the site?',
-    status: STATUS_DRAFT, note: 'File src/assets/home/smarter-plate.webp (from the demo smarter.webp). The house rule bans AI faces; AI food photos are allowed by the brand guide.',
-  },
-  {
-    id: 'decision-hi-shadow',
-    pages: '/ (homeInteractive switch ON only)', first: '/', en: 'Soft shadow under the lifted plate part and the lifted body-map dot', ml: '', owner: 'Jithin',
-    why: 'The brand rules say no heavy shadows. The 3D lift (move + soft shadow, only while a part is active) is the exception Jithin gave for these demos. Keep it?',
-    status: STATUS_DRAFT, note: 'Shadow: drop-shadow(0 18px 18px 35% ink) + (0 4px 5px 20% ink) on the plate part; (0 10px 10px 35% ink) on the dot. Visitors who ask for less motion get no lift.',
-  },
-  {
-    id: 'decision-hi-malayalam-on-en',
-    pages: '/ (homeInteractive switch ON only)', first: '/', en: 'A Malayalam chat card on the English home page', ml: '', owner: 'Jithin',
-    why: 'The brand guide says not to mix Malayalam and English in one view (a language toggle instead). This card shows a Malayalam chat on the English page, as the demo does. OK?',
-    status: STATUS_DRAFT, note: 'The words are marked lang="ml" and use Noto Sans Malayalam (self-hosted). The malayalam switch (EN / മല toggle) stays OFF.',
-  },
-];
+// Jithin's decisions for the switch live in src/data/home-interactive-decisions.ts (the go-live guard reads them while the switch is ON)
+export const HOME_INTERACTIVE_DECISIONS = DECISIONS.map((d) => ({
+  id: d.id, pages: '/ (homeInteractive switch ON only)', first: '/', en: d.en, ml: '', owner: d.owner, why: d.why,
+  status: d.approved ? 'recorded' : STATUS_DRAFT, note: d.note,
+}));
 export const toCsv = (rows) =>
   [COLUMNS.join(','), ...rows.map((r) => [r.id, r.pages, r.en, r.ml, r.owner, r.why, r.status, '', '', r.note].map(cell).join(','))].join('\r\n') + '\r\n';
 

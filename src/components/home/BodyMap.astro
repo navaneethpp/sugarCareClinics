@@ -10,13 +10,14 @@ import { homeInteractive } from '../../data/copy';
 const t = homeInteractive.body;
 type K = keyof typeof t.dots;
 /** body-map.html P: place on the figure, label side (lx), organ or not, links it draws (to) */
-const P: Record<K, { x: number; y: number; left: boolean; org: boolean; to: K[] }> = {
-  sugar: { x: 78, y: 252, left: true, org: false, to: ['heart', 'kid'] },
-  bp: { x: 227, y: 151, left: false, org: false, to: ['heart', 'kid'] },
-  chol: { x: 97, y: 150, left: true, org: false, to: ['heart'] },
-  wt: { x: 160, y: 256, left: false, org: false, to: ['heart', 'kid', 'sugar', 'bp'] },
-  heart: { x: 144, y: 136, left: false, org: true, to: [] },
-  kid: { x: 160, y: 199, left: false, org: true, to: [] },
+// side: where the name sits. Heart's name sits ABOVE its dot: beside it, it covered the BP dot (review 9 Dec 2026)
+const P: Record<K, { x: number; y: number; side: 'left' | 'right' | 'top'; org: boolean; to: K[] }> = {
+  sugar: { x: 78, y: 252, side: 'left', org: false, to: ['heart', 'kid'] },
+  bp: { x: 227, y: 151, side: 'right', org: false, to: ['heart', 'kid'] },
+  chol: { x: 97, y: 150, side: 'left', org: false, to: ['heart'] },
+  wt: { x: 160, y: 256, side: 'right', org: false, to: ['heart', 'kid', 'sugar', 'bp'] },
+  heart: { x: 144, y: 136, side: 'top', org: true, to: [] },
+  kid: { x: 160, y: 199, side: 'right', org: true, to: [] },
 };
 const keys = Object.keys(P) as K[];
 // body-map.html addLine(): a gentle curve from A to B, bowed 18 units to one side
@@ -47,7 +48,7 @@ const lines = keys.flatMap((a) => P[a].to.map((b) => {
       <g>{lines.map((l) => <path class="hi-ln" d={l.d} data-from={l.from} data-to={l.to} />)}</g>
     </svg>
     {keys.map((k) => (
-      <button type="button" class:list={['hi-dot', `hi-dot-${k}`, P[k].left ? 'is-left' : 'is-right', P[k].org && 'is-org']} data-k={k} aria-pressed="false" aria-controls="hi-body-box">
+      <button type="button" class:list={['hi-dot', `hi-dot-${k}`, `is-${P[k].side}`, P[k].org && 'is-org']} data-k={k} aria-pressed="false" aria-controls="hi-body-box">
         <span class="hi-dot-face"><span class="hi-dot-ring" aria-hidden="true"></span><span class="hi-dot-label">{t.dots[k].name}</span></span>
       </button>
     ))}

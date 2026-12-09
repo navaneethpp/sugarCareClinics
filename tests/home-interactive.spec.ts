@@ -459,3 +459,72 @@ test.describe('homeInteractive ON — every section: no request, nothing saved, 
     expect(head.match(/<link rel="stylesheet" href="\/_astro\/home-interactive\.[\w-]+\.css"/g)?.length).toBe(1);
   });
 });
+
+// Review fixes (9 Dec 2026). #1: the box a key opens must not cover the focused button (WCAG 2.4.11). #3: no dot's ring or label
+// may sit over another dot (taps go to the wrong dot) — at 390, 1024 (two-column range) and 1440. #8: a mouse sweep over the plate
+// is not read out; a press is. #11: no shadow on a body-map dot unless it is the lifted one.
+test.describe('homeInteractive ON — review fixes', () => {
+  test.skip(!ON, 'switch ON build only (npm run test:home-interactive)');
+
+  test('keyboard on the plate: the box never covers the focused portion button', async ({ page }) => {
+    await open(page, PLATE);
+    for (const p of PORTIONS) {
+      const btn = page.getByRole('button', { name: p.name, exact: true });
+      await btn.focus();
+      await page.keyboard.press('Enter');
+      await expectBox(page, p.box);
+      await page.waitForTimeout(300);
+      const b = (await btn.boundingBox())!;
+      const t = (await page.locator(`${PLATE} .hi-plate-tip`).boundingBox())!;
+      const overlap = b.x < t.x + t.width && t.x < b.x + b.width && b.y < t.y + t.height && t.y < b.y + b.height;
+      expect(overlap, `${p.name}: button ${JSON.stringify(b)} box ${JSON.stringify(t)}`).toBe(false);
+      expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y) === document.activeElement, [b.x + b.width / 2, b.y + b.height / 2])).toBe(true);
+      await page.keyboard.press('Escape');
+    }
+  });
+
+  test('the plate box is read out on a press, not on a mouse sweep', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'hover needs a mouse');
+    await open(page, PLATE);
+    const tip = page.locator(`${PLATE} .hi-plate-tip`);
+    const pt = await platePoint(page, PORTIONS[1].at);
+    await page.mouse.move(pt.x, pt.y);
+    await expectBox(page, PORTIONS[1].box);
+    await expect(tip).toHaveAttribute('aria-live', 'off');
+    await page.mouse.click(pt.x, pt.y);
+    await expect(tip).toHaveAttribute('aria-live', 'polite');
+  });
+
+  for (const w of [1024, 1440, 390]) {
+    test(`body map at ${w}: each dot's ring and label are on top — no other dot covers them`, async ({ page, isMobile }) => {
+      test.skip(isMobile !== (w === 390), w === 390 ? 'phone size: mobile project' : 'desktop widths: desktop project');
+      if (!isMobile) await page.setViewportSize({ width: w, height: 900 });
+      await open(page, BODY);
+      await page.locator(`${BODY} .hi-dot[data-k="chol"]`).scrollIntoViewIfNeeded();
+      await page.evaluate(() => document.querySelector('#home-treat .hi-body-fig')!.scrollIntoView({ block: 'center' }));
+      const bad: string[] = [];
+      for (const d of DOTS) {
+        for (const part of ['.hi-dot-ring', '.hi-dot-label']) {
+          const r = (await dot(page, d.k).locator(part).boundingBox())!;
+          const cx = r.x + r.width / 2, cy = r.y + r.height / 2;
+          const pts = part === '.hi-dot-ring' ? [[cx, cy], [cx - 10, cy], [cx + 10, cy], [cx, cy - 10], [cx, cy + 10], [cx - 8, cy - 8], [cx + 8, cy - 8], [cx - 8, cy + 8], [cx + 8, cy + 8]] : [[cx, cy], [r.x + 4, cy], [r.x + r.width - 4, cy]];
+          for (const [x, y] of pts) {
+            const k = await page.evaluate(([x, y]) => (document.elementFromPoint(x, y)?.closest('.hi-dot') as HTMLElement | null)?.dataset.k ?? 'none', [x, y]);
+            if (k !== d.k) bad.push(`${d.k}${part} at ${Math.round(x)},${Math.round(y)} → ${k}`);
+          }
+        }
+      }
+      expect(bad).toEqual([]);
+    });
+  }
+
+  test('body map: no shadow on any dot while idle, and only on the lifted dot after a tap', async ({ page }) => {
+    await open(page, BODY);
+    const filters = () => page.locator(`${BODY} .hi-dot-face`).evaluateAll((els) => els.map((e) => getComputedStyle(e).filter));
+    expect(await filters()).toEqual(DOTS.map(() => 'none'));
+    await dot(page, 'heart').click();
+    await page.waitForTimeout(400);
+    const f = await filters();
+    DOTS.forEach((d, i) => (d.k === 'heart' ? expect(f[i]).toMatch(/drop-shadow/) : expect(f[i], d.k).toBe('none')));
+  });
+});

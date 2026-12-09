@@ -65,7 +65,11 @@ const pic = {
     const boxes = new Map([...root.querySelectorAll<HTMLTemplateElement>('template')].map((t) => [t.dataset.k, t]));
     let held: string | null = null;
     let shown: string | null = null;
-    const show = (k: string | null) => {
+    // kb: opened from a portion button (keyboard) — the box then sits clear of that button. The box is read out (aria-live polite)
+    // only when a part is pressed, not while a mouse sweeps over the plate.
+    const show = (k: string | null, announce = false, kb = false) => {
+      tip.setAttribute('aria-live', announce ? 'polite' : 'off');
+      tip.classList.toggle('is-kb', kb);
       if (k === shown) return;
       shown = k;
       for (const l of lifts) l.classList.toggle('is-on', l.dataset.k === k);
@@ -79,19 +83,20 @@ const pic = {
         tip.replaceChildren();
       }
     };
-    const hold = (k: string | null) => {
+    const hold = (k: string | null, kb = false) => {
       held = k;
       for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.k === k));
-      show(k);
+      if (k && shown === k) shown = null; // a hovered part that is now pressed: refill the box so it is read out
+      show(k, true, kb);
     };
-    const toggle = (k: string) => hold(held === k ? null : k);
+    const toggle = (k: string, kb = false) => hold(held === k ? null : k, kb);
     for (const pg of root.querySelectorAll<SVGPolygonElement>('polygon')) {
       const k = pg.dataset.k!;
       pg.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !held) show(k); });
       pg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !held) show(null); });
       pg.addEventListener('click', (e) => { e.stopPropagation(); toggle(k); });
     }
-    for (const b of buttons) b.addEventListener('click', (e) => { e.stopPropagation(); toggle(b.dataset.k!); });
+    for (const b of buttons) b.addEventListener('click', (e) => { e.stopPropagation(); toggle(b.dataset.k!, true); });
     // a tap anywhere else, or Escape, closes
     document.addEventListener('click', () => { if (held) hold(null); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && shown) hold(null); });

@@ -1,6 +1,7 @@
 /* HOME-INTERACTIVE (9 Dec 2026) — styles of the three home sections behind the `homeInteractive` switch (OFF).
    Linked ONLY while the switch is ON (src/pages/index.astro imports this file with ?url and adds the <link> then), so the
-   OFF home page loads exactly main's stylesheets. Tokens only; no orange, no gradient. The 3D lift (transform + a soft
+   OFF home page loads exactly main's stylesheets. Colours from tokens (the two lift shadows use the ink colour #1A0E50 as rgba,
+   since a token cannot carry an alpha); no orange, no gradient. The 3D lift (transform + a soft
    shadow) is on only while a part is active — Jithin's shadow exception for these demos. Reduced motion: no lift, no
    line drawing; the states still change. No inline style anywhere (CSP): every position is a class here. */
 
@@ -13,6 +14,7 @@
 /* ——— Task A: the plate photo (plate.html) ——— */
 .hi-plate { position: relative; width: 100%; max-width: 520px; margin: 0 auto; aspect-ratio: 1; }
 .hi-plate-base, .hi-plate-lift, .hi-plate-rim, .hi-plate-cut, .hi-plate-dim, .hi-plate-hits { position: absolute; inset: 0; }
+.hi-plate-hits { width: 100%; height: 100%; }
 .hi-plate img { display: block; width: 100%; height: 100%; }
 .hi-plate-dim { background: var(--surface-2); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
 .hi-plate-dim.is-on { opacity: 0.5; }
@@ -40,6 +42,10 @@
 .hi-plate-tip[data-k='rice'] { left: max(26%, 111px); top: 32.3%; }
 .hi-plate-tip[data-k='veg'] { left: min(78%, calc(100% - 111px)); top: 50.1%; }
 .hi-plate-tip[data-k='fish'] { left: max(26.1%, 111px); top: 68.2%; }
+/* opened from the keyboard: the box moves clear of the focused button (WCAG 2.4.11) — below Rice, beside Vegetables, above Fish curry */
+.hi-plate-tip.is-kb[data-k='rice'] { top: 33.5%; transform: translate(-50%, 30px); }
+.hi-plate-tip.is-kb[data-k='veg'] { left: auto; right: calc(22% + 72px); top: 50%; max-width: calc(78% - 76px); transform: translateY(-50%); }
+.hi-plate-tip.is-kb[data-k='fish'] { top: 66.8%; transform: translate(-50%, calc(-100% - 30px)); }
 .hi-plate-tip b { display: block; margin-bottom: 6px; color: var(--brand-fg); font-size: 14px; font-weight: 800; }
 .hi-plate-tip dl { display: grid; grid-template-columns: auto auto; gap: 2px 14px; margin: 0; font-size: 14px; }
 .hi-plate-tip dt { color: var(--sc-muted); }
@@ -67,7 +73,13 @@
 .hi-dot.is-up { z-index: 2; }
 .hi-dot-face { display: flex; align-items: center; transform-origin: 22px 50%; transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s; }
 .hi-dot.is-left .hi-dot-face { flex-direction: row-reverse; transform-origin: calc(100% - 22px) 50%; }
-.hi-dot-ring { position: relative; display: block; flex: none; width: 44px; height: 44px; }
+/* name above the dot (Heart): the ring's centre stays on the demo's spot */
+.hi-dot.is-top { transform: translate(-50%, calc(-100% + 22px)); }
+.hi-dot.is-top .hi-dot-face { flex-direction: column-reverse; transform-origin: 50% calc(100% - 22px); }
+.hi-dot-ring { position: relative; display: block; flex: none; width: 44px; height: 44px; border-radius: 50%; }
+/* only the round 44px ring and the name take a tap — not the empty corners of the button's box, which reach other dots (review 9 Dec 2026) */
+.hi-dot { pointer-events: none; }
+.hi-dot-ring, .hi-dot-label { pointer-events: auto; }
 .hi-dot-ring::before, .hi-dot-ring::after { content: ''; position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); transition: opacity 0.3s, border-width 0.2s; }
 .hi-dot-ring::before { width: 24px; height: 24px; box-sizing: border-box; border: 2px solid var(--brand-fg); background: var(--surface-2); }
 .hi-dot-ring::after { width: 10px; height: 10px; background: var(--brand-fg); }
@@ -86,8 +98,6 @@
 .hi-dot-wt { left: 50%; top: 58.18%; }
 .hi-dot-heart { left: 46.52%; top: 30.91%; }
 .hi-dot-kid { left: 50%; top: 45.23%; }
-/* phones: the figure is small, so the Heart name sits a little higher, clear of the BP dot */
-@media (max-width: 600px) { .hi-dot-heart .hi-dot-label { transform: translateY(-18px); } }
 /* the box under the figure: the dot's name and its line (space kept so nothing jumps) */
 .hi-body-box { min-height: 92px; margin: 12px auto 0; max-width: 420px; padding: 10px 14px; border: 1px solid var(--sc-border); border-radius: var(--r-md); background: var(--surface-2); box-shadow: var(--sh-2); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
 .hi-body-box.is-on { opacity: 1; visibility: visible; transform: none; }
@@ -113,4 +123,5 @@
   .hi-body-box { transform: none; }
   .hi-plate-lift.is-on { transform: none; }
   .hi-plate-tip, .hi-plate-tip.is-on { transform: translate(-50%, -50%); }
+  .hi-plate-tip { transition: opacity 0.2s, visibility 0.2s; }
 }

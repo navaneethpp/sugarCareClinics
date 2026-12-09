@@ -6,7 +6,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { flags } from '../src/data/flags.ts';
-import { homeInteractiveSwitch } from '../src/lib/switches.ts';
+import { homeInteractiveSwitch, homeInteractiveOutDir } from '../src/lib/switches.ts';
+import { HOME_INTERACTIVE_DECISIONS } from '../src/data/home-interactive-decisions.ts';
+import { homeInteractive as hiCopy } from '../src/data/copy.ts';
 import { goLiveProblems } from '../src/lib/go-live.ts';
 import { loadDir, validateData } from '../src/lib/schemas.ts';
 
@@ -72,4 +74,51 @@ test('the draft words: no cure / reversal / remission / diabetes-free / guarante
     ...VISITOR.filter((re) => re.test(w)).map((re) => `${re}: ${w}`),
   ]);
   assert.deepEqual(hits, []);
+});
+
+// Review fix (9 Dec 2026, finding 2): on Vercel the variable works ONLY for a preview deployment (allow-list, not "not production"),
+// and a preview build never writes into dist/ on the laptop. Breaks it catches: VERCEL_ENV=development or a stray VERCEL=1 accepted;
+// SC_OUT_DIR=./dist with the variable building the ON page into the real site folder.
+test('on Vercel, PREVIEW_HOME_INTERACTIVE=1 is accepted only when VERCEL_ENV is "preview"', () => {
+  assert.deepEqual(homeInteractiveSwitch({ PREVIEW_HOME_INTERACTIVE: '1', VERCEL: '1', VERCEL_ENV: 'preview' }).problems, []);
+  for (const e of ['development', '', undefined]) {
+    const r = homeInteractiveSwitch({ PREVIEW_HOME_INTERACTIVE: '1', VERCEL: '1', VERCEL_ENV: e });
+    assert.match(r.problems.join('\n'), /on Vercel only for a Preview deployment/, String(e));
+  }
+  assert.deepEqual(homeInteractiveSwitch({ VERCEL: '1', VERCEL_ENV: 'development' }).problems, []);
+});
+
+test('the output folder: a local preview build goes to dist-home-interactive, never dist; on a Vercel preview it is the normal folder', () => {
+  assert.deepEqual(homeInteractiveOutDir({ PREVIEW_HOME_INTERACTIVE: '1' }, './dist'), { dir: './dist-home-interactive', problems: [] });
+  assert.deepEqual(homeInteractiveOutDir({ PREVIEW_HOME_INTERACTIVE: '1', VERCEL: '1', VERCEL_ENV: 'preview' }, './dist'), { dir: './dist', problems: [] });
+  assert.deepEqual(homeInteractiveOutDir({ PREVIEW_HOME_INTERACTIVE: '1', SC_OUT_DIR: './tmp-x' }, './dist'), { dir: './tmp-x', problems: [] });
+  assert.deepEqual(homeInteractiveOutDir({}, './dist'), { dir: './dist', problems: [] });
+  assert.deepEqual(homeInteractiveOutDir({ SC_OUT_DIR: './dist' }, './dist'), { dir: './dist', problems: [] });
+  for (const out of ['./dist', 'dist', '/somewhere/dist/']) {
+    const r = homeInteractiveOutDir({ PREVIEW_HOME_INTERACTIVE: '1', SC_OUT_DIR: out }, './dist');
+    assert.match(r.problems.join('\n'), /never into dist/, out);
+  }
+});
+
+// Review fix (finding 5): Jithin's decisions (AI photo, shadow, Malayalam on the English page, the labels) block a live build while the
+// switch is ON, like the draft rows. Breaks it catches: a decision skipped by the guard; a decision counted while the switch is OFF.
+test('Jithin\'s homeInteractive decisions: four rows, none approved yet, and the guard lists each one while the switch is ON', () => {
+  assert.deepEqual(HOME_INTERACTIVE_DECISIONS.map((d) => d.id), ['image-plate-photo', 'decision-hi-shadow', 'decision-hi-malayalam-on-en', 'decision-hi-labels']);
+  for (const d of HOME_INTERACTIVE_DECISIONS) { assert.equal(d.owner, 'Jithin'); assert.equal(d.approved, false, d.id); }
+  const on = goLiveProblems(fixture(), site, { homeInteractive: { on: true, preview: false, decisions: HOME_INTERACTIVE_DECISIONS } });
+  for (const d of HOME_INTERACTIVE_DECISIONS) assert.ok(on.includes(`homeInteractive: Jithin's decision not recorded — ${d.id} ("${d.en}")`), on.join('\n'));
+  const off = goLiveProblems(fixture(), site, { homeInteractive: { on: false, preview: false, decisions: HOME_INTERACTIVE_DECISIONS } });
+  assert.ok(!off.some((l) => l.includes("Jithin's decision")), off.join('\n'));
+  const ok = goLiveProblems(fixture(), site, { homeInteractive: { on: true, preview: false, decisions: [{ ...HOME_INTERACTIVE_DECISIONS[0], approved: true }] } });
+  assert.ok(!ok.some((l) => l.includes("Jithin's decision")), ok.join('\n'));
+});
+
+// Review fix (finding 4): every new word is on the sign-off list. The labels a screen reader or the alt text reads (not shown as
+// sentences) are one decision row for Jithin, each word set written out. Break it catches: a label added to copy.ts but not listed.
+test('the labels row lists every label word: the plate alt, the portion and dot names, "Body map", the voice-note names and messages', () => {
+  const row = HOME_INTERACTIVE_DECISIONS.find((d) => d.id === 'decision-hi-labels')!;
+  const c = hiCopy;
+  const words = [c.plate.alt, ...Object.values(c.plate.portions).map((p) => p.name), ...c.plate.labels, c.body.label, ...Object.values(c.body.dots).map((d) => d.name),
+    c.chats.play(24), c.chats.play(18), c.chats.pause, c.chats.playing, c.chats.paused, c.chats.ended];
+  for (const w of words) assert.ok(row.note.includes(w), `"${w}" missing from the labels row`);
 });

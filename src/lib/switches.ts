@@ -18,8 +18,20 @@ export function homeInteractiveSwitch(env: Record<string, string | undefined>, f
   if (v !== '' && v !== '0' && v !== '1') problems.push(`PREVIEW_HOME_INTERACTIVE must be "1" or empty (got "${v}")`);
   const preview = v === '1';
   if (preview && env.VERCEL_ENV === 'production') problems.push('PREVIEW_HOME_INTERACTIVE=1 on a Vercel production build — it is for preview builds only (set it for the Preview environment only)');
+  // allow-list, not "not production": on Vercel (VERCEL=1) only a Preview deployment may turn it on (review finding 2)
+  else if (preview && env.VERCEL === '1' && env.VERCEL_ENV !== 'preview') problems.push(`PREVIEW_HOME_INTERACTIVE=1 works on Vercel only for a Preview deployment (VERCEL_ENV=preview; got "${env.VERCEL_ENV ?? ''}")`);
   return { on: flag || preview, preview, problems };
 }
+/** the output folder of a build with PREVIEW_HOME_INTERACTIVE=1: on the laptop dist-home-interactive/ (never dist/, the real site folder);
+ *  on a Vercel Preview deployment the normal folder (Vercel serves what the build writes). SC_OUT_DIR (tests) wins, but never "dist". */
+export function homeInteractiveOutDir(env: Record<string, string | undefined>, fallback: string): { dir: string; problems: string[] } {
+  if (env.PREVIEW_HOME_INTERACTIVE !== '1') return { dir: env.SC_OUT_DIR || fallback, problems: [] };
+  const vercelPreview = env.VERCEL === '1' && env.VERCEL_ENV === 'preview';
+  const dir = env.SC_OUT_DIR || (vercelPreview ? fallback : './dist-home-interactive');
+  const base = dir.replace(/\\/g, '/').replace(/\/+$/, '').split('/').pop();
+  return { dir, problems: !vercelPreview && base === 'dist' ? [`PREVIEW_HOME_INTERACTIVE=1 builds the preview home page — never into dist (the real site folder); got "${dir}"`] : [] };
+}
+
 const hi = homeInteractiveSwitch(process.env);
 if (hi.problems.length) throw new Error(`homeInteractive switch: ${hi.problems.join('; ')}`);
 export const homeInteractiveOn: boolean = hi.on;
