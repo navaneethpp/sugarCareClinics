@@ -324,3 +324,261 @@ Branch `shots/website-card-depth` (orphan, its own commit `dacfcd2`), folders `1
 3. Do you approve the card style for the live site? If yes, add the exception line above.
 4. Should video cards get the shadow (not the tint)? They are OUT now, because the poster fills the box.
 5. `tests/expected/home-main-c7e4d88.html` (HOME-INTERACTIVE golden) will fail on 1 Jan 2027 because of the footer year, as the review found for this one. Fix it the same way, in its own change?
+
+---
+
+# Follow-up 1 — `pageGradient`: a slowly drifting brand-colour page background, solid white cards (9 Dec 2026)
+
+A new preview-only switch, **`pageGradient` (OFF)**, independent of `cardDepth` and `homeInteractive`. Base: `website/card-depth` @ `64a2346`.
+
+**Skills:** all 13 loaded — incremental-implementation, systematic-debugging, test-driven-development, verification-before-completion,
+git-workflow-and-versioning, dmpro-build-safety (sections 5–6), requesting-code-review, frontend-ui-engineering, sugarcare-design,
+sugarcare-ux-checks, accessibility-review (in place of `accessibility`, Navaneeth OK 9 Dec), design-critique, playwright-cli. None missing.
+
+**Environment:** branch clean at `64a2346`; ports 4321 / 4322 free before each server I started (only my own `astro preview` used, stopped
+after each run); Node per `.nvmrc`; nothing installed. `CLAUDE.md` and `tokens.css` not edited. `PUBLIC_SITE_LIVE=true` only in the scratch
+dry-run worktree (removed).
+
+## The STOP, and the decision
+The first contrast probe (18 pages, 1440 + 390) failed: the fine-print grey `#6E668C` is 3.75:1 on purple 20 % (13 elements: bylines,
+breadcrumb separators, `.fine` notes, doctor-card role lines). I stopped and listed options. **Navaneeth, 9 Dec — option 3:** purple 20 %,
+orange 25 %, the two fields never overlap (with a 0 / 25 / 50 / 75 / 100 % test), and when ON only the fine-print grey on text that sits
+directly on the page shows in the existing secondary grey `#5C5478` (`--sc-muted`); fine print inside white cards unchanged; no new colour,
+no `tokens.css` edit. The re-run probe passed on all pages (below), so the brief continued.
+
+## Commits (`website/card-depth`)
+| sha | message |
+|---|---|
+| `4fd54b9` | feat(page-gradient): pageGradient switch (OFF); PREVIEW_PAGE_GRADIENT=1 for preview builds only |
+| `6dfc9b0` | feat(page-gradient): drifting purple 20 % / orange 25 % page background, solid white cards, fine print on the page in the secondary grey — switch ON only |
+| `9a42aa9` | test(page-gradient): OFF = base build; ON = layer, fields, no overlap over the loop, reduced motion, print, white cards, nothing else changes, contrast; test:page-gradient in npm test |
+| `65f9477` | test(page-gradient): the light bands must be see-through (asserted, not only allowed) |
+| `1615c45` | test(page-gradient): log the lowest contrast per text colour and field; scripts/fps-scroll.mjs |
+| `fe51c9a` | docs(page-gradient): fps-scroll.mjs header says what it really measures |
+| `4420d79` | fix(page-gradient): review findings — figures on a white panel, .pp-facts dt remapped, fields placed from the top left, contrast on every page |
+| (this) | docs: CARD-DEPTH follow-up 1 report |
+
+Shots: `shots/website-card-depth` @ **`5be57e3`** (`followup-1/`). No tag.
+
+## Files
+- **New:** `src/styles/page-gradient.css`; `src/data/page-gradient-decision.ts` (decision row `decision-page-gradient`, owner Jithin);
+  `tests/page-gradient.spec.ts`; `tests/page-gradient.test.ts` (8 unit tests); `tests/helpers/card-inventory.ts` (IN / PAGES moved out of
+  `card-depth.spec.ts`, shared); `scripts/fps-scroll.mjs` (`npm run fps:page-gradient`, not in `npm test`).
+- **Changed:** `src/data/flags.ts` (`pageGradient: false`); `src/lib/switches.ts` (`pageGradientSwitch`, `pageGradientOutDir`, same guards as
+  cardDepth); `src/lib/go-live.ts` (preview line + decision line); `astro.config.mjs` (switch, output folder `dist-page-gradient/`, the card
+  mark when cardDepth OR pageGradient is ON); `src/layouts/BaseLayout.astro` (stylesheet link + `<div class="page-bg" aria-hidden="true">`
+  first in `<body>`, both only when ON); `tests/go-live-build.test.mjs` (+3 real builds); `tests/card-depth.spec.ts` (imports the inventory);
+  `tests/helpers/brand.ts` (orange pattern — see below); `package.json` (`test:page-gradient` in `npm test`, `fps:page-gradient`);
+  `.gitignore` (`dist-page-gradient/`, `dist-all-three/`).
+
+**Brand-helper fix found on the way:** the orange scanner `ORANGE` in `tests/helpers/brand.ts` ended in `#e86a1a\b`, so it missed orange
+with an alpha (`#e86a1a40`) and `rgb(232 106 26 / …)` — exactly how a minifier writes a see-through field. It now catches both;
+`brand.spec.ts` still passes (the live CSS has no such value).
+
+## The look (switch ON only) — exact values
+| what | value |
+|---|---|
+| layer | `<div class="page-bg" aria-hidden="true">` first in `<body>`; `position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none` |
+| purple field (`::before`) | `#4A2FA0`, radial `closest-side`: **20 %** at the centre → 16 % at 25 % → 10 % at 50 % → 4 % at 75 % → 0 at the edge. Box `left -15vw, top -15vh, 75vw × 75vh` (centre 22.5 / 22.5 % of the screen, radius 37.5 %) |
+| orange field (`::after`) | `#E86A1A`, radial `closest-side`: **25 %** → 20 % → 12.5 % → 5 % → 0. Box `left 65vw, top 65vh, 45vw × 45vh` (centre 87.5 / 87.5 %, radius 22.5 %) — purple is 2.8× its area |
+| drift | one loop **50 s**, `ease-in-out`, infinite; keyframes 0 % / 100 % at rest, 50 %: purple `translate(8vw, 6vh)`, orange `translate(-8vw, -6vh)`; transform only; `will-change: transform` |
+| never overlap | sizes, places and travel all in vw / vh → in screen-% both fields are circles; straight opposite paths, so they are closest at 50 %: centres 72.2 apart vs radii 37.5 + 22.5 = 60 → **12.2 % of the screen to spare** (tested ≥ 5) |
+| reduced motion | `animation: none; will-change: auto` — the fields stay, static |
+| print | layer `display: none`; no card shadow → plain white |
+| light bands | `.blk-lav` → `transparent` (the page shows). Dark bands, header, footer, buttons, chips, form fields, the plate photo unchanged |
+| IN cards | solid white `--surface-2` + `background-image: none` (no tint, also with cardDepth ON) + shadow `0 1px 2px rgb(26 14 80 / .06), 0 10px 24px -10px rgb(26 14 80 / .16)` (the existing cardDepth shadow); borders unchanged. Chat cards: shadow on the purple header bar and on the chat body, chat body white |
+| fine print on the page | `.fine` (not inside a card), `.byline`, breadcrumb `›`, `.dc-role`, `.dc-clinics`, `.pp-facts dt` → `--sc-muted` `#5C5478` |
+| figures | the body map (homeInteractive) and the CKM circles are drawn in see-through purple; they sit on a plain white panel (`--surface-2`, radius `--r-lg`), so a field behind never blurs their outline (review finding, see below) |
+
+## How to turn it ON (Jithin)
+- **Vercel:** Project → Settings → Environment Variables → `PREVIEW_PAGE_GRADIENT` = `1`, environment **Preview only** (best: limited to the
+  branch `website/card-depth`), redeploy that branch. A Production build with it fails; a Vercel build that is not a Preview fails; a live
+  build (`PUBLIC_SITE_LIVE=true`) with it fails and names `decision-page-gradient`. Add `PREVIEW_CARD_DEPTH=1` and
+  `PREVIEW_HOME_INTERACTIVE=1` too to see all three together.
+- **Laptop:** `PREVIEW_PAGE_GRADIENT=1 npx astro build` (goes to `dist-page-gradient/`, never `dist/`), then
+  `npx astro preview --port 4322 --ignore-lock --outDir dist-page-gradient`.
+
+## Contrast (switch ON) — lowest text per colour and field, at the darkest point of each field
+Darkest points measured from the layer's pixels over the whole loop (asserted = the peaks over white ±2): purple 20 % = `rgb(218, 213, 235)`,
+orange 25 % = `rgb(248, 217, 197)`. Every text node and `::before / ::after` text with no opaque background between it and the page, on
+**all 38 pages** (+ the 21 doctor / dietitian profiles in the people-preview build) = 59 pages, at 1440 and 390, 1704 measurements. Opacity,
+SVG `fill` and the SVG shapes under SVG text count; `<details>` opened; inactive controls (`aria-disabled`, WCAG 1.4.3 exempt) skipped.
+
+| text colour | on purple 20 % | on orange 25 % | lowest at |
+|---|---|---|---|
+| ink `#1A0E50` | 12.02 | 12.86 | 390 `/404.html` h1 |
+| brand `#4A2FA0` (links, labels) | 6.66 | 7.13 | 390 `/accessibility.html` breadcrumb "Home" |
+| brand `#4A2FA0` on a see-through chip | 6.27 | 6.70 | 390 `/dietitians.html` initials chip |
+| secondary grey `#5C5478` (incl. remapped fine print) | **4.91** | 5.25 | 390 `/404.html` p.muted |
+| fine-print grey `#6E668C` | — none left on the page (all inside white cards) | — | |
+
+Floor 4.5:1 (3:1 for 24 px+ bold): **0 failures.** Text tokens unchanged.
+
+## Performance — `scripts/fps-scroll.mjs`, home at 390 (mobile, dpr 3), 4× CPU throttle, 5 s scroll, median of 3 runs
+| build | rAF frames/s (main thread) | dropped frames | gaps > 33 ms | p95 frame gap | presented frames/s (compositor) | scrolled in 5 s | flag |
+|---|---|---|---|---|---|---|---|
+| OFF (normal build) | 59.8 | 3 | 0 | 16.8 ms | 60.0 | 5960 px | ok |
+| pageGradient ON | 59.8 | 3 | 0 | 16.8 ms | 60.2 | 5950 px | ok |
+| all three ON | 59.4 | 5 | 1 | 16.8 ms | 60.2 | 5960 px | ok |
+| homeInteractive + cardDepth ON, pageGradient OFF | 59.8 | 3 | 0 | 16.7 ms | 60.0 | 5960 px | ok |
+
+**ON is not below 45 fps.** Caveats: headless Chromium composites in software, and the 4× throttle slows the main thread, not the
+compositor or raster, which is where the layer costs. So this shows the scroll stays smooth on a slow phone CPU, not the exact cost on a real
+phone GPU. The headline is the main-thread rate and the dropped frames: the compositor count favours ON, because a running animation presents
+a frame every vsync anyway. A touch gesture does not scroll an emulated phone in headless Chromium, so the scroll uses the default gesture.
+The script refuses to start if 4322 is already in use (tested). Chrome traces kept locally, not committed.
+
+## Tests
+`npm test` at **`4420d79`**: **exit 0**, 19:40:43 → 20:13:13 (32 min 30 s). **0 failures in every stage.** Compared with `040c1a3` (above):
+
+| stage | `040c1a3` | `4420d79` | why it changed |
+|---|---|---|---|
+| unit | 399 / 0 fail | **410** / 0 fail | +11: `tests/page-gradient.test.ts` 8 + 3 real builds in `tests/go-live-build.test.mjs` |
+| Playwright default (both sizes) | 838 passed, 559 skipped | **842** passed, **731** skipped | +4: the 2 OFF tests × 2 sizes; +172 skipped: the ON tests of `page-gradient.spec.ts`, skipped in the normal build |
+| link check / noindex (dist) | 0 broken (1925) / 38 | 0 broken (1925) / 38 | same |
+| gallery | 38 | 38 | same |
+| people preview | 150 / 90 | 150 / 90 | same |
+| tracking | 39 (21 skipped) | 39 (21) | same |
+| switches | 267 (145 skipped) | 267 (145) | same |
+| csp-all | 140 | 140 | same |
+| walks-all | 4 | 4 | same |
+| switches-all | 20 / 18 | 20 / 18 | same |
+| draft | 189 (41 skipped) | 189 (41) | same |
+| home-interactive | 157 / 19 + 0 broken (1965) / 38 | 157 / 19 + 0 broken (1965) / 38 | same |
+| card-depth | 122 / 4 + 0 broken (1963) / 38 | 122 / 4 + 0 broken (1963) / 38 | same (inventory moved to a helper) |
+| **page-gradient (new)** — `PREVIEW_PAGE_GRADIENT=1` → `dist-page-gradient/` | — | **260 passed, 4 skipped** (+ CSP) + 0 broken (1963 links) / 38 noindex | `page-gradient.spec.ts` ON + `csp.spec.ts` |
+| page-gradient, all three switches → `dist-all-three/` | — | **260 passed, 4 skipped** + 0 broken (2041 links) / 38 noindex | same specs with homeInteractive + cardDepth ON |
+| page-gradient + people preview (profiles) | — | **82 passed** | contrast on every page incl. 21 profiles, fine-print guard, page list |
+
+**`tests/page-gradient.spec.ts`** (runs on three builds in `npm test`: pageGradient alone, all three switches, and pageGradient +
+people preview for the profile pages):
+- **OFF:** every `dist/` file byte-identical to the base build (`tests/expected/dist-deead17.sha256`, 121 files; the build at `64a2346`
+  equals it — checked in a worktree); no page-gradient file, no layer, no card mark.
+- **ON, files:** every page links the stylesheet once in `<head>`, one layer first in `<body>`, `aria-hidden`, no inline style (CSP); exactly
+  the base build's pages (+ profiles in the people build); the only gradients are the two fields (+ the card-depth tint when it is ON); both
+  fields placed from the top left in vw / vh; orange only in `.page-bg::after`, never text, a button or a border; no hover or transition;
+  every fine-print rule of the site is either remapped or listed as on a white surface (a new one fails).
+- **ON, the layer:** fixed, full viewport, `z-index` < 0, `pointer-events: none`, a tap in the middle hits content; stops are brand colours,
+  peaks 20 % / 25 %, clear at the edge, no step over 40 % of the peak, no two stops at one place; purple > 1.5 × orange.
+- **ON, movement:** only the two fields animate; 40–60 s, infinite, ease-in-out, transform / opacity only, one loop; keyframes 0 / 50 / 100 %
+  at rest at the ends (a straight path); at 0 / 25 / 50 / 75 / 100 %: travel ≤ 10 %, no scaling, the geometry has ≥ 5 % to spare, and **0
+  pixels** where the two fields overlap; darkest pixels = the peaks.
+- **Reduced motion:** no layer animation, `animation-name: none`, `will-change: auto`, fields still drawn. **Print:** layer `display: none`,
+  white body, no gradient or card shadow on any rendered element (`/`, programmes).
+- **Every page (38):** IN cards white, no tint, the shadow (chat cards: bar + white body); light bands transparent; figures on a white panel;
+  and a diff of every element's computed look with `page-gradient.css` enabled vs disabled — the only changes allowed are card background /
+  shadow, the band going transparent, the figure panel, and fine print going from `#6E668C` to `#5C5478` on the page (never inside a card).
+- **Contrast:** the table above, on every page.
+
+## Break-once (each broken on purpose once, the right test failed, the file put back from a copy; `git status` clean after every run)
+| # | break | caught by |
+|---|---|---|
+| P1 | stylesheet linked while OFF | OFF: base build + no trace ✘ |
+| P2 | layer printed while OFF | OFF ✘ |
+| P3 | `pageGradient: true` committed | unit "committed OFF" ✘ |
+| P4 / P5 | Vercel production check removed | unit ✘ / real build ✘ |
+| P6 | Vercel allow-list (Preview only) removed | unit ✘ |
+| P7 | "never into dist" removed | unit ✘ |
+| P8 / P9 | go-live preview line removed | unit ✘ / real build ✘ |
+| P10 | decision line removed | unit ✘ |
+| P11 | config not passing pageGradient to the guard | real build ✘ |
+| P12 | purple 25 % | the layer ✘ |
+| P13 | a hard stop | the layer ✘ |
+| P14 | fields overlap (orange 95 %) | movement ✘ |
+| P15 | loop 20 s | movement ✘ |
+| P16 | filter animated | movement ✘ |
+| P17 | travel 20 % | movement ✘ |
+| P18 | reduced-motion rule removed | reduced motion ✘ |
+| P19 | print rule removed | print ✘ |
+| P20 | layer catches taps | the layer ✘ |
+| P21 | layer in front (`z-index: 0`) | the layer ✘ |
+| P22 | cards not white | per page ✘ |
+| P23 | tint kept with cardDepth ON (all-three build) | per page ✘ |
+| P24 | light band not see-through | per page ✘ |
+| P25 | an OUT element changed (button shadow) | per page diff ✘ |
+| P26 | fine print on the page left in `#6E668C` | contrast ✘ (`/in-the-news.html`) |
+| P27 | fine print inside a card changed (`.cp-k`) | per page ✘ |
+| P28 | orange text (`h2`) | built CSS ✘ |
+| P29 | layer twice | every built page ✘ |
+| P30 | the old orange pattern (misses `#e86a1a40`) | built CSS ✘ |
+| N1 / N1b | `.pp-facts dt` not remapped (people build) | fine-print guard ✘ / profile pages contrast ✘ |
+| N2 | a new fine-print rule nobody placed | fine-print guard ✘ |
+| N3 | orange field placed from right / bottom | built CSS ✘ |
+| N4 | fields < 5 % apart | movement (geometry) ✘ |
+| N5 | a curved path (extra keyframe) | movement (keyframes) ✘ |
+| N6 | figure panel gone + CKM label lighter (SVG `fill` read) | contrast `/` ✘ |
+| N7 / N8 | figure panel removed (PG build / all-three body map) | per page `/` ✘ |
+| N9 | `will-change` kept with reduced motion | reduced motion ✘ |
+| N10 / N11 | another gradient in the site / a third one in page-gradient.css | built CSS ✘ |
+| N12 | see-through text (`opacity` on breadcrumbs) | contrast `/clinics.html` ✘ |
+| N13 | closed FAQ answers lighter (details opened for the check) | contrast `/` ✘ |
+| — | fps script with 4322 busy | refused: "port 4322 is in use" |
+
+First tries that did not count (fixed, then re-run): N6–N8, N12, N13 at first ran no test (my `-g` pattern started with `^`); N6 at first
+did not change the label (the component's scoped rule outranks a plain selector; the break needed `!important`). A first contrast version
+passed with no layer at all (it measured on white) — an assertion now checks the darkest points equal the peaks.
+
+## Review — independent sub-agent (read-only; did not write the code), on `64a2346..fe51c9a`
+Verdict: **Ready with fixes; no Critical.** Fixed in `4420d79`:
+1. SVG text not checked (read `color`, not `fill`; shapes under it ignored) → `fill` + the shapes under the text + opacity.
+2. Contrast on 18 of 38 pages, diff on 11 → both on all 38, + a people-preview stage for the profiles.
+3. `.pp-facts dt` (doctor profiles) not remapped → added; a guard now lists every fine-print rule.
+4. fps script: no free-port check, weak headline → refuses a busy port; headline = main thread + dropped frames.
+5. Report section missing → this section.
+6. See-through figures change under a moving field → looked at 1440 / 390: at 390 the purple field blurred the body map's outline → white
+   panel behind the figures (and a test).
+Minor, fixed: orange field anchored right / bottom (with a phone's toolbar the faint edges could just touch) → left / top; the 5 samples now
+backed by a keyframe-shape check and geometry; no gradient-file check → added; `<details>` and opacity in the contrast check;
+`will-change` under reduced motion; `seek()` only the layer; unused imports. Not changed (noted): hover / focus colours are not walked; the drift runs on every page (battery) — part of what Jithin
+judges; lavender IN cards become white (question 3 below).
+
+## Live-build dry run (all switches OFF) — scratch worktree at `4420d79`, removed after
+Facts sheet filled with made-up answers (`facts:apply --write` in the worktree only), `PUBLIC_SITE_LIVE=true` build: **exit 0, "go-live check
+passed", 0 blocking**; no page-gradient file, no layer, no card mark; no `noindex`. (The live + `PREVIEW_PAGE_GRADIENT=1` refusal is a real
+build in `tests/go-live-build.test.mjs`.)
+
+## Screenshots — `shots/website-card-depth` @ `5be57e3`, folder `followup-1/`
+`1440-light/`, `390-light/`: home (whole page), programmes, clinics — `-all-on` (homeInteractive + cardDepth + pageGradient) vs `-pg-off`
+(the same, pageGradient OFF). `movement/`: home at 1440 at 0 s, 20 s and 40 s, and the three side by side. `steps.txt` in each folder, README
+updated. Whole pages are stitched screen by screen, because a full-page capture would stretch the vh-sized fields.
+
+## For Jithin — the 3 brand rules this breaks, and the lines you would add if you approve
+1. **`CLAUDE.md` → Always → Brand: "No gradients, no heavy shadows."** The page fields are gradients.
+2. **`CLAUDE.md` → Always → Brand: "Orange ONLY in `.sc-rule` / `.sc-rule-short` … and `.sc-brand` … — never a button, background or
+   warning."** The orange field is a background.
+3. **Brand skill (`sugarcare-design`), "The one rule": white-dominant, brand colour about 10 % of a surface, 20 % a hard ceiling; "Orange as
+   a background fill" under Never.** Purple reaches 20 % at its centre and orange 25 %.
+
+If you approve, add under the Brand bullet (like the banner.jpg exception) and record `decision-page-gradient` in
+`src/data/page-gradient-decision.ts`:
+> - Exception (Jithin, <date>): the `pageGradient` page background — one fixed layer behind the content with a soft brand-purple field (up to
+>   20 % at its centre) and a soft brand-orange field (up to 25 %), never overlapping, drifting on a 50 s loop (none with reduced motion,
+>   none in print), with solid white cards. This is the only gradient and the only orange background allowed; orange is still never text,
+>   a button, a border or a warning.
+
+Then the switch goes on in its own change, and tests move with it: the OFF golden becomes the ON build; `tests/brand.spec.ts` (and
+`orangeMisuse` in `tests/helpers/brand.ts`) must allow exactly the `.page-bg::after` field; the unit test "committed OFF" goes. The brand
+skill would need the same exception to stay consistent.
+
+## Assumptions
+1. "Darkest point" = the field's peak over white (both measured from pixels and asserted): the fields never overlap, so no point is darker.
+2. "Body map stays unchanged" = its own drawing unchanged; it now sits on a white panel instead of the (now see-through) lavender band.
+3. Light bands are all `.blk-lav` sections; dark bands keep their fill.
+4. Text that sits on a see-through chip (e.g. initials) counts as on the page, with the chip layered over the field.
+5. Inactive controls (the row arrows at an end, `aria-disabled`, 45 % opacity) are exempt — they look the same with the switch OFF.
+6. fps measured headless; the numbers are relative (OFF vs ON), not a phone benchmark.
+
+## NOT done
+- Merge, PR, deploy, setting the variable in Vercel, DNS: Jithin.
+- The `CLAUDE.md` / brand-skill exception lines: only if Jithin approves; not edited. Recording `decision-page-gradient`.
+- A real-phone fps check (GPU compositing) and Safari / iOS (`vh` with the moving toolbar): this repo tests Chromium only.
+- Hover / focus colours in the contrast walk.
+- Other preview builds combined with this switch beyond the three tested (gallery, draft, `TEST_SWITCHES`).
+- `/security-review`: skipped — no backend, secret or form; CSS, one decorative element and build switches only.
+
+## Questions for Jithin
+1. Keep the moving background for the live site? If yes, the exception line above.
+2. Movement: 50 s loop, 8 % / 6 % travel — slower, faster, or static?
+3. Lavender cards (metabolic-check price box, online-consultation clinic card) and the chat body turn **white** while ON (the brief's
+   "solid white"). Keep them white, or keep their lavender?
+4. The body map and CKM picture now sit on a white panel. OK, or would you rather they float on the background?
