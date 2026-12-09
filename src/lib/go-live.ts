@@ -4,6 +4,7 @@
 import type { Clinic, Doctor, Dietitian, Programme, Package, News, TeamMember, Backer, Post } from './schemas.ts';
 import { placeMapUrl } from './format.ts';
 import { gone } from './removed.ts';
+import { CARD_DEPTH_DECISION } from '../data/card-depth-decision.ts';
 
 export interface GoLiveData {
   clinics: Clinic[];
@@ -81,6 +82,8 @@ export function goLiveProblems(
     testSwitches?: readonly string[];
     /** HOME-INTERACTIVE: the `homeInteractive` switch (on) and whether PREVIEW_HOME_INTERACTIVE=1 turned it on (preview) */
     homeInteractive?: { on: boolean; preview: boolean; decisions?: readonly { id: string; owner: string; en: string; approved: boolean }[] };
+    /** CARD-DEPTH: the `cardDepth` switch (on), whether PREVIEW_CARD_DEPTH=1 turned it on (preview), and Jithin's decision (src/data/card-depth-decision.ts) */
+    cardDepth?: { on: boolean; preview: boolean; decision?: { id: string; owner: string; en: string; approved: boolean } };
     /** the `tracking` switch (src/data/flags.ts): ON needs the analytics tool named in the cookie policy */
     tracking?: boolean;
     /** src/lib/track-events.ts exists (the event allow-list); checked only while tracking is ON */
@@ -105,6 +108,12 @@ export function goLiveProblems(
   if (opts.homeInteractive?.preview) out.push('PREVIEW_HOME_INTERACTIVE=1 turns the homeInteractive switch on — preview builds only, never live');
   // the decisions for the switch (src/data/home-interactive-decisions.ts; Jithin, Dr. Rakesh): count only while it is ON, like its draft rows
   if (opts.homeInteractive?.on) for (const d of opts.homeInteractive.decisions ?? []) if (!d.approved) out.push(`homeInteractive: ${d.owner}'s decision not recorded — ${d.id} ("${d.en}")`);
+  // CARD-DEPTH: the preview variable is never live; the switch ON (even committed ON) needs Jithin's recorded exception to the brand rule
+  if (opts.cardDepth?.preview) out.push('PREVIEW_CARD_DEPTH=1 turns the cardDepth switch on — preview builds only, never live');
+  if (opts.cardDepth?.on) {
+    const d = opts.cardDepth.decision ?? CARD_DEPTH_DECISION;
+    if (!d.approved) out.push(`cardDepth: ${d.owner}'s decision not recorded — ${d.id} ("${d.en}")`);
+  }
 
   for (const c of data.clinics) {
     if (gone(c)) continue; // removed from the site (REMOVE FROM SITE): nothing of it is shown

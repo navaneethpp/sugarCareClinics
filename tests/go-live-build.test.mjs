@@ -18,7 +18,7 @@ function build(env, outName) {
   const r = spawnSync(ASTRO, ['build'], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', SHOW_DRAFT_CLAIMS: '', PREVIEW_HOME_INTERACTIVE: '', VERCEL_ENV: '', ...env, SC_OUT_DIR: out },
+    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', SHOW_DRAFT_CLAIMS: '', PREVIEW_HOME_INTERACTIVE: '', PREVIEW_CARD_DEPTH: '', VERCEL_ENV: '', ...env, SC_OUT_DIR: out },
     timeout: 120_000,
   });
   return { ...r, out, text: `${r.stdout}\n${r.stderr}` };
@@ -196,5 +196,29 @@ test('preview build (PREVIEW_HOME_INTERACTIVE=1, VERCEL_ENV=preview): builds, wi
   } finally {
     rmSync(on.out, { recursive: true, force: true });
     rmSync(off.out, { recursive: true, force: true });
+  }
+});
+
+// CARD-DEPTH (9 Dec 2026): PREVIEW_CARD_DEPTH=1 is for PREVIEW builds only — a live build and a Vercel production build refuse it.
+test('PUBLIC_SITE_LIVE=true with PREVIEW_CARD_DEPTH=1: the build FAILS, names the variable and Jithin\'s decision; no pages written', () => {
+  const r = build({ PUBLIC_SITE_LIVE: 'true', PREVIEW_CARD_DEPTH: '1' });
+  try {
+    assert.notEqual(r.status, 0);
+    assert.match(r.text, /PREVIEW_CARD_DEPTH=1 turns the cardDepth switch on — preview builds only, never live/);
+    assert.match(r.text, /cardDepth: Jithin's decision not recorded — decision-card-depth /);
+    assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');
+  } finally {
+    rmSync(r.out, { recursive: true, force: true });
+  }
+});
+
+test('Vercel production build (VERCEL_ENV=production) with PREVIEW_CARD_DEPTH=1: refused before anything is built', () => {
+  const r = build({ VERCEL_ENV: 'production', PREVIEW_CARD_DEPTH: '1' });
+  try {
+    assert.notEqual(r.status, 0);
+    assert.match(r.text, /PREVIEW_CARD_DEPTH=1 on a Vercel production build/);
+    assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');
+  } finally {
+    rmSync(r.out, { recursive: true, force: true });
   }
 });

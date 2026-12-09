@@ -35,3 +35,30 @@ export function homeInteractiveOutDir(env: Record<string, string | undefined>, f
 const hi = homeInteractiveSwitch(process.env);
 if (hi.problems.length) throw new Error(`homeInteractive switch: ${hi.problems.join('; ')}`);
 export const homeInteractiveOn: boolean = hi.on;
+
+// CARD-DEPTH (9 Dec 2026): the `cardDepth` switch, OFF in src/data/flags.ts. PREVIEW_CARD_DEPTH=1 turns it ON for a PREVIEW build only —
+// same guards as PREVIEW_HOME_INTERACTIVE: refused on a Vercel production build, on any Vercel build that is not a Preview, and (go-live
+// guard, src/lib/go-live.ts) on a live build.
+export function cardDepthSwitch(env: Record<string, string | undefined>, flag: boolean = flags.cardDepth): { on: boolean; preview: boolean; problems: string[] } {
+  const v = env.PREVIEW_CARD_DEPTH ?? '';
+  const problems: string[] = [];
+  if (v !== '' && v !== '0' && v !== '1') problems.push(`PREVIEW_CARD_DEPTH must be "1" or empty (got "${v}")`);
+  const preview = v === '1';
+  if (preview && env.VERCEL_ENV === 'production') problems.push('PREVIEW_CARD_DEPTH=1 on a Vercel production build — it is for preview builds only (set it for the Preview environment only)');
+  else if (preview && env.VERCEL === '1' && env.VERCEL_ENV !== 'preview') problems.push(`PREVIEW_CARD_DEPTH=1 works on Vercel only for a Preview deployment (VERCEL_ENV=preview; got "${env.VERCEL_ENV ?? ''}")`);
+  return { on: flag || preview, preview, problems };
+}
+/** the output folder of a build with PREVIEW_CARD_DEPTH=1: on the laptop dist-card-depth/ (never dist/, the real site folder) — or the
+ *  folder another preview switch already chose (e.g. dist-home-interactive/); on a Vercel Preview deployment the normal folder.
+ *  `fallback` = the folder the build would use without this switch (SC_OUT_DIR, from the tests, is already in it). */
+export function cardDepthOutDir(env: Record<string, string | undefined>, fallback: string): { dir: string; problems: string[] } {
+  if (env.PREVIEW_CARD_DEPTH !== '1') return { dir: fallback, problems: [] };
+  const vercelPreview = env.VERCEL === '1' && env.VERCEL_ENV === 'preview';
+  const baseOf = (d: string) => d.replace(/\\/g, '/').replace(/\/+$/, '').split('/').pop();
+  const dir = vercelPreview || env.SC_OUT_DIR || baseOf(fallback) !== 'dist' ? fallback : './dist-card-depth';
+  return { dir, problems: !vercelPreview && baseOf(dir) === 'dist' ? [`PREVIEW_CARD_DEPTH=1 builds the card-depth preview — never into dist (the real site folder); got "${dir}"`] : [] };
+}
+
+const cd = cardDepthSwitch(process.env);
+if (cd.problems.length) throw new Error(`cardDepth switch: ${cd.problems.join('; ')}`);
+export const cardDepthOn: boolean = cd.on;

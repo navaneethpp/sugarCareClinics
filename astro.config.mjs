@@ -21,7 +21,8 @@ import { aliasSitemap } from './scripts/lib/sitemap-alias.mjs';
 import { offLiveSlugs, pruneOffLivePages } from './src/lib/offlive.ts';
 import { legalSourceProblems } from './src/lib/legal-source.ts';
 import { legalLive } from './src/data/legal-live.ts';
-import { homeInteractiveSwitch, homeInteractiveOutDir } from './src/lib/switches.ts';
+import { homeInteractiveSwitch, homeInteractiveOutDir, cardDepthSwitch, cardDepthOutDir } from './src/lib/switches.ts';
+import { CARD_DEPTH_DECISION } from './src/data/card-depth-decision.ts';
 import { HOME_INTERACTIVE_DECISIONS } from './src/data/home-interactive-decisions.ts';
 
 // Go-live switch PUBLIC_SITE_LIVE is read in src/lib/site-live.ts (default: not live).
@@ -65,7 +66,7 @@ const dataCheck = {
         // warning first (never fails the build): full names still unconfirmed (Jithin, 3 Dec 2026)
         const warnings = goLiveWarnings(data);
         if (warnings.length) logger.warn(`go-live WARNING — ${warnings.length} people's full names are not confirmed (see docs/data-to-confirm.md):\n  ${warnings.join('\n  ')}`);
-        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, testSwitches: TEST_SWITCHES, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), malayalam: { on: flags.malayalam || TEST_SWITCHES.includes('malayalam'), pages: mlPages }, glp1: { on: flags.glp1 || TEST_SWITCHES.includes('glp1'), lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff }, videos: shownVideos(), claims: CLAIMS, homeInteractive: { on: HOME_INTERACTIVE.on, preview: HOME_INTERACTIVE.preview, decisions: HOME_INTERACTIVE_DECISIONS }, legal: legalPages.filter((l) => l.onLive), legalSource: legalSourceProblems(legalPages.filter((l) => l.onLive), legalLive) });
+        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, testSwitches: TEST_SWITCHES, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), malayalam: { on: flags.malayalam || TEST_SWITCHES.includes('malayalam'), pages: mlPages }, glp1: { on: flags.glp1 || TEST_SWITCHES.includes('glp1'), lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff }, videos: shownVideos(), claims: CLAIMS, homeInteractive: { on: HOME_INTERACTIVE.on, preview: HOME_INTERACTIVE.preview, decisions: HOME_INTERACTIVE_DECISIONS }, cardDepth: { on: CARD_DEPTH.on, preview: CARD_DEPTH.preview, decision: CARD_DEPTH_DECISION }, legal: legalPages.filter((l) => l.onLive), legalSource: legalSourceProblems(legalPages.filter((l) => l.onLive), legalLive) });
         if (problems.length) throw new Error(`go-live check FAILED — ${problems.length} problem(s) (see docs/data-to-confirm.md):\n  ${problems.join('\n  ')}`);
         logger.info('go-live check passed');
       }
@@ -106,7 +107,14 @@ const HOME_INTERACTIVE = homeInteractiveSwitch(process.env);
 if (HOME_INTERACTIVE.preview) console.log('[site] PREVIEW_HOME_INTERACTIVE=1 — homeInteractive switch ON (preview build only, never live)');
 const HI_OUT = homeInteractiveOutDir(process.env, GALLERY ? './dist-gallery' : PREVIEW ? './dist-preview' : TEST_TRACKING ? './dist-tracking' : TEST_SWITCHES.length ? './dist-switches' : DRAFT ? './dist-draft' : './dist');
 if (HI_OUT.problems.length) throw new Error(`homeInteractive switch: ${HI_OUT.problems.join('; ')}`);
-const OUT_DIR = HI_OUT.dir;
+// CARD-DEPTH (9 Dec 2026): PREVIEW_CARD_DEPTH=1 turns the cardDepth switch ON (soft top tint + soft shadow on cards) for a PREVIEW build only
+// (src/lib/switches.ts; refused on a Vercel production / non-preview build and on a live build). On Vercel Preview it builds into dist/ as
+// usual; on this laptop into dist-card-depth/ (or the folder another preview switch chose), never dist/.
+const CARD_DEPTH = cardDepthSwitch(process.env);
+if (CARD_DEPTH.preview) console.log('[site] PREVIEW_CARD_DEPTH=1 — cardDepth switch ON (preview build only, never live)');
+const CD_OUT = cardDepthOutDir(process.env, HI_OUT.dir);
+if (CD_OUT.problems.length) throw new Error(`cardDepth switch: ${CD_OUT.problems.join('; ')}`);
+const OUT_DIR = CD_OUT.dir;
 
 export default defineConfig({
   outDir: OUT_DIR,

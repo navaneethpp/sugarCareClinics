@@ -32,5 +32,6 @@ dist-tracking/
 dist-switches/
 dist-all/
 dist-home-interactive/
+dist-card-depth/
 .vercel
 .env*

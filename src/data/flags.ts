@@ -17,6 +17,11 @@ export const flags = {
    *  main's. All their words are DRAFT rows (scripts/claims-to-review.mjs, when 'homeInteractive'). Preview builds only:
    *  PREVIEW_HOME_INTERACTIVE=1 (src/lib/switches.ts); a live build or a Vercel production build refuses that variable. */
   homeInteractive: false,
+  /** CARD-DEPTH (9 Dec 2026, a design experiment for Jithin's review): a soft top tint (brand purple 6 %, top 25 % of the card) and a
+   *  soft two-layer shadow on the cards listed in docs/reports/CARD_DEPTH_REPORT.md. CLAUDE.md bans gradients and heavy shadows, so OFF =
+   *  every built file is byte-for-byte the base build's (tests/expected/dist-deead17.sha256). Preview builds only: PREVIEW_CARD_DEPTH=1
+   *  (src/lib/switches.ts); a live build, a Vercel production build and any Vercel build that is not a Preview refuse it. */
+  cardDepth: false,
 } as const;
 
 export type Flag = keyof typeof flags;
