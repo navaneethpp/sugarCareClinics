@@ -48,7 +48,7 @@ test('output folder: dist-card-depth/ on the laptop, never dist/; the normal fol
   assert.deepEqual(cardDepthOutDir({ PREVIEW_CARD_DEPTH: '1', VERCEL: '1', VERCEL_ENV: 'preview' }, './dist'), { dir: './dist', problems: [] });
   // with the home-interactive preview too, its own folder is kept (never dist)
   assert.deepEqual(cardDepthOutDir({ PREVIEW_CARD_DEPTH: '1', PREVIEW_HOME_INTERACTIVE: '1' }, './dist-home-interactive'), { dir: './dist-home-interactive', problems: [] });
-  for (const d of ['./dist', 'dist', '/x/dist/', path.join(process.cwd(), 'dist')]) {
+  for (const d of ['./dist', 'dist', '/x/dist/', './dist/.', './x/../dist', path.join(process.cwd(), 'dist')]) {
     const r = cardDepthOutDir({ PREVIEW_CARD_DEPTH: '1', SC_OUT_DIR: d }, d);
     assert.match(r.problems.join('\n'), /never into dist/, d);
   }

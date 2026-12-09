@@ -1,40 +1,43 @@
 /* CARD-DEPTH (9 Dec 2026) — a design experiment for Jithin's review, behind the `cardDepth` switch (src/data/flags.ts, OFF).
-   Linked by BaseLayout ONLY while the switch is ON (PREVIEW_CARD_DEPTH=1, preview builds); OFF = this file is not built or shipped.
+   Linked by BaseLayout ONLY while the switch is ON (PREVIEW_CARD_DEPTH=1, preview builds); OFF = this file is not shipped.
    CLAUDE.md bans gradients and heavy shadows: the decision row decision-card-depth (src/data/card-depth-decision.ts) blocks a live build
-   while the switch is ON. The cards that get it carry data-card-depth (src/lib/card-depth.ts); the list is in docs/reports/CARD_DEPTH_REPORT.md.
+   while the switch is ON. The cards that get it carry data-card-depth (compile-time constants __CARD_DEPTH__…, astro.config.mjs);
+   the list (IN / OUT and why) is in docs/reports/CARD_DEPTH_REPORT.md.
    Tokens live here, not in tokens.css: that file is a byte-for-byte copy of the design source (CLAUDE.md: never edit), and an OFF build
-   must not change any shipped file. Colours: the brand purple #4A2FA0 and the ink #1A0E50 with an alpha (a token cannot carry one).
-   No orange, no gradient on text, no hover animation; the card's own border and radius are untouched. */
+   must not change any shipped file. The tint is the brand token --sc-purple-06; the clear end and the shadows use the purple / ink with
+   an alpha (no token carries them).
+   This file is linked BEFORE the cards' own stylesheets, so a plain rule here loses to theirs at equal specificity: the tint needs
+   !important (every card sets `background:`); the shadow does not (no card sets one).
+   No orange, no gradient on text, no hover animation; the cards' own borders and radii are untouched. */
 :root {
-  --card-depth-tint: rgb(74 47 160 / 0.06);   /* brand purple #4A2FA0 at 6 % (allowed 5–7 %) */
-  --card-depth-tint-end: rgb(74 47 160 / 0);  /* the same purple, clear: the card's own background (white) shows */
-  --card-depth-stop: 25%;                     /* the tint ends at 25 % of the card's height (allowed 20–30 %) */
+  --card-depth-tint: var(--sc-purple-06);      /* brand purple #4A2FA0 at 6 % (allowed 5–7 %) */
+  --card-depth-tint-end: rgb(74 47 160 / 0);   /* the same purple, clear: the card's own background (white) shows */
+  --card-depth-stop: 25%;                      /* the tint ends at 25 % of the card's height (allowed 20–30 %) */
   --card-depth-shadow: 0 1px 2px rgb(26 14 80 / 0.06), 0 10px 24px -10px rgb(26 14 80 / 0.16);
 }
 
-/* the tint sits on top of the card's own background colour (white, or lavender on a few cards), so the colour is kept.
-   !important only on the image: every card sets `background:` (shorthand, image none) in its own scoped rule. */
 [data-card-depth] {
   background-image: linear-gradient(to bottom, var(--card-depth-tint) 0%, var(--card-depth-tint-end) var(--card-depth-stop)) !important;
   box-shadow: var(--card-depth-shadow);
 }
 
-/* a card with a purple header (WhatsApp chat cards): the shadow on the whole card, the tint on its body only — it starts under the
-   header. The card's outer radius (= its header's and body's) lets the shadow follow the round corners. */
+/* shadow only, no tint: a card where the tint would take a text under 4.5:1 at its darkest point —
+   · lavender cards (the metabolic-check price box, the online-consultation clinic card): grey label 4.23:1 on /programmes.html;
+   · WhatsApp chat cards: the grey time in the patient's (see-through lavender) bubble, 4.34:1 on the chat body (4.27–4.41 for 5–7 %). */
+[data-card-depth='shadow-only'],
 [data-card-depth='headed'] {
   background-image: none !important;
-  border-radius: var(--r-xl);
 }
+/* WhatsApp chat cards (a purple header): the shadow on the header and the chat body — the card itself — not on the figure, whose
+   caption sits below the card */
+[data-card-depth='headed'] {
+  box-shadow: none;
+}
+[data-card-depth='headed'] > .chat-bar,
 [data-card-depth='headed'] > .chat-body {
-  background-image: linear-gradient(to bottom, var(--card-depth-tint) 0%, var(--card-depth-tint-end) var(--card-depth-stop)) !important;
-}
-
-/* a card with a lavender fill (no white to fade into: the metabolic-check price box, the online-consultation clinic card): the shadow only.
-   A tint on top of the lavender (and, on /programmes.html, a lavender section) would take the grey label under 4.5:1 (measured 4.23:1). */
-[data-card-depth='shadow-only'] {
-  background-image: none !important;
+  box-shadow: var(--card-depth-shadow);
 }
 
 @media print {
-  [data-card-depth], [data-card-depth='headed'] > .chat-body { background-image: none !important; box-shadow: none !important; }
+  [data-card-depth], [data-card-depth] > .chat-bar, [data-card-depth] > .chat-body { background-image: none !important; box-shadow: none !important; }
 }

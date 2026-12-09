@@ -1,6 +1,7 @@
 // Which feature switches are ON in THIS build: src/data/flags.ts (all OFF), or — for a TEST build only — the list in
 // TEST_SWITCHES (e.g. TEST_SWITCHES=malayalam,glp1; built into dist-switches/, refused by the go-live guard).
 // Measuring has its own test switch (TEST_TRACKING, src/lib/tracking.ts).
+import path from 'node:path';
 import { flags } from '../data/flags.ts';
 
 export const TEST_SWITCHES: string[] = (process.env.TEST_SWITCHES ?? '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -54,7 +55,8 @@ export function cardDepthSwitch(env: Record<string, string | undefined>, flag: b
 export function cardDepthOutDir(env: Record<string, string | undefined>, fallback: string): { dir: string; problems: string[] } {
   if (env.PREVIEW_CARD_DEPTH !== '1') return { dir: fallback, problems: [] };
   const vercelPreview = env.VERCEL === '1' && env.VERCEL_ENV === 'preview';
-  const baseOf = (d: string) => d.replace(/\\/g, '/').replace(/\/+$/, '').split('/').pop();
+  // the folder's real name (review: "./dist/." or "x/../dist" is dist too)
+  const baseOf = (d: string) => path.basename(path.resolve(d));
   const dir = vercelPreview || env.SC_OUT_DIR || baseOf(fallback) !== 'dist' ? fallback : './dist-card-depth';
   return { dir, problems: !vercelPreview && baseOf(dir) === 'dist' ? [`PREVIEW_CARD_DEPTH=1 builds the card-depth preview — never into dist (the real site folder); got "${dir}"`] : [] };
 }

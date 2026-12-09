@@ -1,9 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
-import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { distDir } from './helpers/dist';
 import { builtCss, cssRules, gradientFiles, orangeMisuse } from './helpers/brand';
+import { distManifest } from './helpers/golden';
 
 // CARD-DEPTH (9 Dec 2026). The `cardDepth` switch (src/data/flags.ts, OFF):
 //   switch OFF (the normal build, `npx playwright test`)   EVERY built file (all 38 pages, CSS, JS, pictures, sitemap) is byte-for-byte the
@@ -16,9 +16,9 @@ import { builtCss, cssRules, gradientFiles, orangeMisuse } from './helpers/brand
 const ON = process.env.PREVIEW_CARD_DEPTH === '1';
 const DIST = distDir();
 
-// ————— the inventory (docs/reports/CARD_DEPTH_REPORT.md): IN = the cards that get the style. `headed` = a purple header on top
-// (WhatsApp chat cards): the shadow on the whole card, the tint on its body only, starting under the header. `shadowOnly` = a lavender
-// fill (no white to fade into): the shadow only — a tint there takes the grey label under 4.5:1 (4.23:1 measured on /programmes.html). —————
+// ————— the inventory (docs/reports/CARD_DEPTH_REPORT.md): IN = the cards that get the style. `shadowOnly` = the shadow, no tint: a card
+// where the tint would take a text under 4.5:1 at its darkest point (lavender cards: 4.23:1 on /programmes.html; chat cards: 4.34:1).
+// `headed` = a purple header on top (WhatsApp chat cards): the shadow on the header + chat body, not on the figure (its caption is below). —————
 const IN: { sel: string; name: string; headed?: boolean; shadowOnly?: boolean }[] = [
   { sel: '.clinic-card:not(.clinic-card-online)', name: 'clinic card (ClinicCard)' },
   { sel: '.clinic-card-online', name: 'online-consultation clinic card (ClinicCard; lavender fill: shadow only)', shadowOnly: true },
@@ -29,7 +29,7 @@ const IN: { sel: string; name: string; headed?: boolean; shadowOnly?: boolean }[
   { sel: '.pkg-buy', name: 'metabolic check: price + booking box (CheckBox; lavender fill: shadow only)', shadowOnly: true },
   { sel: '.news-card', name: 'news card (NewsCard)' },
   { sel: '.post-card', name: 'blog card (PostCard)' },
-  { sel: 'figure.chat', name: 'WhatsApp chat card (ChatStories)', headed: true },
+  { sel: 'figure.chat', name: 'WhatsApp chat card (ChatStories; purple header: shadow on header + body, no tint)', headed: true, shadowOnly: true },
   { sel: '.pts > li', name: 'weight-care point card (WeightBlock)' },
   { sel: '.cp-facts > li', name: 'clinic page fact card ([clinic].astro)' },
   { sel: '.story-card', name: 'our-story card (our-story.astro)' },
@@ -53,7 +53,7 @@ const PAGES: Record<string, string[]> = {
   '/doctors.html': ['.people-empty'],
 };
 /** OUT by default (task): buttons, chips, form fields, the plate, the body map, header, footer, banners / alerts, photos and videos */
-const OUT_SEL = '.btn, button, .chip, input, select, textarea, header, footer, .site-header, .site-footer, .notice, .legal-note, .hero-img, .yt-box, .doctor-card, .faq details, .action-bar, .float-wa, .chat-bar, .msg, .plate, .ckm, figure:not(.chat), [data-hi-plate], [data-hi-body], .cookie-banner';
+const OUT_SEL = '.btn, button, .chip, input, select, textarea, header, footer, .site-header, .site-footer, .notice, .legal-note, .hero-img, .yt-box, .doctor-card, .faq details, .action-bar, .wa-float, .msg, .chat-btns span, .plate, .ckm, figure:not(.chat), [data-hi-plate], [data-hi-body], .cookie-banner';
 
 const SHADOW = 'rgba(26, 14, 80, 0.06) 0px 1px 2px 0px, rgba(26, 14, 80, 0.16) 0px 10px 24px -10px';
 /** computed background-image of a tinted card → { alpha of the purple at the top, where it ends (% of the card height) } */
@@ -65,14 +65,9 @@ function tint(bg: string): { alpha: number; stop: number } | null {
 test.describe('cardDepth OFF (normal build)', () => {
   test.skip(ON || process.env.PREVIEW_HOME_INTERACTIVE === '1' || process.env.PREVIEW_ALL_PEOPLE === '1' || !!process.env.SC_OUT_DIR || !!process.env.TEST_SWITCHES || process.env.SHOW_DRAFT_CLAIMS === '1' || process.env.TEST_TRACKING === '1', 'normal build only');
 
-  test('every built file is byte-identical to the base build @ deead17 (all pages, CSS, JS, pictures, sitemap; no file added or missing)', () => {
+  test('every built file is byte-identical to the base build @ deead17 (all pages, CSS, JS, pictures, sitemap; no file added or missing; the footer year aside)', () => {
     const want = readFileSync(path.join(process.cwd(), 'tests/expected/dist-deead17.sha256'), 'utf8').trim().split('\n');
-    const files: string[] = [];
-    const walk = (d: string) => { for (const e of readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else files.push(f); } };
-    walk(DIST);
-    const got = files.map((f) => `${createHash('sha256').update(readFileSync(f)).digest('hex')}  ./${path.relative(DIST, f).split(path.sep).join('/')}`).sort((a, b) => a.slice(66).localeCompare(b.slice(66)));
-    const wantSorted = [...want].sort((a, b) => a.slice(66).localeCompare(b.slice(66)));
-    expect(got, 'dist/ differs from the base build (tests/expected/dist-deead17.sha256)').toEqual(wantSorted);
+    expect(distManifest(DIST), 'dist/ differs from the base build (tests/expected/dist-deead17.sha256; how to regenerate: tests/expected/README.md)').toEqual(want);
   });
 
   test('no trace of the switch: no card-depth file, no data-card-depth mark in any page', () => {
@@ -104,14 +99,12 @@ test.describe('cardDepth ON (preview build)', () => {
     }
   });
 
-  test('the stylesheet: only the tint, the shadow (and the headed card\'s radius); no orange, no hover, no animation; print has neither', () => {
+  test('the stylesheet: only the tint and the shadow (no border, no radius); no orange, no hover, no animation; print has neither', () => {
     const { css } = sheet();
     const rules = cssRules(css);
     const props = new Set(rules.flatMap((r) => r.body.split(';').map((d) => d.split(':')[0].trim()).filter(Boolean)));
-    for (const p of props) expect(p.startsWith('--card-depth-') || ['background-image', 'box-shadow', 'border-radius'].includes(p), `unexpected property ${p}`).toBe(true);
+    for (const p of props) expect(p.startsWith('--card-depth-') || ['background-image', 'box-shadow'].includes(p), `unexpected property ${p}`).toBe(true);
     expect(css).not.toMatch(/#e86a1a|--sc-orange|232,\s*106,\s*26|:hover|transition|animation|@keyframes/i);
-    // the border-radius it sets is the chat card's own outer radius (so the shadow follows the round corners), nothing else
-    for (const r of rules.filter((x) => /border-radius/.test(x.body))) expect(r.selector).toMatch(/headed/);
     const print = css.slice(css.search(/@media\s*print/));
     expect(print.length, '@media print block').toBeLessThan(css.length);
     for (const r of cssRules(print)) {
@@ -146,28 +139,29 @@ test.describe('cardDepth ON (preview build)', () => {
         const c = IN.find((x) => x.sel === sel)!;
         const cards = page.locator(sel);
         expect(await cards.count(), `${url}: ${sel} present`).toBeGreaterThan(0);
-        const found = await cards.evaluateAll((els, headed) => els.map((el) => {
-          const body = headed ? el.querySelector('.chat-body')! : el;
-          const s = getComputedStyle(el);
-          return {
-            mark: el.getAttribute('data-card-depth'),
-            shadow: s.boxShadow,
-            ownBg: s.backgroundImage,
-            tintBg: getComputedStyle(body).backgroundImage,
-            head: headed ? getComputedStyle(el.querySelector('.chat-bar')!).backgroundImage : 'none',
-          };
-        }), !!c.headed);
+        const found = await cards.evaluateAll((els) => els.map((el) => {
+          const cs = (e: Element | null) => (e ? getComputedStyle(e) : null);
+          const s = getComputedStyle(el), bar = cs(el.querySelector(':scope > .chat-bar')), body = cs(el.querySelector(':scope > .chat-body'));
+          return { mark: el.getAttribute('data-card-depth'), shadow: s.boxShadow, bg: s.backgroundImage,
+            bar: bar && { shadow: bar.boxShadow, bg: bar.backgroundImage }, body: body && { shadow: body.boxShadow, bg: body.backgroundImage } };
+        }));
         for (const f of found) {
           expect(f.mark, `${sel} mark`).toBe(c.headed ? 'headed' : c.shadowOnly ? 'shadow-only' : '');
+          if (c.headed) {
+            // the card = header + chat body: each has the shadow; the figure (with its caption below the card) has none; no tint anywhere
+            expect(f.shadow, `${sel}: no shadow round the caption`).toBe('none');
+            expect([f.bar?.shadow, f.body?.shadow], `${sel}: header + body shadow`).toEqual([SHADOW, SHADOW]);
+            expect([f.bg, f.bar?.bg, f.body?.bg], `${sel}: no tint`).toEqual(['none', 'none', 'none']);
+            continue;
+          }
           expect(f.shadow, `${sel} shadow`).toBe(SHADOW);
-          if (c.shadowOnly) { expect(f.tintBg, `${sel}: no tint on a lavender card`).toBe('none'); continue; }
-          const t = tint(f.tintBg);
-          expect(t, `${sel} tint: ${f.tintBg}`).not.toBeNull();
+          if (c.shadowOnly) { expect(f.bg, `${sel}: no tint (shadow only)`).toBe('none'); continue; }
+          const t = tint(f.bg);
+          expect(t, `${sel} tint: ${f.bg}`).not.toBeNull();
           expect(t!.alpha).toBeGreaterThanOrEqual(0.05);
           expect(t!.alpha).toBeLessThanOrEqual(0.07);
           expect(t!.stop).toBeGreaterThanOrEqual(20);
           expect(t!.stop).toBeLessThanOrEqual(30);
-          if (c.headed) { expect(f.ownBg, 'no tint on the whole chat card').toBe('none'); expect(f.head, 'no tint on the purple header').toBe('none'); }
         }
       }
       // OUT: none carries the mark, the tint or the card shadow (unless it sits inside an IN card's own box — then it only inherits nothing)
@@ -177,12 +171,15 @@ test.describe('cardDepth ON (preview build)', () => {
       expect(out, `${url}: OUT elements with the style`).toEqual([]);
       // nothing outside the IN cards (and the chat bodies) has a gradient at all
       const stray = await page.evaluate((IN_SEL) => [...document.querySelectorAll('body *')]
-        .filter((e) => /gradient/.test(getComputedStyle(e).backgroundImage) && !e.matches(IN_SEL) && !e.matches('[data-card-depth="headed"] > .chat-body'))
+        .filter((e) => /gradient/.test(getComputedStyle(e).backgroundImage) && !e.matches(IN_SEL))
         .map((e) => e.outerHTML.slice(0, 80)), IN_SEL);
       expect(stray, `${url}: gradient outside the IN cards`).toEqual([]);
-      // contrast: every text that sits straight on the card (no own background between it and the card) against the DARKEST point of the tint
-      const low = await contrastOnTint(page, sels.filter((s) => !IN.find((x) => x.sel === s)!.shadowOnly).map((s) => (IN.find((x) => x.sel === s)!.headed ? `${s} > .chat-body` : s)));
-      expect(low, `${url}: text under 4.5:1 on the tint`).toEqual([]);
+      // contrast at the DARKEST point of the tint, for every text on a tinted card (see-through backgrounds layered on top); the
+      // shadow-only cards are measured as IF tinted 6 % and only logged — that is why they have no tint
+      const tinted = sels.filter((s) => !IN.find((x) => x.sel === s)!.shadowOnly);
+      expect(await contrastOnTint(page, tinted), `${url}: text under 4.5:1 on the tint`).toEqual([]);
+      const flat = sels.filter((s) => IN.find((x) => x.sel === s)!.shadowOnly).map((s) => (IN.find((x) => x.sel === s)!.headed ? `${s} > .chat-body` : s));
+      if (flat.length) await contrastOnTint(page, flat, 0.06);
     });
   }
 
@@ -191,7 +188,7 @@ test.describe('cardDepth ON (preview build)', () => {
       await page.goto(url);
       await page.emulateMedia({ media: 'print' });
       const styled = await page.evaluate(() => [...document.querySelectorAll('body *')]
-        .filter((e) => /gradient/.test(getComputedStyle(e).backgroundImage) || (e.hasAttribute('data-card-depth') && getComputedStyle(e).boxShadow !== 'none'))
+        .filter((e) => /gradient/.test(getComputedStyle(e).backgroundImage) || /26, 14, 80, 0\.16/.test(getComputedStyle(e).boxShadow))
         .map((e) => e.outerHTML.slice(0, 80)));
       expect(styled, `${url} in print`).toEqual([]);
       await page.emulateMedia({ media: 'screen' });
@@ -214,10 +211,12 @@ test.describe('cardDepth ON (preview build)', () => {
   });
 });
 
-/** for each card: the darkest point of the tint (its first stop over the card's own background); every visible text in the card with
- *  no background of its own between it and the card is checked against it. Returns the texts under 4.5:1 (and logs every card's lowest). */
-async function contrastOnTint(page: Page, sels: string[]): Promise<string[]> {
-  const res = await page.evaluate((sels) => {
+/** for each card: the darkest point of the tint (its first stop over the card's own background). Every visible text in the card is
+ *  checked against it, with any SEE-THROUGH background between the text and the card layered on top (an opaque one or a picture = the
+ *  text has its own surface: skipped). Returns the texts under 4.5:1 and logs every card's lowest. `ifTint`: measure a card that has no
+ *  tint as if it had this one (logged only). */
+async function contrastOnTint(page: Page, sels: string[], ifTint?: number): Promise<string[]> {
+  const res = await page.evaluate(({ sels, ifTint }) => {
     const rgba = (c: string) => { const p = c.match(/rgba?\(([^)]+)\)/)![1].split(/[\s,/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p[3] ?? 1]; };
     const over = (t: number[], b: number[]) => [0, 1, 2].map((i) => t[i] * t[3] + b[i] * (1 - t[3])).concat(1);
     const lum = (c: number[]) => { const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
@@ -232,27 +231,32 @@ async function contrastOnTint(page: Page, sels: string[]): Promise<string[]> {
     const worst: Record<string, string> = {};
     for (const sel of sels) for (const card of document.querySelectorAll(sel)) {
       const m = getComputedStyle(card).backgroundImage.match(/rgba\(74, 47, 160, ([\d.]+)\)/);
-      if (!m) { low.push(`${sel}: no tint`); continue; }
-      const dark = over([74, 47, 160, Number(m[1])], solid(card));
+      const alpha = m ? Number(m[1]) : ifTint;
+      if (alpha === undefined) { low.push(`${sel}: no tint`); continue; }
+      const dark = over([74, 47, 160, alpha], solid(card));
       for (const el of card.querySelectorAll('*')) {
         const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
         const r = el.getBoundingClientRect();
         if (!text || r.width < 2 || r.height < 2 || getComputedStyle(el).visibility === 'hidden') continue;
         let own = false;
+        const layers: number[][] = [];
         for (let e: Element | null = el; e && e !== card; e = e.parentElement) {
           const s = getComputedStyle(e);
-          if (rgba(s.backgroundColor)[3] > 0 || s.backgroundImage !== 'none') { own = true; break; }
+          const bg = rgba(s.backgroundColor);
+          if (bg[3] === 1 || s.backgroundImage !== 'none') { own = true; break; }
+          if (bg[3] > 0) layers.push(bg);
         }
         if (own) continue;
+        const under = layers.reverse().reduce((b, t) => over(t, b), dark);
         const c = rgba(getComputedStyle(el).color);
-        const k = ratio(over(c, dark), dark);
-        const key = `${sel} ${getComputedStyle(el).color}`;
-        if (!worst[key] || k < Number(worst[key].split(' ')[0])) worst[key] = `${k.toFixed(2)} on rgb(${dark.slice(0, 3).map((v) => Math.round(v)).join(', ')}) "${el.textContent!.trim().slice(0, 24)}"`;
-        if (k < 4.5) low.push(`${sel}: ${k.toFixed(2)}:1 "${el.textContent!.trim().slice(0, 40)}"`);
+        const k = ratio(over(c, under), under);
+        const key = `${sel}${m ? '' : ` (no tint; if ${ifTint})`} ${getComputedStyle(el).color}${layers.length ? ' on a see-through bg' : ''}`;
+        if (!worst[key] || k < Number(worst[key].split(' ')[0])) worst[key] = `${k.toFixed(2)} on rgb(${under.slice(0, 3).map((v) => Math.round(v)).join(', ')}) "${el.textContent!.trim().slice(0, 24)}"`;
+        if (k < 4.5 && m) low.push(`${sel}: ${k.toFixed(2)}:1 "${el.textContent!.trim().slice(0, 40)}"`);
       }
     }
     return { low, worst };
-  }, sels);
+  }, { sels, ifTint });
   for (const [k, v] of Object.entries(res.worst)) console.log(`[contrast] ${page.url().replace(/^https?:\/\/[^/]+/, '')} | ${k} | ${v}`);
   return res.low;
 }
