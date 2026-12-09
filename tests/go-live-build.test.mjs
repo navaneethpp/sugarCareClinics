@@ -222,3 +222,23 @@ test('Vercel production build (VERCEL_ENV=production) with PREVIEW_CARD_DEPTH=1:
     rmSync(r.out, { recursive: true, force: true });
   }
 });
+
+test('preview build (PREVIEW_CARD_DEPTH=1, VERCEL=1, VERCEL_ENV=preview): builds with the card marks and the stylesheet; the normal build has neither', () => {
+  const on = build({ VERCEL: '1', VERCEL_ENV: 'preview', PREVIEW_CARD_DEPTH: '1' });
+  const off = build({});
+  try {
+    assert.equal(on.status, 0, on.text.slice(-2000));
+    assert.equal(off.status, 0, off.text.slice(-2000));
+    for (const page of ['index.html', 'clinics.html', 'programmes.html', 'blog.html']) {
+      const a = readFileSync(path.join(on.out, page), 'utf8');
+      const b = readFileSync(path.join(off.out, page), 'utf8');
+      for (const mark of ['data-card-depth', '/_astro/card-depth.']) {
+        assert.ok(a.includes(mark), `ON ${page} lacks ${mark}`);
+        assert.ok(!b.includes(mark), `OFF ${page} has ${mark}`);
+      }
+    }
+  } finally {
+    rmSync(on.out, { recursive: true, force: true });
+    rmSync(off.out, { recursive: true, force: true });
+  }
+});
