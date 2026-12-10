@@ -8,7 +8,7 @@ import { builtCss } from './helpers/brand';
 import { IN, PAGES } from './helpers/card-inventory';
 
 // UI-POLISH (10 Dec 2026). The `uiPolish` switch (src/data/flags.ts, OFF):
-//   switch OFF (the normal build)   EVERY built file is byte-for-byte the base build's (tests/expected/dist-1f202de.sha256)
+//   switch OFF (the normal build)   EVERY built file is byte-for-byte the base build's (tests/expected/dist-fc40452.sha256)
 //   switch ON (`npm run test:ui-polish`: PREVIEW_UI_POLISH=1 → dist-ui-polish/; + PREVIEW_HOME_INTERACTIVE=1 → dist-ui-polish-hi/;
 //             all four preview switches → dist-all-four/)   the nine items of docs/reports/UI_POLISH_REPORT.md
 // Breaks it catches: an OFF switch that changes a page or ships a file; per item, the rules written above each describe block.
@@ -19,7 +19,7 @@ const PG = process.env.PREVIEW_PAGE_GRADIENT === '1';
 const TRACK = process.env.TEST_TRACKING === '1'; // the cookie banner is only in a build with tracking ON
 const DIST = distDir();
 /** every built page of the base build (the ON build has the same pages) */
-const ALL = readFileSync(path.join(process.cwd(), 'tests/expected/dist-1f202de.sha256'), 'utf8').trim().split('\n')
+const ALL = readFileSync(path.join(process.cwd(), 'tests/expected/dist-fc40452.sha256'), 'utf8').trim().split('\n')
   .map((l) => l.split(/\s+/)[1].replace(/^\.\//, '')).filter((f) => f.endsWith('.html'))
   .map((f) => '/' + f.replace(/(^|\/)index\.html$/, '$1'));
 
@@ -58,8 +58,8 @@ async function textPairs(root: Locator) {
 test.describe('uiPolish OFF (normal build)', () => {
   test.skip(ON || HI || CD || PG || process.env.PREVIEW_ALL_PEOPLE === '1' || !!process.env.SC_OUT_DIR || !!process.env.TEST_SWITCHES || process.env.SHOW_DRAFT_CLAIMS === '1' || process.env.TEST_TRACKING === '1', 'normal build only');
 
-  test('every built file is byte-identical to the build at 1f202de (tests/expected/dist-1f202de.sha256; the footer year aside)', () => {
-    const want = readFileSync(path.join(process.cwd(), 'tests/expected/dist-1f202de.sha256'), 'utf8').trim().split('\n');
+  test('every built file is byte-identical to the build at fc40452 (main + website/online-book; was 1f202de) (tests/expected/dist-fc40452.sha256; the footer year aside)', () => {
+    const want = readFileSync(path.join(process.cwd(), 'tests/expected/dist-fc40452.sha256'), 'utf8').trim().split('\n');
     expect(distManifest(DIST), 'dist/ differs from the base build (how to regenerate: tests/expected/README.md)').toEqual(want);
   });
 

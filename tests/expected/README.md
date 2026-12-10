@@ -27,3 +27,11 @@ git worktree add /tmp/golden <sha> && cd /tmp/golden && npm ci && npx astro buil
 ```
 
 then point the spec at the new file and remove the worktree (`git worktree remove /tmp/golden`).
+
+## `dist-fc40452.sha256` and `home-main-fc40452.html` (UI-FIXES-1, 10 Dec 2026)
+
+The normal build of `website/online-book` at `fc40452` = main `c7e4d88` + the Online card's "Video" → "Book" fix (part A, a real
+fix for the live build, no switch). Against `dist-1f202de.sha256` / `dist-deead17.sha256` (identical lists) exactly two files
+change, `index.html` and `clinics.html`, and in each only the Online card's third button (aria-label dropped, video icon →
+calendar, "Video" → "Book" + " (opens WhatsApp)"). The four "switch OFF = byte-identical" checks (cardDepth, pageGradient, uiPolish,
+homeInteractive) now compare with these files; the older files stay for history. Made with the commands above from `fc40452`.

@@ -8,7 +8,7 @@ import { distManifest } from './helpers/golden';
 import { IN, IN_SEL, PAGES } from './helpers/card-inventory';
 
 // CARD-DEPTH follow-up 1 (9 Dec 2026). The `pageGradient` switch (src/data/flags.ts, OFF):
-//   switch OFF (the normal build)   EVERY built file is byte-for-byte the base build's (tests/expected/dist-deead17.sha256 — the build at
+//   switch OFF (the normal build)   EVERY built file is byte-for-byte the base build's (tests/expected/dist-fc40452.sha256 — the build at
 //                                   64a2346 is the same, see the report); no trace of the switch
 //   switch ON  (`npm run test:page-gradient`: PREVIEW_PAGE_GRADIENT=1 → dist-page-gradient/; and with all three preview switches →
 //              dist-all-three/)    one fixed layer behind every page with a soft purple field (20 %) and a soft orange field (25 %) that
@@ -27,9 +27,9 @@ const ORANGE = [232, 106, 26];
 const FAINT = 'rgb(110, 102, 140)';   // --sc-faint, fine print
 const MUTED = 'rgb(92, 84, 120)';     // --sc-muted, the secondary grey (Navaneeth, 9 Dec: option 3)
 const SHADOW = 'rgba(26, 14, 80, 0.06) 0px 1px 2px 0px, rgba(26, 14, 80, 0.16) 0px 10px 24px -10px';
-/** every built page (the base build's list, tests/expected/dist-deead17.sha256; the ON build must have exactly these): the contrast check and
+/** every built page (the base build's list, tests/expected/dist-fc40452.sha256; the ON build must have exactly these): the contrast check and
  *  the "nothing else changes" check run on each one (review, 9 Dec: not only the 18 pages of the first probe) */
-const ALL = readFileSync(path.join(process.cwd(), 'tests/expected/dist-deead17.sha256'), 'utf8').trim().split('\n')
+const ALL = readFileSync(path.join(process.cwd(), 'tests/expected/dist-fc40452.sha256'), 'utf8').trim().split('\n')
   .map((l) => l.split(/\s+/)[1].replace(/^\.\//, '')).filter((f) => f.endsWith('.html'))
   .map((f) => '/' + f.replace(/(^|\/)index\.html$/, '$1'));
 /** fine print (--sc-faint) in the site's own CSS: each rule is either shown in the secondary grey on the page by page-gradient.css, or sits on
@@ -87,8 +87,8 @@ async function darkest(page: Page) {
 test.describe('pageGradient OFF (normal build)', () => {
   test.skip(ON || process.env.PREVIEW_CARD_DEPTH === '1' || process.env.PREVIEW_HOME_INTERACTIVE === '1' || process.env.PREVIEW_ALL_PEOPLE === '1' || !!process.env.SC_OUT_DIR || !!process.env.TEST_SWITCHES || process.env.SHOW_DRAFT_CLAIMS === '1' || process.env.TEST_TRACKING === '1', 'normal build only');
 
-  test('every built file is byte-identical to the base build (64a2346 = deead17: tests/expected/dist-deead17.sha256; the footer year aside)', () => {
-    const want = readFileSync(path.join(process.cwd(), 'tests/expected/dist-deead17.sha256'), 'utf8').trim().split('\n');
+  test('every built file is byte-identical to the base build (fc40452 = main + website/online-book: tests/expected/dist-fc40452.sha256; the footer year aside)', () => {
+    const want = readFileSync(path.join(process.cwd(), 'tests/expected/dist-fc40452.sha256'), 'utf8').trim().split('\n');
     expect(distManifest(DIST), 'dist/ differs from the base build (how to regenerate: tests/expected/README.md)').toEqual(want);
   });
 

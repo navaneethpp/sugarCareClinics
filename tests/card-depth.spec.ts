@@ -8,7 +8,7 @@ import { IN, IN_SEL, PAGES } from './helpers/card-inventory';
 
 // CARD-DEPTH (9 Dec 2026). The `cardDepth` switch (src/data/flags.ts, OFF):
 //   switch OFF (the normal build, `npx playwright test`)   EVERY built file (all 38 pages, CSS, JS, pictures, sitemap) is byte-for-byte the
-//                                                          base build's at deead17 (tests/expected/dist-deead17.sha256)
+//                                                          base build's at fc40452 = main + website/online-book (tests/expected/dist-fc40452.sha256)
 //   switch ON  (`npm run test:card-depth`: PREVIEW_CARD_DEPTH=1 → dist-card-depth/)   the IN cards get the soft top tint and the soft
 //                                                          shadow; nothing else changes
 // Breaks it catches: an OFF switch that still changes a page or ships a file; the style on an OUT element (button, chip, banner, header,
@@ -31,9 +31,9 @@ function tint(bg: string): { alpha: number; stop: number } | null {
 test.describe('cardDepth OFF (normal build)', () => {
   test.skip(ON || process.env.PREVIEW_HOME_INTERACTIVE === '1' || process.env.PREVIEW_ALL_PEOPLE === '1' || !!process.env.SC_OUT_DIR || !!process.env.TEST_SWITCHES || process.env.SHOW_DRAFT_CLAIMS === '1' || process.env.TEST_TRACKING === '1', 'normal build only');
 
-  test('every built file is byte-identical to the base build @ deead17 (all pages, CSS, JS, pictures, sitemap; no file added or missing; the footer year aside)', () => {
-    const want = readFileSync(path.join(process.cwd(), 'tests/expected/dist-deead17.sha256'), 'utf8').trim().split('\n');
-    expect(distManifest(DIST), 'dist/ differs from the base build (tests/expected/dist-deead17.sha256; how to regenerate: tests/expected/README.md)').toEqual(want);
+  test('every built file is byte-identical to the base build @ fc40452 (main c7e4d88 + website/online-book; was deead17) (all pages, CSS, JS, pictures, sitemap; no file added or missing; the footer year aside)', () => {
+    const want = readFileSync(path.join(process.cwd(), 'tests/expected/dist-fc40452.sha256'), 'utf8').trim().split('\n');
+    expect(distManifest(DIST), 'dist/ differs from the base build (tests/expected/dist-fc40452.sha256; how to regenerate: tests/expected/README.md)').toEqual(want);
   });
 
   test('no trace of the switch: no card-depth file, no data-card-depth mark in any page', () => {
