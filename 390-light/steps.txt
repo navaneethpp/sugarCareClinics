@@ -1,0 +1,21 @@
+UI-POLISH — 390 px, light, reduced motion (no mid-animation frames). off = homeInteractive only (uiPolish OFF), on = uiPolish + homeInteractive.
+item 1 off: open / at 390; scroll to the end; the screen → item1-whatsapp-page-end-off.png
+item 1 on: open / at 390; scroll to the end; the screen → item1-whatsapp-page-end-on.png
+item 1 off: open /programmes.html at 390; scroll to the middle; the screen → item1-whatsapp-mid-page-off.png
+item 1 on: open /programmes.html at 390; scroll to the middle; the screen → item1-whatsapp-mid-page-on.png
+item 2 off: open / at 390; .hi-body → item2-body-map-off.png
+item 2 on: open / at 390; .hi-body → item2-body-map-on.png
+item 3 off: open / at 390; section:has(.chats) → item3-chat-cards-off.png
+item 3 on: open / at 390; section:has(.chats) → item3-chat-cards-on.png
+item 4 off: open /clinics.html at 390; #clinic-chemmad → item4-card-hover-clinic-off.png
+item 4 on: open /clinics.html at 390; #clinic-chemmad → item4-card-hover-clinic-on.png
+item 5 off: open /clinics.html at 390; .clinic-grid → item5-clinic-cards-off.png
+item 5 on: open /clinics.html at 390; .clinic-grid → item5-clinic-cards-on.png
+item 6 off: open / at 390; .hi-plate → item6-plate-on-load-off.png
+item 6 on: open / at 390; .hi-plate → item6-plate-on-load-on.png
+item 7 off: open / at 390; the first screen → item7-hero-off.png
+item 7 on: open / at 390; the first screen → item7-hero-on.png
+item 8 off: open /in-the-news.html at 390; Tab-focus the link of .news-card → item8-news-link-hover-off.png
+item 8 on: open /in-the-news.html at 390; Tab-focus the link of .news-card → item8-news-link-hover-on.png
+item 9 off: open / at 390; .site-footer → item9-footer-off.png
+item 9 on: open / at 390; .site-footer → item9-footer-on.png

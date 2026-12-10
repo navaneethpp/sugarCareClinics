@@ -1,0 +1,11 @@
+UI-POLISH close-ups, uiPolish + homeInteractive ON, scale 2, reduced motion.
+body-map-1440: / at 1440, scale 2 → .hi-body (photo + labels)
+body-map-heart-390: / at 390, scale 2, tap the Heart dot → .hi-body (photo + labels + its box)
+plate-1440: / at 1440, scale 2 → .hi-plate
+hero-call-block-1440: / at 1440, scale 2 → .hero-in
+hero-call-block-390: / at 390, scale 2 → .hero-in
+clinic-card-hovered-1440: /clinics.html at 1440, scale 2, hover → #clinic-chemmad
+news-link-hovered-1440: /in-the-news.html at 1440, scale 2, hover-link → .news-card
+footer-logo-1440: / at 1440, scale 2 → .site-footer .brandcol
+chat-card-1…5-1440: / at 1440, scale 2 → each figure.chat
+chat-card-1…5-390: / at 390, scale 2 → each figure.chat
