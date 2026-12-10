@@ -337,4 +337,84 @@ test.describe('uiPolish ON (preview build)', () => {
       }
     });
   });
+  // ——— item 1: the floating WhatsApp button is always there ———
+  // Breaks: the button hidden, faded or click-through anywhere (the OFF script's .wa-away, the phone display:none); something on top of it
+  // (header, action bar, cookie banner, a card); at the end of a page it covers a link, a button or a line of text; under the action bar
+  // or without the 12 px gap; over the open menu (a user-opened dialog must cover it); printed.
+  test.describe('item 1 — WhatsApp button always visible', () => {
+    test('every page, top / middle / bottom: the button is the topmost thing at its centre, opaque, ≥ 44 px; at the end it covers nothing', async ({ page }) => {
+      test.setTimeout(240_000);
+      const bad: string[] = [];
+      for (const url of ALL) {
+        await page.goto(url);
+        for (const where of ['top', 'middle', 'bottom'] as const) {
+          await page.evaluate((w) => { const h = document.documentElement.scrollHeight - innerHeight; scrollTo(0, w === 'top' ? 0 : w === 'middle' ? h / 2 : h); }, where);
+          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+          const r = await page.evaluate(() => {
+            const fab = document.querySelector<HTMLElement>('a.wa-float')!;
+            const f = fab.getBoundingClientRect(); const cs = getComputedStyle(fab);
+            const hit = document.elementFromPoint(f.left + f.width / 2, f.top + f.height / 2);
+            return { top: !!hit && fab.contains(hit), op: cs.opacity, pe: cs.pointerEvents, vis: cs.visibility, h: f.height, w: f.width, inView: f.bottom <= innerHeight && f.top >= 0 };
+          });
+          if (!r.top || r.op !== '1' || r.pe === 'none' || r.vis !== 'visible' || r.h < 44 || !r.inView) bad.push(`${url} ${where}: ${JSON.stringify(r)}`);
+        }
+        // at the very end of the page: nothing seen (link, button, field, text) under the button or within 6 px of it
+        const under = await page.evaluate(() => {
+          const fab = document.querySelector<HTMLElement>('a.wa-float')!;
+          const f = fab.getBoundingClientRect(); const G = 6;
+          const hit = (r: DOMRect) => r.width > 0 && r.height > 0 && r.right > f.left - G && r.left < f.right + G && r.bottom > f.top - G && r.top < f.bottom + G;
+          const seen = (e: Element) => (e as HTMLElement).checkVisibility({ visibilityProperty: true, opacityProperty: true });
+          const out: string[] = [];
+          for (const el of document.querySelectorAll('a[href], button, summary, [role="button"], input, select, textarea')) {
+            if (fab.contains(el) || el.closest('.action-bar')) continue;
+            for (const r of el.getClientRects()) if (hit(r) && seen(el)) out.push(el.outerHTML.slice(0, 60));
+          }
+          const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const range = document.createRange();
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+            const el = n.parentElement!;
+            if (!n.textContent!.trim() || fab.contains(el) || el.closest('.sr-only, .skip-link, .action-bar')) continue;
+            range.selectNodeContents(n);
+            for (const r of range.getClientRects()) if (hit(r) && seen(el)) out.push(`text "${n.textContent!.trim().slice(0, 30)}"`);
+          }
+          return out;
+        });
+        if (under.length) bad.push(`${url} end: covers ${under.join(' | ')}`);
+      }
+      expect(bad).toEqual([]);
+    });
+
+    test('phones: 12 px above the action bar, on top of it; the user-opened menu covers it; desktop: 18 px from the corner', async ({ page }) => {
+      await page.goto('/');
+      const fab = page.locator('a.wa-float');
+      await expect(fab).toHaveCSS('z-index', '70');
+      const f = (await fab.boundingBox())!;
+      if (isMobile(page)) {
+        const bar = (await page.locator('.action-bar').boundingBox())!;
+        expect(Math.round(bar.y - (f.y + f.height)), 'gap to the action bar').toBe(12);
+        await page.locator('.menu-btn').click();
+        await expect(page.locator('#menu-panel')).toHaveJSProperty('open', true);
+        expect(await page.evaluate(() => { const r = document.querySelector('a.wa-float')!.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h?.closest('a.wa-float'); }), 'the open menu sits above it').toBe(false);
+      } else {
+        const vp = page.viewportSize()!;
+        expect(Math.round(vp.height - (f.y + f.height))).toBe(18);
+        expect(Math.round(vp.width - (f.x + f.width))).toBe(18);
+      }
+    });
+
+    test('the cookie banner (when shown) sits 12 px above the button; the button keeps its text, link and focus ring; not printed', async ({ page }) => {
+      await page.goto('/');
+      const fab = page.locator('a.wa-float');
+      await expect(fab).toHaveAttribute('aria-label', 'Chat on WhatsApp');
+      expect(await fab.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/\d+/);
+      await fab.focus();
+      if (!isMobile(page)) { await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); }
+      expect(await fab.evaluate((e) => getComputedStyle(e).outlineStyle)).not.toBe('none');
+      const bottoms = await page.evaluate(() => [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } })
+        .flatMap((r) => r instanceof CSSMediaRule ? [...r.cssRules] : [r]).filter((r) => r instanceof CSSStyleRule && /\.cookie\b/.test(r.selectorText) && r.style.bottom)
+        .map((r) => (r as CSSStyleRule).style.bottom));
+      expect(bottoms.some((b) => /60px \+ 12px/.test(b) || /12px \+ 60px \+ 12px/.test(b)), `cookie banner bottoms: ${bottoms}`).toBe(true);
+      await page.emulateMedia({ media: 'print' });
+      await expect(fab).toBeHidden();
+    });
+  });
 });

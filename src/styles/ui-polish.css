@@ -73,3 +73,21 @@ html .clinic-card > .cc-photo { display: block; width: calc(100% + 36px); max-wi
 html .clinic-card-online > .cc-photo-online { display: grid; place-items: center; color: var(--brand-fg); }
 .cc-photo-online svg { width: 72px; height: 72px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 @media (max-width: 359px) { html .clinic-card > .cc-photo { width: calc(100% + 28px); margin: -18px -14px 8px; } }
+
+/* ——— Item 1: the floating "Chat on WhatsApp" button is always there (markup + script: src/components/FloatingWhatsApp.astro, untouched) ———
+   While OFF its script hides it (.wa-away) over links and text, and phones hide it for the action bar. ON: never hidden, on top of
+   all page content (z 70: above the header 40, the action bar 60, the cookie banner 65); only the user-opened menu (a modal <dialog>,
+   in the top layer) covers it. Phones: 12 px above the action bar; the cookie banner moves 12 px above the button. The page ends
+   with room for it (button + 12 px gap + the safe area), so at the end of every page it covers nothing. !important: the component's
+   scoped rules (attribute selectors) outrank a plain class here. */
+html .wa-float { z-index: 70 !important; }
+html .wa-float.wa-away { opacity: 1 !important; pointer-events: auto !important; }
+html .site-footer { padding-bottom: max(120px, calc(18px + 60px + 12px + 12px + env(safe-area-inset-bottom))) !important; }
+@media (max-width: 768px) {
+  html .wa-float { display: flex !important; right: calc(12px + env(safe-area-inset-right)) !important; bottom: calc(var(--ab-h) + env(safe-area-inset-bottom) + 12px) !important; }
+  html .site-footer { padding-bottom: calc(40px + var(--ab-h) + 12px + 60px + 12px + env(safe-area-inset-bottom)) !important; }
+  html .cookie { bottom: calc(var(--ab-h) + env(safe-area-inset-bottom) + 12px + 60px + 12px) !important; }
+  /* a field or link reached with Tab scrolls clear of the button too */
+  html { scroll-padding-bottom: calc(var(--ab-h) + env(safe-area-inset-bottom) + 12px + 60px + 12px); }
+}
+@media print { html .wa-float { display: none !important; } }
