@@ -157,36 +157,58 @@ test.describe('uiPolish ON (preview build)', () => {
       }
     });
 
-    test('B3: each ring stands out at least 3:1 from what is behind it (gradient or photo), figure near the top and near the bottom of the screen', async ({ page }) => {
+    // Review fix (10 Dec 2026): a white disc with a purple edge ALWAYS has one of the two at ≥ 3.09:1 against any colour (purple's
+    // luminance is 0.060, so the worse of the two is lowest, 1.05 / 0.340, at L = 0.29) — a "purple OR white" check can never fail.
+    // What is tested instead: (1) the ring keeps that look (purple 2 px edge, white disc, 24 px), so the guarantee holds over the photo;
+    // (2) where a ring stands on the PAGE (photo and dots hidden), its purple edge stands out 3:1 from the gradient right around it —
+    // figure near the top of the screen (purple field) and near the bottom (orange field at 1440).
+    test('B3: each ring is a white disc with a 2 px purple edge, and the purple edge stands out 3:1 from the page gradient around it, top and bottom of the screen', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' }); // the page gradient holds still
       await page.goto('/');
       await page.waitForLoadState('networkidle');
+      for (const k of Object.keys(WANT)) {
+        const ring = await page.locator(`.hi-dot-${k} .hi-dot-ring`).evaluate((e) => { const c = getComputedStyle(e, '::before'); return [c.width, c.borderTopWidth, c.borderTopColor, c.backgroundColor]; });
+        const org = await page.locator(`.hi-dot-${k}`).evaluate((e) => e.classList.contains('is-org')); // Heart, Kidneys: purple disc, white centre
+        expect(ring, `${k}: ring look`).toEqual(['24px', '2px', 'rgb(74, 47, 160)', org ? 'rgb(74, 47, 160)' : 'rgb(255, 255, 255)']);
+      }
       await page.locator('.hi-body-photo').scrollIntoViewIfNeeded();
       await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.hi-body-photo img')].every((i) => i.complete));
       const PURPLE = [74, 47, 160];
-      for (const where of ['top', 'bottom']) {
-        await page.evaluate((wh) => { const r = document.querySelector('.hi-body-photo')!.getBoundingClientRect(); scrollTo(0, scrollY + r.top - (wh === 'top' ? 8 : innerHeight - r.height - 8)); }, where);
-        await page.waitForTimeout(300);
+      const ringOut = async (hidePhoto: boolean) => {
         const centres = await page.locator('.hi-dot-ring').evaluateAll((rs) => rs.map((r) => { const b = r.getBoundingClientRect(); return { k: r.closest('.hi-dot')!.className.match(/hi-dot-(\w+)/)![1], x: b.x + b.width / 2, y: b.y + b.height / 2 }; }));
-        // what is behind: the same view with the dots hidden (CSSOM, allowed by the CSP)
-        await page.evaluate(() => { for (const d of document.querySelectorAll<HTMLElement>('.hi-dot')) d.style.visibility = 'hidden'; });
+        // what is behind: the same view with the dots (and the photo, for the page) hidden, and every fixed or sticky bar (header,
+        // phone action bar, WhatsApp button) out of the way — the page gradient layer stays. CSSOM, allowed by the CSP
+        await page.evaluate((hp) => {
+          const bars = [...document.querySelectorAll<HTMLElement>('body *')].filter((e) => /fixed|sticky/.test(getComputedStyle(e).position) && !e.classList.contains('page-bg'));
+          for (const d of [...bars, ...document.querySelectorAll<HTMLElement>(`.hi-dot${hp ? ', .hi-body-photo img' : ''}`)]) { d.dataset.b3 = ''; d.style.visibility = 'hidden'; }
+        }, hidePhoto);
+        // the buttons' transition lets `visibility` change a frame later: wait until every hidden part really is hidden
+        await page.waitForFunction(() => [...document.querySelectorAll<HTMLElement>('[data-b3], [data-b3] *')].every((e) => getComputedStyle(e).visibility === 'hidden'));
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
         const shot = await page.screenshot({ scale: 'css' });
-        await page.evaluate(() => { for (const d of document.querySelectorAll<HTMLElement>('.hi-dot')) d.style.visibility = ''; });
+        await page.evaluate(() => { for (const d of document.querySelectorAll<HTMLElement>('[data-b3]')) { d.style.visibility = ''; delete d.dataset.b3; } });
         const { data, info } = await sharp(shot).raw().toBuffer({ resolveWithObject: true });
-        for (const c of centres) {
-          let worstBorder = 99, worstEither = 99;
+        return centres.map((c) => {
+          let purple = 99, white = 99;
           for (let a = 0; a < 360; a += 15) for (const rad of [13, 15]) {
             const x = Math.round(c.x + rad * Math.cos((a * Math.PI) / 180)), y = Math.round(c.y + rad * Math.sin((a * Math.PI) / 180));
             if (x < 0 || y < 0 || x >= info.width || y >= info.height) continue;
             const i = (y * info.width + x) * info.channels;
             const bg = [data[i], data[i + 1], data[i + 2]];
-            const b = ratio(PURPLE, bg);
-            worstBorder = Math.min(worstBorder, b);
-            worstEither = Math.min(worstEither, Math.max(b, ratio(WHITE, bg)));
+            purple = Math.min(purple, ratio(PURPLE, bg));
+            white = Math.min(white, ratio(WHITE, bg));
           }
-          note(`B3 ring "${c.k}" (${where} of screen): purple edge vs behind ≥ ${worstBorder.toFixed(2)}; purple edge or white disc ≥ ${worstEither.toFixed(2)}`);
-          expect(worstEither, `${c.k} (${where}): the ring's purple edge or its white disc must stand out 3:1 from every pixel around it`).toBeGreaterThanOrEqual(3);
+          return { k: c.k, purple, white };
+        });
+      };
+      for (const where of ['top', 'bottom']) {
+        await page.evaluate((wh) => { const r = document.querySelector('.hi-body-photo')!.getBoundingClientRect(); const hd = document.querySelector('header')!.getBoundingClientRect().bottom; scrollTo(0, scrollY + r.top - (wh === 'top' ? hd + 8 : innerHeight - r.height - 8)); }, where);
+        await page.waitForTimeout(300);
+        for (const r of await ringOut(true)) {
+          note(`B3 ring "${r.k}" (${where} of screen) on the page gradient: purple edge ${r.purple.toFixed(2)}`);
+          expect(r.purple, `${r.k} (${where}): the purple edge against the page gradient around it`).toBeGreaterThanOrEqual(3);
         }
+        for (const r of await ringOut(false)) note(`B3 ring "${r.k}" (${where} of screen) over the photo: purple edge ${r.purple.toFixed(2)}, white disc ${r.white.toFixed(2)} (one of the two is always ≥ 3.09)`);
       }
     });
 

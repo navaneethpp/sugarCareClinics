@@ -85,15 +85,21 @@ const pic = {
     /** what shows when nothing is held: the part under the keyboard focus, else the resting part */
     const idle = () => focused() ?? rest;
     // The box is read out (aria-live polite) only when a part is pressed, not while a mouse sweeps over the plate nor at rest.
+    // When a press turns a silent box polite, its words change one frame later: many screen readers skip words that change in the
+    // same moment the region turns live (review, 10 Dec 2026). Any newer change cancels a pending one (`fill` counts them).
+    let fill = 0;
     const show = (k: string | null, announce = false) => {
+      const wasSilent = tip.getAttribute('aria-live') !== 'polite';
       tip.setAttribute('aria-live', announce ? 'polite' : 'off');
       if (k !== shown) {
         shown = k;
         for (const l of lifts) l.classList.toggle('is-on', l.dataset.k === k);
         dim.classList.toggle('is-on', k !== null);
+        const n = ++fill;
         if (k) {
-          tip.replaceChildren(boxes.get(k)!.content.cloneNode(true));
-          tip.dataset.k = k;
+          const put = () => { if (n === fill) { tip.replaceChildren(boxes.get(k)!.content.cloneNode(true)); tip.dataset.k = k; } };
+          if (announce && wasSilent && tip.classList.contains('is-on')) requestAnimationFrame(put);
+          else put();
           tip.classList.add('is-on');
         } else {
           tip.classList.remove('is-on');
@@ -125,14 +131,15 @@ const pic = {
     // a tap anywhere else, or Escape, lets go: back to the resting part
     document.addEventListener('click', () => { if (held || shown !== idle()) hold(null); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (held || shown !== idle())) hold(null); });
-    // the first time the section is ≥40% in view: the resting part shows (if nothing else is showing); not read out, no focus, no scroll
+    // the first time the section is ≥40% in view — or, for a section taller than 2.5 screens (a phone held sideways), fills 40% of the
+    // screen: the resting part shows (if nothing else is showing); not read out, no focus, no scroll
     const section = root.closest('section') ?? root;
     const io = new IntersectionObserver((es) => {
-      if (!es.some((e) => e.intersectionRatio >= 0.4)) return;
+      if (!es.some((e) => e.intersectionRatio >= 0.4 || e.intersectionRect.height >= 0.4 * (e.rootBounds?.height ?? innerHeight))) return;
       io.disconnect();
       rest = root.dataset.rest ?? null;
       if (!held && shown === null) show(idle());
-    }, { threshold: [0.4] });
+    }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
     io.observe(section);
   }
 </script>

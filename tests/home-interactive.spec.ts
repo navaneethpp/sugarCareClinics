@@ -285,6 +285,54 @@ test.describe('homeInteractive ON — UI-FIXES-1 B2, the plate rests on the vege
     expect(t.y >= p.y && t.y + t.height <= p.y + p.height, 'box over the plate').toBe(true);
     await page.screenshot({ path: info.outputPath('b2-390-rest.png') });
   });
+
+  // Review fix (10 Dec 2026): on a phone held sideways the section is taller than 2.5 screens, so "40% of the section" can never be in
+  // view. The rule also counts the section filling 40% of the screen. Break it catches: the vegetables never show on a short screen.
+  test('phone held sideways (844 x 390): the vegetables still show once the section fills the screen', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const tall = await page.locator(PLATE).evaluate((el) => el.getBoundingClientRect().height / innerHeight);
+    console.log(`UI-FIXES-1 | B2 sideways phone: the section is ${tall.toFixed(2)} screens tall`);
+    await page.mouse.move(2, 2);
+    for (let i = 0; i < 400; i++) {
+      const top = await page.locator(PLATE).evaluate((el) => el.getBoundingClientRect().top);
+      if (top <= 0) break;
+      await page.mouse.wheel(0, 60);
+      await page.waitForTimeout(16);
+    }
+    await expectRest(page);
+  });
+
+  // Review fix (10 Dec 2026): the box is silent at rest (aria-live off). A press makes it polite and must change the words in a LATER
+  // frame: many screen readers skip words that change in the same moment the region turns live. Break it catches: the first press
+  // after the resting vegetables not read out.
+  test('a press after the resting vegetables: the box turns polite first, its words change in a later frame', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.mouse.move(2, 2);
+    await wheelTo(page, 0.45);
+    await expectRest(page);
+    await page.evaluate(() => {
+      const tip = document.querySelector('#home-plate .hi-plate-tip')!;
+      const w = window as unknown as { __f: number; __log: string[] };
+      w.__f = 0; w.__log = [];
+      const tick = () => { w.__f++; requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+      new MutationObserver((ms) => { for (const m of ms) w.__log.push(`${w.__f}:${m.type === 'attributes' ? `live=${tip.getAttribute('aria-live')}` : 'words'}`); })
+        .observe(tip, { attributes: true, attributeFilter: ['aria-live'], childList: true });
+    });
+    await page.locator(`${PLATE} .hi-plate-btn-rice`).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator(`${PLATE} .hi-plate-tip b`)).toHaveText('Red rice (about 1 cup)');
+    await expect(page.locator(`${PLATE} .hi-plate-tip`)).toHaveAttribute('aria-live', 'polite');
+    // (focus alone already shows rice, silently — the keyboard preview; the press must refill the box once it is polite)
+    const after = async () => { const log = await page.evaluate(() => (window as unknown as { __log: string[] }).__log); const i = log.findIndex((l) => l.endsWith('live=polite')); return { log, i, words: i < 0 ? undefined : log.slice(i + 1).find((l) => l.endsWith('words')) }; };
+    await expect.poll(async () => (await after()).words, 'the press refills the box after it turned polite').toBeTruthy();
+    const { log, i, words } = await after();
+    expect(Number(words!.split(':')[0]), `words changed in the same frame the box turned polite: ${JSON.stringify(log)}`).toBeGreaterThan(Number(log[i].split(':')[0]));
+    await expect(page.locator(`${PLATE} .hi-plate-tip b`)).toHaveText('Red rice (about 1 cup)');
+  });
 });
 
 // Task B — the body map (body-map.html, 9 Dec 2026). Lines are Dr. Rakesh's to sign off; links exactly as the demo.
