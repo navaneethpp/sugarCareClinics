@@ -99,3 +99,61 @@ html .hi-plate-dim { clip-path: ellipse(46.99% 46.35% at 49.49% 48.27%); }
 html .hi-plate-rim { clip-path: ellipse(46.99% 46.35% at 49.49% 48.27%); }
 html .hi-plate-base { filter: drop-shadow(0 6px 14px rgb(26 14 80 / 0.12)); }
 @media print { html .hi-plate-base { filter: none; } }
+
+/* ——— Item 4: hover on every IN card (tests/helpers/card-inventory.ts) ———
+   Mouse / trackpad only (no sticky hover on phones): up 3 px and a deeper shadow, 180 ms ease-out, back on leave. Cards with a link
+   get the same when the keyboard is in them (focus-visible inside). Only transform and box-shadow change: the border colour that
+   NewsCard / PostCard / link tiles had on hover is held at rest while ON. Chat cards: the shadow on the header and the chat body
+   (the card), the lift on the whole figure. Reduced motion: the shadow only. Print: nothing. !important: the cardDepth / pageGradient
+   card shadows are !important. */
+html {
+  --up-hover-shadow: 0 2px 4px rgb(26 14 80 / 0.08), 0 16px 32px -12px rgb(26 14 80 / 0.22);
+}
+html :is(.news-card, .post-card, .tile-link):hover { border-color: var(--sc-border) !important; }
+html .tile-link:hover .tile-h { text-decoration: none !important; }
+html :is(.clinic-card, .tile, ol.steps > li, .plan, .pkg-tests, .pkg-buy, .news-card, .post-card, figure.chat, .pts > li, .cp-facts > li, .story-card, .team-card, .bk, .people-empty) {
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+}
+html figure.chat > :is(.chat-bar, .chat-body) { transition: box-shadow 180ms ease-out; }
+@media (hover: hover) and (pointer: fine) {
+  html :is(.clinic-card, .tile, ol.steps > li, .plan, .pkg-tests, .pkg-buy, .news-card, .post-card, .pts > li, .cp-facts > li, .story-card, .team-card, .bk, .people-empty):hover { transform: translateY(-3px); box-shadow: var(--up-hover-shadow) !important; }
+  html figure.chat:hover { transform: translateY(-3px); }
+  html figure.chat:hover > :is(.chat-bar, .chat-body) { box-shadow: var(--up-hover-shadow) !important; }
+}
+html :is(.clinic-card, .tile, .plan, .pkg-buy, .news-card, .post-card, .bk, .people-empty):has(a:focus-visible),
+html a.tile:focus-visible { transform: translateY(-3px); box-shadow: var(--up-hover-shadow) !important; }
+@media (prefers-reduced-motion: reduce) {
+  html :is(.clinic-card, .tile, ol.steps > li, .plan, .pkg-tests, .pkg-buy, .news-card, .post-card, figure.chat, .pts > li, .cp-facts > li, .story-card, .team-card, .bk, .people-empty) { transform: none !important; transition: box-shadow 180ms ease-out; }
+}
+@media print {
+  html :is(.clinic-card, .tile, ol.steps > li, .plan, .pkg-tests, .pkg-buy, .news-card, .post-card, figure.chat, .pts > li, .cp-facts > li, .story-card, .team-card, .bk, .people-empty) { transform: none !important; transition: none; }
+}
+
+/* ——— Item 7: the hero call block (home, under "Book a visit"): stronger, same words ———
+   number 28 px (phone 24) 800 ink; "Call us to book…" 15 px 600 secondary grey; the trust points 17 px (phone 15) 700 ink, icons 20 px purple. */
+html .hero .callline { font-size: 28px; font-weight: 800; color: var(--sc-ink); }
+html .hero .callline small { font-size: 15px; font-weight: 600; color: var(--sc-muted); }
+html .hero .trust { font-size: 17px; font-weight: 700; color: var(--sc-ink); }
+html .hero .trust svg { width: 20px; height: 20px; color: var(--brand-fg); }
+@media (max-width: 768px) {
+  html .hero .callline { font-size: 24px; }
+  html .hero .callline small { text-wrap: balance; } /* "all 7 days" never left alone on the second line */
+  html .hero .trust { font-size: 15px; }
+}
+
+/* ——— Item 8: text links with an arrow (NewsCard "Read the article", PostCard "Read article", DoctorCard "View profile") ———
+   On hover and keyboard focus a 2 px purple underline grows left to right under the words (a scaled line, not a gradient), 200 ms,
+   and the arrow moves 2 px up-right. Reduced motion: the line shows at once, the arrow stays. Focus rings unchanged. */
+.ul-t { position: relative; }
+.ul-t::after { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px; background: var(--brand-fg); transform: scaleX(0); transform-origin: left center; transition: transform 200ms ease-out; pointer-events: none; }
+:is(.nw-read, .pc-link, .dc-more) .ico { transition: transform 200ms ease-out; }
+@media (hover: hover) and (pointer: fine) {
+  :is(.nw-read, .pc-link):hover .ul-t::after, a:hover > .dc-more .ul-t::after { transform: scaleX(1); }
+  :is(.nw-read, .pc-link):hover .ico, a:hover > .dc-more .ico { transform: translate(2px, -2px); }
+}
+:is(.nw-read, .pc-link):focus-visible .ul-t::after, a:focus-visible > .dc-more .ul-t::after { transform: scaleX(1); }
+:is(.nw-read, .pc-link):focus-visible .ico, a:focus-visible > .dc-more .ico { transform: translate(2px, -2px); }
+@media (prefers-reduced-motion: reduce) {
+  .ul-t::after { transition: none; }
+  html :is(.nw-read, .pc-link, .dc-more) .ico { transition: none; transform: none !important; }
+}

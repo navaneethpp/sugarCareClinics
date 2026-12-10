@@ -38,7 +38,7 @@ const initials = person.name
     <H class="dc-name">{person.name}</H>
     <span class="dc-role">{person.role}{person.qualifications && ` · ${person.qualifications}`}</span>
     {clinics.length > 0 && <span class="dc-clinics">{clinics.join(' · ')}</span>}
-    <span class="dc-more">View profile<Icon name="chevron-right" size={18} /></span>
+    <span class="dc-more">{__UI_POLISH__ ? <span class="ul-t">View profile</span> : 'View profile'}<Icon name="chevron-right" size={18} /></span>
   </a>
 )}
 

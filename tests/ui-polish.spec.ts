@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import { distDir } from './helpers/dist';
 import { distManifest } from './helpers/golden';
 import { builtCss } from './helpers/brand';
+import { IN, PAGES } from './helpers/card-inventory';
 
 // UI-POLISH (10 Dec 2026). The `uiPolish` switch (src/data/flags.ts, OFF):
 //   switch OFF (the normal build)   EVERY built file is byte-for-byte the base build's (tests/expected/dist-1f202de.sha256)
@@ -28,6 +29,7 @@ const lum = (c: number[]) => { const f = (v: number) => { v /= 255; return v <= 
 const ratio = (a: number[], b: number[]) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? []).map(Number);
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 0) < 769;
+const isMobileVp = isMobile;
 /** the reports' contrast table: one line per measured pair, printed once per project */
 const logged = new Set<string>();
 const note = (line: string) => { if (!logged.has(line)) { logged.add(line); console.log(`[contrast] ${line}`); } };
@@ -481,5 +483,130 @@ test.describe('uiPolish ON (preview build)', () => {
         await expect(tip).toHaveAttribute('aria-live', 'polite');
       }
     });
+  });
+  // ——— item 4: hover on every IN card ———
+  // Breaks: a card that does not lift 3 px with the deeper shadow on hover, or changes anything else (border, colour, background, scale);
+  // a timing other than 180 ms ease-out; a lift on phones (sticky hover); a link card that does not lift for the keyboard; movement with
+  // reduced motion; a lifted card in print.
+  test.describe('item 4 — card hover', () => {
+    const HOVER = 'rgba(26, 14, 80, 0.08) 0px 2px 4px 0px, rgba(26, 14, 80, 0.22) 0px 16px 32px -12px';
+    const look = (l: Locator) => l.evaluate((e) => { const c = getComputedStyle(e); return { b: c.borderColor, bg: c.backgroundColor, fg: c.color, o: c.outlineStyle }; });
+    const shadowOf = (card: Locator, sel: string) => sel === 'figure.chat' ? card.locator('> .chat-body') : card;
+    for (const [url, sels] of Object.entries(PAGES)) {
+      test(`${url}: each IN card lifts 3 px with the deeper shadow on hover (mouse only), nothing else changes`, async ({ page }) => {
+        await page.goto(url);
+        const hoverDevice = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches);
+        expect(hoverDevice, 'desktop has a mouse, the phone has not').toBe(!isMobileVp(page));
+        for (const sel of sels) {
+          const card = page.locator(sel).first();
+          await card.scrollIntoViewIfNeeded();
+          await expect(card).toHaveCSS('transition', /transform 0\.18s ease-out/);
+          const before = await look(card);
+          const box = (await card.boundingBox())!;
+          await page.mouse.move(box.x + 6, box.y + box.height - 6);
+          if (hoverDevice) {
+            await expect(card, sel).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -3)');
+            await expect(shadowOf(card, sel), sel).toHaveCSS('box-shadow', HOVER);
+          } else {
+            await expect(card, sel).toHaveCSS('transform', 'none');
+          }
+          expect(await look(card), `${sel}: only transform + shadow change`).toEqual(before);
+          await page.mouse.move(0, 0);
+          await expect(card).toHaveCSS('transform', 'none');
+        }
+      });
+    }
+
+    test('keyboard: a card with a link lifts while a link in it has keyboard focus; reduced motion: shadow only; print: nothing', async ({ page }) => {
+      await page.goto('/in-the-news.html');
+      const card = page.locator('.news-card').first();
+      await card.locator('a').focus();
+      await expect(card).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, -3)');
+      await expect(card).toHaveCSS('outline-style', 'solid');  // the focus ring stays
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect(card).toHaveCSS('transform', 'none');
+      await expect(card).toHaveCSS('box-shadow', HOVER);
+      await page.emulateMedia({ reducedMotion: null, media: 'print' });
+      await expect(card).toHaveCSS('transform', 'none');
+    });
+
+    test('every card of the inventory is covered by the hover rule', () => {
+      const css = builtCss(DIST).filter((f) => /ui-polish/.test(f.file)).map((f) => f.css).join('\n');
+      for (const c of IN) expect(css, c.sel).toContain(c.sel.replace(':not(.clinic-card-online)', '').replace(' > ', '>'));
+    });
+  });
+
+  // ——— item 7: the hero call block ———
+  // Breaks: sizes / weights / colours other than the brief's; words changed; the block below the fold at 1440 × 768; the number wrapping.
+  test.describe('item 7 — hero call block', () => {
+    test('number 28 / 24 px 800 ink; the line under it 15 px 600 grey; trust points 17 / 15 px 700 ink, icons 20 px purple; same words', async ({ page }) => {
+      await page.goto('/');
+      const m = isMobileVp(page);
+      const num = page.locator('.hero .callline > span');
+      await expect(num).toHaveCSS('font-size', m ? '24px' : '28px');
+      await expect(num).toHaveCSS('font-weight', '800');
+      await expect(num).toHaveCSS('color', 'rgb(26, 14, 80)');
+      const small = page.locator('.hero .callline small');
+      await expect(small).toHaveCSS('font-size', '15px');
+      await expect(small).toHaveCSS('font-weight', '600');
+      await expect(small).toHaveCSS('color', 'rgb(92, 84, 120)');
+      await expect(small).toHaveText('Call us to book. Call line: 8 am – 8 pm, all 7 days');
+      const trust = page.locator('.hero .trust');
+      await expect(trust).toHaveCSS('font-size', m ? '15px' : '17px');
+      await expect(trust).toHaveCSS('font-weight', '700');
+      await expect(trust).toHaveCSS('color', 'rgb(26, 14, 80)');
+      await expect(trust.locator('li')).toHaveText(['60,000+ patients in Kerala', 'Doctor-led', 'Evidence-based modern medicine']);
+      for (const ic of await trust.locator('svg').all()) {
+        expect(await ic.evaluate((e) => [e.getBoundingClientRect().width, getComputedStyle(e).color])).toEqual([20, 'rgb(74, 47, 160)']);
+      }
+      for (const [t, bg] of [[num, WHITE], [small, WHITE], [trust, WHITE]] as const) {
+        const r = ratio(rgb(await t.evaluate((e) => getComputedStyle(e).color)), bg);
+        note(`hero "${(await t.innerText()).slice(0, 24)}" on white: ${r.toFixed(2)}`);
+        expect(r).toBeGreaterThanOrEqual(4.5);
+      }
+      // the number stays on one line; nothing sticks out sideways
+      const lh = await num.evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e.firstChild!); return r.getClientRects().length; });
+      expect(lh, 'the number on one line').toBe(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+
+    test('desktop 1440 × 768: the whole call block and trust points are above the fold', async ({ page }) => {
+      test.skip(isMobileVp(page), 'desktop only');
+      await page.setViewportSize({ width: 1440, height: 768 });
+      await page.goto('/');
+      expect((await page.locator('.hero .trust').boundingBox())!.y + (await page.locator('.hero .trust').boundingBox())!.height).toBeLessThanOrEqual(768);
+    });
+  });
+
+  // ——— item 8: text links with an arrow ———
+  // Breaks: no underline growing on hover / keyboard focus, or one that is not 2 px brand purple from the left in 200 ms; the arrow not
+  // moving 2 px up-right; movement with reduced motion; the focus ring gone.
+  test.describe('item 8 — arrow links', () => {
+    for (const [url, link] of [['/in-the-news.html', '.nw-read'], ['/blog.html', '.pc-link'], ['/our-story.html', '.nw-read']] as const) {
+      test(`${url} ${link}: underline grows from the left, arrow moves 2 px up-right; same on keyboard focus; reduced motion`, async ({ page }) => {
+        await page.goto(url);
+        const a = page.locator(link).first();
+        const line = async () => a.locator('.ul-t').evaluate((e) => { const c = getComputedStyle(e, '::after'); return { t: c.transform, h: c.height, bg: c.backgroundColor, o: c.transformOrigin, tr: c.transition }; });
+        const icon = a.locator('.ico');
+        await a.scrollIntoViewIfNeeded();
+        expect(await line()).toMatchObject({ t: 'matrix(0, 0, 0, 1, 0, 0)', h: '2px', bg: 'rgb(74, 47, 160)', tr: 'transform 0.2s ease-out' });
+        expect((await line()).o).toMatch(/^0px /);
+        if (!isMobileVp(page)) {
+          await a.hover();
+          await expect.poll(async () => (await line()).t).toBe('matrix(1, 0, 0, 1, 0, 0)');
+          await expect(icon).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, -2)');
+          await page.mouse.move(0, 0);
+        }
+        await a.focus();
+        await expect.poll(async () => (await line()).t).toBe('matrix(1, 0, 0, 1, 0, 0)');
+        await expect(icon).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, -2)');
+        const card = page.locator(link === '.nw-read' ? '.news-card' : '.post-card').first();
+        await expect(card).toHaveCSS('outline-style', 'solid');
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await expect(icon).toHaveCSS('transform', 'none');
+        expect((await line()).t).toBe('matrix(1, 0, 0, 1, 0, 0)');
+        expect((await line()).tr).toMatch(/^(none|all 0s ease 0s|transform 0s)/);
+      });
+    }
   });
 });

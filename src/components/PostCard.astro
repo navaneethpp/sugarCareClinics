@@ -12,7 +12,7 @@ const H = headingLevel;
   {post.kicker && <p class="pc-kicker">{post.kicker}</p>}
   <H class="pc-title">{post.title}</H>
   <p class="pc-desc">{post.description}</p>
-  <a class="pc-link" href={`/blog/${post.slug}.html`} aria-label={`Read article: ${post.title}`}>Read article<Icon name="arrow-right" size={16} /></a>
+  <a class="pc-link" href={`/blog/${post.slug}.html`} aria-label={`Read article: ${post.title}`}>{__UI_POLISH__ ? <span class="ul-t">Read article</span> : 'Read article'}<Icon name="arrow-right" size={16} /></a>
 </div>
 
 <style is:global>

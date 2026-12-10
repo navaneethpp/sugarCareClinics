@@ -21,7 +21,7 @@ const H = headingLevel;
   <H class="nw-outlet">{outlet}</H>
   <p class="nw-date"><time datetime={date}>{newsDate(date)}</time> · {kind}</p>
   <p class="nw-summary">{summary}</p>
-  <a class="nw-read" href={url} target="_blank" rel="noopener">Read the article<span class="sr-only"> on {outlet} (opens in a new tab)</span><Icon name="external" size={16} /></a>
+  <a class="nw-read" href={url} target="_blank" rel="noopener">{__UI_POLISH__ ? <span class="ul-t">Read the article</span> : 'Read the article'}<span class="sr-only"> on {outlet} (opens in a new tab)</span><Icon name="external" size={16} /></a>
 </div>
 
 <style is:global>
