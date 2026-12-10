@@ -438,6 +438,10 @@ test.describe('homeInteractive ON — every section: no request, nothing saved, 
     await expectDot(page, DOTS[3]);
     expect(await seriousAxe(page)).toEqual([]);
     await play(page, 24).click();
+    // that tap also closes the dot; since BODYMAP-FLAKE follow-up 1 its line stays in the box for the 0.2 s fade, and axe would measure the
+    // half-faded text (2.3:1 mid-fade). Check the settled page: wait until the box is hidden and emptied.
+    await expect(page.locator(`${BODY} .hi-body-box`)).toBeHidden();
+    await expect(page.locator(`${BODY} .hi-body-box`)).toBeEmpty();
     expect(await seriousAxe(page)).toEqual([]);
   });
 
