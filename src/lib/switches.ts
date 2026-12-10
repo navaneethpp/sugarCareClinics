@@ -89,3 +89,30 @@ export function pageGradientOutDir(env: Record<string, string | undefined>, fall
 const pg = pageGradientSwitch(process.env);
 if (pg.problems.length) throw new Error(`pageGradient switch: ${pg.problems.join('; ')}`);
 export const pageGradientOn: boolean = pg.on;
+
+// UI-POLISH (10 Dec 2026): PREVIEW_UI_POLISH=1 turns the uiPolish switch ON (nine visual edits: floating WhatsApp always visible, body-map
+// photo, WhatsApp-look chat cards, card hover, clinic photos, plate cut-out, hero call block, arrow links, white footer logo) for a PREVIEW
+// build only — the same guards as PREVIEW_PAGE_GRADIENT. Independent of the other switches (the body map and the plate change only while
+// homeInteractive is ON too).
+export function uiPolishSwitch(env: Record<string, string | undefined>, flag: boolean = flags.uiPolish): { on: boolean; preview: boolean; problems: string[] } {
+  const v = env.PREVIEW_UI_POLISH ?? '';
+  const problems: string[] = [];
+  if (v !== '' && v !== '0' && v !== '1') problems.push(`PREVIEW_UI_POLISH must be "1" or empty (got "${v}")`);
+  const preview = v === '1';
+  if (preview && env.VERCEL_ENV === 'production') problems.push('PREVIEW_UI_POLISH=1 on a Vercel production build — it is for preview builds only (set it for the Preview environment only)');
+  else if (preview && env.VERCEL === '1' && env.VERCEL_ENV !== 'preview') problems.push(`PREVIEW_UI_POLISH=1 works on Vercel only for a Preview deployment (VERCEL_ENV=preview; got "${env.VERCEL_ENV ?? ''}")`);
+  return { on: flag || preview, preview, problems };
+}
+/** the output folder of a build with PREVIEW_UI_POLISH=1: on the laptop dist-ui-polish/ (never dist/) — or the folder another preview
+ *  switch already chose; on a Vercel Preview deployment the normal folder. `fallback` = the folder without this switch. */
+export function uiPolishOutDir(env: Record<string, string | undefined>, fallback: string): { dir: string; problems: string[] } {
+  if (env.PREVIEW_UI_POLISH !== '1') return { dir: fallback, problems: [] };
+  const vercelPreview = env.VERCEL === '1' && env.VERCEL_ENV === 'preview';
+  const baseOf = (d: string) => path.basename(path.resolve(d));
+  const dir = vercelPreview || env.SC_OUT_DIR || baseOf(fallback) !== 'dist' ? fallback : './dist-ui-polish';
+  return { dir, problems: !vercelPreview && baseOf(dir) === 'dist' ? [`PREVIEW_UI_POLISH=1 builds the ui-polish preview — never into dist (the real site folder); got "${dir}"`] : [] };
+}
+
+const up = uiPolishSwitch(process.env);
+if (up.problems.length) throw new Error(`uiPolish switch: ${up.problems.join('; ')}`);
+export const uiPolishOn: boolean = up.on;

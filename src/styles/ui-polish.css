@@ -1,0 +1,5 @@
+/* UI-POLISH (10 Dec 2026) — the nine visual edits behind the `uiPolish` switch (OFF; preview builds: PREVIEW_UI_POLISH=1).
+   Linked by BaseLayout ONLY while the switch is ON, after card-depth.css and page-gradient.css, so OFF pages load exactly the base build's
+   stylesheets. Component styles are scoped by Astro or linked earlier in <head>: rules here carry an `html` prefix to outrank them.
+   Brand exceptions (listed for Jithin, docs/reports/UI_POLISH_REPORT.md): WhatsApp green / beige on the chat cards, the deeper hover
+   shadow, the active-dot glow (the only new gradient). No inline style anywhere (CSP). */

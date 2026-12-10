@@ -6,6 +6,7 @@ import { placeMapUrl } from './format.ts';
 import { gone } from './removed.ts';
 import { CARD_DEPTH_DECISION } from '../data/card-depth-decision.ts';
 import { PAGE_GRADIENT_DECISION } from '../data/page-gradient-decision.ts';
+import { UI_POLISH_DECISION } from '../data/ui-polish-decision.ts';
 
 export interface GoLiveData {
   clinics: Clinic[];
@@ -87,6 +88,9 @@ export function goLiveProblems(
     cardDepth?: { on: boolean; preview: boolean; decision?: { id: string; owner: string; en: string; approved: boolean } };
     /** CARD-DEPTH follow-up 1: the `pageGradient` switch (on), whether PREVIEW_PAGE_GRADIENT=1 turned it on (preview), and Jithin's decision */
     pageGradient?: { on: boolean; preview: boolean; decision?: { id: string; owner: string; en: string; approved: boolean } };
+    /** UI-POLISH: the `uiPolish` switch (on), whether PREVIEW_UI_POLISH=1 turned it on (preview), Jithin's decision, and the slugs of the
+     *  clinics that have a real photo (public/images/clinics/<slug>.webp; src/lib/clinic-photos.ts) */
+    uiPolish?: { on: boolean; preview: boolean; decision?: { id: string; owner: string; en: string; approved: boolean }; photos?: readonly string[] };
     /** the `tracking` switch (src/data/flags.ts): ON needs the analytics tool named in the cookie policy */
     tracking?: boolean;
     /** src/lib/track-events.ts exists (the event allow-list); checked only while tracking is ON */
@@ -122,6 +126,14 @@ export function goLiveProblems(
   if (opts.pageGradient?.on) {
     const d = opts.pageGradient.decision ?? PAGE_GRADIENT_DECISION;
     if (!d.approved) out.push(`pageGradient: ${d.owner}'s decision not recorded — ${d.id} ("${d.en}")`);
+  }
+  // UI-POLISH: the same two lines, and (item 5) a clinic card must never go live with the shared placeholder photo
+  if (opts.uiPolish?.preview) out.push('PREVIEW_UI_POLISH=1 turns the uiPolish switch on — preview builds only, never live');
+  if (opts.uiPolish?.on) {
+    const d = opts.uiPolish.decision ?? UI_POLISH_DECISION;
+    if (!d.approved) out.push(`uiPolish: ${d.owner}'s decision not recorded — ${d.id} ("${d.en}")`);
+    const has = new Set(opts.uiPolish.photos ?? []);
+    for (const c of data.clinics) if (!gone(c) && c.type !== 'online' && !has.has(c.slug)) out.push(`clinic photo missing: ${c.slug}`);
   }
 
   for (const c of data.clinics) {

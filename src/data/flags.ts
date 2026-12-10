@@ -28,6 +28,14 @@ export const flags = {
    *  file is byte-for-byte the base build's. Preview builds only: PREVIEW_PAGE_GRADIENT=1 (src/lib/switches.ts); a live build, a Vercel
    *  production build and any Vercel build that is not a Preview refuse it. Independent of homeInteractive and cardDepth. */
   pageGradient: false,
+  /** UI-POLISH (10 Dec 2026, for Jithin's review): nine visual edits — the floating WhatsApp button always visible, the body map as a
+   *  photo of a person (AI-made, chosen by Navaneeth), WhatsApp-look chat cards, a lift + deeper shadow on card hover, a clinic photo on
+   *  each clinic card, the plate photo cut out, a stronger hero call block, growing underlines on arrow links and a white footer logo.
+   *  CLAUDE.md bans AI faces, and the brand keeps to purple / orange without hover shadows, so OFF = every built file is byte-for-byte the
+   *  base build's (tests/expected/dist-1f202de.sha256). Preview builds only: PREVIEW_UI_POLISH=1 (src/lib/switches.ts); a live build, a
+   *  Vercel production build and any Vercel build that is not a Preview refuse it. The body map and the plate change only while
+   *  homeInteractive is ON too. */
+  uiPolish: false,
 } as const;
 
 export type Flag = keyof typeof flags;

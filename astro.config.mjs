@@ -8,7 +8,7 @@ import { writeToConfirm, videoRows, mlRows, glp1Rows, p5Rows, parityRows } from 
 import { shownVideos } from './src/data/videos.ts';
 import { mlPages } from './src/data/ml.ts';
 import { glp1 } from './src/data/glp1.ts';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, rmSync } from 'node:fs';
 import { goLiveProblems, goLiveWarnings, astroMode } from './src/lib/go-live.ts';
 import { CLAIMS } from './scripts/claims-to-review.mjs';
 import { legalPages } from './src/data/legal.ts';
@@ -21,7 +21,9 @@ import { aliasSitemap } from './scripts/lib/sitemap-alias.mjs';
 import { offLiveSlugs, pruneOffLivePages } from './src/lib/offlive.ts';
 import { legalSourceProblems } from './src/lib/legal-source.ts';
 import { legalLive } from './src/data/legal-live.ts';
-import { homeInteractiveSwitch, homeInteractiveOutDir, cardDepthSwitch, cardDepthOutDir, pageGradientSwitch, pageGradientOutDir } from './src/lib/switches.ts';
+import { homeInteractiveSwitch, homeInteractiveOutDir, cardDepthSwitch, cardDepthOutDir, pageGradientSwitch, pageGradientOutDir, uiPolishSwitch, uiPolishOutDir } from './src/lib/switches.ts';
+import { UI_POLISH_DECISION } from './src/data/ui-polish-decision.ts';
+import { clinicPhotos } from './src/lib/clinic-photos.ts';
 import { CARD_DEPTH_DECISION } from './src/data/card-depth-decision.ts';
 import { PAGE_GRADIENT_DECISION } from './src/data/page-gradient-decision.ts';
 import { HOME_INTERACTIVE_DECISIONS } from './src/data/home-interactive-decisions.ts';
@@ -67,7 +69,7 @@ const dataCheck = {
         // warning first (never fails the build): full names still unconfirmed (Jithin, 3 Dec 2026)
         const warnings = goLiveWarnings(data);
         if (warnings.length) logger.warn(`go-live WARNING — ${warnings.length} people's full names are not confirmed (see docs/data-to-confirm.md):\n  ${warnings.join('\n  ')}`);
-        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, testSwitches: TEST_SWITCHES, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), malayalam: { on: flags.malayalam || TEST_SWITCHES.includes('malayalam'), pages: mlPages }, glp1: { on: flags.glp1 || TEST_SWITCHES.includes('glp1'), lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff }, videos: shownVideos(), claims: CLAIMS, homeInteractive: { on: HOME_INTERACTIVE.on, preview: HOME_INTERACTIVE.preview, decisions: HOME_INTERACTIVE_DECISIONS }, cardDepth: { on: CARD_DEPTH.on, preview: CARD_DEPTH.preview, decision: CARD_DEPTH_DECISION }, pageGradient: { on: PAGE_GRADIENT.on, preview: PAGE_GRADIENT.preview, decision: PAGE_GRADIENT_DECISION }, legal: legalPages.filter((l) => l.onLive), legalSource: legalSourceProblems(legalPages.filter((l) => l.onLive), legalLive) });
+        const problems = goLiveProblems(data, siteFacts, { previewAllPeople: PREVIEW, testTracking: TEST_TRACKING, testSwitches: TEST_SWITCHES, tracking: flags.tracking, allowListPresent: existsSync('./src/lib/track-events.ts'), malayalam: { on: flags.malayalam || TEST_SWITCHES.includes('malayalam'), pages: mlPages }, glp1: { on: flags.glp1 || TEST_SWITCHES.includes('glp1'), lawyerReviewed: glp1.lawyerReviewed, signedOff: glp1.signedOff }, videos: shownVideos(), claims: CLAIMS, homeInteractive: { on: HOME_INTERACTIVE.on, preview: HOME_INTERACTIVE.preview, decisions: HOME_INTERACTIVE_DECISIONS }, cardDepth: { on: CARD_DEPTH.on, preview: CARD_DEPTH.preview, decision: CARD_DEPTH_DECISION }, pageGradient: { on: PAGE_GRADIENT.on, preview: PAGE_GRADIENT.preview, decision: PAGE_GRADIENT_DECISION }, uiPolish: { on: UI_POLISH.on, preview: UI_POLISH.preview, decision: UI_POLISH_DECISION, photos: Object.keys(CLINIC_PHOTOS).filter((k) => CLINIC_PHOTOS[k]) }, legal: legalPages.filter((l) => l.onLive), legalSource: legalSourceProblems(legalPages.filter((l) => l.onLive), legalLive) });
         if (problems.length) throw new Error(`go-live check FAILED — ${problems.length} problem(s) (see docs/data-to-confirm.md):\n  ${problems.join('\n  ')}`);
         logger.info('go-live check passed');
       }
@@ -121,7 +123,15 @@ const PAGE_GRADIENT = pageGradientSwitch(process.env);
 if (PAGE_GRADIENT.preview) console.log('[site] PREVIEW_PAGE_GRADIENT=1 — pageGradient switch ON (preview build only, never live)');
 const PG_OUT = pageGradientOutDir(process.env, CD_OUT.dir);
 if (PG_OUT.problems.length) throw new Error(`pageGradient switch: ${PG_OUT.problems.join('; ')}`);
-const OUT_DIR = PG_OUT.dir;
+// UI-POLISH (10 Dec 2026): PREVIEW_UI_POLISH=1 turns the uiPolish switch ON (nine visual edits, src/data/flags.ts) for a PREVIEW build only,
+// with the same guards; on this laptop into dist-ui-polish/ (or another preview folder), never dist/.
+const UI_POLISH = uiPolishSwitch(process.env);
+if (UI_POLISH.preview) console.log('[site] PREVIEW_UI_POLISH=1 — uiPolish switch ON (preview build only, never live)');
+const UP_OUT = uiPolishOutDir(process.env, PG_OUT.dir);
+if (UP_OUT.problems.length) throw new Error(`uiPolish switch: ${UP_OUT.problems.join('; ')}`);
+const OUT_DIR = UP_OUT.dir;
+// item 5: the clinics that have a real photo in public/images/clinics/<slug>.webp (the rest show the shared placeholder)
+const CLINIC_PHOTOS = clinicPhotos('./public', readdirSync('./src/content/clinics').filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)));
 // the card mark is printed while EITHER card switch is ON: cardDepth styles it (tint + shadow), pageGradient makes the card solid white
 const CARD_MARK = CARD_DEPTH.on || PAGE_GRADIENT.on;
 
@@ -147,6 +157,9 @@ export default defineConfig({
     __CARD_DEPTH__: JSON.stringify(CARD_MARK ? { 'data-card-depth': '' } : {}),
     __CARD_DEPTH_HEADED__: JSON.stringify(CARD_MARK ? { 'data-card-depth': 'headed' } : {}),
     __CARD_DEPTH_SHADOW_ONLY__: JSON.stringify(CARD_MARK ? { 'data-card-depth': 'shadow-only' } : {}),
+    // UI-POLISH: the switch for the shared components (constants, not an import — same reason as above); the real clinic photos (ON only)
+    __UI_POLISH__: JSON.stringify(UI_POLISH.on),
+    __UI_POLISH_PHOTOS__: JSON.stringify(UI_POLISH.on ? CLINIC_PHOTOS : {}),
   } },
   integrations: [
     dataCheck,
@@ -171,6 +184,20 @@ export default defineConfig({
           if (!live) return;
           const gone = pruneOffLivePages(fileURLToPath(dir));
           if (gone.length) logger.info(`live build: left out the pages that have no live version: ${gone.join(', ')}`);
+        },
+      },
+    },
+    // UI-POLISH: the files in public/ that only the switch uses (the white footer logo, real clinic photos) are left out of a build with the
+    // switch OFF, so an OFF build ships none of them (tests/expected/dist-1f202de.sha256)
+    {
+      name: 'sugarcare-ui-polish-prune',
+      hooks: {
+        'astro:build:done': ({ dir }) => {
+          if (UI_POLISH.on) return;
+          const out = fileURLToPath(dir);
+          for (const f of ['images/sugarcare-logo-reversed.svg', 'images/clinics']) rmSync(path.join(out, f), { recursive: true, force: true });
+          const img = path.join(out, 'images');
+          if (existsSync(img) && readdirSync(img).length === 0) rmSync(img, { recursive: true });
         },
       },
     },

@@ -18,13 +18,16 @@ import { trackingOn } from '../lib/tracking';
 import { pageType } from '../lib/tap';
 import { excludedHere } from '../lib/excluded';
 
-import { malayalamOn, cardDepthOn, pageGradientOn } from '../lib/switches';
+import { malayalamOn, cardDepthOn, pageGradientOn, uiPolishOn } from '../lib/switches';
 // CARD-DEPTH (switch `cardDepth`, OFF; preview builds: PREVIEW_CARD_DEPTH=1): the card tint + shadow. A separate file, linked only while ON,
 // so the OFF pages are byte-for-byte the base build's (tests/card-depth.spec.ts).
 import cardDepthCss from '../styles/card-depth.css?url';
 // PAGE-GRADIENT (switch `pageGradient`, OFF; preview builds: PREVIEW_PAGE_GRADIENT=1): the drifting page background, solid white cards.
 // Its stylesheet and its layer element are printed only while ON (tests/page-gradient.spec.ts).
 import pageGradientCss from '../styles/page-gradient.css?url';
+// UI-POLISH (switch `uiPolish`, OFF; preview builds: PREVIEW_UI_POLISH=1): the nine visual edits. Linked last, only while ON
+// (tests/ui-polish.spec.ts).
+import uiPolishCss from '../styles/ui-polish.css?url';
 import { mlPathFor } from '../data/ml';
 import { site } from '../data/site';
 
@@ -56,6 +59,7 @@ const excluded = excludedHere(Astro.url.pathname);
     <slot name="head" />
     {cardDepthOn && <link rel="stylesheet" href={cardDepthCss} />}
     {pageGradientOn && <link rel="stylesheet" href={pageGradientCss} />}
+    {uiPolishOn && <link rel="stylesheet" href={uiPolishCss} />}
   </head>
   <body data-page-type={trackingOn ? pageType(Astro.url) : undefined}>
     {pageGradientOn && <div class="page-bg" aria-hidden="true"></div>}
