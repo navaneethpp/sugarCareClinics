@@ -1,0 +1,9 @@
+Close-ups, same builds as the size folders unless said otherwise.
+a-online-card-book-390.png: fix A — the Online card at 390 (Call / WhatsApp / Book).
+b1-voice-note-card-1440.png: fix B1 — the voice-note card after a click on the voice note: unchanged, pictures only.
+b2-plate-resting-vegetables-390.png: fix B2 — the plate section at 390 when it comes into view: vegetables open, box on screen with the plate.
+b3-body-map-before-panel-1440.png: fix B3 BEFORE — the body map at 920be49's look (white panel from page-gradient.css), all four switches, 1440, scale 2, reduced motion, figure at the bottom of the screen.
+b3-body-map-after-1440.png: fix B3 AFTER — 476ea61, no panel, defringed photo, 1440.
+b3-edges-before-after.png: the photo's edges at 200 % (head, left hand) on grey, the purple field (20 %) and the orange field (25 %): left = original file (920be49), right = defringed 1 px (now).
+r1-chat-row-1366.png: report R1 — the chat row at 1366x768.
+r2-calicut-card-1440.png: report R2 — the Calicut card without an address line.

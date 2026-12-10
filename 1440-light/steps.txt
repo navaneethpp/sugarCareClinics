@@ -1,0 +1,10 @@
+UI-FIXES-1 @ 476ea61, all four preview switches ON (dist-all-four), 1440x900 light, mouse. Tap-only walk: the home page is the only typed address; every other step is a click.
+01-online-card-book.png: header "Book a visit" -> /clinics.html, the Online consultation card: Call (filled) / WhatsApp / Book (calendar, outline). Clicking Book asked for https://wa.me/919292025379?text=Hi%2C%20I%20want%20to%20book%20an%20online%20consultation. (the walk aborted the request: nothing was sent).
+02-R2-calicut-card.png: the Calicut card on /clinics.html — no address line (report R2).
+03-chat-cards.png: logo -> home, the chat row: 4th card cut at the right edge, the ‹ › buttons under the row (report R1).
+04-voice-note-card.png: "Next chat" clicked twice, then a click on the voice note: nothing changed (the row's HTML is identical before and after).
+05-plate-rest-vegetables.png: scrolled to the plate: the vegetables are open on their own (0.2 s fade).
+06-plate-rice.png: a click on the rice: the rice box.
+   (then a click on the heading: back to the vegetables — in the walk table, no picture)
+07-body-map.png: the body map, no white panel behind the photo.
+08-body-map-heart.png: a click on the Heart dot: its line and links.

@@ -1,0 +1,8 @@
+UI-FIXES-1 @ 476ea61, all four preview switches ON (dist-all-four), 390x812 light, phone (touch, dpr 2). Tap-only walk: the home page is the only typed address; every other step is a tap.
+01-online-card-book.png: menu -> "Book a visit" -> /clinics.html, the Online consultation card: Call (filled) / WhatsApp / Book (calendar, outline), each >= 44 px tall. Tapping Book asked for the wa.me link with the online text (aborted by the walk: nothing was sent).
+02-chat-cards.png: logo -> home, the chat row.
+03-voice-note-card.png: "Next chat" tapped twice, then a tap on the voice note: nothing changed.
+04-plate-rest-vegetables.png: scrolled to the plate: the vegetables are open on their own, the box on screen with the plate.
+05-plate-rice.png: a tap on the rice: the rice box (then a tap on the heading: back to the vegetables).
+06-body-map.png: the body map, no white panel.
+07-body-map-heart.png: a tap on Heart: its line.
