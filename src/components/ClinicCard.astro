@@ -12,6 +12,10 @@ import Icon from './Icon.astro';
 import { site, waText } from '../data/site';
 import { formatPhone, placeMapUrl, telHref, waHref } from '../lib/format';
 import { tap } from '../lib/tap';
+// UI-POLISH item 5 (switch `uiPolish`; a compile-time constant, so the OFF card is byte-identical and the file is not shipped):
+// a 16:9 photo on top of each clinic card. public/images/clinics/<slug>.webp when that file exists (alt names the clinic),
+// else the shared placeholder (alt="" — it never claims to be that clinic). Online: a line video icon, no photo.
+import placeholder from '../assets/clinics/placeholder.webp?url';
 
 interface Props {
   clinic: {
@@ -38,8 +42,15 @@ const wa = waHref(site.whatsapp.digits, online ? waText.bookOnline : waText.book
 const maps = online ? '' : placeMapUrl(clinic.mapsUrl);
 const line = online ? clinic.tagline : clinic.address;
 const n = online || maps ? 3 : 2;
+const UP = __UI_POLISH__;
+const photo = UP && !online ? __UI_POLISH_PHOTOS__[clinic.slug] ?? null : null;
 ---
 <article class:list={['clinic-card', online && 'clinic-card-online']} id={`clinic-${clinic.slug}`} {...(online ? __CARD_DEPTH_SHADOW_ONLY__ : __CARD_DEPTH__)}>
+  {UP && (online ? (
+    <div class="cc-photo cc-photo-online" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="2.5" y="6.5" width="13" height="11" rx="2" /><path d="M15.5 10.5l6-3.5v10l-6-3.5" /></svg></div>
+  ) : (
+    <img class="cc-photo" src={photo ?? placeholder} alt={photo ? `SugarCARE ${clinic.name} clinic` : ''} width="800" height="450" loading="lazy" decoding="async" />
+  ))}
   <H class="cc-name">
     {page ? (
       <a href={page}><Icon name={online ? 'video' : 'pin'} />{clinic.name}</a>

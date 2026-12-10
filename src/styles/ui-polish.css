@@ -65,3 +65,11 @@ html .chat .hi-vn-dur { color: #54656f; }
 .hi-vn-av > svg:first-child { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .hi-vn-mic { position: absolute; right: -5px; bottom: -3px; width: 18px; height: 18px; padding: 2px; border-radius: 50%; background: #fff; fill: none; stroke: #008069; stroke-width: 2; stroke-linecap: round; }
 .hi-vn.is-me .hi-vn-av { order: 9; }
+
+/* ——— Item 5: a photo on top of each clinic card (markup: src/components/ClinicCard.astro) ———
+   16:9, edge to edge (the card's 18 px padding and 1 px border taken back), top corners on the card radius. The online card: a
+   large 1.5 px line video icon on the lavender top. The shared placeholder is lavender #F3F0FA with a line building (alt=""). */
+html .clinic-card > .cc-photo { display: block; width: calc(100% + 36px); max-width: none; height: auto; aspect-ratio: 16 / 9; margin: -18px -18px 8px; border-radius: 21px 21px 0 0; object-fit: cover; background: #f3f0fa; }
+html .clinic-card-online > .cc-photo-online { display: grid; place-items: center; color: var(--brand-fg); }
+.cc-photo-online svg { width: 72px; height: 72px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+@media (max-width: 359px) { html .clinic-card > .cc-photo { width: calc(100% + 28px); margin: -18px -14px 8px; } }

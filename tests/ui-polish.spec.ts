@@ -278,4 +278,63 @@ test.describe('uiPolish ON (preview build)', () => {
       }
     });
   });
+  // ——— item 5: clinic card photo ———
+  // Breaks: a physical clinic card without the 16:9 top photo, or with a placeholder that claims to be the clinic (alt not ""), not lazy,
+  // no width/height, too heavy; the online card with a photo instead of the video icon; cards in a row that no longer line up.
+  test.describe('item 5 — clinic card photo', () => {
+    for (const url of ['/clinics.html', '/']) {
+      test(`${url}: physical clinics get the 16:9 placeholder on top (alt="", lazy, width/height); online gets the line video icon`, async ({ page }) => {
+        await page.goto(url);
+        const cards = page.locator('article.clinic-card');
+        const n = await cards.count();
+        expect(n).toBeGreaterThan(0);
+        for (let i = 0; i < n; i++) {
+          const card = cards.nth(i);
+          const online = await card.evaluate((e) => e.classList.contains('clinic-card-online'));
+          const top = card.locator('> :first-child');
+          if (online) {
+            await expect(top).toHaveClass(/cc-photo-online/);
+            await expect(top).toHaveAttribute('aria-hidden', 'true');
+            await expect(card.locator('img')).toHaveCount(0);
+            await expect(top.locator('svg')).toHaveCSS('stroke-width', '1.5px');
+          } else {
+            await expect(top).toHaveJSProperty('tagName', 'IMG');
+            await expect(top).toHaveAttribute('alt', '');
+            await expect(top).toHaveAttribute('loading', 'lazy');
+            await expect(top).toHaveAttribute('width', '800');
+            await expect(top).toHaveAttribute('height', '450');
+            expect(await top.getAttribute('src')).toMatch(/^\/_astro\/placeholder\.[\w-]+\.webp$/);
+          }
+          await top.scrollIntoViewIfNeeded();
+          const [tb, cb] = [(await top.boundingBox())!, (await card.boundingBox())!];
+          expect(tb.width / tb.height, 'photo 16:9').toBeCloseTo(16 / 9, 1);
+          expect(Math.abs(tb.x - cb.x) + Math.abs(tb.y - cb.y), 'edge to edge at the top of the card').toBeLessThanOrEqual(2);
+          expect(Math.abs(tb.width - cb.width)).toBeLessThanOrEqual(2);
+          const r = await top.evaluate((e) => getComputedStyle(e).borderTopLeftRadius);
+          expect(parseFloat(r)).toBeGreaterThanOrEqual(20);
+        }
+      });
+    }
+
+    test('the placeholder file: webp ≤ 40 KB, 16:9, no text in the page about a clinic photo', async ({ page }) => {
+      const f = readdirSync(path.join(DIST, '_astro')).find((x) => /^placeholder\..*\.webp$/.test(x))!;
+      expect(statSync(path.join(DIST, '_astro', f)).size).toBeLessThanOrEqual(40 * 1024);
+      const m = await sharp(path.join(DIST, '_astro', f)).metadata();
+      expect([m.format, m.width! / m.height!]).toEqual(['webp', 16 / 9]);
+      await page.goto('/clinics.html');
+      expect(await page.locator('img[alt*="clinic" i][src*="placeholder"]').count(), 'a placeholder never names a clinic').toBe(0);
+    });
+
+    test('/clinics.html: cards in a row line up (same top, same height, photos the same height)', async ({ page }) => {
+      await page.goto('/clinics.html');
+      const boxes = await page.locator('article.clinic-card').evaluateAll((cs) => cs.map((c) => { const r = c.getBoundingClientRect(); const p = c.firstElementChild!.getBoundingClientRect(); return { y: Math.round(r.top), h: Math.round(r.height), ph: Math.round(p.height) }; }));
+      const rows = new Map<number, typeof boxes>();
+      for (const b of boxes) rows.set(b.y, [...(rows.get(b.y) ?? []), b]);
+      if (!isMobile(page)) expect(rows.size, 'several cards per row at 1440').toBeLessThan(boxes.length);
+      for (const row of rows.values()) {
+        expect(new Set(row.map((b) => b.h)).size, 'card heights in a row').toBe(1);
+        expect(new Set(row.map((b) => b.ph)).size, 'photo heights in a row').toBe(1);
+      }
+    });
+  });
 });
