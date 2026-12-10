@@ -4,7 +4,8 @@
 // its page), the address (only if filled; online: its tagline), "Timings and doctor days: call …", the action row.
 // No hours or "open now" on the card (the demo has none) — they stay on each clinic page.
 // Action row: Call (filled) · WhatsApp · Directions (only for a real place link — never the demo's Google search)
-// or, for online, Video (WhatsApp with the online message). Equal columns in ONE row at every width:
+// or, for online, Book (WhatsApp with the online message; was "Video" — UI-FIXES-1, Navaneeth 10 Dec 2026: no page can preselect
+// "Online consultation", so Book opens the same WhatsApp chat; its name is the visible "Book" + a WhatsApp hint). Equal columns in ONE row at every width:
 // grid repeat(N, minmax(0, 1fr)) so a label can't stretch its column. Icons only when the card is at least 360 px
 // wide (= a 400 px phone; the grid keeps every card ≥ 360 px from there up): below that, labels only (Jithin, 4 Dec).
 // The Call button always books through the central call line (site.call); numbers and messages come from site.ts.
@@ -53,7 +54,7 @@ const n = online || maps ? 3 : 2;
     <a class="cc-p" href={call} {...tap(Astro.url, call, clinic.slug)} aria-label={`Call to book at SugarCARE ${clinic.name}`}><Icon name="phone" /><span class="cc-label">Call</span></a>
     <a href={wa} {...tap(Astro.url, wa, clinic.slug)} rel="noopener" aria-label={`WhatsApp — SugarCARE ${clinic.name}`}><Icon name="whatsapp" /><span class="cc-label">WhatsApp</span></a>
     {online && (
-      <a href={wa} {...tap(Astro.url, wa, clinic.slug)} rel="noopener" aria-label={`Video consultation on WhatsApp — SugarCARE ${clinic.name}`}><Icon name="video" /><span class="cc-label">Video</span></a>
+      <a href={wa} {...tap(Astro.url, wa, clinic.slug)} rel="noopener"><Icon name="calendar" /><span class="cc-label">Book</span><span class="sr-only"> (opens WhatsApp)</span></a>
     )}
     {maps && (
       <a href={maps} target="_blank" rel="noopener" aria-label={`Directions to SugarCARE ${clinic.name}`}><Icon name="directions" /><span class="cc-label">Directions</span></a>

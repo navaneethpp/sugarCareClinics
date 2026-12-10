@@ -48,7 +48,7 @@ test('section heading: eyebrow, h2 and the 44px orange short rule', async ({ pag
   expect(rule).toEqual({ w: 44, declared: '2.5px solid var(--sc-orange)', colour: 'rgb(232, 106, 26)', style: 'solid' });
 });
 
-test('clinic card (demo .cc): Call · WhatsApp · Directions; no map link → two buttons; online → Video; no hours on the card', async ({ page }) => {
+test('clinic card (demo .cc): Call · WhatsApp · Directions; no map link → two buttons; online → Book; no hours on the card', async ({ page }) => {
   const maps = page.locator('#g-clinic [data-state="maps"] .clinic-card');
   await expect(maps.locator('.cc-name a')).toHaveAttribute('href', '/sample-town.html');
   await expect(maps.locator('.cc-acts > a')).toHaveText(['Call', 'WhatsApp', 'Directions']);
@@ -66,7 +66,7 @@ test('clinic card (demo .cc): Call · WhatsApp · Directions; no map link → tw
   const search = page.locator('#g-clinic [data-state="search-link"] .clinic-card');
   await expect(search.locator('.cc-acts > a')).toHaveText(['Call', 'WhatsApp']); // a Google search link is never a Directions button
   const online = page.locator('#g-clinic [data-state="online"] .clinic-card');
-  await expect(online.locator('.cc-acts > a')).toHaveText(['Call', 'WhatsApp', 'Video']);
+  await expect(online.locator('.cc-acts > a .cc-label')).toHaveText(['Call', 'WhatsApp', 'Book']);
   await expect(online.locator('.cc-acts > a').nth(2)).toHaveAttribute('href', /online%20consultation/);
 });
 
