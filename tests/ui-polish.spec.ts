@@ -535,9 +535,10 @@ test.describe('uiPolish ON (preview build)', () => {
   });
   // ——— item 6: the plate without the cloth (only with homeInteractive) ———
   // Breaks: the cloth still there, or the plate photo resized / moved (the portion shapes would no longer sit on the food); the dim layer
-  // a white square outside the plate; nothing open on load, or the load opening takes focus, scrolls or is read out; a tap outside or
-  // Escape that no longer closes it; another part that no longer takes over; a numbers change.
-  test.describe('item 6 — plate cut-out, vegetables open on load', () => {
+  // a white square outside the plate; the vegetables not at rest once the section is in view (UI-FIXES-1 B2 replaced "open on load"),
+  // or that opening takes focus, scrolls or is read out; a tap outside or Escape that does not go back to the vegetables; another part
+  // that no longer takes over; a numbers change.
+  test.describe('item 6 — plate cut-out, vegetables at rest once in view', () => {
     test.skip(!HI, 'homeInteractive ON builds only');
     const SHAPES = ['0,0 560,0 560,570 470,500 80,470 0,470', '560,0 1000,0 1000,1000 560,1000', '0,470 80,470 470,500 560,570 560,1000 0,1000'];
 
@@ -558,30 +559,36 @@ test.describe('uiPolish ON (preview build)', () => {
       await expect(page.locator('.hi-plate-base img')).toHaveAttribute('width', '1254');
     });
 
-    test('on load the vegetables are open: box shown, not read out, no focus, no scroll', async ({ page }) => {
+    test('in view the vegetables are open: box shown, not read out, no focus moved (UI-FIXES-1 B2: not before the section is seen)', async ({ page }) => {
       await page.goto('/');
+      await page.waitForLoadState('networkidle');
+      await expect(page.locator('.hi-plate-tip'), 'open before the section was seen').not.toHaveClass(/is-on/);
+      await page.locator('#home-plate').scrollIntoViewIfNeeded();
       await expect(page.locator('.hi-plate-lift-veg')).toHaveClass(/is-on/);
       const tip = page.locator('.hi-plate-tip');
       await expect(tip).toHaveClass(/is-on/);
       await expect(tip).toHaveAttribute('data-k', 'veg');
       await expect(tip).toHaveAttribute('aria-live', 'off');
       await expect(tip).toContainText('150 kcal');
-      expect(await page.evaluate(() => [document.activeElement === document.body, scrollY])).toEqual([true, 0]);
+      expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
       for (const b of await page.locator('.hi-plate-btn').all()) await expect(b).toHaveAttribute('aria-pressed', 'false');
     });
 
-    test('a tap outside closes it; Escape closes it; another part takes over; every part reachable by keyboard and tap', async ({ page }) => {
+    test('a tap outside or Escape goes back to the vegetables; another part takes over; every part reachable by keyboard and tap', async ({ page }) => {
       await page.goto('/');
       const tip = page.locator('.hi-plate-tip');
-      await page.locator('h1').click();
-      await expect(tip).not.toHaveClass(/is-on/);
-      await page.reload();
-      await expect(tip).toHaveClass(/is-on/);
-      await page.keyboard.press('Escape');
-      await expect(tip).not.toHaveClass(/is-on/);
-      await page.reload();
       await page.locator('.hi-plate').scrollIntoViewIfNeeded();
       const box = (await page.locator('.hi-plate').boundingBox())!;
+      await page.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.25);  // rice
+      await expect(tip).toHaveAttribute('data-k', 'rice');
+      await page.locator('#home-plate h2').click();
+      await expect(tip).toHaveAttribute('data-k', 'veg');
+      await expect(tip).toHaveClass(/is-on/);
+      await page.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.25);  // rice
+      await expect(tip).toHaveAttribute('data-k', 'rice');
+      await page.keyboard.press('Escape');
+      await expect(tip).toHaveAttribute('data-k', 'veg');
+      await expect(tip).toHaveClass(/is-on/);
       await page.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.25);  // rice
       await expect(page.locator('.hi-plate-lift-rice')).toHaveClass(/is-on/);
       await expect(page.locator('.hi-plate-lift-veg')).not.toHaveClass(/is-on/);

@@ -3,15 +3,21 @@
 // Hover, tap or the keyboard lifts one portion (rice, vegetables, fish) out of the photo, dims the rest and shows its nutrition box
 // (DRAFT numbers, owner Anjana). The photo is AI-made (food only): row image-plate-photo in the after-live list.
 // Portions: plate.html's polygons on a 0–1000 grid over the photo, cut to the plate rim (circle 500, 486, r 468).
-// - pointer: transparent SVG polygons (hover with a mouse previews; a tap or click holds it; tap again or anywhere else closes)
-// - keyboard / screen reader: one real <button> per portion (aria-pressed), shown as a label only while focused; Escape closes
+// - pointer: transparent SVG polygons (hover with a mouse previews; a tap or click holds it; tap again or anywhere else lets go)
+// - keyboard / screen reader: one real <button> per portion (aria-pressed), shown as a label only while focused; Escape lets go
+// - UI-FIXES-1 B2 (Navaneeth, 10 Dec 2026): the VEGETABLES are the resting state (data-rest). They open by themselves (0.2 s fade; none with
+//   reduced motion) once the section is first ≥40% in view, and everything that let go or closed goes back to them: the box is never
+//   empty after that. No focus move, no scroll, not read out (aria-live off). The box is an overlay inside the square plate, so opening
+//   it changes no height (no layout shift). This replaces UI-POLISH's "opens on load" and applies wherever the plate renders.
+//   Keyboard focus on a portion button previews that part (the keyboard's hover; not read out, box clear of the button), so the
+//   resting box never covers a focused button; focus leaving the portions goes back to the vegetables.
 // - the four <img> are the SAME picture (same srcset), so the lifted parts need no extra download: a tap sends no request
 // Styles: src/styles/home-interactive.css (linked by the home page only while the switch is ON). No inline style (CSP).
 import { Picture } from 'astro:assets';
 import photo from '../../assets/home/smarter-plate.webp';
 // UI-POLISH item 6 (switches `uiPolish` + `homeInteractive`): the same photo with the cloth cut away (alpha outside the plate rim,
-// fitted ellipse, 2 px soft edge; same 1254 × 1254 canvas and plate position, so every portion shape still lines up), and the
-// vegetables open on load (no focus, no scroll, not read out). __UI_POLISH__ is a compile-time constant: OFF builds are unchanged.
+// fitted ellipse, 2 px soft edge; same 1254 × 1254 canvas and plate position, so every portion shape still lines up).
+// __UI_POLISH__ is a compile-time constant: OFF builds are unchanged.
 import photoCut from '../../assets/home/smarter-plate-cut.webp';
 const UP = __UI_POLISH__;
 import { homeInteractive } from '../../data/copy';
@@ -33,7 +39,7 @@ const pic = {
   decoding: 'async',
 } as const;
 ---
-<div class="hi-plate" data-hi-plate data-open={UP ? 'veg' : undefined}>
+<div class="hi-plate" data-hi-plate data-rest="veg">
   <div class="hi-plate-base"><Picture {...pic} alt={t.alt} /></div>
   <div class="hi-plate-dim" aria-hidden="true"></div>
   {PORTIONS.map((p) => (
@@ -71,42 +77,62 @@ const pic = {
     const boxes = new Map([...root.querySelectorAll<HTMLTemplateElement>('template')].map((t) => [t.dataset.k, t]));
     let held: string | null = null;
     let shown: string | null = null;
-    // kb: opened from a portion button (keyboard) — the box then sits clear of that button. The box is read out (aria-live polite)
-    // only when a part is pressed, not while a mouse sweeps over the plate.
-    const show = (k: string | null, announce = false, kb = false) => {
+    // UI-FIXES-1 B2: what shows when nothing is held or hovered — null until the section has been ≥40% in view, then the vegetables
+    let rest: string | null = null;
+    // is-kb: the box sits clear of the FOCUSED portion button when it shows that button's part (WCAG 2.4.11) — also at rest
+    const focused = () => buttons.find((b) => b === document.activeElement)?.dataset.k ?? null;
+    const place = () => { tip.classList.toggle('is-kb', !!shown && focused() === shown); };
+    /** what shows when nothing is held: the part under the keyboard focus, else the resting part */
+    const idle = () => focused() ?? rest;
+    // The box is read out (aria-live polite) only when a part is pressed, not while a mouse sweeps over the plate nor at rest.
+    const show = (k: string | null, announce = false) => {
       tip.setAttribute('aria-live', announce ? 'polite' : 'off');
-      tip.classList.toggle('is-kb', kb);
-      if (k === shown) return;
-      shown = k;
-      for (const l of lifts) l.classList.toggle('is-on', l.dataset.k === k);
-      dim.classList.toggle('is-on', k !== null);
-      if (k) {
-        tip.replaceChildren(boxes.get(k)!.content.cloneNode(true));
-        tip.dataset.k = k;
-        tip.classList.add('is-on');
-      } else {
-        tip.classList.remove('is-on');
-        tip.replaceChildren();
+      if (k !== shown) {
+        shown = k;
+        for (const l of lifts) l.classList.toggle('is-on', l.dataset.k === k);
+        dim.classList.toggle('is-on', k !== null);
+        if (k) {
+          tip.replaceChildren(boxes.get(k)!.content.cloneNode(true));
+          tip.dataset.k = k;
+          tip.classList.add('is-on');
+        } else {
+          tip.classList.remove('is-on');
+          tip.replaceChildren();
+        }
       }
+      place();
     };
-    const hold = (k: string | null, kb = false) => {
+    const hold = (k: string | null) => {
       held = k;
       for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.k === k));
-      if (k && shown === k) shown = null; // a hovered part that is now pressed: refill the box so it is read out
-      show(k, true, kb);
+      if (k) {
+        if (shown === k) shown = null; // a hovered (or resting) part that is now pressed: refill the box so it is read out
+        show(k, true);
+      } else show(idle());
     };
-    const toggle = (k: string, kb = false) => hold(held === k ? null : k, kb);
+    const toggle = (k: string) => hold(held === k ? null : k);
     for (const pg of root.querySelectorAll<SVGPolygonElement>('polygon')) {
       const k = pg.dataset.k!;
       pg.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && !held) show(k); });
-      pg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !held) show(null); });
+      pg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && !held) show(idle()); });
       pg.addEventListener('click', (e) => { e.stopPropagation(); toggle(k); });
     }
-    for (const b of buttons) b.addEventListener('click', (e) => { e.stopPropagation(); toggle(b.dataset.k!, true); });
-    // a tap anywhere else, or Escape, closes
-    document.addEventListener('click', () => { if (held || (__UI_POLISH__ && shown)) hold(null); });
-    // uiPolish: one part open on load (the box shows, aria-live stays off: nothing is read out; no focus, no scroll)
-    if (__UI_POLISH__ && root.dataset.open) show(root.dataset.open);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && shown) hold(null); });
+    for (const b of buttons) {
+      b.addEventListener('click', (e) => { e.stopPropagation(); toggle(b.dataset.k!); });
+      b.addEventListener('focus', () => { if (!held) show(idle()); else place(); });
+      b.addEventListener('blur', () => window.setTimeout(() => { if (!held) show(idle()); else place(); }));
+    }
+    // a tap anywhere else, or Escape, lets go: back to the resting part
+    document.addEventListener('click', () => { if (held || shown !== idle()) hold(null); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (held || shown !== idle())) hold(null); });
+    // the first time the section is ≥40% in view: the resting part shows (if nothing else is showing); not read out, no focus, no scroll
+    const section = root.closest('section') ?? root;
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.intersectionRatio >= 0.4)) return;
+      io.disconnect();
+      rest = root.dataset.rest ?? null;
+      if (!held && shown === null) show(idle());
+    }, { threshold: [0.4] });
+    io.observe(section);
   }
 </script>

@@ -57,6 +57,16 @@ async function platePoint(page: Page, at: readonly [number, number]) {
   const b = (await page.locator(`${PLATE} .hi-plate`).boundingBox())!;
   return { x: b.x + (at[0] / 1000) * b.width, y: b.y + (at[1] / 1000) * b.height };
 }
+/** UI-FIXES-1 B2 (Navaneeth, 10 Dec 2026): the plate's resting state — the vegetables lifted and their box open, nothing pressed,
+ *  nothing read out. The box is never empty once the section has been in view. */
+async function expectRest(page: Page) {
+  await expectBox(page, PORTIONS[1].box);
+  await expect(page.locator(`${PLATE} .hi-plate-tip`)).toHaveAttribute('data-k', 'veg');
+  await expect(page.locator(`${PLATE} .hi-plate-tip`)).toHaveAttribute('aria-live', 'off');
+  await expect(page.locator(`${PLATE} .hi-plate-lift.is-on`)).toHaveCount(1);
+  await expect(page.locator(`${PLATE} .hi-plate-lift-veg`)).toHaveClass(/is-on/);
+  for (const b of await page.locator(`${PLATE} .hi-plate-btn`).all()) await expect(b).toHaveAttribute('aria-pressed', 'false');
+}
 async function expectBox(page: Page, box: readonly string[]) {
   const tip = page.locator(`${PLATE} .hi-plate-tip`);
   await expect(tip).toBeVisible();
@@ -69,7 +79,7 @@ async function expectBox(page: Page, box: readonly string[]) {
 test.describe('homeInteractive ON — Task A, the plate photo', () => {
   test.skip(!ON, 'switch ON build only (npm run test:home-interactive)');
 
-  test('idle: the photo through the image pipeline, the live heading and words, the hint instead of the legend, no box', async ({ page }) => {
+  test('in view: the photo through the image pipeline, the live heading and words, the hint instead of the legend, the vegetables box at rest', async ({ page }) => {
     await open(page, PLATE);
     const s = page.locator(PLATE);
     await expect(s.locator('h2')).toHaveText('Keep eating Kerala food. Just plate it smarter.');
@@ -88,13 +98,12 @@ test.describe('homeInteractive ON — Task A, the plate photo', () => {
     expect(await img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
     // the lifted copies are decoration: hidden from screen readers, no alt words of their own
     for (const c of await s.locator('.hi-plate-lift img').all()) await expect(c).toHaveAttribute('alt', '');
-    await expect(s.locator('.hi-plate-tip')).not.toBeVisible();
-    await expect(s.locator('.hi-plate-tip')).toHaveAttribute('aria-live', 'polite');
+    await expectRest(page);
     await expect(s.getByRole('button')).toHaveText(['Rice', 'Vegetables', 'Fish curry'], { useInnerText: false });
   });
 
   for (const p of PORTIONS) {
-    test(`tap ${p.name}: that part lifts with a soft shadow, the rest dims, the nutrition box shows; tap again closes`, async ({ page }) => {
+    test(`tap ${p.name}: that part lifts with a soft shadow, the rest dims, the nutrition box shows; tap again goes back to the vegetables`, async ({ page }) => {
       await open(page, PLATE);
       const pt = await platePoint(page, p.at);
       await page.mouse.click(pt.x, pt.y);
@@ -109,22 +118,20 @@ test.describe('homeInteractive ON — Task A, the plate photo', () => {
       // the shadow is there only while the part is lifted
       for (const other of await page.locator(`${PLATE} .hi-plate-lift:not(.is-on)`).all()) expect(await other.evaluate((el) => getComputedStyle(el).filter)).toBe('none');
       await page.mouse.click(pt.x, pt.y);
-      await expect(page.locator(`${PLATE} .hi-plate-tip`)).not.toBeVisible();
-      await expect(page.locator(`${PLATE} .hi-plate-lift.is-on`)).toHaveCount(0);
-      await expect(page.getByRole('button', { name: p.name })).toHaveAttribute('aria-pressed', 'false');
+      await expectRest(page);
     });
   }
 
-  test('a tap outside the plate closes the box', async ({ page }) => {
+  test('a tap outside the plate goes back to the vegetables (the box is never empty)', async ({ page }) => {
     await open(page, PLATE);
-    const pt = await platePoint(page, PORTIONS[1].at);
+    const pt = await platePoint(page, PORTIONS[0].at);
     await page.mouse.click(pt.x, pt.y);
-    await expectBox(page, PORTIONS[1].box);
+    await expectBox(page, PORTIONS[0].box);
     await page.locator(`${PLATE} h2`).click();
-    await expect(page.locator(`${PLATE} .hi-plate-tip`)).not.toBeVisible();
+    await expectRest(page);
   });
 
-  test('hover (mouse): the box follows the pointer and closes when it leaves', async ({ page, isMobile }) => {
+  test('hover (mouse): the box follows the pointer and goes back to the vegetables when it leaves the plate', async ({ page, isMobile }) => {
     test.skip(isMobile, 'no hover on a phone');
     await open(page, PLATE);
     for (const p of PORTIONS) {
@@ -133,10 +140,10 @@ test.describe('homeInteractive ON — Task A, the plate photo', () => {
       await expectBox(page, p.box);
     }
     await page.mouse.move(5, 5);
-    await expect(page.locator(`${PLATE} .hi-plate-tip`)).not.toBeVisible();
+    await expectRest(page);
   });
 
-  test('keyboard: Tab reaches the three portions, Enter opens, Space closes, Escape closes; focus is visible', async ({ page }) => {
+  test('keyboard: Tab reaches the three portions, Enter opens, Space and Escape go back to the vegetables; focus is visible', async ({ page }) => {
     await open(page, PLATE);
     const rice = page.getByRole('button', { name: 'Rice' });
     await rice.focus();
@@ -147,15 +154,21 @@ test.describe('homeInteractive ON — Task A, the plate photo', () => {
     await page.keyboard.press('Enter');
     await expectBox(page, PORTIONS[0].box);
     await page.keyboard.press('Space');
-    await expect(page.locator(`${PLATE} .hi-plate-tip`)).not.toBeVisible();
+    // let go: nothing pressed; the focus is still on Rice, so Rice shows as a preview (the keyboard's hover), not read out
+    await expectBox(page, PORTIONS[0].box);
+    await expect(rice).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator(`${PLATE} .hi-plate-tip`)).toHaveAttribute('aria-live', 'off');
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Vegetables' })).toBeFocused();
     await page.keyboard.press('Space');
     await expectBox(page, PORTIONS[1].box);
     await page.keyboard.press('Escape');
-    await expect(page.locator(`${PLATE} .hi-plate-tip`)).not.toBeVisible();
+    await expectRest(page);
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Fish curry' })).toBeFocused();
+    await expectBox(page, PORTIONS[2].box);  // focus previews Fish curry
+    await page.keyboard.press('Tab');        // focus leaves the portions → back to the vegetables
+    await expectRest(page);
   });
 });
 
@@ -168,6 +181,109 @@ test.describe('homeInteractive ON — the draft words', () => {
     const where: Map<string, string[]> = claimPages(DIST, 'homeInteractive');
     expect(where.size).toBe(HOME_INTERACTIVE_ROWS.length);
     expect([...where].filter(([, pages]) => pages.join() !== '/').map(([t, pages]) => `${t} → ${pages.join(', ') || 'nowhere'}`)).toEqual([]);
+  });
+});
+
+// UI-FIXES-1 B2 (Navaneeth, 10 Dec 2026): the vegetables are "already on" once the section is ≥40% in view. Breaks it catches: an empty
+// box at rest; an opening before the section is seen, or one that moves the focus, scrolls or is read out; a fade with reduced motion;
+// any layout shift or self-scroll while the section comes into view; the box off screen at 390 while the plate is on screen.
+test.describe('homeInteractive ON — UI-FIXES-1 B2, the plate rests on the vegetables', () => {
+  test.skip(!ON, 'switch ON build only (npm run test:home-interactive)');
+
+  /** scroll the page in small wheel steps until #home-plate is ≥ the given share in view; returns nothing */
+  async function wheelTo(page: Page, share: number) {
+    for (let i = 0; i < 400; i++) {
+      const r = await page.locator(PLATE).evaluate((el) => { const b = el.getBoundingClientRect(); return Math.max(0, Math.min(b.bottom, innerHeight) - Math.max(b.top, 0)) / b.height; });
+      if (r >= share) return;
+      await page.mouse.wheel(0, 60);
+      await page.waitForTimeout(16);
+    }
+    throw new Error('the plate section never came into view');
+  }
+
+  test('nothing open before the section is seen; at ≥40% in view the vegetables open with a 0.2 s fade — no focus move, no scroll, not read out', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    const tip = page.locator(`${PLATE} .hi-plate-tip`);
+    await expect(tip).not.toHaveClass(/is-on/);
+    await expect(page.locator(`${PLATE} .hi-plate-lift.is-on`)).toHaveCount(0);
+    await page.mouse.move(2, 2);
+    await wheelTo(page, 0.2);
+    await page.waitForTimeout(400);
+    await expect(tip, 'opened before 40% of the section was in view').not.toHaveClass(/is-on/);
+    await wheelTo(page, 0.45);
+    const y = await page.evaluate(() => scrollY);
+    await expectRest(page);
+    expect(await tip.evaluate((el) => { const c = getComputedStyle(el); return [c.transitionProperty.includes('opacity'), c.transitionDuration.split(',')[0].trim()]; })).toEqual([true, '0.2s']);
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => [document.activeElement === document.body, scrollY]), 'focus moved or the page scrolled by itself').toEqual([true, y]);
+  });
+
+  test('reduced motion: the vegetables are just shown — no fade on the box, the lifted part or the dim', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, PLATE);
+    await expectRest(page);
+    for (const sel of ['.hi-plate-tip', '.hi-plate-lift-veg', '.hi-plate-dim']) {
+      // base.css's reduced-motion rule leaves 0.01 ms (1e-05s): no visible fade
+      const d = await page.locator(`${PLATE} ${sel}`).evaluate((el) => getComputedStyle(el).transitionDuration.split(',').map((x) => parseFloat(x)));
+      expect(Math.max(...d), `${sel}: ${d}`).toBeLessThanOrEqual(0.00001);
+    }
+  });
+
+  test('hover rice → rice; the mouse leaves the plate → the vegetables; a tap on rice holds it until a tap outside', async ({ page, isMobile }) => {
+    await open(page, PLATE);
+    await expectRest(page);
+    const rice = await platePoint(page, PORTIONS[0].at);
+    if (!isMobile) {
+      await page.mouse.move(rice.x, rice.y);
+      await expectBox(page, PORTIONS[0].box);
+      await page.mouse.move(2, 2);
+      await expectRest(page);
+    }
+    await page.mouse.click(rice.x, rice.y);
+    await expectBox(page, PORTIONS[0].box);
+    await expect(page.getByRole('button', { name: 'Rice' })).toHaveAttribute('aria-pressed', 'true');
+    await page.locator(`${PLATE} h2`).click();
+    await expectRest(page);
+  });
+
+  for (const vw of [390, 1440]) {
+    test(`layout shift ${vw}: CLS 0 while scrolling into the plate section, and the page never scrolls by itself`, async ({ page }) => {
+      test.skip((vw === 390) !== ((page.viewportSize()?.width ?? 0) < 769), 'one width per project');
+      await page.goto('/');
+      await page.waitForLoadState('networkidle');
+      await page.evaluate(() => {
+        (window as any).__shifts = [];
+        new PerformanceObserver((l) => { for (const e of l.getEntries() as any[]) if (!e.hadRecentInput) (window as any).__shifts.push({ v: e.value, in: e.sources?.map((s: any) => s.node?.closest?.('#home-plate') ? 'plate' : (s.node?.nodeName ?? '?')) }); }).observe({ type: 'layout-shift', buffered: false });
+      });
+      await page.mouse.move(2, 2);
+      await wheelTo(page, 0.6);
+      const y = await page.evaluate(() => scrollY);
+      await expectRest(page);
+      await page.waitForTimeout(800);
+      expect(await page.evaluate(() => scrollY), 'the page scrolled by itself after the box opened').toBe(y);
+      const shifts = await page.evaluate(() => (window as any).__shifts as { v: number; in: string[] }[]);
+      const cls = shifts.reduce((a, s) => a + s.v, 0);
+      console.log(`UI-FIXES-1 | B2 CLS at ${vw} while scrolling into #home-plate: ${cls.toFixed(4)} (${shifts.length} shifts) ${JSON.stringify(shifts)}`);
+      expect(cls).toBe(0);
+    });
+  }
+
+  test('390: when the box opens it is on screen together with the plate (screenshot for the report)', async ({ page }, info) => {
+    test.skip((page.viewportSize()?.width ?? 0) >= 769, 'phone only');
+    await page.goto('/');
+    await page.waitForLoadState('networkidle');
+    await page.mouse.move(2, 2);
+    await wheelTo(page, 0.42);
+    await expectRest(page);
+    await page.waitForTimeout(300);
+    const t = (await page.locator(`${PLATE} .hi-plate-tip`).boundingBox())!;
+    const p = (await page.locator(`${PLATE} .hi-plate`).boundingBox())!;
+    const vh = page.viewportSize()!.height;
+    expect(t.y, 'box top on screen').toBeGreaterThanOrEqual(0);
+    expect(t.y + t.height, 'box bottom on screen').toBeLessThanOrEqual(vh);
+    expect(t.y >= p.y && t.y + t.height <= p.y + p.height, 'box over the plate').toBe(true);
+    await page.screenshot({ path: info.outputPath('b2-390-rest.png') });
   });
 });
 
@@ -497,7 +613,16 @@ test.describe('homeInteractive ON — review fixes', () => {
       expect(overlap, `${p.name}: button ${JSON.stringify(b)} box ${JSON.stringify(t)}`).toBe(false);
       expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y) === document.activeElement, [b.x + b.width / 2, b.y + b.height / 2])).toBe(true);
       await page.keyboard.press('Escape');
+      // UI-FIXES-1 B2: let go with the focus still on this button — its part shows as a preview, and that box must not cover it either
+      await expectBox(page, p.box);
+      await expect(btn).toHaveAttribute('aria-pressed', 'false');
+      await page.waitForTimeout(300);
+      const r = (await page.locator(`${PLATE} .hi-plate-tip`).boundingBox())!;
+      const over = b.x < r.x + r.width && r.x < b.x + b.width && b.y < r.y + r.height && r.y < b.y + b.height;
+      expect(over, `${p.name} after Escape: button ${JSON.stringify(b)} box ${JSON.stringify(r)}`).toBe(false);
     }
+    await page.locator(`${PLATE} h2`).click();  // focus leaves the plate → the vegetables at rest
+    await expectRest(page);
   });
 
   test('the plate box is read out on a press, not on a mouse sweep', async ({ page, isMobile }) => {

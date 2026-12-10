@@ -16,7 +16,7 @@
 .hi-plate-base, .hi-plate-lift, .hi-plate-rim, .hi-plate-cut, .hi-plate-dim, .hi-plate-hits { position: absolute; inset: 0; }
 .hi-plate-hits { width: 100%; height: 100%; }
 .hi-plate img { display: block; width: 100%; height: 100%; }
-.hi-plate-dim { background: var(--surface-2); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.hi-plate-dim { background: var(--surface-2); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
 .hi-plate-dim.is-on { opacity: 0.5; }
 /* the lifted copy: one per portion, cut to the plate rim and to that portion */
 .hi-plate-lift { opacity: 0; pointer-events: none; transform-origin: 50% 48.6%; transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s; }
@@ -128,5 +128,6 @@
   .hi-body-box { transform: none; transition: none; } /* BODYMAP-FLAKE follow-up 1: no fade, closes at once */
   .hi-plate-lift.is-on { transform: none; }
   .hi-plate-tip, .hi-plate-tip.is-on { transform: translate(-50%, -50%); }
-  .hi-plate-tip { transition: opacity 0.2s, visibility 0.2s; }
+  /* UI-FIXES-1 B2: no fade at all — the resting vegetables (and every other part) are just shown */
+  .hi-plate-tip, .hi-plate-lift, .hi-plate-dim { transition: none; }
 }
