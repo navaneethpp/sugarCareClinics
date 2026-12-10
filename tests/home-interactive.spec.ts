@@ -280,10 +280,11 @@ test.describe('homeInteractive ON — Task B, the body map', () => {
 });
 
 // Task C — two WhatsApp cards from whatsapp.html (9 Dec 2026). Malayalam: the native reader signs off; voice notes: Nidhin / Anjana confirm
-// they are answered. No sound: the play button only moves the waveform and the countdown.
+// they are answered. UI-FIXES-1 B1 (Navaneeth, 10 Dec 2026: no audio on the site): the voice notes are PICTURES — play icon, waveform and
+// time stay, nothing reacts; a screen reader hears "Voice note, 24 seconds" once. Every phone mock is a figure named "Example conversation: …".
 const CHATS = '#home-how';
 const ML = ['നമസ്കാരം! ഇന്ന് രാവിലെ ഷുഗർ എത്ര ആയിരുന്നു?', '132. ഇന്നലെ ഒരു കല്യാണത്തിന് പോയിരുന്നു.', 'കുഴപ്പമില്ല. ഇന്ന് ചോറ് കുറച്ച്, പച്ചക്കറി കൂടുതൽ കഴിക്കൂ. നാളെ വീണ്ടും നോക്കാം.'];
-const play = (page: Page, s: 24 | 18) => page.locator(`${CHATS} .hi-vn[data-s="${s}"] button`);
+const vn = (page: Page, s: 24 | 18) => page.locator(`${CHATS} .hi-vn[data-s="${s}"]`);
 const dur = (page: Page, s: 24 | 18) => page.locator(`${CHATS} .hi-vn[data-s="${s}"] .hi-vn-dur`);
 
 test.describe('homeInteractive ON — Task C, WhatsApp cards', () => {
@@ -292,7 +293,8 @@ test.describe('homeInteractive ON — Task C, WhatsApp cards', () => {
   test('five cards in the agreed order with the demo captions, no "New" chip; the three live cards unchanged', async ({ page }) => {
     await open(page, CHATS);
     const s = page.locator(CHATS);
-    await expect(s.locator('figure.chat figcaption')).toHaveText(['Share your readings', 'Chat in Malayalam', 'Send a voice note', 'Send your reports', 'Medicines at your door']);
+    // UI-FIXES-1 B1: each caption starts with the screen-reader words "Example conversation: "
+    await expect(s.locator('figure.chat figcaption')).toHaveText(['Share your readings', 'Chat in Malayalam', 'Send a voice note', 'Send your reports', 'Medicines at your door'].map((c) => `Example conversation: ${c}`));
     await expect(s.locator('.new')).toHaveCount(0);
     await expect(s.locator('figure.chat').nth(0).locator('.msg')).toHaveText(['SugarCARE: Good morning! What was your fasting sugar today?7:30', 'Patient: 1287:42', 'SugarCARE: Thank you, noted. Your doctor will see it before Thursday’s visit.7:43']);
     await expect(s.locator('figure.chat').nth(4).locator('.chat-btns span')).toHaveText(['Yes, deliver', 'I’ll collect at the clinic']);
@@ -317,56 +319,66 @@ test.describe('homeInteractive ON — Task C, WhatsApp cards', () => {
     expect(await page.evaluate(async () => { await document.fonts.ready; return [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Noto Sans Malayalam' && f.status === 'loaded'); })).toBe(true);
   });
 
-  test('the voice-note card: two sample voice notes (24 s, 18 s) with real play buttons; the demo words and times', async ({ page }) => {
+  test('the voice-note card: two voice notes (24 s, 18 s) drawn as pictures — play icon, waveform, time; the demo words and times', async ({ page }) => {
     await open(page, CHATS);
     const card = page.locator(`${CHATS} figure.chat`).nth(2);
     await expect(card.locator('.msg')).toHaveCount(4);
-    await expect(play(page, 24)).toHaveAttribute('aria-label', 'Play sample voice note, 24 seconds');
-    await expect(play(page, 18)).toHaveAttribute('aria-label', 'Play sample voice note, 18 seconds');
-    await expect(dur(page, 24)).toHaveText('0:24');
-    await expect(dur(page, 18)).toHaveText('0:18');
+    for (const s of [24, 18] as const) {
+      await expect(vn(page, s).locator('.hi-vn-play')).toBeVisible();
+      await expect(vn(page, s).locator('.hi-vn-wave rect')).toHaveCount(24);
+      await expect(dur(page, s)).toHaveText(`0:${s}`);
+      await expect(dur(page, s)).toHaveAttribute('aria-hidden', 'true');
+      // read ONCE: the only text a screen reader gets from the bubble is "Voice note, N seconds"
+      expect(await vn(page, s).evaluate((el) => {
+        const out: string[] = [];
+        const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) if (n.textContent!.trim() && !n.parentElement!.closest('[aria-hidden="true"]')) out.push(n.textContent!.trim());
+        return out;
+      })).toEqual([`Voice note, ${s} seconds`]);
+    }
     await expect(card.locator('.msg').nth(1)).toContainText('Thanks, I heard your message. Your dietitian will call you at 7 pm today.');
     await expect(card.locator('.msg').nth(3)).toContainText('Okay, thank you');
     await expect(card.locator('time')).toHaveText(['6:10', '6:14', '6:15', '6:16']);
     await expect(card.locator('.msg').nth(0)).toHaveClass(/msg-me/);
     await expect(card.locator('.msg').nth(3)).toHaveClass(/msg-me/);
     await expect(page.locator('audio, video')).toHaveCount(0);
+    await expect(page.locator(`${CHATS} :is(.hi-vn-pause, .hi-vn-status, [aria-live])`)).toHaveCount(0);
+    expect(readdirSync(path.join(DIST, '_astro')).filter((f) => /VoiceNote/i.test(f)), 'no voice-note script is shipped').toEqual([]);
   });
 
-  test('play: the waveform fills and the countdown runs; pause stops both; it ends back at the start — no sound, nothing loaded', async ({ page }) => {
+  test('every phone mock is a figure named "Example conversation: <caption>"; nothing inside it is a control or in the tab order', async ({ page }) => {
+    await open(page, CHATS);
+    const figs = page.locator(`${CHATS} figure.chat`);
+    const caps = ['Share your readings', 'Chat in Malayalam', 'Send a voice note', 'Send your reports', 'Medicines at your door'];
+    for (let i = 0; i < caps.length; i++) {
+      await expect(figs.nth(i)).toHaveAccessibleName(`Example conversation: ${caps[i]}`);
+      await expect(figs.nth(i).locator('figcaption .sr-only')).toHaveText('Example conversation: ');
+    }
+    await expect(page.locator(`${CHATS} figure.chat`).locator('a, button, input, select, textarea, [tabindex], [contenteditable], [role="button"], [onclick]')).toHaveCount(0);
+    // Tab from the scroll row goes straight past the five mocks to the ‹ › buttons
+    await page.locator(`${CHATS} .chats`).focus();
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('figure.chat'))).toBe(false);
+  });
+
+  test('a tap, click or hover on every former control (voice play icon, waveform, avatar) changes nothing: no class, no text, no request; cursor default', async ({ page, isMobile }) => {
     await open(page, CHATS);
     const reqs = requests(page);
-    await play(page, 18).click();
-    await expect(play(page, 18)).toHaveAttribute('aria-label', 'Pause sample voice note');
-    await expect(page.locator(`${CHATS} .hi-vn[data-s="18"]`)).toHaveClass(/is-playing/);
-    await expect(dur(page, 18)).not.toHaveText('0:18');
-    await expect.poll(() => page.locator(`${CHATS} .hi-vn[data-s="18"] .hi-vn-wave rect.is-on`).count()).toBeGreaterThan(0);
-    await expect(page.locator(`${CHATS} .hi-vn[data-s="18"] .hi-vn-status`)).toHaveText('Playing the sample voice note (no sound)');
-    await play(page, 18).click();
-    await expect(play(page, 18)).toHaveAttribute('aria-label', 'Play sample voice note, 18 seconds');
-    const frozen = await dur(page, 18).textContent();
-    await page.waitForTimeout(700);
-    await expect(dur(page, 18)).toHaveText(frozen!);
-    await expect(page.locator(`${CHATS} .hi-vn[data-s="18"] .hi-vn-status`)).toHaveText('Paused');
-    await play(page, 18).click();
-    await expect(dur(page, 18)).toHaveText('0:18', { timeout: 8000 });
-    await expect(play(page, 18)).toHaveAttribute('aria-label', 'Play sample voice note, 18 seconds');
-    await expect(page.locator(`${CHATS} .hi-vn[data-s="18"] .hi-vn-status`)).toHaveText('The sample voice note has ended');
-    await expect(page.locator(`${CHATS} .hi-vn[data-s="18"] .hi-vn-wave rect.is-on`)).toHaveCount(24);
+    const row = page.locator(`${CHATS} .chats`);
+    const before = await row.evaluate((el) => el.outerHTML);
+    const parts = page.locator(`${CHATS} .hi-vn-btn, ${CHATS} .hi-vn-wave, ${CHATS} .hi-vn-av, ${CHATS} .hi-vn-dur`);
+    expect(await parts.count()).toBeGreaterThanOrEqual(6);
+    for (const el of await parts.all()) {
+      await el.scrollIntoViewIfNeeded();
+      const b = (await el.boundingBox())!;
+      const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+      expect(await page.evaluate(([px, py]) => getComputedStyle(document.elementFromPoint(px, py)!).cursor, [x, y]), 'cursor over a voice-note part').toBe('default');
+      if (!isMobile) await page.mouse.move(x, y);
+      await page.mouse.click(x, y);
+      await page.waitForTimeout(300);
+      expect(await row.evaluate((e) => e.outerHTML), 'the row changed after a tap').toBe(before);
+    }
     expect(reqs).toEqual([]);
-  });
-
-  test('keyboard: Tab reaches the play button, Enter plays, Space pauses; focus is visible', async ({ page }) => {
-    await open(page, CHATS);
-    await play(page, 24).focus();
-    await page.keyboard.press('Shift+Tab');
-    await page.keyboard.press('Tab');
-    await expect(play(page, 24)).toBeFocused();
-    expect(await play(page, 24).evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe('none');
-    await page.keyboard.press('Enter');
-    await expect(play(page, 24)).toHaveAttribute('aria-label', 'Pause sample voice note');
-    await page.keyboard.press('Space');
-    await expect(play(page, 24)).toHaveAttribute('aria-label', 'Play sample voice note, 24 seconds');
   });
 });
 
@@ -382,7 +394,6 @@ test.describe('homeInteractive ON — every section: no request, nothing saved, 
       await page.mouse.click(pt.x, pt.y);
     }
     for (const d of DOTS) { if (!isMobile) await dot(page, d.k).hover(); await dot(page, d.k).click(); await dot(page, d.k).click(); }
-    await play(page, 24).click(); await page.waitForTimeout(600); await play(page, 24).click();
     await page.getByRole('button', { name: 'Rice' }).focus(); await page.keyboard.press('Enter'); await page.keyboard.press('Escape');
     await dot(page, 'kid').focus(); await page.keyboard.press('Space'); await page.keyboard.press('Escape');
   }
@@ -423,11 +434,9 @@ test.describe('homeInteractive ON — every section: no request, nothing saved, 
     await expectDot(page, DOTS[4]);
     expect(await lifted(page, `${BODY} .hi-dot[data-k="heart"] .hi-dot-face`)).toBe('none');
     expect(await page.locator(`${BODY} .hi-ln.is-on`).first().evaluate((el) => getComputedStyle(el).strokeDasharray)).toBe('none');
-    await play(page, 24).click();
-    await expect(dur(page, 24)).not.toHaveText('0:24');
   });
 
-  test('axe: 0 serious or critical issues — idle, and with a plate part, a dot and a voice note active', async ({ page }) => {
+  test('axe: 0 serious or critical issues — idle, with a plate part, with a dot, and after a tap on a voice note', async ({ page }) => {
     await open(page, PLATE);
     expect(await seriousAxe(page)).toEqual([]);
     const pt = await platePoint(page, PORTIONS[1].at);
@@ -437,7 +446,9 @@ test.describe('homeInteractive ON — every section: no request, nothing saved, 
     await dot(page, 'wt').click();
     await expectDot(page, DOTS[3]);
     expect(await seriousAxe(page)).toEqual([]);
-    await play(page, 24).click();
+    // UI-FIXES-1 B1: the voice note is a picture; a tap on it lands on the page, which closes the dot
+    const v = (await vn(page, 24).boundingBox())!;
+    await page.mouse.click(v.x + v.width / 2, v.y + v.height / 2);
     // that tap also closes the dot; since BODYMAP-FLAKE follow-up 1 its line stays in the box for the 0.2 s fade, and axe would measure the
     // half-faded text (2.3:1 mid-fade). Check the settled page: wait until the box is hidden and emptied.
     await expect(page.locator(`${BODY} .hi-body-box`)).toBeHidden();

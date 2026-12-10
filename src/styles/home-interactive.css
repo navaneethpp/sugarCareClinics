@@ -113,15 +113,13 @@
 
 /* ——— Task C: the two WhatsApp cards (whatsapp.html) ——— */
 .hi-ml { font-family: var(--font-ml); line-height: 1.7; }
-.hi-vn { display: flex; align-items: center; gap: 10px; min-width: 200px; }
-.hi-vn-btn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--sc-purple); color: var(--on-fill); cursor: pointer; }
-.hi-vn-btn:focus-visible { outline: 2px solid var(--brand-fg); outline-offset: 2px; }
+.hi-vn { display: flex; align-items: center; gap: 10px; min-width: 200px; cursor: default; }
+/* UI-FIXES-1 B1: a picture of a voice note — no part reacts to a pointer (the bubble keeps cursor: default under it) */
+.hi-vn > * { pointer-events: none; }
+.hi-vn-btn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--sc-purple); color: var(--on-fill); }
 .hi-vn-btn svg { width: 16px; height: 16px; fill: currentColor; }
-.hi-vn-pause, .hi-vn.is-playing .hi-vn-play { display: none; }
-.hi-vn.is-playing .hi-vn-pause { display: block; }
 .hi-vn-wave { flex: 1; min-width: 0; height: 28px; }
 .hi-vn-wave rect { fill: var(--brand-fg); fill-opacity: 0.28; }
-.hi-vn-wave rect.is-on { fill-opacity: 1; }
 .hi-vn-dur { min-width: 32px; color: var(--sc-faint); font-size: 14px; font-variant-numeric: tabular-nums; text-align: right; }
 
 @media (prefers-reduced-motion: reduce) {

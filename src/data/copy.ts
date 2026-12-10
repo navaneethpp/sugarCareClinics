@@ -174,7 +174,7 @@ export const homeInteractive = {
     },
   },
   /** Task C — demo whatsapp.html: two cards, at places 2 and 3 of the home chat row. Malayalam: the native reader; voice notes: Nidhin / Anjana
-   *  confirm the team answers them. No "New" chip (Jithin to decide). The voice notes are SAMPLES: no sound, the button only moves the wave. */
+   *  confirm the team answers them. No "New" chip (Jithin to decide). The voice notes are SAMPLES and pictures only (UI-FIXES-1 B1: no button, no sound). */
   chats: {
     ml: { cap: 'Chat in Malayalam', who: 'Anjali · your coordinator', msgs: [
       { ml: 'നമസ്കാരം! ഇന്ന് രാവിലെ ഷുഗർ എത്ര ആയിരുന്നു?', time: '7:30' },
@@ -187,11 +187,8 @@ export const homeInteractive = {
       { voice: 18, time: '6:15' },
       { me: true, t: 'Okay, thank you', time: '6:16' },
     ] },
-    play: (s: number) => `Play sample voice note, ${s} seconds`,
-    pause: 'Pause sample voice note',
-    playing: 'Playing the sample voice note (no sound)',
-    paused: 'Paused',
-    ended: 'The sample voice note has ended',
+    /** UI-FIXES-1 B1 (Navaneeth, 10 Dec 2026: no audio on the site): the voice notes are pictures; a screen reader hears this once */
+    voiceNote: (s: number) => `Voice note, ${s} seconds`,
   },
 } as const;
 

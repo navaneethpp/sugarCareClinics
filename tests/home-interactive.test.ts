@@ -121,10 +121,10 @@ test('the homeInteractive decisions: four for Jithin and one for Dr. Rakesh, non
 
 // Review fix (finding 4): every new word is on the sign-off list. The labels a screen reader or the alt text reads (not shown as
 // sentences) are one decision row for Jithin, each word set written out. Break it catches: a label added to copy.ts but not listed.
-test('the labels row lists every label word: the plate alt, the portion and dot names, "Body map", the voice-note names and messages', () => {
+test('the labels row lists every label word: the plate alt, the portion and dot names, "Body map", the voice-note names and the phone-mock name', () => {
   const row = HOME_INTERACTIVE_DECISIONS.find((d) => d.id === 'decision-hi-labels')!;
   const c = hiCopy;
   const words = [c.plate.alt, ...Object.values(c.plate.portions).map((p) => p.name), ...c.plate.labels, c.body.label, ...Object.values(c.body.dots).map((d) => d.name),
-    c.chats.play(24), c.chats.play(18), c.chats.pause, c.chats.playing, c.chats.paused, c.chats.ended];
+    c.chats.voiceNote(24), c.chats.voiceNote(18), 'Example conversation: <caption>'];
   for (const w of words) assert.ok(row.note.includes(w), `"${w}" missing from the labels row`);
 });

@@ -35,10 +35,11 @@ const RAW: Decision[] = [
     id: 'decision-hi-labels',
     owner: 'Jithin',
     en: 'Labels, alt text and screen-reader words of the three sections',
-    why: 'Words that are not sentences on the page: the plate alt text (as briefed), button and dot names, and what a screen reader hears on the voice notes (written for the site: the demo has none). OK as written?',
+    why: 'Words that are not sentences on the page: the plate alt text (as briefed), button and dot names, and what a screen reader hears on the voice notes (written for the site: the demo has none), and the phone-mock names. OK as written?',
     note: `Plate alt: "${c.plate.alt}". Portion buttons: ${list(Object.values(c.plate.portions).map((p) => p.name))}. Box labels: ${list(c.plate.labels)}. `
       + `Body map group: "${c.body.label}"; dots: ${list(Object.values(c.body.dots).map((d) => d.name))}. `
-      + `Voice note buttons: "${c.chats.play(24)}", "${c.chats.play(18)}", "${c.chats.pause}"; read out: ${list([c.chats.playing, c.chats.paused, c.chats.ended])}.`,
+      + `Voice notes (pictures, no button, no sound — UI-FIXES-1 B1): read out "${c.chats.voiceNote(24)}", "${c.chats.voiceNote(18)}". `
+      + `Each phone mock is named "Example conversation: <caption>".`,
   },
   {
     // follow-up 1 (Jithin, 9 Dec 2026): the link was added so the drawing matches the Weight line, which stays as it is

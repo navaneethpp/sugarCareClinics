@@ -294,8 +294,43 @@ test.describe('uiPolish ON (preview build)', () => {
           await expect(av.locator('.hi-vn-mic')).toHaveCount(1);
         }
         expect(await page.locator('.hi-vn-av').count()).toBe(await page.locator('.hi-vn').count());
-        await expect(page.locator('.hi-vn-btn').first()).toHaveAttribute('aria-label', /Play sample voice note/);
+        // UI-FIXES-1 B1: the play icon is a picture now (no button, read as "Voice note, N seconds" by the bubble's sr-only text)
+        await expect(page.locator('.hi-vn-btn').first()).toHaveAttribute('aria-hidden', 'true');
+        await expect(page.locator('.hi-vn button')).toHaveCount(0);
       }
+    });
+
+    // UI-FIXES-1 B1 (Navaneeth, 10 Dec 2026): the mocks' pictures of controls do nothing. Break it catches: a back arrow, call icon,
+    // emoji, attach, mic, "Message" field or voice-note part that is focusable, shows a hand, or changes the page when tapped.
+    test('B1: every phone mock is "Example conversation: <caption>"; its pictures of controls are not focusable, show no hand and change nothing when tapped', async ({ page }) => {
+      await page.goto('/');
+      await page.locator('.chats').scrollIntoViewIfNeeded();
+      await page.waitForLoadState('networkidle');
+      const reqs: string[] = [];
+      page.on('request', (r) => reqs.push(r.url()));
+      for (const f of await page.locator('figure.chat').all()) {
+        const cap = (await f.locator('figcaption').textContent())!.replace('Example conversation: ', '');
+        await expect(f).toHaveAccessibleName(`Example conversation: ${cap}`);
+      }
+      await expect(page.locator('figure.chat').locator('a, button, input, select, textarea, [tabindex], [contenteditable], [role="button"]')).toHaveCount(0);
+      const row = page.locator('.chats');
+      const before = await row.evaluate((e) => e.outerHTML);
+      const parts = page.locator('figure.chat :is(.chat-bar > .chat-ic, .chat-ics .chat-ic, .chat-tb-field svg, .chat-tb-field > span, .chat-tb-mic, .hi-vn-btn, .hi-vn-wave, .hi-vn-av)');
+      expect(await parts.count()).toBeGreaterThanOrEqual((await page.locator('figure.chat').count()) * 6);
+      for (const el of await parts.all()) {
+        await el.scrollIntoViewIfNeeded();
+        const b = (await el.boundingBox())!;
+        const [x, y] = [b.x + b.width / 2, b.y + b.height / 2];
+        expect(await page.evaluate(([px, py]) => getComputedStyle(document.elementFromPoint(px, py)!).cursor, [x, y]), 'cursor over a picture of a control').toBe('default');
+        if (!isMobile(page)) await page.mouse.move(x, y);
+        await page.mouse.click(x, y);
+      }
+      await page.waitForTimeout(300);
+      expect(await row.evaluate((e) => e.outerHTML), 'the chat row changed after the taps').toBe(before);
+      expect(reqs).toEqual([]);
+      await row.focus();
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => !!document.activeElement?.closest('figure.chat')), 'Tab went into a mock').toBe(false);
     });
 
     test('contrast: every text colour on its bubble / header / chip ≥ 4.5:1 (measured, logged for the report)', async ({ page }) => {

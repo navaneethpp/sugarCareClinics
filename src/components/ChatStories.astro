@@ -12,6 +12,9 @@ const H = level;
 // green header with back arrow, "online" and call / video icons, a "Today" chip, ticks on the patient's bubbles, a typing bar. Every
 // picture of a control is decoration only (aria-hidden, not focusable, no pointer events). Styles: src/styles/ui-polish.css.
 const UP = __UI_POLISH__;
+// UI-FIXES-1 B1 (Navaneeth, 10 Dec 2026): with uiPolish or the homeInteractive cards (`extra`), each phone mock is named "Example
+// conversation: <caption>" (figure → figcaption), so nobody expects its pictures of buttons to work. OFF build unchanged (byte-identical).
+const EX = UP || extra;
 const svg = { 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 24 24' } as const;
 type Msg = { me?: boolean; t?: string; doc?: string; btns?: string[]; time?: string; ml?: string; voice?: number };
 const list: { cap: string; who: string; msgs: readonly Msg[] }[] = extra
@@ -42,7 +45,7 @@ const list: { cap: string; who: string; msgs: readonly Msg[] }[] = extra
           </div>
         )}
       </div>
-      <figcaption>{c.cap}</figcaption>
+      <figcaption>{EX && <span class="sr-only">Example conversation: </span>}{c.cap}</figcaption>
     </figure>
   ))}
 </div>
