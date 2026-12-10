@@ -529,4 +529,40 @@ test.describe('homeInteractive ON — review fixes', () => {
     const f = await filters();
     DOTS.forEach((d, i) => (d.k === 'heart' ? expect(f[i]).toMatch(/drop-shadow/) : expect(f[i], d.k).toBe('none')));
   });
+
+  // BODYMAP-FLAKE (10 Dec 2026, docs/reports/BODYMAP_FLAKE_NOTE.md): the box under the figure grew when it got its line (92 → 102 px for
+  // Sugar) and shrank back when emptied. The browser's scroll anchoring then moved the page to keep the content below in place, so the
+  // dot slid out from under a still mouse → pointerleave closed the box → the page moved back → pointerenter opened it again, every
+  // frame. Tests that read the box mid-loop failed (and a tap in the loop can miss its dot). The box must keep one height.
+  test('body map box: one height — closed and with each dot\'s line (opening never moves the page)', async ({ page }) => {
+    await open(page, BODY);
+    const box = page.locator(`${BODY} .hi-body-box`);
+    const h = () => box.evaluate((b) => b.getBoundingClientRect().height);
+    const closed = await h();
+    const heights: Record<string, number> = {};
+    for (const d of DOTS) {
+      await dot(page, d.k).click();
+      await expect(box).toHaveClass(/is-on/);
+      heights[d.k] = await h();
+      await dot(page, d.k).click();
+      await expect(box).not.toHaveClass(/is-on/);
+    }
+    for (const d of DOTS) expect(heights[d.k], `${d.k}: closed ${closed} px, open ${heights[d.k]} px`).toBeCloseTo(closed, 0);
+  });
+
+  test('body map at 1440: a still mouse on Sugar near the top of the screen opens the box once — no open/close flicker', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'no hover on a phone');
+    await open(page, BODY);
+    const sugar = dot(page, 'sugar');
+    // dot 200 px from the top: before the fix the box flickered whenever the dot was in the top ~330 px (scroll anchor below the box)
+    await sugar.evaluate((d) => { const r = d.getBoundingClientRect(); scrollBy(0, r.top + r.height / 2 - 200); });
+    await page.evaluate(() => { const w = window as any; w.__flips = 0; new MutationObserver(() => w.__flips++).observe(document.querySelector('#home-treat .hi-body-box')!, { attributes: true, attributeFilter: ['class'] }); });
+    const y0 = await page.evaluate(() => scrollY);
+    const b = (await sugar.boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.waitForTimeout(1000);
+    expect(await page.evaluate(() => (window as any).__flips), 'times the box opened or closed under a still mouse').toBe(1);
+    await expect(page.locator(`${BODY} .hi-body-box`)).toHaveClass(/is-on/);
+    expect(await page.evaluate(() => scrollY), 'the page did not move').toBe(y0);
+  });
 });

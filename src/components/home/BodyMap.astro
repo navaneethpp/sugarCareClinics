@@ -90,7 +90,11 @@ const lines = keys.flatMap((a) => P[a].to.map((b) => {
     ))}
   </div>
   )}
-  <div class="hi-body-box" id="hi-body-box" aria-live="polite"></div>
+  <div class="hi-body-say">
+    <div class="hi-body-box" id="hi-body-box" aria-live="polite"></div>
+    {/* BODYMAP-FLAKE: invisible copies of every line in the box's grid cell, so the box keeps one height (home-interactive.css) */}
+    {keys.map((k) => <div class="hi-body-size" aria-hidden="true"><b>{t.dots[k].name}</b><span>{t.dots[k].line}</span></div>)}
+  </div>
   {keys.map((k) => <template data-k={k}><b>{t.dots[k].name}</b><span>{t.dots[k].line}</span></template>)}
 </div>
 

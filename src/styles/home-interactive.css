@@ -98,11 +98,18 @@
 .hi-dot-wt { left: 50%; top: 58.18%; }
 .hi-dot-heart { left: 46.52%; top: 30.91%; }
 .hi-dot-kid { left: 50%; top: 45.23%; }
-/* the box under the figure: the dot's name and its line (space kept so nothing jumps) */
-.hi-body-box { min-height: 92px; margin: 12px auto 0; max-width: 420px; padding: 10px 14px; border: 1px solid var(--sc-border); border-radius: var(--r-md); background: var(--surface-2); box-shadow: var(--sh-2); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
+/* the box under the figure: the dot's name and its line (space kept so nothing jumps). BODYMAP-FLAKE (10 Dec 2026): the box shares one
+   grid cell with an invisible copy of every line (.hi-body-size, aria-hidden), so it is always as tall as the longest line, closed or open.
+   Before, it grew when it got a line and shrank when emptied; scroll anchoring then moved the page under a still mouse and the box
+   flickered open/closed every frame (docs/reports/BODYMAP_FLAKE_NOTE.md). */
+.hi-body-say { display: grid; margin: 12px auto 0; max-width: 420px; }
+.hi-body-say > * { grid-area: 1 / 1; }
+.hi-body-box, .hi-body-size { padding: 10px 14px; border: 1px solid var(--sc-border); }
+.hi-body-size { visibility: hidden; }
+.hi-body-box { min-height: 92px; border-radius: var(--r-md); background: var(--surface-2); box-shadow: var(--sh-2); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 0.2s, transform 0.2s, visibility 0.2s; }
 .hi-body-box.is-on { opacity: 1; visibility: visible; transform: none; }
-.hi-body-box b { display: block; margin-bottom: 2px; color: var(--brand-fg); font-size: 15px; font-weight: 800; }
-.hi-body-box span { font-size: 15px; line-height: 1.45; }
+:is(.hi-body-box, .hi-body-size) b { display: block; margin-bottom: 2px; color: var(--brand-fg); font-size: 15px; font-weight: 800; }
+:is(.hi-body-box, .hi-body-size) span { font-size: 15px; line-height: 1.45; }
 
 /* ——— Task C: the two WhatsApp cards (whatsapp.html) ——— */
 .hi-ml { font-family: var(--font-ml); line-height: 1.7; }
