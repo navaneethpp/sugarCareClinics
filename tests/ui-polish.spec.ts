@@ -163,6 +163,48 @@ test.describe('uiPolish ON (preview build)', () => {
         await page.locator(`.hi-dot-${k} .hi-dot-ring`).click();
       }
     });
+
+    // BODYMAP-FLAKE follow-up 1 (Navaneeth, 10 Dec 2026), decision 2: the photo body map uses the same box, so it gets the same guard. Breaks:
+    // the box grows or shrinks with its line (the page then scrolls under a still mouse and the box flickers open/closed every frame).
+    test('the box under the photo keeps one height: closed and with each of the 6 lines', async ({ page }) => {
+      await page.goto('/');
+      const box = page.locator('.hi-body-box');
+      const h = () => box.evaluate((b) => b.getBoundingClientRect().height);
+      const closed = await h();
+      for (const k of Object.keys(WANT)) {
+        const ring = page.locator(`.hi-dot-${k} .hi-dot-ring`);
+        await ring.click();
+        await expect(box).toHaveClass(/is-on/);
+        await expect(box.locator('span')).not.toBeEmpty();
+        expect(await h(), `${k}: closed ${closed} px`).toBeCloseTo(closed, 0);
+        await ring.click();
+        await expect(box).not.toHaveClass(/is-on/);
+        await page.waitForTimeout(400);
+        expect(await h(), `${k}: closed again`).toBeCloseTo(closed, 0);
+      }
+    });
+
+    test('a still mouse on each dot (near the top and in the middle of the screen) opens it exactly once; the page does not move', async ({ page }) => {
+      await page.goto('/');
+      await page.evaluate(() => { const w = window as any; w.__flips = 0; new MutationObserver(() => w.__flips++).observe(document.querySelector('.hi-body-box')!, { attributes: true, attributeFilter: ['class'] }); });
+      const vh = page.viewportSize()!.height;
+      const bad: string[] = [];
+      for (const k of Object.keys(WANT)) {
+        for (const at of [150, Math.round(vh / 2)]) {
+          await page.mouse.move(2, 2);
+          await page.waitForTimeout(350);
+          await page.locator(`.hi-dot-${k} .hi-dot-ring`).evaluate((d, at) => { const r = d.getBoundingClientRect(); scrollBy(0, r.top + r.height / 2 - at); }, at);
+          await page.waitForTimeout(100);
+          const y0 = await page.evaluate(() => { (window as any).__flips = 0; return scrollY; });
+          const r = (await page.locator(`.hi-dot-${k} .hi-dot-ring`).boundingBox())!;
+          await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+          await page.waitForTimeout(800);
+          const [flips, y, on] = await page.evaluate(() => [(window as any).__flips, scrollY, document.querySelector('.hi-body-box')!.classList.contains('is-on')]);
+          if (flips !== 1 || y !== y0 || !on) bad.push(`${k} at ${at} px: opened/closed ${flips}×, scroll ${y0} → ${y}, open ${on}`);
+        }
+      }
+      expect(bad).toEqual([]);
+    });
   });
   // ——— item 3: WhatsApp-look chat cards ———
   // Breaks: a header that is not #008069 with white name + "online"; a picture of a control that can be focused or tapped; the chat area not
