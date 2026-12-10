@@ -38,5 +38,6 @@ dist-all-three/
 dist-ui-polish/
 dist-ui-polish-hi/
 dist-all-four/
+dist-ui-polish-tracking/
 .vercel
 .env*

@@ -80,6 +80,8 @@ export function goLiveProblems(
     previewAllPeople?: boolean;
     /** TEST_TRACKING=1: the tracking switch forced on for a test build */
     testTracking?: boolean;
+    /** SC_TEST_CLINIC_PHOTOS set: clinic photos read from a test folder (src/lib/clinic-photos.ts) */
+    testClinicPhotos?: boolean;
     /** TEST_SWITCHES=…: switches forced on for a test build */
     testSwitches?: readonly string[];
     /** HOME-INTERACTIVE: the `homeInteractive` switch (on) and whether PREVIEW_HOME_INTERACTIVE=1 turned it on (preview) */
@@ -112,6 +114,7 @@ export function goLiveProblems(
   if (opts.previewAllPeople) out.push('PREVIEW_ALL_PEOPLE=1 builds profiles without consent — local review only, never live');
   if (opts.testSwitches?.length) out.push(`TEST_SWITCHES=${opts.testSwitches.join(',')} forces switches on — test builds only, never live`);
   if (opts.testTracking) out.push('TEST_TRACKING=1 forces the tracking switch on — test builds only, never live');
+  if (opts.testClinicPhotos) out.push('SC_TEST_CLINIC_PHOTOS is for test builds only, never live');
   if (opts.homeInteractive?.preview) out.push('PREVIEW_HOME_INTERACTIVE=1 turns the homeInteractive switch on — preview builds only, never live');
   // the decisions for the switch (src/data/home-interactive-decisions.ts; Jithin, Dr. Rakesh): count only while it is ON, like its draft rows
   if (opts.homeInteractive?.on) for (const d of opts.homeInteractive.decisions ?? []) if (!d.approved) out.push(`homeInteractive: ${d.owner}'s decision not recorded — ${d.id} ("${d.en}")`);

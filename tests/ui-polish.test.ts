@@ -4,7 +4,8 @@
 // PREVIEW_UI_POLISH=1 turns it ON for a PREVIEW build only — the same guards as PREVIEW_CARD_DEPTH / PREVIEW_PAGE_GRADIENT.
 // Breaks it catches: the switch committed ON; an unknown value silently ignored; the preview variable accepted on a Vercel production
 // build, on a non-preview Vercel build or on a live build; a preview build written into dist/ on the laptop; one switch turning another
-// on; Jithin's decision not blocking a live build; a clinic card still showing the shared placeholder photo in a live build.
+// on; Jithin's decision not blocking a live build; a clinic card still showing the shared placeholder photo in a live build; a "real" photo
+// that is only a copy of the placeholder counted as a photo; the test-only photo folder (SC_TEST_CLINIC_PHOTOS) accepted in a live build.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -12,7 +13,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { flags } from '../src/data/flags.ts';
 import { uiPolishSwitch, uiPolishOutDir, pageGradientSwitch, cardDepthSwitch, homeInteractiveSwitch } from '../src/lib/switches.ts';
-import { clinicPhotos } from '../src/lib/clinic-photos.ts';
+import { clinicPhotos, clinicPhotoDir } from '../src/lib/clinic-photos.ts';
 import { goLiveProblems } from '../src/lib/go-live.ts';
 import { loadDir, validateData } from '../src/lib/schemas.ts';
 import { UI_POLISH_DECISION } from '../src/data/ui-polish-decision.ts';
@@ -74,6 +75,24 @@ test('clinic photos: public/images/clinics/<slug>.webp is used when it exists, e
   writeFileSync(path.join(pub, 'images/clinics/Calicut.webp'), 'x'); // wrong case: not the slug
   assert.deepEqual(clinicPhotos(pub, ['tirur', 'calicut', 'edappal']), { tirur: '/images/clinics/tirur.webp', calicut: null, edappal: null });
   assert.deepEqual(clinicPhotos(path.join(pub, 'nope'), ['tirur']), { tirur: null });
+});
+
+test('clinic photos: a file that is byte-for-byte the shared placeholder is NOT a photo (the card keeps alt="", live stays blocked)', () => {
+  const pub = mkdtempSync(path.join(tmpdir(), 'uip-'));
+  mkdirSync(path.join(pub, 'images/clinics'), { recursive: true });
+  const placeholder = Buffer.from('placeholder bytes');
+  writeFileSync(path.join(pub, 'images/clinics/tirur.webp'), placeholder);
+  writeFileSync(path.join(pub, 'images/clinics/edappal.webp'), 'a real photo');
+  assert.deepEqual(clinicPhotos(pub, ['tirur', 'edappal'], placeholder), { tirur: null, edappal: '/images/clinics/edappal.webp' });
+});
+
+test('clinic photos: SC_TEST_CLINIC_PHOTOS (test builds only) reads the photos from another folder, so a test never writes into public/', () => {
+  assert.deepEqual(clinicPhotoDir({}, './public'), { publicDir: './public', test: false });
+  assert.deepEqual(clinicPhotoDir({ SC_TEST_CLINIC_PHOTOS: '' }, './public'), { publicDir: './public', test: false });
+  assert.deepEqual(clinicPhotoDir({ SC_TEST_CLINIC_PHOTOS: '/tmp/x' }, './public'), { publicDir: '/tmp/x', test: true });
+  const p = goLiveProblems(fixture(), site, { testClinicPhotos: true });
+  assert.ok(p.includes('SC_TEST_CLINIC_PHOTOS is for test builds only, never live'), p.join('\n'));
+  assert.ok(!goLiveProblems(fixture(), site, { testClinicPhotos: false }).some((l) => /SC_TEST_CLINIC_PHOTOS/.test(l)));
 });
 
 const fixture = () => structuredClone(validateData(loadDir(path.join(import.meta.dirname, 'fixtures/valid'))).data);

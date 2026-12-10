@@ -52,7 +52,7 @@ const lines = keys.flatMap((a) => P[a].to.map((b) => {
   {PHOTO ? (
   <div class="hi-body-fig is-photo">
     <div class="hi-body-photo">
-      <img src={figure1x} srcset={`${figure1x} 1x, ${figure2x} 2x`} width="220" height="567" alt={t.photoAlt} decoding="async" />
+      <img src={figure1x} srcset={`${figure1x} 1x, ${figure2x} 2x`} width="220" height="567" alt={t.photoAlt} loading="lazy" decoding="async" />
       <svg viewBox={`0 0 ${PW} ${PH}`} aria-hidden="true" focusable="false">
         <g>{lines.map((l) => <path class="hi-ln" d={l.d} data-from={l.from} data-to={l.to} />)}</g>
       </svg>

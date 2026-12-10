@@ -16,6 +16,7 @@ const ON = process.env.PREVIEW_UI_POLISH === '1';
 const HI = process.env.PREVIEW_HOME_INTERACTIVE === '1';
 const CD = process.env.PREVIEW_CARD_DEPTH === '1';
 const PG = process.env.PREVIEW_PAGE_GRADIENT === '1';
+const TRACK = process.env.TEST_TRACKING === '1'; // the cookie banner is only in a build with tracking ON
 const DIST = distDir();
 /** every built page of the base build (the ON build has the same pages) */
 const ALL = readFileSync(path.join(process.cwd(), 'tests/expected/dist-1f202de.sha256'), 'utf8').trim().split('\n')
@@ -299,6 +300,9 @@ test.describe('uiPolish ON (preview build)', () => {
             await expect(top).toHaveAttribute('aria-hidden', 'true');
             await expect(card.locator('img')).toHaveCount(0);
             await expect(top.locator('svg')).toHaveCSS('stroke-width', '1.5px');
+            // the 1.5 px is DRAWN at 1.5 px: vector-effect does not inherit, so every shape needs it (else it scales to 4.5 px at 72 px)
+            expect(await top.locator('svg *').evaluateAll((els) => els.map((e) => getComputedStyle(e).vectorEffect))).toEqual(expect.arrayContaining(['non-scaling-stroke']));
+            expect(await top.locator('svg *').evaluateAll((els) => els.filter((e) => getComputedStyle(e).vectorEffect !== 'non-scaling-stroke').length)).toBe(0);
           } else {
             await expect(top).toHaveJSProperty('tagName', 'IMG');
             await expect(top).toHaveAttribute('alt', '');
@@ -385,6 +389,35 @@ test.describe('uiPolish ON (preview build)', () => {
       expect(bad).toEqual([]);
     });
 
+    // Break: the room kept clear of the button when a link is reached with Tab (scroll-padding-bottom) lost to base.css or missing above
+    // 768 px — a keyboard user's focused link then sits under the button (WCAG 2.4.11).
+    test('keyboard: every link or button reached with Tab scrolls clear of the button (never half or more under it), phone, desktop and a landscape phone', async ({ page }) => {
+      test.setTimeout(240_000);
+      const sizes = isMobile(page) ? [page.viewportSize()!] : [page.viewportSize()!, { width: 844, height: 390 }];
+      const bad: string[] = [];
+      for (const vp of sizes) {
+        await page.setViewportSize(vp);
+        for (const url of ['/', '/clinics.html', '/blog.html', '/in-the-news.html', '/programmes.html', '/contact.html']) {
+          await page.goto(url);
+          await page.locator('body').click({ position: { x: 1, y: 1 } }).catch(() => {});
+          await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); scrollTo(0, 0); });
+          for (let i = 0; i < 90; i++) {
+            await page.keyboard.press('Tab');
+            const r = await page.evaluate(() => {
+              const a = document.activeElement as HTMLElement | null; const fab = document.querySelector('a.wa-float')!;
+              if (!a || a === document.body || fab.contains(a) || a.closest('.action-bar, dialog')) return null;
+              const e = a.getBoundingClientRect(), f = fab.getBoundingClientRect();
+              const w = Math.max(0, Math.min(e.right, f.right) - Math.max(e.left, f.left)), h = Math.max(0, Math.min(e.bottom, f.bottom) - Math.max(e.top, f.top));
+              const area = e.width * e.height;
+              return area > 0 && (w * h) / area >= 0.5 ? `${(a.textContent || a.getAttribute('aria-label') || a.tagName).trim().slice(0, 30)} ${Math.round((100 * w * h) / area)} %` : null;
+            });
+            if (r) bad.push(`${vp.width}×${vp.height} ${url}: ${r}`);
+          }
+        }
+      }
+      expect(bad).toEqual([]);
+    });
+
     test('phones: 12 px above the action bar, on top of it; the user-opened menu covers it; desktop: 18 px from the corner', async ({ page }) => {
       await page.goto('/');
       const fab = page.locator('a.wa-float');
@@ -411,10 +444,14 @@ test.describe('uiPolish ON (preview build)', () => {
       await fab.focus();
       if (!isMobile(page)) { await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); }
       expect(await fab.evaluate((e) => getComputedStyle(e).outlineStyle)).not.toBe('none');
-      const bottoms = await page.evaluate(() => [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } })
-        .flatMap((r) => r instanceof CSSMediaRule ? [...r.cssRules] : [r]).filter((r) => r instanceof CSSStyleRule && /\.cookie\b/.test(r.selectorText) && r.style.bottom)
-        .map((r) => (r as CSSStyleRule).style.bottom));
-      expect(bottoms.some((b) => /60px \+ 12px/.test(b) || /12px \+ 60px \+ 12px/.test(b)), `cookie banner bottoms: ${bottoms}`).toBe(true);
+      if (TRACK) {
+        // the banner opens on its own on a first visit (no choice stored): measured, not read from the CSS
+        const banner = page.locator('#cookie-banner');
+        await expect(banner).toBeVisible();
+        const [b, f] = [(await banner.boundingBox())!, (await fab.boundingBox())!];
+        expect(Math.round(f.y - (b.y + b.height)), 'the banner sits 12 px above the button').toBe(12);
+        expect(await page.evaluate(() => { const r = document.querySelector('a.wa-float')!.getBoundingClientRect(); const h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!h?.closest('a.wa-float'); }), 'the button is not under the banner').toBe(true);
+      } else console.log('[cookie] not in this build (tracking OFF) — measured in the TEST_TRACKING=1 run of test:ui-polish');
       await page.emulateMedia({ media: 'print' });
       await expect(fab).toBeHidden();
     });

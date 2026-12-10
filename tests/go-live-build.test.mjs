@@ -18,7 +18,7 @@ function build(env, outName) {
   const r = spawnSync(ASTRO, ['build'], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', SHOW_DRAFT_CLAIMS: '', PREVIEW_HOME_INTERACTIVE: '', PREVIEW_CARD_DEPTH: '', PREVIEW_PAGE_GRADIENT: '', PREVIEW_UI_POLISH: '', VERCEL_ENV: '', ...env, SC_OUT_DIR: out },
+    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', SHOW_DRAFT_CLAIMS: '', PREVIEW_HOME_INTERACTIVE: '', PREVIEW_CARD_DEPTH: '', PREVIEW_PAGE_GRADIENT: '', PREVIEW_UI_POLISH: '', SC_TEST_CLINIC_PHOTOS: '', VERCEL_ENV: '', ...env, SC_OUT_DIR: out },
     timeout: 120_000,
   });
   return { ...r, out, text: `${r.stdout}\n${r.stderr}` };
@@ -227,8 +227,7 @@ test('preview build (PREVIEW_CARD_DEPTH=1, VERCEL=1, VERCEL_ENV=preview): builds
   const on = build({ VERCEL: '1', VERCEL_ENV: 'preview', PREVIEW_CARD_DEPTH: '1' });
   const off = build({});
   try {
-    assert.equal(on.status, 0, on.text.slice(-2000));
-    assert.equal(off.status, 0, off.text.slice(-2000));
+    assert.equal(existsSync(path.join(on.out, 'images/clinics/edappal.webp')), false, 'the placeholder copy is not shipped');
     for (const page of ['index.html', 'clinics.html', 'programmes.html', 'blog.html']) {
       const a = readFileSync(path.join(on.out, page), 'utf8');
       const b = readFileSync(path.join(off.out, page), 'utf8');
@@ -271,8 +270,7 @@ test('preview build (PREVIEW_PAGE_GRADIENT=1, VERCEL=1, VERCEL_ENV=preview): the
   const on = build({ VERCEL: '1', VERCEL_ENV: 'preview', PREVIEW_PAGE_GRADIENT: '1' });
   const off = build({});
   try {
-    assert.equal(on.status, 0, on.text.slice(-2000));
-    assert.equal(off.status, 0, off.text.slice(-2000));
+    assert.equal(existsSync(path.join(on.out, 'images/clinics/edappal.webp')), false, 'the placeholder copy is not shipped');
     for (const page of ['index.html', 'clinics.html', 'programmes.html', 'blog.html']) {
       const a = readFileSync(path.join(on.out, page), 'utf8');
       const b = readFileSync(path.join(off.out, page), 'utf8');
@@ -318,26 +316,31 @@ test('Vercel production build (VERCEL_ENV=production) with PREVIEW_UI_POLISH=1: 
 });
 
 test('preview build (PREVIEW_UI_POLISH=1, VERCEL=1, VERCEL_ENV=preview): the stylesheet, the white footer logo, a real clinic photo swapped in by its file name; the normal build has none of it (no images/ folder)', () => {
-  // a real photo is dropped in without code: public/images/clinics/<slug>.webp (here the placeholder, copied for the test, removed after)
-  const real = path.join(ROOT, 'public/images/clinics/tirur.webp');
-  assert.equal(existsSync(real), false, 'a real tirur photo exists — this test would remove it; move it away first');
-  mkdirSync(path.dirname(real), { recursive: true });
-  copyFileSync(path.join(ROOT, 'src/assets/clinics/placeholder.webp'), real);
+  // a real photo is dropped in without code: public/images/clinics/<slug>.webp. The test never writes into public/ (a killed run would leave
+  // the file behind): SC_TEST_CLINIC_PHOTOS points the build at a temp folder laid out the same way. Two "photos" there: tirur = another
+  // image (counts), edappal = a byte copy of the placeholder (does not count: still the placeholder, alt="")
+  const tmp = mkdtempSync(path.join(tmpdir(), 'uip-photos-'));
+  mkdirSync(path.join(tmp, 'images/clinics'), { recursive: true });
+  copyFileSync(path.join(ROOT, 'src/assets/home/body-figure-220.webp'), path.join(tmp, 'images/clinics/tirur.webp'));
+  copyFileSync(path.join(ROOT, 'src/assets/clinics/placeholder.webp'), path.join(tmp, 'images/clinics/edappal.webp'));
+  const publicBefore = readdirSync(path.join(ROOT, 'public'), { recursive: true }).sort();
   let on, off;
   try {
-    on = build({ VERCEL: '1', VERCEL_ENV: 'preview', PREVIEW_UI_POLISH: '1' });
+    on = build({ VERCEL: '1', VERCEL_ENV: 'preview', PREVIEW_UI_POLISH: '1', SC_TEST_CLINIC_PHOTOS: tmp });
     off = build({});
   } finally {
-    rmSync(real);
-    for (const d of [path.dirname(real), path.dirname(path.dirname(real))]) if (readdirSync(d).length === 0) rmSync(d, { recursive: true });
+    rmSync(tmp, { recursive: true, force: true });
   }
   try {
-    const cl = readFileSync(path.join(on.out, 'clinics.html'), 'utf8');
-    assert.match(cl, /<img class="cc-photo" src="\/images\/clinics\/tirur\.webp" alt="SugarCARE Tirur clinic"/, 'the real file, with an alt that names the clinic');
-    assert.equal((cl.match(/<img class="cc-photo" src="\/_astro\/placeholder\.[\w-]+\.webp" alt(="")? /g) ?? []).length, 8, 'the other 8 physical clinics keep the placeholder, alt="" (Astro writes it as a bare alt)');
-    assert.ok(existsSync(path.join(on.out, 'images/clinics/tirur.webp')), 'ON ships the real photo');
     assert.equal(on.status, 0, on.text.slice(-2000));
     assert.equal(off.status, 0, off.text.slice(-2000));
+    assert.deepEqual(readdirSync(path.join(ROOT, 'public'), { recursive: true }).sort(), publicBefore, 'public/ unchanged');
+    const cl = readFileSync(path.join(on.out, 'clinics.html'), 'utf8');
+    assert.match(cl, /<img class="cc-photo" src="\/images\/clinics\/tirur\.webp" alt="SugarCARE Tirur clinic"/, 'the real file, with an alt that names the clinic');
+    assert.doesNotMatch(cl, /\/images\/clinics\/edappal\.webp/, 'a copy of the placeholder is not a photo');
+    assert.equal((cl.match(/<img class="cc-photo" src="\/_astro\/placeholder\.[\w-]+\.webp" alt(="")? /g) ?? []).length, 8, 'the other 8 physical clinics keep the placeholder, alt="" (Astro writes it as a bare alt)');
+    assert.ok(existsSync(path.join(on.out, 'images/clinics/tirur.webp')), 'ON ships the real photo');
+    assert.equal(existsSync(path.join(on.out, 'images/clinics/edappal.webp')), false, 'the placeholder copy is not shipped');
     for (const page of ['index.html', 'clinics.html', 'in-the-news.html', 'blog.html']) {
       const a = readFileSync(path.join(on.out, page), 'utf8');
       const b = readFileSync(path.join(off.out, page), 'utf8');

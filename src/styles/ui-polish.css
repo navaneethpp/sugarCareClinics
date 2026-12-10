@@ -71,7 +71,9 @@ html .chat .hi-vn-dur { color: #54656f; }
    large 1.5 px line video icon on the lavender top. The shared placeholder is lavender #F3F0FA with a line building (alt=""). */
 html .clinic-card > .cc-photo { display: block; width: calc(100% + 36px); max-width: none; height: auto; aspect-ratio: 16 / 9; margin: -18px -18px 8px; border-radius: 21px 21px 0 0; object-fit: cover; background: #f3f0fa; }
 html .clinic-card-online > .cc-photo-online { display: grid; place-items: center; color: var(--brand-fg); }
-.cc-photo-online svg { width: 72px; height: 72px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.cc-photo-online svg { width: 72px; height: 72px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* vector-effect does not inherit: on each shape, so the 1.5 px line is drawn at 1.5 px, not scaled to 4.5 px */
+.cc-photo-online svg * { vector-effect: non-scaling-stroke; }
 @media (max-width: 359px) { html .clinic-card > .cc-photo { width: calc(100% + 28px); margin: -18px -14px 8px; } }
 
 /* ——— Item 1: the floating "Chat on WhatsApp" button is always there (markup + script: src/components/FloatingWhatsApp.astro, untouched) ———
@@ -87,9 +89,11 @@ html .site-footer { padding-bottom: max(120px, calc(18px + 60px + 12px + 12px + 
   html .wa-float { display: flex !important; right: calc(12px + env(safe-area-inset-right)) !important; bottom: calc(var(--ab-h) + env(safe-area-inset-bottom) + 12px) !important; }
   html .site-footer { padding-bottom: calc(40px + var(--ab-h) + 12px + 60px + 12px + env(safe-area-inset-bottom)) !important; }
   html .cookie { bottom: calc(var(--ab-h) + env(safe-area-inset-bottom) + 12px + 60px + 12px) !important; }
-  /* a field or link reached with Tab scrolls clear of the button too */
-  html { scroll-padding-bottom: calc(var(--ab-h) + env(safe-area-inset-bottom) + 12px + 60px + 12px); }
+  /* a field or link reached with Tab scrolls clear of the button too (html:root: base.css sets the same property on html, later) */
+  html:root { scroll-padding-bottom: calc(var(--ab-h) + env(safe-area-inset-bottom) + 12px + 60px + 12px); }
 }
+/* desktop and landscape phones: the button 18 px from the corner + a 12 px gap */
+@media (min-width: 769px) { html:root { scroll-padding-bottom: calc(18px + 60px + 12px + env(safe-area-inset-bottom)); } }
 @media print { html .wa-float { display: none !important; } }
 
 /* ——— Item 6: the plate without the cloth (markup + script: src/components/home/PlatePhoto.astro; homeInteractive only) ———
