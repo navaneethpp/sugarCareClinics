@@ -565,4 +565,122 @@ test.describe('homeInteractive ON — review fixes', () => {
     await expect(page.locator(`${BODY} .hi-body-box`)).toHaveClass(/is-on/);
     expect(await page.evaluate(() => scrollY), 'the page did not move').toBe(y0);
   });
+
+  // BODYMAP-FLAKE follow-up 1 (Navaneeth, 10 Dec 2026), decision 1: on close the box keeps its line until the 0.2 s fade has finished, then is
+  // emptied. Break: emptying at once (the old way) shows a visible, empty box for the whole fade.
+  const closeFrames = (page: Page, k: string) => page.evaluate((k) => new Promise<{ vis: string; op: number; text: string; t: number }[]>((done) => {
+    const box = document.querySelector<HTMLElement>('#home-treat .hi-body-box')!;
+    const read = () => { const c = getComputedStyle(box); return { vis: c.visibility, op: Number(c.opacity), text: box.textContent!.trim(), t: Math.round(performance.now()) }; };
+    const frames = [read()];
+    document.querySelector<HTMLButtonElement>(`#home-treat .hi-dot[data-k="${k}"]`)!.click();
+    frames.push(read());
+    const t0 = performance.now();
+    const tick = () => { frames.push(read()); if (performance.now() - t0 < 600) requestAnimationFrame(tick); else done(frames); };
+    requestAnimationFrame(tick);
+  }), k);
+
+  test('body map close: the line stays in the box for the whole fade, then the box is emptied — never visible and empty', async ({ page }) => {
+    await open(page, BODY);
+    for (const d of DOTS) {
+      await dot(page, d.k).click();
+      await expectDot(page, d);
+      await page.waitForTimeout(300);
+      const f = await closeFrames(page, d.k);
+      const bad = f.map((x, i) => ({ ...x, i })).filter((x) => x.vis === 'visible' && x.text === '');
+      expect(bad, `${d.k}: frames where the box was visible and empty`).toEqual([]);
+      expect(f.filter((x) => x.vis === 'visible' && x.op > 0 && x.op < 1).length, `${d.k}: the fade still runs (frames mid-fade)`).toBeGreaterThanOrEqual(3);
+      expect(f.slice(2).every((x) => x.vis !== 'visible' || x.text.startsWith(d.name)), `${d.k}: during the fade the box shows this dot's line`).toBe(true);
+      const last = f.at(-1)!;
+      expect([last.vis, last.op, last.text], `${d.k}: after the fade the box is hidden and empty`).toEqual(['hidden', 0, '']);
+      const hidAt = f.find((x) => x.vis === 'hidden')!.t, emptyAt = f.find((x) => x.text === '')!.t;
+      expect(emptyAt - hidAt, `${d.k}: emptied as the fade ends (ms after it is hidden)`).toBeLessThanOrEqual(50);
+    }
+  });
+
+  test('body map close then a new dot during the fade: the new line stays (the old fade does not empty it)', async ({ page }) => {
+    await open(page, BODY);
+    await dot(page, 'sugar').click();
+    await expectDot(page, DOTS[0]);
+    await page.waitForTimeout(300);
+    await page.evaluate(() => {
+      const q = (k: string) => document.querySelector<HTMLButtonElement>(`#home-treat .hi-dot[data-k="${k}"]`)!;
+      q('sugar').click();
+      return new Promise((r) => setTimeout(() => { q('bp').click(); r(null); }, 80));
+    });
+    await page.waitForTimeout(700);
+    await expectDot(page, DOTS[1]);
+  });
+
+  test('body map close with reduced motion: no fade — hidden and empty at once', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, BODY);
+    for (const d of DOTS) {
+      await dot(page, d.k).click();
+      await expectDot(page, d);
+      const f = await closeFrames(page, d.k);
+      expect([f[1].vis, f[1].op, f[1].text], `${d.k}: straight after the tap`).toEqual(['hidden', 0, '']);
+      expect(f.slice(1).filter((x) => x.vis === 'visible' || x.op > 0 || x.text !== ''), `${d.k}: no frame of a fade`).toEqual([]);
+    }
+  });
+
+  // decision 3: the hidden copies of the six lines (they only give the box its height). Breaks: aria-hidden dropped (a screen reader reads
+  // every line twice); a link or tabindex in them; hidden with opacity instead of visibility (find-in-page finds the invisible text).
+  test('body map hidden copies: aria-hidden, hidden by visibility (not opacity), nothing focusable, Tab never lands in them', async ({ page }) => {
+    await open(page, BODY);
+    const copies = page.locator(`${BODY} .hi-body-size`);
+    await expect(copies).toHaveCount(DOTS.length);
+    const info = await copies.evaluateAll((els) => els.map((e) => {
+      const c = getComputedStyle(e);
+      (e as HTMLElement).focus();
+      return { aria: e.getAttribute('aria-hidden'), vis: c.visibility, op: c.opacity, tab: (e as HTMLElement).tabIndex, inside: e.querySelectorAll('a, button, input, select, textarea, [tabindex], [contenteditable]').length, focused: e.contains(document.activeElement), text: e.textContent };
+    }));
+    info.forEach((x, i) => expect(x, DOTS[i].k).toEqual({ aria: 'true', vis: 'hidden', op: '1', tab: -1, inside: 0, focused: false, text: DOTS[i].name + DOTS[i].line }));
+    await dot(page, 'sugar').focus();
+    const landed: string[] = [];
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Tab');
+      landed.push(await page.evaluate(() => (document.activeElement?.closest('.hi-body-size') ? 'COPY' : document.activeElement?.className ?? 'none').toString()));
+    }
+    expect(landed.filter((x) => x === 'COPY'), landed.join(' | ')).toEqual([]);
+  });
+
+  test('body map hidden copies: find-in-page finds no line while the box is closed, and only the box\'s line when open', async ({ page }) => {
+    await open(page, BODY);
+    const find = (s: string) => page.evaluate((s) => {
+      getSelection()!.removeAllRanges();
+      const hits: string[] = [];
+      for (let i = 0; i < 3; i++) {
+        if (!(window as any).find(s, true, false, true)) break;
+        const n = getSelection()!.anchorNode as Node;
+        hits.push((n.parentElement?.closest('.hi-body-box') ? 'box' : n.parentElement?.closest('.hi-body-size') ? 'COPY' : 'other'));
+      }
+      return hits;
+    }, s);
+    for (const d of DOTS) expect(await find(d.line), `${d.k} closed`).toEqual([]);
+    for (const d of DOTS) {
+      await dot(page, d.k).click();
+      await expectDot(page, d);
+      expect(await find(d.line), `${d.k} open: every match is the box`).toEqual(['box', 'box', 'box']);
+      for (const o of DOTS.filter((o) => o.k !== d.k)) expect(await find(o.line), `${o.k} while ${d.k} is open`).toEqual([]);
+      await dot(page, d.k).click();
+      await page.waitForTimeout(400);
+    }
+  });
+
+  test('body map: the screen-reader tree lists no line while closed, and each line exactly once when its dot is open', async ({ page }) => {
+    await open(page, BODY);
+    const tree = () => page.locator(BODY).ariaSnapshot();
+    const count = (t: string, s: string) => t.split(s).length - 1;
+    const closed = await tree();
+    for (const d of DOTS) expect(count(closed, d.line), `${d.k} closed`).toBe(0);
+    for (const d of DOTS) {
+      await dot(page, d.k).click();
+      await expectDot(page, d);
+      const t = await tree();
+      expect(count(t, d.line), `${d.k} open`).toBe(1);
+      for (const o of DOTS.filter((o) => o.k !== d.k)) expect(count(t, o.line), `${o.k} while ${d.k} is open`).toBe(0);
+      await dot(page, d.k).click();
+      await page.waitForTimeout(400);
+    }
+  });
 });

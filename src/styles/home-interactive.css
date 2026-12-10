@@ -127,7 +127,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hi-dot.is-up .hi-dot-face { transform: none; }
   .hi-ln { stroke-dasharray: none; stroke-dashoffset: 0; }
-  .hi-body-box { transform: none; }
+  .hi-body-box { transform: none; transition: none; } /* BODYMAP-FLAKE follow-up 1: no fade, closes at once */
   .hi-plate-lift.is-on { transform: none; }
   .hi-plate-tip, .hi-plate-tip.is-on { transform: translate(-50%, -50%); }
   .hi-plate-tip { transition: opacity 0.2s, visibility 0.2s; }

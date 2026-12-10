@@ -107,6 +107,12 @@ const lines = keys.flatMap((a) => P[a].to.map((b) => {
     const says = new Map([...root.querySelectorAll<HTMLTemplateElement>('template')].map((t) => [t.dataset.k, t]));
     let held: string | null = null;
     let shown: string | null = null;
+    // BODYMAP-FLAKE follow-up 1 (Navaneeth, 10 Dec 2026): closing keeps the line in the box until its 0.2 s fade has ended, then empties it
+    // (an empty box fading out looked broken). Reduced motion: no fade (home-interactive.css), emptied at once.
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let clearing = 0;
+    const clear = () => { clearing = 0; if (!box.classList.contains('is-on')) box.replaceChildren(); };
+    box.addEventListener('transitionend', (e) => { if (e.target === box && e.propertyName === 'visibility' && clearing) { clearTimeout(clearing); clear(); } });
     const show = (k: string | null) => {
       if (k === shown) return;
       shown = k;
@@ -124,12 +130,16 @@ const lines = keys.flatMap((a) => P[a].to.map((b) => {
         d.classList.toggle('is-lit', k !== null && j !== k && lit.has(j));
         d.classList.toggle('is-dim', k !== null && j !== k && !lit.has(j));
       }
+      clearTimeout(clearing);
+      clearing = 0;
       if (k) {
         box.replaceChildren(says.get(k)!.content.cloneNode(true));
         box.classList.add('is-on');
       } else {
         box.classList.remove('is-on');
-        box.replaceChildren();
+        // emptied when the fade ends (transitionend above); the timer only covers a fade that never reports its end
+        if (still.matches) box.replaceChildren();
+        else clearing = window.setTimeout(clear, 500);
       }
     };
     const hold = (k: string | null) => {
