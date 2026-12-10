@@ -5,7 +5,12 @@
 // shows its line in the box under the figure (DRAFT lines, owner Dr. Rakesh). Tap again, tap anywhere else or Escape closes.
 // Figure shapes, dot places and links copied from the demo (viewBox -70 0 460 440). The dots are real <button>s laid over the
 // figure (positions: classes in src/styles/home-interactive.css — no inline style, CSP); the links are drawn here at build time.
+// UI-POLISH item 2 (switch `uiPolish` ON — this component shows only while homeInteractive is ON too): the flat figure becomes a photo of a
+// man (AI-generated, chosen by Navaneeth 10 Dec 2026; white background cut out on the laptop, src/assets/home/body-figure-*.webp). The
+// dots move onto the right body parts of THAT photo (Q below, in photo pixels); dots, names, links, box, keyboard and aria-live stay.
 import { homeInteractive } from '../../data/copy';
+import figure1x from '../../assets/home/body-figure-220.webp?url';
+import figure2x from '../../assets/home/body-figure-440.webp?url';
 
 const t = homeInteractive.body;
 type K = keyof typeof t.dots;
@@ -20,15 +25,45 @@ const P: Record<K, { x: number; y: number; side: 'left' | 'right' | 'top'; org: 
   heart: { x: 144, y: 136, side: 'top', org: true, to: [] },
   kid: { x: 160, y: 199, side: 'right', org: true, to: [] },
 };
+const PHOTO = __UI_POLISH__;
+// the photo (cut-out, 568 x 1464 px of the 1024 x 1536 original, from x 220, y 32): each dot on its body part, in those pixels; the name
+// side changes where the photo needs it (Heart: left — above it, it covered Cholesterol at the neck). Same links (P[k].to).
+const PW = 568, PH = 1464;
+const Q: Record<K, { x: number; y: number; side: 'left' | 'right' | 'top' }> = {
+  sugar: { x: 148, y: 618, side: 'left' }, // the side of the waist
+  bp: { x: 495, y: 438, side: 'right' }, // the upper arm (sleeve), where a cuff goes
+  chol: { x: 270, y: 268, side: 'left' }, // the neck, near the heart
+  wt: { x: 285, y: 708, side: 'right' }, // the belly
+  heart: { x: 328, y: 423, side: 'left' }, // the left chest
+  kid: { x: 420, y: 583, side: 'right' }, // the flank at waist level (the kidneys sit at the back)
+};
+const at = (k: K) => (PHOTO ? Q[k] : P[k]);
+const side = (k: K) => (PHOTO ? Q[k].side : P[k].side);
 const keys = Object.keys(P) as K[];
-// body-map.html addLine(): a gentle curve from A to B, bowed 18 units to one side
+// body-map.html addLine(): a gentle curve from A to B, bowed 18 units to one side (photo: the same share of its height)
+const bow = PHOTO ? Math.round((18 * PH) / 440) : 18;
 const lines = keys.flatMap((a) => P[a].to.map((b) => {
-  const A = P[a], B = P[b];
-  const mx = (A.x + B.x) / 2 + (A.y > B.y ? 18 : -18), my = (A.y + B.y) / 2;
+  const A = at(a), B = at(b);
+  const mx = (A.x + B.x) / 2 + (A.y > B.y ? bow : -bow), my = (A.y + B.y) / 2;
   return { from: a, to: b, d: `M${A.x} ${A.y} Q${mx} ${my} ${B.x} ${B.y}` };
 }));
 ---
 <div class="hi-body" data-hi-body role="group" aria-label={t.label}>
+  {PHOTO ? (
+  <div class="hi-body-fig is-photo">
+    <div class="hi-body-photo">
+      <img src={figure1x} srcset={`${figure1x} 1x, ${figure2x} 2x`} width="220" height="567" alt={t.photoAlt} decoding="async" />
+      <svg viewBox={`0 0 ${PW} ${PH}`} aria-hidden="true" focusable="false">
+        <g>{lines.map((l) => <path class="hi-ln" d={l.d} data-from={l.from} data-to={l.to} />)}</g>
+      </svg>
+      {keys.map((k) => (
+        <button type="button" class:list={['hi-dot', `hi-dot-${k}`, `is-${side(k)}`, P[k].org && 'is-org']} data-k={k} aria-pressed="false" aria-controls="hi-body-box">
+          <span class="hi-dot-face"><span class="hi-dot-ring" aria-hidden="true">{PHOTO && <span class="hi-dot-glow"></span>}</span><span class="hi-dot-label">{t.dots[k].name}</span></span>
+        </button>
+      ))}
+    </div>
+  </div>
+  ) : (
   <div class="hi-body-fig">
     <svg viewBox="-70 0 460 440" aria-hidden="true" focusable="false">
       <g>
@@ -49,11 +84,12 @@ const lines = keys.flatMap((a) => P[a].to.map((b) => {
       <g>{lines.map((l) => <path class="hi-ln" d={l.d} data-from={l.from} data-to={l.to} />)}</g>
     </svg>
     {keys.map((k) => (
-      <button type="button" class:list={['hi-dot', `hi-dot-${k}`, `is-${P[k].side}`, P[k].org && 'is-org']} data-k={k} aria-pressed="false" aria-controls="hi-body-box">
-        <span class="hi-dot-face"><span class="hi-dot-ring" aria-hidden="true"></span><span class="hi-dot-label">{t.dots[k].name}</span></span>
+      <button type="button" class:list={['hi-dot', `hi-dot-${k}`, `is-${side(k)}`, P[k].org && 'is-org']} data-k={k} aria-pressed="false" aria-controls="hi-body-box">
+        <span class="hi-dot-face"><span class="hi-dot-ring" aria-hidden="true">{PHOTO && <span class="hi-dot-glow"></span>}</span><span class="hi-dot-label">{t.dots[k].name}</span></span>
       </button>
     ))}
   </div>
+  )}
   <div class="hi-body-box" id="hi-body-box" aria-live="polite"></div>
   {keys.map((k) => <template data-k={k}><b>{t.dots[k].name}</b><span>{t.dots[k].line}</span></template>)}
 </div>

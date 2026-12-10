@@ -162,6 +162,8 @@ export const homeInteractive = {
   body: {
     hint: 'Tap a dot on the body to see how it\'s linked.',
     label: 'Body map',
+    // UI-POLISH item 2 (uiPolish ON): the alt text of the body photo (AI-generated image; Navaneeth, 10 Dec 2026)
+    photoAlt: 'Illustration of a man showing where diabetes affects the body',
     dots: {
       sugar: { name: 'Sugar', line: 'High sugar slowly harms the small blood vessels of the heart and kidneys.' },
       bp: { name: 'BP', line: 'High BP makes the heart work harder and strains the kidneys.' },

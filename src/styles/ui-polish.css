@@ -3,3 +3,27 @@
    stylesheets. Component styles are scoped by Astro or linked earlier in <head>: rules here carry an `html` prefix to outrank them.
    Brand exceptions (listed for Jithin, docs/reports/UI_POLISH_REPORT.md): WhatsApp green / beige on the chat cards, the deeper hover
    shadow, the active-dot glow (the only new gradient). No inline style anywhere (CSP). */
+
+/* ——— Item 2: the body map as a photo (uiPolish AND homeInteractive; markup: src/components/home/BodyMap.astro) ———
+   The photo box keeps the cut-out's shape (568 x 1464), at most 560 px tall; the dots sit in % of it, on the body part each names. */
+html .hi-body-fig.is-photo { display: flex; justify-content: center; aspect-ratio: auto; padding: 16px 0; }
+.hi-body-photo { position: relative; height: min(560px, 120vw); aspect-ratio: 568 / 1464; }
+.hi-body-photo > img { display: block; width: 100%; height: 100%; }
+.hi-body-photo > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+/* the links keep their 2.5 px line on the scaled photo */
+html .hi-body-photo .hi-ln { vector-effect: non-scaling-stroke; stroke-dasharray: 400; stroke-dashoffset: 400; }
+html .hi-body-photo .hi-ln.is-on { stroke-dashoffset: 0; }
+/* dot places: left = x / 568, top = y / 1464 (Q in BodyMap.astro) */
+html .hi-body-photo .hi-dot-sugar { left: 26.06%; top: 42.21%; }
+html .hi-body-photo .hi-dot-bp { left: 87.15%; top: 29.92%; }
+html .hi-body-photo .hi-dot-chol { left: 47.54%; top: 18.31%; }
+html .hi-body-photo .hi-dot-wt { left: 50.18%; top: 48.36%; }
+html .hi-body-photo .hi-dot-heart { left: 57.75%; top: 28.89%; }
+html .hi-body-photo .hi-dot-kid { left: 73.94%; top: 39.82%; }
+/* the organ glow: a soft, see-through purple glow behind the ACTIVE dot only (never drawn on the skin) — the one new gradient */
+.hi-dot-glow { position: absolute; left: 50%; top: 50%; z-index: -1; width: 104px; height: 104px; margin: -52px 0 0 -52px; border-radius: 50%; background: radial-gradient(closest-side, rgb(74 47 160 / 0.42), rgb(74 47 160 / 0.18) 55%, rgb(74 47 160 / 0)); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.hi-dot.is-up .hi-dot-glow { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  html .hi-body-photo .hi-ln { stroke-dasharray: none; stroke-dashoffset: 0; transition: opacity 0.25s; }
+  .hi-dot-glow { transition: none; }
+}
