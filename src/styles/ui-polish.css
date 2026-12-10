@@ -91,3 +91,11 @@ html .site-footer { padding-bottom: max(120px, calc(18px + 60px + 12px + 12px + 
   html { scroll-padding-bottom: calc(var(--ab-h) + env(safe-area-inset-bottom) + 12px + 60px + 12px); }
 }
 @media print { html .wa-float { display: none !important; } }
+
+/* ——— Item 6: the plate without the cloth (markup + script: src/components/home/PlatePhoto.astro; homeInteractive only) ———
+   The photo is see-through outside the rim (a fitted ellipse: centre 49.49 % / 48.27 %, radii 46.99 % / 46.35 % of the photo), so the
+   dim layer and the lifted parts are cut to the same ellipse; a very soft shadow under the plate (not a gradient). */
+html .hi-plate-dim { clip-path: ellipse(46.99% 46.35% at 49.49% 48.27%); }
+html .hi-plate-rim { clip-path: ellipse(46.99% 46.35% at 49.49% 48.27%); }
+html .hi-plate-base { filter: drop-shadow(0 6px 14px rgb(26 14 80 / 0.12)); }
+@media print { html .hi-plate-base { filter: none; } }

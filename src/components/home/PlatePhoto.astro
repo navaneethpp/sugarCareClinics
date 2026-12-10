@@ -9,6 +9,11 @@
 // Styles: src/styles/home-interactive.css (linked by the home page only while the switch is ON). No inline style (CSP).
 import { Picture } from 'astro:assets';
 import photo from '../../assets/home/smarter-plate.webp';
+// UI-POLISH item 6 (switches `uiPolish` + `homeInteractive`): the same photo with the cloth cut away (alpha outside the plate rim,
+// fitted ellipse, 2 px soft edge; same 1254 × 1254 canvas and plate position, so every portion shape still lines up), and the
+// vegetables open on load (no focus, no scroll, not read out). __UI_POLISH__ is a compile-time constant: OFF builds are unchanged.
+import photoCut from '../../assets/home/smarter-plate-cut.webp';
+const UP = __UI_POLISH__;
 import { homeInteractive } from '../../data/copy';
 
 const t = homeInteractive.plate;
@@ -17,17 +22,18 @@ const PORTIONS = [
   { k: 'veg', pts: '560,0 1000,0 1000,1000 560,1000' },
   { k: 'fish', pts: '0,470 80,470 470,500 560,570 560,1000 0,1000' },
 ] as const;
+const img = UP ? photoCut : photo;
 const pic = {
-  src: photo,
+  src: img,
   formats: ['webp'],
-  fallbackFormat: 'jpg',
-  widths: [480, 720, 1040, photo.width],
+  fallbackFormat: UP ? 'png' : 'jpg',
+  widths: [480, 720, 1040, img.width],
   sizes: '(min-width: 900px) 520px, calc(100vw - 40px)',
   loading: 'lazy',
   decoding: 'async',
 } as const;
 ---
-<div class="hi-plate" data-hi-plate>
+<div class="hi-plate" data-hi-plate data-open={UP ? 'veg' : undefined}>
   <div class="hi-plate-base"><Picture {...pic} alt={t.alt} /></div>
   <div class="hi-plate-dim" aria-hidden="true"></div>
   {PORTIONS.map((p) => (
@@ -98,7 +104,9 @@ const pic = {
     }
     for (const b of buttons) b.addEventListener('click', (e) => { e.stopPropagation(); toggle(b.dataset.k!, true); });
     // a tap anywhere else, or Escape, closes
-    document.addEventListener('click', () => { if (held) hold(null); });
+    document.addEventListener('click', () => { if (held || (__UI_POLISH__ && shown)) hold(null); });
+    // uiPolish: one part open on load (the box shows, aria-live stays off: nothing is read out; no focus, no scroll)
+    if (__UI_POLISH__ && root.dataset.open) show(root.dataset.open);
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && shown) hold(null); });
   }
 </script>
