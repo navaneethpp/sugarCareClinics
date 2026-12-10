@@ -7,6 +7,9 @@
 /* ——— Item 2: the body map as a photo (uiPolish AND homeInteractive; markup: src/components/home/BodyMap.astro) ———
    The photo box keeps the cut-out's shape (568 x 1464), at most 560 px tall; the dots sit in % of it, on the body part each names. */
 html .hi-body-fig.is-photo { display: flex; justify-content: center; aspect-ratio: auto; padding: 16px 0; }
+/* UI-FIXES-1 B3 (Navaneeth, 10 Dec 2026): the cut-out stands on the page — no white panel behind it (page-gradient.css gives the
+   see-through figures one; the photo already has its own transparent background). The dots' name pills keep their white. */
+html .hi-body-fig.is-photo { background-color: transparent; border-radius: 0; }
 .hi-body-photo { position: relative; height: min(560px, 120vw); aspect-ratio: 568 / 1464; }
 .hi-body-photo > img { display: block; width: 100%; height: 100%; }
 .hi-body-photo > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }

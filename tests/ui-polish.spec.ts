@@ -138,6 +138,58 @@ test.describe('uiPolish ON (preview build)', () => {
       }
     });
 
+    // UI-FIXES-1 B3 (Navaneeth, 10 Dec 2026): the cut-out stands on the page. Breaks it catches: a panel (white, border, radius, shadow)
+    // back behind the photo; a re-cut picture with another canvas (the dots' % would drift), a lost alpha or a bigger file; a ring that
+    // does not stand out from what is behind it once the panel is gone (page gradient: purple top-left, orange bottom-right).
+    test('B3: no panel behind the photo — transparent, no border, radius or shadow; the pictures keep canvas, alpha and size', async ({ page }) => {
+      await page.goto('/');
+      const fig = await page.locator('.hi-body-fig.is-photo').evaluate((e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.backgroundImage, c.borderTopWidth, c.borderTopLeftRadius, c.boxShadow]; });
+      expect(fig).toEqual(['rgba(0, 0, 0, 0)', 'none', '0px', '0px', 'none']);
+      const photo = await page.locator('.hi-body-photo').evaluate((e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.boxShadow]; });
+      expect(photo).toEqual(['rgba(0, 0, 0, 0)', 'none']);
+      const srcset = (await page.locator('.hi-body-photo > img').getAttribute('srcset'))!;
+      const files = srcset.split(',').map((x) => x.trim().split(' ')[0]);
+      for (const [u, w, h, max] of [[files[0], 220, 567, 22462], [files[1], 440, 1134, 48222]] as const) {
+        const f = path.join(DIST, u);
+        const m = await sharp(f).metadata();
+        expect([m.width, m.height, m.format, m.hasAlpha], u).toEqual([w, h, 'webp', true]);
+        expect(statSync(f).size, `${u}: not larger than the file it replaced`).toBeLessThanOrEqual(max);
+      }
+    });
+
+    test('B3: each ring stands out at least 3:1 from what is behind it (gradient or photo), figure near the top and near the bottom of the screen', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' }); // the page gradient holds still
+      await page.goto('/');
+      await page.waitForLoadState('networkidle');
+      await page.locator('.hi-body-photo').scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.hi-body-photo img')].every((i) => i.complete));
+      const PURPLE = [74, 47, 160];
+      for (const where of ['top', 'bottom']) {
+        await page.evaluate((wh) => { const r = document.querySelector('.hi-body-photo')!.getBoundingClientRect(); scrollTo(0, scrollY + r.top - (wh === 'top' ? 8 : innerHeight - r.height - 8)); }, where);
+        await page.waitForTimeout(300);
+        const centres = await page.locator('.hi-dot-ring').evaluateAll((rs) => rs.map((r) => { const b = r.getBoundingClientRect(); return { k: r.closest('.hi-dot')!.className.match(/hi-dot-(\w+)/)![1], x: b.x + b.width / 2, y: b.y + b.height / 2 }; }));
+        // what is behind: the same view with the dots hidden (CSSOM, allowed by the CSP)
+        await page.evaluate(() => { for (const d of document.querySelectorAll<HTMLElement>('.hi-dot')) d.style.visibility = 'hidden'; });
+        const shot = await page.screenshot({ scale: 'css' });
+        await page.evaluate(() => { for (const d of document.querySelectorAll<HTMLElement>('.hi-dot')) d.style.visibility = ''; });
+        const { data, info } = await sharp(shot).raw().toBuffer({ resolveWithObject: true });
+        for (const c of centres) {
+          let worstBorder = 99, worstEither = 99;
+          for (let a = 0; a < 360; a += 15) for (const rad of [13, 15]) {
+            const x = Math.round(c.x + rad * Math.cos((a * Math.PI) / 180)), y = Math.round(c.y + rad * Math.sin((a * Math.PI) / 180));
+            if (x < 0 || y < 0 || x >= info.width || y >= info.height) continue;
+            const i = (y * info.width + x) * info.channels;
+            const bg = [data[i], data[i + 1], data[i + 2]];
+            const b = ratio(PURPLE, bg);
+            worstBorder = Math.min(worstBorder, b);
+            worstEither = Math.min(worstEither, Math.max(b, ratio(WHITE, bg)));
+          }
+          note(`B3 ring "${c.k}" (${where} of screen): purple edge vs behind ≥ ${worstBorder.toFixed(2)}; purple edge or white disc ≥ ${worstEither.toFixed(2)}`);
+          expect(worstEither, `${c.k} (${where}): the ring's purple edge or its white disc must stand out 3:1 from every pixel around it`).toBeGreaterThanOrEqual(3);
+        }
+      }
+    });
+
     test('the glow shows behind the active dot only; it is the only gradient the switch adds (radial, see-through)', async ({ page }) => {
       await page.goto('/');
       await page.locator('.hi-dot-heart .hi-dot-ring').click();
