@@ -64,14 +64,14 @@ test.describe('one card, every clinic, demo content', () => {
     }
   });
 
-  test('action buttons: Call (filled), WhatsApp, Directions / Video — links and labels from the brief; no Google search links', async ({ page }) => {
+  test('action buttons: Call (filled), WhatsApp, Directions / Book — links and labels from the brief; no Google search links', async ({ page }) => {
     await page.goto('/clinics.html');
     for (const c of clinics) {
       const card = page.locator(`#clinic-${c.slug}`);
       const online = c.type === 'online';
       const btns = card.locator('.cc-acts > a');
-      const expected = online ? ['Call', 'WhatsApp', 'Video'] : isPlace(c.mapsUrl) ? ['Call', 'WhatsApp', 'Directions'] : ['Call', 'WhatsApp'];
-      await expect(btns, c.slug).toHaveText(expected);
+      const expected = online ? ['Call', 'WhatsApp', 'Book'] : isPlace(c.mapsUrl) ? ['Call', 'WhatsApp', 'Directions'] : ['Call', 'WhatsApp'];
+      await expect(card.locator('.cc-acts > a .cc-label'), c.slug).toHaveText(expected);
       const call = btns.nth(0);
       await expect(call, c.slug).toHaveAttribute('href', TEL);
       await expect(call, c.slug).toHaveAttribute('aria-label', `Call to book at SugarCARE ${c.name}`);
@@ -81,7 +81,21 @@ test.describe('one card, every clinic, demo content', () => {
       expect(decodeURIComponent((await wa.getAttribute('href'))!), c.slug).toBe(WA + msg);
       await expect(wa, c.slug).toHaveAttribute('aria-label', `WhatsApp — SugarCARE ${c.name}`);
       if (online) {
-        expect(decodeURIComponent((await btns.nth(2).getAttribute('href'))!)).toBe(WA + 'Hi, I want to book an online consultation.');
+        // UI-FIXES-1 A (Navaneeth, 10 Dec 2026): "Video" became "Book". No page takes a preselected "Online consultation" (no query, hash or
+        // form field in src/), so Book opens WhatsApp 929 with the online booking message. Outline like WhatsApp, calendar icon, the name
+        // starts with the visible "Book" and adds the WhatsApp hint for screen readers.
+        const book = btns.nth(2);
+        expect(decodeURIComponent((await book.getAttribute('href'))!)).toBe(WA + 'Hi, I want to book an online consultation.');
+        await expect(book).toHaveAttribute('href', 'https://wa.me/919292025379?text=Hi%2C%20I%20want%20to%20book%20an%20online%20consultation.');
+        await expect(book).toHaveAttribute('rel', /noopener/);
+        await expect(book).not.toHaveAttribute('aria-label', /.*/);
+        await expect(book).toHaveAccessibleName('Book (opens WhatsApp)');
+        await expect(book).not.toHaveClass(/\bcc-p\b/);
+        await expect(book.locator('.ico')).toHaveAttribute('data-icon', 'calendar');
+        await expect(card.locator('.cc-acts [data-icon="video"]')).toHaveCount(0);
+        const [w, k] = await Promise.all([btns.nth(1), book].map((b) => b.evaluate((e) => { const s = getComputedStyle(e); const r = e.getBoundingClientRect(); return { h: Math.round(r.height), bg: s.backgroundColor, border: s.borderTopWidth + ' ' + s.borderTopStyle + ' ' + s.borderTopColor, color: s.color, radius: s.borderTopLeftRadius, font: s.fontSize + ' ' + s.fontWeight }; })));
+        expect(k, 'Book looks like the WhatsApp button (outline)').toEqual(w);
+        expect(k.h).toBeGreaterThanOrEqual(44);
       } else if (isPlace(c.mapsUrl)) {
         await expect(btns.nth(2), c.slug).toHaveAttribute('href', c.mapsUrl);
         await expect(btns.nth(2), c.slug).toHaveAttribute('aria-label', `Directions to SugarCARE ${c.name}`);
