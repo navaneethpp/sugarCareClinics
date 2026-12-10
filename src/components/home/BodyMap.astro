@@ -112,7 +112,8 @@ const lines = keys.flatMap((a) => P[a].to.map((b) => {
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     let clearing = 0;
     const clear = () => { clearing = 0; if (!box.classList.contains('is-on')) box.replaceChildren(); };
-    box.addEventListener('transitionend', (e) => { if (e.target === box && e.propertyName === 'visibility' && clearing) { clearTimeout(clearing); clear(); } });
+    // only once the box is really hidden: the opening fade's own transitionend can arrive just after a quick close (review, 10 Dec)
+    box.addEventListener('transitionend', (e) => { if (e.target === box && e.propertyName === 'visibility' && clearing && getComputedStyle(box).visibility === 'hidden') { clearTimeout(clearing); clear(); } });
     const show = (k: string | null) => {
       if (k === shown) return;
       shown = k;

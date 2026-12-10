@@ -593,7 +593,7 @@ test.describe('homeInteractive ON — review fixes', () => {
       const last = f.at(-1)!;
       expect([last.vis, last.op, last.text], `${d.k}: after the fade the box is hidden and empty`).toEqual(['hidden', 0, '']);
       const hidAt = f.find((x) => x.vis === 'hidden')!.t, emptyAt = f.find((x) => x.text === '')!.t;
-      expect(emptyAt - hidAt, `${d.k}: emptied as the fade ends (ms after it is hidden)`).toBeLessThanOrEqual(50);
+      expect(emptyAt - hidAt, `${d.k}: emptied as the fade ends (ms after it is hidden)`).toBeLessThan(250); // the 500 ms fallback timer would be ≥ 300 ms
     }
   });
 
@@ -611,6 +611,25 @@ test.describe('homeInteractive ON — review fixes', () => {
     await expectDot(page, DOTS[1]);
   });
 
+  test('body map close: a stray visibility transitionend during the fade (the opening fade\'s, queued) does not empty the visible box', async ({ page }) => {
+    await open(page, BODY);
+    await dot(page, 'sugar').click();
+    await expectDot(page, DOTS[0]);
+    await page.waitForTimeout(300);
+    const f = await page.evaluate(() => new Promise<{ vis: string; text: string }[]>((done) => {
+      const box = document.querySelector<HTMLElement>('#home-treat .hi-body-box')!;
+      const read = () => { const c = getComputedStyle(box); return { vis: c.visibility, text: box.textContent!.trim() }; };
+      document.querySelector<HTMLButtonElement>('#home-treat .hi-dot[data-k="sugar"]')!.click();
+      box.dispatchEvent(new TransitionEvent('transitionend', { propertyName: 'visibility' }));
+      const frames = [read()];
+      const t0 = performance.now();
+      const tick = () => { frames.push(read()); if (performance.now() - t0 < 600) requestAnimationFrame(tick); else done(frames); };
+      requestAnimationFrame(tick);
+    }));
+    expect(f.filter((x) => x.vis === 'visible' && x.text === '').length, 'frames visible and empty').toBe(0);
+    expect(f.at(-1)).toEqual({ vis: 'hidden', text: '' });
+  });
+
   test('body map close with reduced motion: no fade — hidden and empty at once', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, BODY);
@@ -623,8 +642,9 @@ test.describe('homeInteractive ON — review fixes', () => {
     }
   });
 
-  // decision 3: the hidden copies of the six lines (they only give the box its height). Breaks: aria-hidden dropped (a screen reader reads
-  // every line twice); a link or tabindex in them; hidden with opacity instead of visibility (find-in-page finds the invisible text).
+  // decision 3: the hidden copies of the six lines (they only give the box its height). Breaks: aria-hidden dropped (visibility: hidden alone
+  // already keeps them from screen readers; aria-hidden is the second guard, checked as an attribute); a link or tabindex in them; hidden with
+  // opacity instead of visibility (find-in-page finds the invisible text; with aria-hidden also gone, the screen-reader tree lists every line twice).
   test('body map hidden copies: aria-hidden, hidden by visibility (not opacity), nothing focusable, Tab never lands in them', async ({ page }) => {
     await open(page, BODY);
     const copies = page.locator(`${BODY} .hi-body-size`);
