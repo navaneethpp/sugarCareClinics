@@ -35,5 +35,8 @@ dist-home-interactive/
 dist-card-depth/
 dist-page-gradient/
 dist-all-three/
+dist-ui-polish/
+dist-ui-polish-hi/
+dist-all-four/
 .vercel
 .env*

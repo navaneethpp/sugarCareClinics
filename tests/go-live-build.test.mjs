@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, existsSync, rmSync, readFileSync } from 'node:fs';
+import { mkdtempSync, existsSync, rmSync, readFileSync, mkdirSync, copyFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -18,7 +18,7 @@ function build(env, outName) {
   const r = spawnSync(ASTRO, ['build'], {
     cwd: ROOT,
     encoding: 'utf8',
-    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', SHOW_DRAFT_CLAIMS: '', PREVIEW_HOME_INTERACTIVE: '', PREVIEW_CARD_DEPTH: '', PREVIEW_PAGE_GRADIENT: '', VERCEL_ENV: '', ...env, SC_OUT_DIR: out },
+    env: { ...process.env, PUBLIC_SITE_LIVE: '', PREVIEW_ALL_PEOPLE: '', INCLUDE_GALLERY: '', SHOW_DRAFT_CLAIMS: '', PREVIEW_HOME_INTERACTIVE: '', PREVIEW_CARD_DEPTH: '', PREVIEW_PAGE_GRADIENT: '', PREVIEW_UI_POLISH: '', VERCEL_ENV: '', ...env, SC_OUT_DIR: out },
     timeout: 120_000,
   });
   return { ...r, out, text: `${r.stdout}\n${r.stderr}` };
@@ -282,6 +282,72 @@ test('preview build (PREVIEW_PAGE_GRADIENT=1, VERCEL=1, VERCEL_ENV=preview): the
       }
       assert.ok(!a.includes('/_astro/card-depth.'), `ON ${page} links the cardDepth tint (that switch is OFF)`);
     }
+  } finally {
+    rmSync(on.out, { recursive: true, force: true });
+    rmSync(off.out, { recursive: true, force: true });
+  }
+});
+
+// UI-POLISH (10 Dec 2026): PREVIEW_UI_POLISH=1 is for PREVIEW builds only — a live build and a Vercel production build refuse it, and a live
+// build with the switch ON also fails while any clinic card still shows the shared placeholder photo.
+test('PUBLIC_SITE_LIVE=true with PREVIEW_UI_POLISH=1: the build FAILS, names the variable, Jithin\'s decision and every clinic still on the placeholder photo; no pages written', () => {
+  const r = build({ PUBLIC_SITE_LIVE: 'true', PREVIEW_UI_POLISH: '1' });
+  try {
+    assert.notEqual(r.status, 0);
+    assert.match(r.text, /PREVIEW_UI_POLISH=1 turns the uiPolish switch on — preview builds only, never live/);
+    assert.match(r.text, /uiPolish: Jithin's decision not recorded — decision-ui-polish /);
+    for (const s of ['areekode', 'calicut', 'chemmad', 'edappal', 'kanjirathani', 'kondotty', 'padinjarangadi', 'punnayurkulam', 'tirur']) {
+      assert.match(r.text, new RegExp(`clinic photo missing: ${s}\\b`), s);
+    }
+    assert.doesNotMatch(r.text, /clinic photo missing: online-consultation/);
+    assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');
+  } finally {
+    rmSync(r.out, { recursive: true, force: true });
+  }
+});
+
+test('Vercel production build (VERCEL_ENV=production) with PREVIEW_UI_POLISH=1: refused before anything is built', () => {
+  const r = build({ VERCEL_ENV: 'production', PREVIEW_UI_POLISH: '1' });
+  try {
+    assert.notEqual(r.status, 0);
+    assert.match(r.text, /PREVIEW_UI_POLISH=1 on a Vercel production build/);
+    assert.equal(existsSync(path.join(r.out, 'index.html')), false, 'no pages written');
+  } finally {
+    rmSync(r.out, { recursive: true, force: true });
+  }
+});
+
+test('preview build (PREVIEW_UI_POLISH=1, VERCEL=1, VERCEL_ENV=preview): the stylesheet, the white footer logo, a real clinic photo swapped in by its file name; the normal build has none of it (no images/ folder)', () => {
+  // a real photo is dropped in without code: public/images/clinics/<slug>.webp (here the placeholder, copied for the test, removed after)
+  const real = path.join(ROOT, 'public/images/clinics/tirur.webp');
+  assert.equal(existsSync(real), false, 'a real tirur photo exists — this test would remove it; move it away first');
+  mkdirSync(path.dirname(real), { recursive: true });
+  copyFileSync(path.join(ROOT, 'src/assets/clinics/placeholder.webp'), real);
+  let on, off;
+  try {
+    on = build({ VERCEL: '1', VERCEL_ENV: 'preview', PREVIEW_UI_POLISH: '1' });
+    off = build({});
+  } finally {
+    rmSync(real);
+    for (const d of [path.dirname(real), path.dirname(path.dirname(real))]) if (readdirSync(d).length === 0) rmSync(d, { recursive: true });
+  }
+  try {
+    const cl = readFileSync(path.join(on.out, 'clinics.html'), 'utf8');
+    assert.match(cl, /<img class="cc-photo" src="\/images\/clinics\/tirur\.webp" alt="SugarCARE Tirur clinic"/, 'the real file, with an alt that names the clinic');
+    assert.equal((cl.match(/<img class="cc-photo" src="\/_astro\/placeholder\.[\w-]+\.webp" alt(="")? /g) ?? []).length, 8, 'the other 8 physical clinics keep the placeholder, alt="" (Astro writes it as a bare alt)');
+    assert.ok(existsSync(path.join(on.out, 'images/clinics/tirur.webp')), 'ON ships the real photo');
+    assert.equal(on.status, 0, on.text.slice(-2000));
+    assert.equal(off.status, 0, off.text.slice(-2000));
+    for (const page of ['index.html', 'clinics.html', 'in-the-news.html', 'blog.html']) {
+      const a = readFileSync(path.join(on.out, page), 'utf8');
+      const b = readFileSync(path.join(off.out, page), 'utf8');
+      for (const mark of ['/_astro/ui-polish.', '/images/sugarcare-logo-reversed.svg']) {
+        assert.ok(a.includes(mark), `ON ${page} lacks ${mark}`);
+        assert.ok(!b.includes(mark), `OFF ${page} has ${mark}`);
+      }
+    }
+    assert.ok(existsSync(path.join(on.out, 'images/sugarcare-logo-reversed.svg')), 'ON ships the white logo');
+    assert.equal(existsSync(path.join(off.out, 'images')), false, 'OFF ships no images/ folder');
   } finally {
     rmSync(on.out, { recursive: true, force: true });
     rmSync(off.out, { recursive: true, force: true });

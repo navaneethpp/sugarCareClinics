@@ -12,7 +12,7 @@
     "preview": "astro preview --port 4322 --ignore-lock",
     "astro": "astro",
     "urlmap": "node scripts/crawl-live-urls.mjs",
-    "test": "npm run test:unit && playwright test && node scripts/check-links.mjs && npm run test:gallery && npm run test:people && npm run test:tracking && npm run test:switches && npm run test:csp-all && npm run test:walks-all && npm run test:switches-all && npm run test:draft && npm run test:home-interactive && npm run test:card-depth && npm run test:page-gradient",
+    "test": "npm run test:unit && playwright test && node scripts/check-links.mjs && npm run test:gallery && npm run test:people && npm run test:tracking && npm run test:switches && npm run test:csp-all && npm run test:walks-all && npm run test:switches-all && npm run test:draft && npm run test:home-interactive && npm run test:card-depth && npm run test:page-gradient && npm run test:ui-polish",
     "test:quick": "playwright test --project=mobile-390",
     "links": "npm run build && node scripts/check-links.mjs",
     "lh": "npm run build && node scripts/lighthouse.mjs",
@@ -36,6 +36,7 @@
     "test:card-depth": "PREVIEW_CARD_DEPTH=1 SC_OUT_DIR=./dist-card-depth playwright test tests/card-depth.spec.ts tests/csp.spec.ts && node scripts/check-links.mjs dist-card-depth",
     "fps:page-gradient": "node scripts/fps-scroll.mjs \"pageGradient OFF=dist\" \"pageGradient ON=dist-page-gradient\" --runs 3",
     "test:page-gradient": "PREVIEW_PAGE_GRADIENT=1 SC_OUT_DIR=./dist-page-gradient playwright test tests/page-gradient.spec.ts tests/csp.spec.ts && node scripts/check-links.mjs dist-page-gradient && PREVIEW_PAGE_GRADIENT=1 PREVIEW_CARD_DEPTH=1 PREVIEW_HOME_INTERACTIVE=1 SC_OUT_DIR=./dist-all-three playwright test tests/page-gradient.spec.ts tests/csp.spec.ts && node scripts/check-links.mjs dist-all-three && PREVIEW_PAGE_GRADIENT=1 PREVIEW_ALL_PEOPLE=1 SC_OUT_DIR=./dist-page-gradient playwright test tests/page-gradient.spec.ts -g \"every text|fine print: every|ON build has\"",
+    "test:ui-polish": "PREVIEW_UI_POLISH=1 SC_OUT_DIR=./dist-ui-polish playwright test tests/ui-polish.spec.ts tests/csp.spec.ts && node scripts/check-links.mjs dist-ui-polish && PREVIEW_UI_POLISH=1 PREVIEW_HOME_INTERACTIVE=1 SC_OUT_DIR=./dist-ui-polish-hi playwright test tests/ui-polish.spec.ts tests/csp.spec.ts && node scripts/check-links.mjs dist-ui-polish-hi && PREVIEW_UI_POLISH=1 PREVIEW_HOME_INTERACTIVE=1 PREVIEW_CARD_DEPTH=1 PREVIEW_PAGE_GRADIENT=1 SC_OUT_DIR=./dist-all-four playwright test tests/ui-polish.spec.ts tests/csp.spec.ts && node scripts/check-links.mjs dist-all-four",
     "test:home-interactive": "PREVIEW_HOME_INTERACTIVE=1 SC_OUT_DIR=./dist-home-interactive playwright test tests/home-interactive.spec.ts tests/csp.spec.ts tests/compliance.spec.ts && node scripts/check-links.mjs dist-home-interactive"
   },
   "dependencies": {

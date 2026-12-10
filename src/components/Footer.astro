@@ -41,7 +41,9 @@ const cookieButton = trackingOn && !isMl && !excludedHere(Astro.url.pathname);
   <div class="wrap">
     <div class="fgrid">
       <div class="brandcol">
-        <span class="logo-tile"><img class="logo" src={site.logo} alt="SugarCARE Clinics" width="183" height="44" loading="lazy" /></span>
+        {/* UI-POLISH item 9 (switch `uiPolish`): the white logo (public/images/sugarcare-logo-reversed.svg: the same file with the
+            "Sugar" fill #512480 → #FFFFFF, nothing redrawn) straight on the dark footer, no white tile; same size and alt */}
+        {__UI_POLISH__ ? <img class="logo" src="/images/sugarcare-logo-reversed.svg" alt="SugarCARE Clinics" width="183" height="44" loading="lazy" /> : <span class="logo-tile"><img class="logo" src={site.logo} alt="SugarCARE Clinics" width="183" height="44" loading="lazy" /></span>}
         <p class="brandline">{isMl ? labels[site.brandLine] ?? '' : site.brandLine}</p>
         <ul class="contact" role="list">
           <li><a class="call num" href={telHref(site.call.digits)} {...tap(Astro.url, telHref(site.call.digits))}>{callText}</a></li>

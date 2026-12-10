@@ -609,4 +609,25 @@ test.describe('uiPolish ON (preview build)', () => {
       });
     }
   });
+  // ——— item 9: the white footer logo ———
+  // Breaks: a redrawn or recoloured logo (anything but the "Sugar" fills changed), the white tile still behind it, a different size or
+  // alt, the header logo changed.
+  test.describe('item 9 — white footer logo', () => {
+    test('the file is the logo with only #512480 → #FFFFFF; footer: no tile, 44 px tall, same alt; header logo unchanged', async ({ page }) => {
+      const orig = readFileSync(path.join(process.cwd(), 'public/sugarcare-logo.svg'), 'utf8');
+      const rev = readFileSync(path.join(DIST, 'images/sugarcare-logo-reversed.svg'), 'utf8');
+      expect(rev).toBe(orig.replaceAll('#512480', '#FFFFFF'));
+      expect((rev.match(/#FFFFFF/g) ?? []).length).toBe(5);
+      expect(rev).toContain('fill="#F36F21"');
+      await page.goto('/');
+      const logo = page.locator('.site-footer img.logo');
+      await expect(logo).toHaveAttribute('src', '/images/sugarcare-logo-reversed.svg');
+      await expect(logo).toHaveAttribute('alt', 'SugarCARE Clinics');
+      await expect(page.locator('.site-footer .logo-tile')).toHaveCount(0);
+      await logo.scrollIntoViewIfNeeded();
+      expect((await logo.boundingBox())!.height).toBe(44);
+      expect(await logo.evaluate((e) => getComputedStyle(e.parentElement!).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+      await expect(page.locator('header img').first()).toHaveAttribute('src', '/sugarcare-logo.svg');
+    });
+  });
 });
