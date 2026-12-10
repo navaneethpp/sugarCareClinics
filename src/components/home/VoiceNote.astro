@@ -3,14 +3,17 @@
 // file: play / pause only fills the waveform and counts down (as the demo: one step every 250 ms). The button's name says what it
 // does; the state is read out in a polite live region. Nothing is sent or saved. Styles: src/styles/home-interactive.css.
 import { homeInteractive } from '../../data/copy';
-interface Props { seconds: number }
-const { seconds } = Astro.props;
+// UI-POLISH item 3 (`uiPolish` ON): the WhatsApp voice-note look adds a round avatar with a small mic dot (decoration, aria-hidden) —
+// "SC" for the coordinator's notes, a person outline for the patient's (`me`).
+interface Props { seconds: number; me?: boolean }
+const { seconds, me = false } = Astro.props;
 const t = homeInteractive.chats;
 /** whatsapp.html bar heights */
 const H = [6, 10, 16, 22, 14, 8, 18, 26, 20, 12, 7, 15, 24, 18, 10, 6, 14, 22, 16, 9, 12, 20, 14, 8];
 const fmt = (s: number) => `0:${String(s).padStart(2, '0')}`;
 ---
-<span class="hi-vn" data-hi-vn data-s={seconds} data-play={t.play(seconds)} data-pause={t.pause} data-playing={t.playing} data-paused={t.paused} data-ended={t.ended}>
+<span class:list={['hi-vn', __UI_POLISH__ && me && 'is-me']} data-hi-vn data-s={seconds} data-play={t.play(seconds)} data-pause={t.pause} data-playing={t.playing} data-paused={t.paused} data-ended={t.ended}>
+  {__UI_POLISH__ && <span class="hi-vn-av" aria-hidden="true">{me ? <svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg> : 'SC'}<svg class="hi-vn-mic" viewBox="0 0 24 24" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg></span>}
   <button type="button" class="hi-vn-btn" aria-label={t.play(seconds)}>
     <svg class="hi-vn-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4l13 8-13 8z" /></svg>
     <svg class="hi-vn-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>

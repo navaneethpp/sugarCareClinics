@@ -8,6 +8,11 @@ import VoiceNote from './home/VoiceNote.astro';
 interface Props { level?: 'h2' | 'h3'; extra?: boolean }
 const { level = 'h3', extra = false } = Astro.props;
 const H = level;
+// UI-POLISH item 3 (switch `uiPolish`, a compile-time constant — no new import, so the OFF page is byte-identical): the WhatsApp look —
+// green header with back arrow, "online" and call / video icons, a "Today" chip, ticks on the patient's bubbles, a typing bar. Every
+// picture of a control is decoration only (aria-hidden, not focusable, no pointer events). Styles: src/styles/ui-polish.css.
+const UP = __UI_POLISH__;
+const svg = { 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 24 24' } as const;
 type Msg = { me?: boolean; t?: string; doc?: string; btns?: string[]; time?: string; ml?: string; voice?: number };
 const list: { cap: string; who: string; msgs: readonly Msg[] }[] = extra
   ? [chats.list[0], homeInteractive.chats.ml, homeInteractive.chats.voice, ...chats.list.slice(1)]
@@ -16,18 +21,25 @@ const list: { cap: string; who: string; msgs: readonly Msg[] }[] = extra
 <div class="chats" tabindex="0" role="region" aria-label="Example chats — scroll sideways for more">
   {list.map((c) => (
     <figure class="chat" {...__CARD_DEPTH_HEADED__}>
-      <div class="chat-bar"><span class="chat-dot" aria-hidden="true">SC</span><div><H class="chat-who">{c.who}</H><small>SugarCARE Clinics</small></div></div>
+      <div class="chat-bar">{UP && <svg class="chat-ic" {...svg}><path d="M15 5l-7 7 7 7" /></svg>}<span class="chat-dot" aria-hidden="true">SC</span><div><H class="chat-who">{c.who}</H><small>{UP ? 'online' : 'SugarCARE Clinics'}</small></div>{UP && <span class="chat-ics" aria-hidden="true"><svg class="chat-ic" {...svg}><rect x="2.5" y="6.5" width="13" height="11" rx="2" /><path d="M15.5 10.5l6-3.5v10l-6-3.5" /></svg><svg class="chat-ic" {...svg}><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg></span>}</div>
       <div class="chat-body">
+        {UP && <p class="chat-day">Today</p>}
         {c.msgs.map((m) =>
           m.btns ? (
             <p class="chat-btns">{m.btns.map((b) => <span>{b}</span>)}</p>
           ) : (
             <p class:list={['msg', m.me && 'msg-me']}>
               <span class="sr-only">{m.me ? 'Patient: ' : 'SugarCARE: '}</span>
-              {m.doc ? <span class="msg-doc">{m.doc}</span> : m.ml ? <span class="hi-ml" lang="ml">{m.ml}</span> : m.voice ? <VoiceNote seconds={m.voice} /> : m.t}
-              {m.time && <time>{m.time}</time>}
+              {m.doc ? <span class="msg-doc">{m.doc}</span> : m.ml ? <span class="hi-ml" lang="ml">{m.ml}</span> : m.voice ? <VoiceNote seconds={m.voice} me={m.me} /> : m.t}
+              {m.time && <time>{m.time}{UP && m.me && <svg class="msg-ticks" aria-hidden="true" focusable="false" viewBox="0 0 18 12"><path d="M1 6.5l3 3L10.5 2M7 9.5L8 10.5 15.5 2" /></svg>}</time>}
             </p>
           ),
+        )}
+        {UP && (
+          <div class="chat-tb" aria-hidden="true">
+            <span class="chat-tb-field"><svg {...svg}><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0" /><path d="M9 9.5h.01M15 9.5h.01" /></svg><span>Message</span><svg {...svg}><path d="M20 11.5l-8 8a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7L9.7 17.2a1.7 1.7 0 0 1-2.4-2.4L15 7.2" /></svg></span>
+            <span class="chat-tb-mic"><svg {...svg}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg></span>
+          </div>
         )}
       </div>
       <figcaption>{c.cap}</figcaption>

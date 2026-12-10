@@ -39,7 +39,8 @@ async function textPairs(root: Locator) {
     const walk = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
       const el = n.parentElement!;
-      if (!n.textContent!.trim() || el.closest('.sr-only, [aria-hidden="true"]') && !el.closest('.chat-bar')) continue;
+      // every SEEN text, pictures of text included (aria-hidden "SC", "Message"); screen-reader-only text is not seen
+      if (!n.textContent!.trim() || el.closest('.sr-only')) continue;
       const cs = getComputedStyle(el);
       if (cs.visibility === 'hidden' || cs.display === 'none') continue;
       let b: Element | null = el, bg = '';
@@ -157,6 +158,123 @@ test.describe('uiPolish ON (preview build)', () => {
         await page.locator(`.hi-dot-${k} .hi-dot-ring`).click();
         await expect(page.locator('.hi-body-box')).toHaveClass(/is-on/);
         await page.locator(`.hi-dot-${k} .hi-dot-ring`).click();
+      }
+    });
+  });
+  // ——— item 3: WhatsApp-look chat cards ———
+  // Breaks: a header that is not #008069 with white name + "online"; a picture of a control that can be focused or tapped; the chat area not
+  // beige with our pattern; bubbles without their colours, tails, ticks or time inside; a text size changed; Malayalam not Noto Sans
+  // Malayalam at 1.7; any text colour on its bubble under 4.5:1; the cardDepth "shadow only" rule lost.
+  test.describe('item 3 — WhatsApp chat cards', () => {
+    test('header: #008069, white name and "online", round SC avatar; back / video / call icons are pictures only', async ({ page }) => {
+      await page.goto('/');
+      const bars = page.locator('figure.chat .chat-bar');
+      const n = await bars.count();
+      expect(n, "3 chat cards; homeInteractive adds the Malayalam and voice-note cards").toBe(HI ? 5 : 3);
+      for (let i = 0; i < n; i++) {
+        const bar = bars.nth(i);
+        await expect(bar).toHaveCSS('background-color', 'rgb(0, 128, 105)');
+        await expect(bar.locator('.chat-who')).toHaveCSS('color', 'rgb(255, 255, 255)');
+        await expect(bar.locator('small')).toHaveText('online');
+        await expect(bar.locator('small')).toHaveCSS('color', 'rgb(255, 255, 255)');
+        const dot = bar.locator('.chat-dot');
+        await expect(dot).toHaveText('SC');
+        await expect(dot).toHaveCSS('border-radius', '50%');
+        const icons = bar.locator('svg');
+        expect(await icons.count()).toBe(3);
+        for (let j = 0; j < 3; j++) {
+          const ic = icons.nth(j);
+          expect(await ic.evaluate((e) => !!e.closest('[aria-hidden="true"]') || e.getAttribute('aria-hidden') === 'true'), 'aria-hidden').toBe(true);
+          await expect(ic).toHaveAttribute('focusable', 'false');
+          await expect(ic).toHaveCSS('pointer-events', 'none');
+          // nothing between the icon and the card can take focus or a tap (the scroll row has tabindex=0 so arrow keys scroll it;
+          // <main tabindex=-1> is the skip link's target, not a Tab stop)
+          expect(await ic.evaluate((e) => !!e.closest('a, button, [tabindex]:not(.chats):not([tabindex="-1"])'))).toBe(false);
+        }
+      }
+    });
+
+    test('chat area beige with our own 6 % pattern; Today chip; bubbles white / #D9FDD3 with tails; time inside bottom-right; ticks on sent', async ({ page }) => {
+      await page.goto('/');
+      const pattern = readdirSync(path.join(DIST, '_astro')).find((f) => f.startsWith('chat-pattern'))!;
+      expect(pattern, 'the pattern is our own file').toBeTruthy();
+      const svgText = readFileSync(path.join(DIST, '_astro', pattern), 'utf8');
+      expect(svgText).not.toMatch(/href|<image|<text/);
+      for (const op of svgText.match(/(stroke|fill)-opacity="([\d.]+)"/g)!) expect(Number(op.split('"')[1])).toBeLessThanOrEqual(0.06);
+      for (const card of await page.locator('figure.chat').all()) {
+        const body = card.locator('.chat-body');
+        await expect(body).toHaveCSS('background-color', 'rgb(239, 234, 226)');
+        expect(await body.evaluate((e) => getComputedStyle(e).backgroundImage)).toContain(pattern);
+        await expect(body.locator('> :first-child')).toHaveText('Today');
+        for (const m of await body.locator('p.msg').all()) {
+          const me = await m.evaluate((e) => e.classList.contains('msg-me'));
+          await expect(m).toHaveCSS('background-color', me ? 'rgb(217, 253, 211)' : 'rgb(255, 255, 255)');
+          const tail = await m.evaluate((e) => { const c = getComputedStyle(e, '::before'); return { content: c.content, bg: c.backgroundColor, w: c.width }; });
+          expect(tail.content, 'tail').toBe('""');
+          expect(tail.bg, 'the tail is the bubble colour').toBe(me ? 'rgb(217, 253, 211)' : 'rgb(255, 255, 255)');
+          const time = m.locator('time');
+          if (await time.count()) {
+            const [mb, tb] = [(await m.boundingBox())!, (await time.boundingBox())!];
+            expect(tb.x + tb.width, 'time at the right').toBeLessThanOrEqual(mb.x + mb.width);
+            expect(mb.x + mb.width - (tb.x + tb.width), 'time at the right').toBeLessThanOrEqual(12);
+            expect(mb.y + mb.height - (tb.y + tb.height), 'time at the bottom').toBeLessThanOrEqual(8);
+            await expect(time.locator('.msg-ticks')).toHaveCount(me ? 1 : 0);
+            if (me) await expect(time.locator('.msg-ticks')).toHaveCSS('stroke', 'rgb(83, 189, 235)');
+          }
+        }
+      }
+    });
+
+    test('typing bar and voice-note avatar are pictures only; text sizes unchanged; Malayalam Noto Sans Malayalam 1.7', async ({ page }) => {
+      await page.goto('/');
+      for (const tb of await page.locator('.chat-tb').all()) {
+        await expect(tb).toHaveAttribute('aria-hidden', 'true');
+        await expect(tb).toHaveCSS('pointer-events', 'none');
+        await expect(tb).toContainText('Message');
+        expect(await tb.locator('a, button, input, [tabindex]').count()).toBe(0);
+      }
+      expect(await page.locator('.chat-tb').count()).toBe(await page.locator('figure.chat').count());
+      await expect(page.locator('figure.chat .msg').first()).toHaveCSS('font-size', '15px');
+      await expect(page.locator('figure.chat .msg time').first()).toHaveCSS('font-size', '14px');
+      await expect(page.locator('figure.chat .chat-who').first()).toHaveCSS('font-size', '15px');
+      await expect(page.locator('figure.chat .chat-bar small').first()).toHaveCSS('font-size', '14px');
+      await expect(page.locator('figure.chat figcaption').first()).toHaveCSS('font-size', '16px');
+      if (HI) {
+        const ml = page.locator('figure.chat .hi-ml').first();
+        expect(await ml.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/Noto Sans Malayalam/);
+        const [fs, lh] = await ml.evaluate((e) => [parseFloat(getComputedStyle(e).fontSize), parseFloat(getComputedStyle(e).lineHeight)]);
+        expect(lh / fs).toBeCloseTo(1.7, 2);
+        for (const av of await page.locator('.hi-vn-av').all()) {
+          await expect(av).toHaveAttribute('aria-hidden', 'true');
+          await expect(av.locator('.hi-vn-mic')).toHaveCount(1);
+        }
+        expect(await page.locator('.hi-vn-av').count()).toBe(await page.locator('.hi-vn').count());
+        await expect(page.locator('.hi-vn-btn').first()).toHaveAttribute('aria-label', /Play sample voice note/);
+      }
+    });
+
+    test('contrast: every text colour on its bubble / header / chip ≥ 4.5:1 (measured, logged for the report)', async ({ page }) => {
+      await page.goto('/');
+      for (const card of await page.locator('figure.chat').all()) {
+        for (const p of await textPairs(card)) {
+          const r = ratio(rgb(p.fg), rgb(p.bg));
+          note(`chat "${p.text}" ${p.fg} on ${p.bg}: ${r.toFixed(2)}`);
+          expect(r, `${p.text}: ${p.fg} on ${p.bg}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
+
+    test('the swipe row and the captions stay; with cardDepth the card keeps "shadow only" (no tint)', async ({ page }) => {
+      await page.goto('/');
+      await expect(page.locator('.chats')).toHaveCSS('overflow-x', 'auto');
+      await expect(page.locator('.chats').locator('xpath=following-sibling::*[1]')).toHaveCount(1);
+      await expect(page.locator('figure.chat figcaption').first()).toHaveCSS('font-weight', '700');
+      if (CD || PG) {
+        for (const part of ['.chat-bar', '.chat-body']) {
+          const c = page.locator(`figure.chat > ${part}`).first();
+          expect(await c.evaluate((e) => getComputedStyle(e).boxShadow), part).not.toBe('none');
+        }
+        await expect(page.locator('figure.chat > .chat-bar').first()).toHaveCSS('background-image', 'none');
       }
     });
   });
