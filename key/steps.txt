@@ -3,7 +3,8 @@ a-online-card-book-390.png: fix A — the Online card at 390 (Call / WhatsApp / 
 b1-voice-note-card-1440.png: fix B1 — the voice-note card after a click on the voice note: unchanged, pictures only.
 b2-plate-resting-vegetables-390.png: fix B2 — the plate section at 390 when it comes into view: vegetables open, box on screen with the plate.
 b3-body-map-before-panel-1440.png: fix B3 BEFORE — the body map at 920be49's look (white panel from page-gradient.css), all four switches, 1440, scale 2, reduced motion, figure at the bottom of the screen.
-b3-body-map-after-1440.png: fix B3 AFTER — 476ea61, no panel, defringed photo, 1440.
-b3-edges-before-after.png: the photo's edges at 200 % (head, left hand) on grey, the purple field (20 %) and the orange field (25 %): left = original file (920be49), right = defringed 1 px (now).
+b3-body-map-after-1440.png: fix B3 AFTER, retaken for follow-up 1 at 29fefb7 — all four switches (dist-all-four), 1440, scale 2, reduced motion: no panel (.hi-body-fig.is-photo background transparent, radius 0), the 920be49 photo (defringe reverted).
+b3-edges-before-after.png: follow-up 1 — the photo's edges at 200 % (head, left hand) on the purple field (20 %), the orange field (25 %) and white: left = 920be49, right = now (29fefb7). The same file (cmp), so every tile is pixel-identical (0 of 6 differ).
+b3-gradient-only-panel-1440.png: follow-up 1, 2(a) — pageGradient + homeInteractive + cardDepth ON, uiPolish OFF (dist-all-three) at 29fefb7, 1440, scale 2: the flat purple figure still on its white panel (background rgb(255,255,255), radius 16px), as at 920be49.
 r1-chat-row-1366.png: report R1 — the chat row at 1366x768.
 r2-calicut-card-1440.png: report R2 — the Calicut card without an address line.
