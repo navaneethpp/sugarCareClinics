@@ -442,3 +442,27 @@ test.describe('pageGradient ON (preview build)', () => {
     for (const url of extra) await textContrast(page, url);
   });
 });
+
+// UI-FIXES-1 follow-up 1 (Navaneeth, 11 Dec 2026): B3 removes the white panel ONLY behind the uiPolish photo (src/styles/ui-polish.css,
+// linked only while uiPolish is ON, rule scoped to .hi-body-fig.is-photo). With pageGradient ON and uiPolish OFF the flat purple figure keeps
+// its plain white panel, exactly as at 920be49. Breaks it catches: the panel removal leaking into a build without uiPolish (a rule moved to
+// page-gradient.css / home-interactive.css, or a selector that also matches the flat figure).
+test.describe('pageGradient ON + homeInteractive ON + uiPolish OFF — the flat body map keeps its white panel', () => {
+  test.skip(!ON || process.env.PREVIEW_HOME_INTERACTIVE !== '1' || process.env.PREVIEW_UI_POLISH === '1', 'pageGradient + homeInteractive, uiPolish OFF (dist-all-three)');
+
+  test('the flat figure (not the photo) sits on a solid white panel with the large radius; no ui-polish stylesheet', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('link[rel="stylesheet"][href*="ui-polish"]')).toHaveCount(0);
+    const fig = page.locator('#home-treat .hi-body-fig');
+    await expect(fig).toHaveCount(1);
+    await expect(fig).not.toHaveClass(/is-photo/);
+    await expect(fig.locator('> svg .hi-b1').first()).toBeAttached(); // the flat purple figure
+    const look = await fig.evaluate((e) => {
+      const c = getComputedStyle(e);
+      const r = getComputedStyle(document.documentElement).getPropertyValue('--r-lg').trim();
+      return { bg: c.backgroundColor, image: c.backgroundImage, radius: c.borderTopLeftRadius, rLg: r };
+    });
+    expect(look).toEqual({ bg: 'rgb(255, 255, 255)', image: 'none', radius: look.rLg, rLg: look.rLg });
+    expect(parseFloat(look.radius), 'the panel keeps its rounded corners').toBeGreaterThan(0);
+  });
+});

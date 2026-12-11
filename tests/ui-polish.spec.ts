@@ -1,6 +1,7 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import { distDir } from './helpers/dist';
 import { distManifest } from './helpers/golden';
@@ -141,7 +142,7 @@ test.describe('uiPolish ON (preview build)', () => {
     // UI-FIXES-1 B3 (Navaneeth, 10 Dec 2026): the cut-out stands on the page. Breaks it catches: a panel (white, border, radius, shadow)
     // back behind the photo; a re-cut picture with another canvas (the dots' % would drift), a lost alpha or a bigger file; a ring that
     // does not stand out from what is behind it once the panel is gone (page gradient: purple top-left, orange bottom-right).
-    test('B3: no panel behind the photo — transparent, no border, radius or shadow; the pictures keep canvas, alpha and size', async ({ page }) => {
+    test('B3: no panel behind the photo — transparent, no border, radius or shadow; the pictures are the 920be49 files (canvas, alpha)', async ({ page }) => {
       await page.goto('/');
       const fig = await page.locator('.hi-body-fig.is-photo').evaluate((e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.backgroundImage, c.borderTopWidth, c.borderTopLeftRadius, c.boxShadow]; });
       expect(fig).toEqual(['rgba(0, 0, 0, 0)', 'none', '0px', '0px', 'none']);
@@ -149,11 +150,13 @@ test.describe('uiPolish ON (preview build)', () => {
       expect(photo).toEqual(['rgba(0, 0, 0, 0)', 'none']);
       const srcset = (await page.locator('.hi-body-photo > img').getAttribute('srcset'))!;
       const files = srcset.split(',').map((x) => x.trim().split(' ')[0]);
-      for (const [u, w, h, max] of [[files[0], 220, 567, 22462], [files[1], 440, 1134, 48222]] as const) {
+      // follow-up 1 (Navaneeth, 11 Dec 2026): the 1 px defringe was reverted — the photos are the 920be49 files, byte for byte
+      const SHA = { 220: '10470382bf80fa175e2ce0a28dc0768137519fc1f318caa1e7cac77c15d9d9f4', 440: 'b9554a43adf07ebf456bf16d5d7fa460f59a1c404fff7d39d165b37e5f48c23f' };
+      for (const [u, w, h] of [[files[0], 220, 567], [files[1], 440, 1134]] as const) {
         const f = path.join(DIST, u);
         const m = await sharp(f).metadata();
         expect([m.width, m.height, m.format, m.hasAlpha], u).toEqual([w, h, 'webp', true]);
-        expect(statSync(f).size, `${u}: not larger than the file it replaced`).toBeLessThanOrEqual(max);
+        expect(createHash('sha256').update(readFileSync(f)).digest('hex'), `${u}: the 920be49 photo`).toBe(SHA[w]);
       }
     });
 
