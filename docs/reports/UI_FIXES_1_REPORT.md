@@ -339,4 +339,10 @@ The `dist/` built by the second run, hashed with `distManifest` (footer year nor
 
 ### Not done / notes
 - The one hero-image failure in the first run did not come back in 40 repeats or the second full run; I did not find its cause (it is outside this change). If it shows again, it needs its own look.
-- No review sub-agent for this follow-up: the code change is a revert to 920be49 files plus two tests; say if you want one.
+
+### Review — independent sub-agent (read-only, did not write the code), on `fa1f801..29fefb7`
+Verdict: **Ready: Yes**. No Critical or Important findings. It checked every switch combination: the flat figure keeps its panel whenever pageGradient is ON. The photo never has one, because the ui-polish rule `.hi-body-fig.is-photo` (0,2,1) beats page-gradient's `.hi-body-fig` (0,1,1) whatever the order, and `is-photo` and the ui-polish link come from the same `uiPolishSwitch()`. The new test's skip runs it only in dist-all-three. An empty `--r-lg` cannot make it pass (the radius would be `0px`, caught by `> 0`). The 220/440 order in the srcset is fixed (BodyMap.astro:55) and the sha256 is looked up by width.
+Minor, not changed (each fails safe, never a false pass):
+- `rLg: look.rLg` in the `toEqual` compares the value with itself (`tests/page-gradient.spec.ts:465`).
+- Comparing with the token text would break if `--r-lg` were ever written as `1rem`.
+- The skip reads environment variables, not the built state.
