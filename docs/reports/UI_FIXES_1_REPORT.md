@@ -256,3 +256,87 @@ No findings with confidence ≥ 8. Checked: the Book href is built at build time
 2. Book and WhatsApp on the Online card share the same link and tracking name — should Book get its own tracking name when tracking goes on?
 3. R1: Chat row: keep the cut 4th card as the scroll cue (my pick)? And move the ‹ › buttons to the left so the floating WhatsApp button cannot cover them?
 4. Do you want a white outer ring on the body-map dots so each stands out ≥ 3:1 on any part of the photo (Cholesterol is 1.05:1 on the neck today)?
+
+---
+
+## Follow-up 1 — Claude's review, 11 Dec 2026 (`29fefb7`)
+
+Skills: incremental-implementation, systematic-debugging, test-driven-development, verification-before-completion, git-workflow-and-versioning, dmpro-build-safety (5–6), requesting-code-review, frontend-ui-engineering, sugarcare-design, accessibility-review, playwright-cli — loaded with the Skill tool earlier in this session (none missing). Branch `website/ui-fixes-1` only; nothing pushed, merged or deployed.
+
+### What changed
+1. **Defringe reverted.** `git checkout 920be49 -- src/assets/home/body-figure-220.webp src/assets/home/body-figure-440.webp`. On the real page backgrounds (purple 20 %, orange 25 %, white) the 1 px defringe made hair and fingers jagged; the original's light fringe only shows on dark grey, which the site never uses. The sections above that describe the defringe (Fix B3, image sizes, edge crops) are superseded by this.
+2. **Kept from B3:** no panel behind the photo, same canvas, same dot positions (no change in CSS or markup).
+3. **Tests:** the B3 test now checks each photo's sha256 against the 920be49 file (`tests/ui-polish.spec.ts:145`), instead of "not larger than"; a new test proves the panel stays without uiPolish (below).
+
+| file | change |
+|---|---|
+| `src/assets/home/body-figure-220.webp` | back to 920be49 (22 462 B, sha256 `10470382…d9f4`) |
+| `src/assets/home/body-figure-440.webp` | back to 920be49 (48 222 B, sha256 `b9554a43…c23f`) |
+| `tests/ui-polish.spec.ts` | B3: the photos are the 920be49 files (sha256), canvas 220×567 / 440×1134, WebP with alpha |
+| `tests/page-gradient.spec.ts` | new describe at :450, test at :453 — the flat figure keeps its white panel when uiPolish is OFF |
+
+### Where the panel is removed (why `git diff 920be49 fa1f801 -- src/styles/page-gradient.css src/components/home/BodyMap.astro` is empty)
+- The panel is **drawn** by `src/styles/page-gradient.css:71` — `html .hi-body-fig, html .ckm-svg { background-color: var(--surface-2); border-radius: var(--r-lg); }` — unchanged since 920be49.
+- It is **removed** by `src/styles/ui-polish.css:12` — `html .hi-body-fig.is-photo { background-color: transparent; border-radius: 0; }` (added in `e053efe`). Same specificity as the page-gradient rule, later in the cascade (`BaseLayout.astro:61` links page-gradient.css, `:62` ui-polish.css).
+- It is scoped to uiPolish twice over: ui-polish.css is linked only while uiPolish is ON (`src/layouts/BaseLayout.astro:62`, `{uiPolishOn && <link …>}`), and `.is-photo` is only on the photo figure (`src/components/home/BodyMap.astro:53`, rendered when `PHOTO = __UI_POLISH__`, :28); the flat figure is `<div class="hi-body-fig">` (:67).
+- So no change in scope was needed: 2(a) passed on the first run.
+
+### Proof
+| case | build | computed `.hi-body-fig` | test | screenshot |
+|---|---|---|---|---|
+| (a) pageGradient ON, uiPolish OFF | `dist-all-three` (pageGradient + homeInteractive + cardDepth) | class `hi-body-fig` (flat figure), background `rgb(255, 255, 255)`, radius `16px` (= `--r-lg`), no ui-polish stylesheet | `tests/page-gradient.spec.ts:453` — 2 passed (390 + 1440) | `key/b3-gradient-only-panel-1440.png` |
+| (b) pageGradient ON, uiPolish ON | `dist-all-four` | class `hi-body-fig is-photo`, background `rgba(0, 0, 0, 0)`, radius `0px` | `tests/ui-polish.spec.ts:145` (B3: no panel) — passes in "ui-polish + HI" and "all four" | `key/b3-body-map-after-1440.png` |
+
+### Break-once (each file put back, `cmp` OK)
+| rule | break | result |
+|---|---|---|
+| panel stays without uiPolish | `html .hi-body-fig { background-color: transparent; border-radius: 0; }` added to page-gradient.css | 2 failed (`toEqual`, 390 + 1440) |
+| photos are the 920be49 files | the defringed 440 webp (from `fa1f801`) put back | 2 failed (`/_astro/body-figure-440…webp: the 920be49 photo`) |
+
+### Image sizes and edges
+| file | 920be49 | UI-FIXES-1 (`e053efe`, defringed) | now (`29fefb7`) |
+|---|---|---|---|
+| body-figure-220.webp | 22 462 B | 22 296 B | **22 462 B** (identical, sha256) |
+| body-figure-440.webp | 48 222 B | 48 204 B | **48 222 B** (identical, sha256) |
+
+`key/b3-edges-before-after.png`: head and left hand at 200 % on the purple field, the orange field and white; left = 920be49, right = now. The files are byte-identical (`cmp`), and 0 of 6 tiles differ pixel for pixel.
+
+### Tests — `npm test` at `29fefb7` vs UI-FIXES-1 (`476ea61`)
+First run (08:52 → 09:16): **exit 1**. One failure in the `draft` stage: `tests/home.spec.ts:41` "hero image…" at desktop-1440, `expect.poll(img.complete && naturalWidth > 0)` timed out after 5 s. That test checks the home hero (banner image), which this follow-up does not touch. Ran it alone in the draft build `--repeat-each=10`: 40 passed. Ran the whole suite again unchanged.
+
+Second run (09:17:06 → 09:55:04, 37 min 58 s): **exit 0**, no `✘` in the log.
+
+| stage | UI-FIXES-1 (`476ea61`) | `29fefb7` | why |
+|---|---|---|---|
+| unit | 425 | 425 | same |
+| Playwright default | 846 / 855 | 846 / **857** | +2 skipped: the new 2(a) test runs only in dist-all-three |
+| links / noindex (`dist/`) | 0 broken (1925) / 38 | 0 broken (1925) / 38 | same |
+| gallery | 38 | 38 | same |
+| people | 150 / 90 | 150 / 90 | same |
+| tracking | 39 / 21 | 39 / 21 | same |
+| switches | 267 / 145 | 267 / 145 | same |
+| csp-all | 140 | 140 | same |
+| walks-all | 4 | 4 | same |
+| switches-all | 20 / 18 | 20 / 18 | same |
+| draft | 189 / 41 | 189 / 41 | same (second run) |
+| home-interactive | 187 / 23 (1964) | 187 / 23 (1964) | same |
+| card-depth | 122 / 4 (1963) | 122 / 4 (1963) | same |
+| page-gradient | 260 / 4 (1963) | 260 / **6** (1963) | +2 skipped: the new test (needs homeInteractive) |
+| page-gradient, all three | 260 / 4 (2040) | **262** / 4 (2040) | +2: the new test runs here |
+| page-gradient + people | 82 | 82 | same |
+| ui-polish | 155 / 27 (1981) | 155 / 27 (1981) | same |
+| ui-polish + HI | 177 / 5 (2023) | 177 / 5 (2023) | same |
+| ui-polish, all four | 177 / 5 (2099) | 177 / 5 (2099) | same |
+| tracking cookie | 2 | 2 | same |
+
+All 8 link checks: 0 broken; noindex on all 38 pages.
+
+### OFF build
+The `dist/` built by the second run, hashed with `distManifest` (footer year normalised): **121 files, 0 only in the build, 0 only in the golden** `tests/expected/dist-fc40452.sha256` — byte-identical to main + `website/online-book`.
+
+### Screenshots
+`shots/website-ui-fixes-1` @ `664ec9e` (local, not pushed): retaken `key/b3-body-map-after-1440.png` and `key/b3-edges-before-after.png`; new `key/b3-gradient-only-panel-1440.png`; `key/steps.txt` and `README.md` updated. The walk folders were not retaken (layout unchanged; only the photo's edge pixels differ from 476ea61).
+
+### Not done / notes
+- The one hero-image failure in the first run did not come back in 40 repeats or the second full run; I did not find its cause (it is outside this change). If it shows again, it needs its own look.
+- No review sub-agent for this follow-up: the code change is a revert to 920be49 files plus two tests; say if you want one.
