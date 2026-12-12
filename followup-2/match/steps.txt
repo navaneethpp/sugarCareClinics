@@ -1,0 +1,10 @@
+file	size	build	url	what / how
+step-card-1440.png	1440px, scale 2	dist-ui-polish	/	ol.steps > li + 16 px page margin	home "Not one visit. Care that continues.": step 1 card (circle --sc-purple, number --on-fill)
+tile-card-1440.png	1440px, scale 2	dist-ui-polish	/	#home-treat .tile + 16 px page margin	home "What we treat": first tile card (tile --sc-purple, icon --on-fill)
+step-vs-tile-1440.png	left = step 1 card, right = Diabetes tile card; 1440px, 32 px white gap
+step-card-390.png	390px, scale 2	dist-ui-polish	/	ol.steps > li + 16 px page margin	home "Not one visit. Care that continues.": step 1 card (circle --sc-purple, number --on-fill)
+tile-card-390.png	390px, scale 2	dist-ui-polish	/	#home-treat .tile + 16 px page margin	home "What we treat": first tile card (tile --sc-purple, icon --on-fill)
+step-vs-tile-390.png	left = step 1 card, right = Diabetes tile card; 390px, 32 px white gap
+close-step-circle.png	1440px, scale 4	dist-ui-polish (solid)	/	step 1 circle (ol.steps > li::before) + 12 px page around it
+close-icon-tile.png	1440px, scale 4	dist-ui-polish (solid)	/	first "What we treat" icon tile + 12 px page around it
+close-circle-vs-tile.png	left = step circle, right = icon tile; scale 4, 32 px white gap

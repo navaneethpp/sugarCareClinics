@@ -1,0 +1,7 @@
+file	size	build	url	what / how
+home-treat-20-1440.png	1440px, scale 2	dist-ui-polish	/	#home-treat .tiles + 16 px page margin	home "What we treat" grid, 20 % lavender, purple icon (follow-up 1, b0559d5)
+home-treat-solid-1440.png	1440px, scale 2	dist-ui-polish	/	#home-treat .tiles + 16 px page margin	home "What we treat" grid, solid purple, white icon (follow-up 2)
+home-treat-20-vs-solid-1440.png	left = 20 % lavender, right = solid purple; 1440px, 32 px white gap
+home-treat-20-390.png	390px, scale 2	dist-ui-polish	/	#home-treat .tiles + 16 px page margin	home "What we treat" grid, 20 % lavender, purple icon (follow-up 1, b0559d5)
+home-treat-solid-390.png	390px, scale 2	dist-ui-polish	/	#home-treat .tiles + 16 px page margin	home "What we treat" grid, solid purple, white icon (follow-up 2)
+home-treat-20-vs-solid-390.png	left = 20 % lavender, right = solid purple; 390px, 32 px white gap
