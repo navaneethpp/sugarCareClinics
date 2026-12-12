@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { distDir } from './helpers/dist';
 
@@ -23,9 +23,10 @@ const ratio = (a: number[], b: number[]) => { const x = lum(a), y = lum(b); retu
 const rgba = (s: string) => { const n = (s.match(/[\d.]+/g) ?? []).map(Number); return { c: n.slice(0, 3), a: n.length > 3 ? n[3] : 1 }; };
 const over = (fg: { c: number[]; a: number }, bg: number[]) => fg.c.map((v, i) => v * fg.a + bg[i] * (1 - fg.a));
 
-/** the 12 pages with icon tiles and their count (Step 0: 62 tiles) — read from the build so a new tile page cannot be missed */
-const TILE_PAGES = readdirSync(DIST).filter((f) => f.endsWith('.html'))
-  .map((f) => ({ url: f === 'index.html' ? '/' : `/${f}`, n: (readFileSync(path.join(DIST, f), 'utf8').match(/class="tile-ic"/g) ?? []).length }))
+/** the 12 pages with icon tiles and their count (Step 0: 62 tiles) — read from every page of the build, sub-folders included
+ *  (blog/, doctors/, dietitians/, ml/), so a new tile page cannot be missed. No build yet (e.g. `playwright test --list`): empty. */
+const TILE_PAGES = (existsSync(DIST) ? readdirSync(DIST, { recursive: true }).map(String) : []).filter((f) => f.endsWith('.html'))
+  .map((f) => ({ url: '/' + f.split(path.sep).join('/').replace(/(^|\/)index\.html$/, '$1'), n: (readFileSync(path.join(DIST, f), 'utf8').match(/class="tile-ic"/g) ?? []).length }))
   .filter((p) => p.n > 0);
 
 /** turn the ui-polish stylesheet off / on in the page: OFF gives the uiPolish-OFF values in the same page */
