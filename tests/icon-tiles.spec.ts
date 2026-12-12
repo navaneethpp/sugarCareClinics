@@ -4,8 +4,9 @@ import path from 'node:path';
 import { distDir } from './helpers/dist';
 
 // ICON-TILES (Navaneeth, 12 Dec 2026), behind the `uiPolish` switch (src/styles/ui-polish.css, OFF build unchanged).
-// Every small icon tile (.tile-ic: Tiles.astro tiles + WeightBlock points) gets SugarCARE purple #4A2FA0 at 10 % opacity
-// (rgb(74 47 160 / 0.10), about #EDEAF6 on the white card); icon stays #4A2FA0 (--brand-fg), radius / size / padding / border unchanged.
+// Every small icon tile (.tile-ic: Tiles.astro tiles + WeightBlock points) gets SugarCARE purple #4A2FA0 at 20 % opacity
+// (rgb(74 47 160 / 0.20), #DBD5EC on the white card; follow-up 1, 12 Dec 2026: was 10 %); icon stays #4A2FA0 (--brand-fg),
+// radius / size / padding / border unchanged. Light mode only (CLAUDE.md): icon vs tile ≥ 4.5:1 (measured about 6.7:1).
 // Every other --lav use (the blk-lav bands, the metabolic-check box, …) stays at the 4 % brand tint.
 // Runs in every ON build of `npm run test:ui-polish`: uiPolish, + homeInteractive, + all four switches (pageGradient + cardDepth:
 // the cards stay solid white, so the tile result must not change).
@@ -17,7 +18,7 @@ const CD = process.env.PREVIEW_CARD_DEPTH === '1';
 const DIST = distDir();
 
 const PURPLE = [74, 47, 160];
-const TINT = 0.1;
+const TINT = 0.2;
 const lum = (c: number[]) => { const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
 const ratio = (a: number[], b: number[]) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const rgba = (s: string) => { const n = (s.match(/[\d.]+/g) ?? []).map(Number); return { c: n.slice(0, 3), a: n.length > 3 ? n[3] : 1 }; };
@@ -55,7 +56,7 @@ test.describe('icon tiles (uiPolish ON)', () => {
   });
 
   for (const { url, n } of TILE_PAGES) {
-    test(`${url}: each of the ${n} tiles is #4A2FA0 at 10 % on its white card, icon #4A2FA0, radius / size unchanged, contrast ≥ 3:1`, async ({ page }, info) => {
+    test(`${url}: each of the ${n} tiles is #4A2FA0 at 20 % on its white card, icon #4A2FA0, radius / size unchanged, contrast ≥ 4.5:1`, async ({ page }, info) => {
       await page.goto(url);
       await polish(page, false);
       const off = await tiles(page);
@@ -77,10 +78,10 @@ test.describe('icon tiles (uiPolish ON)', () => {
         expect(t.radius).toBe('12px');
         expect(t.w).toBe(44);
         const comp = over(bg, card.c).map(Math.round);
-        expect(comp, `${t.title}: composited tile ≈ #EDEAF6`).toEqual([237, 234, 246]);
+        expect(comp, `${t.title}: composited tile ≈ #DBD5EC`).toEqual([219, 213, 236]);
         const r = ratio(rgba(t.stroke).c, comp);
         console.log(`[icon-tile] ${info.project.name} ${url} "${t.title}": icon #4A2FA0 on rgb(${comp.join(',')}) ${r.toFixed(2)}:1 (OFF tile ${off[i].bg}: ${ratio(PURPLE, over(rgba(o.bg), card.c)).toFixed(2)}:1)`);
-        expect(r, `${t.title}: icon vs tile contrast`).toBeGreaterThanOrEqual(3);
+        expect(r, `${t.title}: icon vs tile contrast`).toBeGreaterThanOrEqual(4.5);
       }
     });
   }
