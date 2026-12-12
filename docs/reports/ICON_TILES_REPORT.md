@@ -228,3 +228,105 @@ The 10 % tint is **above the design system's 3–8 % tint range** for container 
 
 ## Questions for Jithin
 1. Keep the 10 % icon tint (above the 3–8 % range) when uiPolish goes live? The value is the existing `--sc-purple-10` brand token.
+
+---
+
+# Follow-up 1 (12 Dec 2026): tint 10 % → 20 %
+
+Navaneeth could not see the 10 % tint on the page, so it goes to 20 % brand purple. This is preview only (uiPolish switch); Jithin decides the live value.
+
+**Skills:** dmpro-build-safety, sugarcare-design, accessibility-review, test-driven-development, verification-before-completion,
+playwright-cli — all loaded with the Skill tool earlier in this session. "accessibility" is installed as `accessibility-review`.
+
+## Decisions (Navaneeth, 12 Dec 2026, after a STOP)
+- **No new token.** `tokens.css` is a verbatim copy of `design-source/brand/tokens-light.css` and is never edited (CLAUDE.md), and it has no 20 % purple. So `--icon-tile-bg` is set in `ui-polish.css` only, as `rgb(74 47 160 / 0.20)`, with the comment "preview only; if approved for live, add to design-source/brand/tokens-light.css first, then copy".
+- **Light mode only.** The site never sets `data-theme` (CLAUDE.md), so the dark contrast tests and dark screenshots from the first follow-up message were dropped.
+- **Port 4321.** Navaneeth's own `astro dev` (pids 443484 and 443483) was still listening after the first STOP. With his approval I stopped exactly those two pids, and `ss -ltnp` then showed 4321 and 4322 free.
+
+## Commits (`website/icon-tiles`; base `d948623`)
+| sha | message |
+|---|---|
+| `93c6be9` | feat(ui-polish): icon tiles follow-up 1 — tint 10 % → 20 % |
+| `7fb2cf1` | test(ui-polish): icon tiles follow-up 1 — expect 20 % (#DBD5EC), icon vs tile ≥ 4.5:1 (6.68:1) |
+| (this report) | docs: ICON-TILES report — follow-up 1 |
+
+Files: `src/styles/ui-polish.css` (the value and its comment) and `tests/icon-tiles.spec.ts` (expect 20 %, `[219,213,236]`, ≥ 4.5:1).
+
+## Value
+- `--icon-tile-bg: rgb(74 47 160 / 0.20)`, in `ui-polish.css` only. The built CSS has `#4a2fa033` (51/255 = exactly 0.20).
+- On the white card it composites to **#DBD5EC** = rgb(219,213,236).
+- Light only; no dark value (the site has no dark theme).
+- Unchanged: the icon (#4A2FA0, `--brand-fg`, 1.5px, 24px), the tile (44 × 44, 12px radius), padding, border, and the band tint (4 %).
+
+## Checks
+| check | expected | actual |
+|---|---|---|
+| `tokens.css` vs `design-source/brand/tokens-light.css` | byte-identical | `cmp` OK, sha256 `fdf267753af67bbe…` both; `git diff d948623..7fb2cf1 -- src/styles/tokens.css` empty |
+| other `--sc-purple-10` users | none changed | `git grep sc-purple-10 -- src ':!src/styles/tokens.css'`: none. The only user was this rule, and it now has its own value |
+| spec RED before the CSS (spec at 20 %, CSS still 10 %) | fails on opacity | 24 failed / 6 passed: "tile opacity — Expected 0.2, Received 0.1" |
+| spec, uiPolish build | 30 passed | **30 passed**, exit 0 |
+| spec, uiPolish + homeInteractive | 30 passed | **30 passed**, exit 0 |
+| spec, all four switches (+ cardDepth + pageGradient) | 30 passed | **30 passed**, exit 0 |
+| **break once**: `--icon-tile-bg: rgb(74 47 160 / 0.10)` | spec fails | **24 failed / 6 passed**, exit 1 ("tile opacity: Expected 0.2, Received 0.1") |
+| restore | byte-identical, spec passes | sha256 equal; **30 passed**, exit 0 |
+| OFF build at `7fb2cf1` vs `d948623`'s OFF build (built right before the change) | 121/121 | **121/121**, `diff` of the per-file sha256 lists empty, list hash `eb0b49aa4a1f4b24…` both |
+| `npm run test:quick` at `7fb2cf1` | same as last run (493 / 374) | **493 passed / 374 skipped**, exit 0 (16:06 → 16:11) |
+| full `npm test` | — | **NOT run — deferred to a batched run before merge (Navaneeth, 12 Dec)** |
+
+## Contrast (light): icon #4A2FA0 on the tile, measured per tile by the spec
+| build | tiles × sizes | tile (on white) | min | max |
+|---|---|---|---|---|
+| uiPolish | 62 × 390 + 62 × 1440 | rgb(219,213,236) | **6.68:1** | **6.68:1** |
+| uiPolish + homeInteractive | same | same | 6.68:1 | 6.68:1 |
+| all four switches | same | same | 6.68:1 | 6.68:1 |
+
+Required: ≥ 4.5:1 (this prompt; WCAG asks 3:1 for a UI graphic). Before: 8.03:1 at 10 %, 8.91:1 at the original 4 %. The tile has no text, only the icon.
+
+## Weight tile focus on the real page (open item)
+Home page, nothing hidden: Tab pressed from the top until the Weight tile had focus (49 presses at 1440, 45 at 390).
+- **Fully visible at both sizes.** The ring is 2px solid #4A2FA0 with a 2px offset and `:focus-visible`.
+- It lies wholly inside the screen: 1440: x 723–1304, y 357–530; 390: x 16–374, y 295–468.
+- No ancestor clips it (no overflow, clip-path or contain), and nothing fixed (header, WhatsApp button, action bar, cookie banner) sits over its corners or edges.
+- The cut-off right edge in the first build's `key/weight-tile-focus-1440.png` came from that shot's element crop, not from the page. No fix needed.
+
+Shots: `followup-1/focus/weight-focus-real-{1440,390}.png` (the screen), `weight-focus-close-{1440,390}.png`, and `focus-check.json`.
+
+## Screenshots
+`shots/website-icon-tiles` @ **`f0f98e1`**, folder `followup-1/`:
+- `1440-light/`, `390-light/`: the home "What we treat" grid and the What we treat page grid, at 20 %;
+- `compare/`: 10 % vs 20 % side by side (1440 and 390);
+- `focus/`: as above.
+
+Each folder has a `steps.txt`, and the README has a follow-up section.
+A first take of the element shots was wrong: the clip used screen coordinates on a full-page capture and caught the hero instead of the grid. I found it by looking at the pictures, fixed the offset and retook the whole folder before committing. Only the corrected shots are committed.
+
+## Review (one independent sub-agent, read-only)
+Verdict: **Ready: Yes** (0 critical, 0 important).
+
+The reviewer checked:
+- Token placement: the literal is only in `ui-polish.css` with the required comment, `tokens.css` is untouched (`cmp` OK, `git diff` empty), and no hex was added.
+- No other `--sc-purple-10` user changed (`git grep` at both shas).
+- The OFF path can't be reached: `ui-polish.css` is linked only when `uiPolishOn`.
+- The spec still catches the 10 %, white-icon, radius and band-leak breaks; `[219,213,236]` is right for 0.2 and for 51/255.
+- Brand rules: no orange, no gradient, no inline style.
+
+Its own contrast figures:
+- 20 % on white: 6.70:1, or 6.68:1 on the rounded RGB.
+- Worst case with cardDepth, where the card has a 6 % tint at its top (gradient image) under the tile: **6.11:1**, still ≥ 4.5.
+
+| minor finding | action |
+|---|---|
+| The ≥ 4.5:1 check cannot fail on its own once colour, opacity and the white card are pinned | kept as a written-down gate; the opacity check is the real guard |
+| The spec comment says cardDepth cards are "solid white", but cardDepth adds a 6 % gradient at the card top; worst case 6.11:1 | noted here; comment wording predates this follow-up, not changed |
+| The first part of this report still describes 10 % | this follow-up section supersedes it (20 %, #DBD5EC, 6.68:1, break-once redone at 10 %) |
+| CSS comment "6.7:1" vs commit "6.68:1" | both right (exact vs rounded RGB), not changed |
+| Dark mode is not applicable (light-only site). Informational: the literal on `html` would override a future dark theme | to handle when the value moves to a design-source token for live |
+
+## Not done
+- **Full `npm test`**: deferred to a batched run before merge (Navaneeth, 12 Dec). Only `test:quick` and the new spec (three ON builds) were run.
+- **The live value is Jithin's decision.** 20 % is preview only. For live, the token goes into `design-source/brand/tokens-light.css` first and is then copied into `tokens.css`.
+- Dark mode: not applicable (light-only site), so no dark tests or shots.
+- **Not pushed yet**: waiting for the OK in chat.
+
+## Questions for Jithin
+1. Live value for the icon tile: 20 % (preview), 10 % (the `--sc-purple-10` token), or the brand's 3–8 % range? If 20 % is kept, it needs a design-source token first.
