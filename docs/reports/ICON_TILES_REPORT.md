@@ -330,3 +330,150 @@ Its own contrast figures:
 
 ## Questions for Jithin
 1. Live value for the icon tile: 20 % (preview), 10 % (the `--sc-purple-10` token), or the brand's 3–8 % range? If 20 % is kept, it needs a design-source token first.
+
+---
+
+# Follow-up 2 (12 Dec 2026): solid purple tile, white icon
+
+Navaneeth wants the icon squares to match the numbered step circles ("Not one visit. Care that continues."): a solid brand purple fill with a white mark. This is preview only (uiPolish switch); Jithin decides the live look.
+
+**Skills:** dmpro-build-safety, sugarcare-design, accessibility-review, sugarcare-ux-checks, design-critique, test-driven-development,
+verification-before-completion, playwright-cli, requesting-code-review — all loaded with the Skill tool in this session.
+
+## Start
+- Branch `website/icon-tiles` was at `b0559d5`, the same as origin, with a clean tree.
+- Port 4321 was taken by Navaneeth's own `astro dev` (pids 480056 and 480055). I stopped and asked. With his approval I stopped exactly those two pids; `ss -ltnp` then showed 4321 and 4322 free.
+- Navaneeth gave a standing OK for the rest of ICON-TILES: an `astro dev --port 4321` from this repo may be stopped. It was not needed again.
+
+## Tokens (from the step circle, `src/components/Steps.astro:22`)
+| | step circle | icon tile (`.tile-ic`, ui-polish.css) | value (light) |
+|---|---|---|---|
+| fill | `background: var(--sc-purple)` | `--icon-tile-bg: var(--sc-purple)` | #4A2FA0 |
+| mark | `color: var(--on-fill)` | `--icon-tile-fg: var(--on-fill)` | #FFFFFF (`--on-fill` = `--toast-fg`, base.css:10) |
+
+- This is the correct role use from CLAUDE.md: `--sc-purple` is the fill behind white, and `--on-fill` is white on that fill.
+- No literal value and no new token. The 20 % line and its comment are gone; the comment now describes this follow-up.
+- Unchanged: the tile (44 × 44, 12px radius), the icon (24px, 1.5px stroke), padding, border, spacing, card size and the 4 % band tint. The spec checks these against uiPolish OFF on every tile.
+
+## Icons: baked-in colours
+**None.**
+- Every tile icon is an inline SVG from `Icon.astro`, drawn by `.ico { fill: none; stroke: currentColor }` (base.css:162).
+- The 17 tile icons were checked: drop, heart-pulse, cholesterol, scale, liver, kidney, thyroid, pcos, book, stethoscope, chart, flask, shield-check, truck, plate, users, check.
+- Their paths have no `fill=`/`stroke=` colour, no `<image>` or `<img>`, and no background image.
+- So setting `color` on `.tile-ic` is enough.
+
+## Hover, focus, pressed
+- The only tile-card states are:
+  - `.tile-link:hover`: card border goes purple, title underlined (Tiles.astro:49–50);
+  - `html a.tile:focus-visible`: lift and shadow (ui-polish.css:132);
+  - the global `a { color }` / `a:hover`.
+- None of them sets the background or colour of `.tile-ic`. The new rule sets `color` on `.tile-ic` itself, so a link colour cannot reach the icon.
+- Measured on the Weight link tile (spec, 1440): focused, hovered and pressed (`:active`) all keep the tile rgb(74,47,160) with a white icon. At 390 only the focused state is checked, because hover doesn't apply on a touch screen.
+- **Focus ring (real home page, Tab from the top, nothing hidden):** fully visible at both sizes.
+  - 1440: 49 presses. 390: 45 presses.
+  - The ring is 2px solid #4A2FA0 with a 2px offset and `:focus-visible`. It sits on the card, not the tile.
+  - It is inside the screen, no ancestor clips it, and nothing fixed covers it.
+  - The spec now checks all of this on every ON build, and the shots show it.
+
+## Commits (`website/icon-tiles`; base `b0559d5`)
+| sha | message |
+|---|---|
+| `aa3b409` | feat(ui-polish): icon tiles follow-up 2 — solid --sc-purple tile, --on-fill (white) icon, as the step circles |
+| `18ee804` | test(ui-polish): icon tiles follow-up 2 — solid purple + white icon on all 62 tiles, step-circle match, focus/hover/active |
+| `96ffcda` | test(ui-polish): icon tiles follow-up 2 — review minors |
+| (this report) | docs: ICON-TILES report — follow-up 2 |
+
+Files: `src/styles/ui-polish.css` and `tests/icon-tiles.spec.ts`. Spec changes:
+- fill and icon colour on each of the 62 tiles;
+- new test: home tile colours equal the step circle's (read from `ol.steps > li::before`);
+- contrast: icon ≥ 4.5 and tile vs card ≥ 3;
+- the Weight-tile keyboard test now Tabs from the top of the home page and checks in-view, clipping and covering, plus hover and pressed at 1440;
+- `border` is compared by width and style only, because its colour is `currentColor` and now follows the white icon colour (the border stays `0 none`).
+
+## Checks
+| check | expected | actual |
+|---|---|---|
+| spec RED before the CSS (spec new, CSS still 20 %) | fails on the tile | **28 failed / 4 passed**: "tile fill (solid --sc-purple)", the step-circle match and the focused-tile colours. The page list and the 4 % band tests passed |
+| first GREEN attempt | — | 24 failed on `border`: "0px none rgb(74,47,160)" OFF vs "0px none rgb(255,255,255)" ON. The cause: `border-color` is `currentColor`, and the border is 0 wide. The spec now compares width + style |
+| spec, uiPolish build | 32 passed | **32 passed**, exit 0 |
+| spec, uiPolish + homeInteractive | 32 passed | **32 passed**, exit 0 |
+| spec, all four switches | 32 passed | **32 passed**, exit 0 |
+| **break once**: `--icon-tile-bg: rgb(74 47 160 / 0.20)` (the 20 % lavender back) | spec fails | **28 failed / 4 passed**, exit 1 ("tile fill (solid --sc-purple)": alpha 0.2 vs 1) |
+| restore | byte-identical, spec passes | sha256 equal; **32 passed**, exit 0 |
+| OFF build at `18ee804` vs `d948623`'s OFF build | 121/121 | **121/121**, `diff` empty, list hash `eb0b49aa4a1f4b24…` both |
+| `tokens.css` | byte-identical | `cmp` = `design-source/brand/tokens-light.css`; unchanged since `d948623` |
+| `npm run test:quick` at `18ee804` | vs last run 493 / 374 | **493 passed / 375 skipped**, exit 0 (16:25 → 16:31). The +1 skipped is the new step-circle test, which is ON-only and skipped in this OFF run |
+| full `npm test` | — | **NOT run — batched before merge (Navaneeth)** |
+
+## Contrast (light), measured per tile by the spec
+| build | tiles × sizes | icon #FFFFFF on tile #4A2FA0 (min / max) | tile #4A2FA0 on white card (min / max) |
+|---|---|---|---|
+| uiPolish | 62 × 390 + 62 × 1440 | **9.52 / 9.52** | **9.52 / 9.52** |
+| uiPolish + homeInteractive | same | 9.52 / 9.52 | 9.52 / 9.52 |
+| all four switches | same | 9.52 / 9.52 | 9.52 / 9.52 |
+
+Required: icon ≥ 4.5:1 and tile ≥ 3:1. Before (20 %), the icon was 6.68:1 and the tile itself 1.43:1 against the card. The tile now passes 3:1 as a shape (WCAG 1.4.11).
+
+## Design note: brand purple vs the "Book" buttons (reported only, nothing changed)
+I measured every solid #4A2FA0 shape in `<main>` (the step circles counted too), at 20 % vs solid.
+
+| page | 1440: purple share of the page (20 % → solid) | 390: (20 % → solid) | 390: worst single screen (20 % → solid) |
+|---|---|---|---|
+| home | 0.71 % → 0.89 % | 1.79 % → 2.19 % | 10.0 % → 10.0 % (not a tile screen) |
+| what-we-treat | 0.22 % → 0.74 % | 1.05 % → 2.37 % | 5.1 % → 5.1 % |
+| weight-care | 0.89 % → 1.31 % | 4.01 % → 5.17 % | 5.1 % → **7.5 %** |
+| calicut (clinic) | 0.84 % → 0.94 % | 2.31 % → 2.56 % | 5.1 % → 5.1 % |
+
+- **Overall:** still well under the brand's ~10 % purple budget on every page. The worst single screen (10 %, home at 390) is the same as before; it is not a tile screen.
+- **The main "Book a visit" (home hero and header)** has no tile on its screen at either size, so it is still the strongest purple there.
+- **Where the tiles do compete with a Book button:**
+  - Home weight block at 1440: "Book a weight check" shares the screen with the 5 weight-point tiles.
+  - weight-care page at 1440: the hero "Book a visit" shares the screen with 3 tiles and "Book a weight check" with 5. At 390, 1 tile.
+  - The tiles are small 44px squares with no text, and the button is a wide bar with white words, so the button still reads as the action.
+  - But the same fill on both makes the button less unique on those two screens. Worth Jithin looking at `followup-2/1440-light` and the weight-care page before deciding.
+- **Most tiles on one screen:** 8 (home "What we treat" grid at 1440). No Book button is on that screen.
+- **Possible options, if wanted (not done):**
+  - Keep the solid tile only on the link tiles.
+  - Keep solid tiles but give the weight block points the 20 % tint.
+  - Leave it as is.
+
+## Screenshots
+`shots/website-icon-tiles` @ **`f8d0c4d`**, folder `followup-2/` (31 files). Every shot was opened and checked to show the right section before committing.
+- `1440-light/`, `390-light/`: home "What we treat" grid, home "Modern medicine, backed by evidence." cards, and the What we treat page grid.
+- `compare/`: 20 % lavender vs solid purple on the home grid (1440, 390).
+- `match/`: step 1 card next to the Diabetes tile card (1440, 390), plus a scale-4 close-up of the step circle next to an icon tile.
+- `focus/`: the real home page with the Weight tile focused (1440, 390), close-ups, and `focus-check.json`.
+
+## Review (one independent sub-agent, read-only)
+Verdict: **Ready: Yes** (0 critical, 0 important). No baked-in icon colours.
+
+The reviewer confirmed:
+- **Token match:** the tile uses `--sc-purple` / `--on-fill`, as Steps.astro:22 does. No literal; specificity (0,1,1) beats base.css:137.
+- **Role use:** correct. `--sc-purple` is the fill for white; `--on-fill` is the white mark.
+- **Hover, focus, pressed:** no rule anywhere in `src/` touches `.tile-ic` or its svg in any of these states, and the ring is on the card, at least 22px from the tile.
+- **OFF and tokens:** the OFF build can't be reached, and `tokens.css` is byte-identical.
+- **Spec:** catches the 20 % lavender coming back, a purple icon, and step circles changing without the tiles.
+
+Its own contrast figures: 9.52:1 icon on tile and 9.52:1 tile on card. With cardDepth's 6 % top tint the worst case is 8.61:1; a tile directly on the 4 % band would be 8.91:1.
+
+| minor finding | action |
+|---|---|
+| The spec header still listed "a white icon" as a break | **fixed** in `96ffcda` |
+| The keyboard test's "covered" check sampled only the 4 corners; an overlay over the middle of an edge (e.g. the WhatsApp button at 390) would pass | **fixed** in `96ffcda`: corners + edge midpoints (8 points) |
+| Pressing the Weight tile navigated away as the test ended | **fixed** in `96ffcda`: the one click is cancelled |
+| After `96ffcda` | spec re-run: **32 passed** in each of the three ON builds. Not re-run: OFF build and `test:quick`; the spec file is not in the build and these tests skip in OFF |
+| Hover / pressed tested on one tile only | kept; no hover rule touches any tile today |
+| The tile-vs-card check ignores cardDepth's gradient; no "cardDepth only" run | kept; worst case 8.61:1 |
+| The two variables resolve on `html` | kept; light only |
+| Purple share rises with 62 squares | see the design note above |
+| The report was uncommitted at review time | committed with this section |
+
+## Not done
+- **Full `npm test`**: batched before merge (Navaneeth). Only `test:quick` and the new spec (three ON builds) were run.
+- **Jithin's live decision.** This is preview only. For live, the rule moves out of ui-polish.css; both tokens already exist, so no new token is needed.
+- Dark mode: not applicable (light-only site).
+- **Not pushed yet**: waiting for the OK in chat.
+
+## Questions for Jithin
+1. Live look for the icon tile: solid purple + white (this), 20 % lavender + purple, or the original 4 %?
+2. Design note: on the weight block and the weight-care page, solid tiles share the screen with the "Book a weight check" button. OK as is?
