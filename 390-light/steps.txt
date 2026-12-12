@@ -1,0 +1,9 @@
+file	size	build	url	selector	what
+01-home-treat-390.png	390px wide, scale 1	dist-ui-polish	/	#home-treat .tiles	AFTER (uiPolish ON): Home, What we treat (8 tiles; Weight is a link)
+02-home-evidence-390.png	390px wide, scale 1	dist-ui-polish	/	#home-evidence .tiles	AFTER (uiPolish ON): Home, evidence (3 tiles)
+03-home-tests-390.png	390px wide, scale 1	dist-ui-polish	/	#home-tests .tiles	AFTER (uiPolish ON): Home, tests (3 tiles)
+04-home-weight-390.png	390px wide, scale 1	dist-ui-polish	/	#home-weight .pts	AFTER (uiPolish ON): Home, weight block points (5 tiles) on the lavender band (band stays 4 %)
+05-what-we-treat-390.png	390px wide, scale 1	dist-ui-polish	/what-we-treat.html	main	AFTER (uiPolish ON): What we treat page (8 + 3 tiles)
+06-weight-care-390.png	390px wide, scale 1	dist-ui-polish	/weight-care.html	.pts	AFTER (uiPolish ON): Weight care page (5 tiles)
+07-clinic-edappal-390.png	390px wide, scale 1	dist-ui-polish	/edappal.html	.tiles	AFTER (uiPolish ON): A clinic page (Edappal): the 3 tests tiles (same on all 9 clinic pages)
+08-home-treat-all-four-390.png	390px wide, scale 1	dist-all-four	/	#home-treat .tiles	AFTER with all four switches (pageGradient + cardDepth + homeInteractive): cards solid white, tiles the same

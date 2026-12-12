@@ -1,0 +1,11 @@
+file	size	build	url	selector	what
+treat-grid-before-1440.png	1440px wide, scale 2	dist-ui-polish	/	#home-treat .tiles	BEFORE (990c56c, uiPolish ON): tiles at 4 %
+treat-grid-after-1440.png	1440px wide, scale 2	dist-ui-polish	/	#home-treat .tiles	AFTER (uiPolish ON): tiles at 10 %
+treat-grid-before-390.png	390px wide, scale 2	dist-ui-polish	/	#home-treat .tiles	BEFORE (990c56c, uiPolish ON): tiles at 4 %
+treat-grid-after-390.png	390px wide, scale 2	dist-ui-polish	/	#home-treat .tiles	AFTER (uiPolish ON): tiles at 10 %
+tile-closeup-before-200.png	1440px wide, scale 2	dist-ui-polish	/	#home-treat .tile	BEFORE: first tile (Diabetes and prediabetes) at 200 %
+tile-closeup-after-200.png	1440px wide, scale 2	dist-ui-polish	/	#home-treat .tile	AFTER: the same tile at 200 %
+treat-grid-before-after-1440.png	left = treat-grid-before-1440.png, right = treat-grid-after-1440.png (24 px white gap)
+treat-grid-before-after-390.png	left = treat-grid-before-390.png, right = treat-grid-after-390.png (24 px white gap)
+tile-closeup-before-after-200.png	left = tile-closeup-before-200.png, right = tile-closeup-after-200.png (24 px white gap)
+weight-tile-focus-1440.png	1440px wide, scale 2	dist-ui-polish	/what-we-treat.html	.tiles	Weight link tile focused with Shift+Tab, Tab	AFTER: keyboard focus ring on the Weight link tile
