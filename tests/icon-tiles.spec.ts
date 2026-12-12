@@ -11,8 +11,8 @@ import { distDir } from './helpers/dist';
 // Every other --lav use (the blk-lav bands, the metabolic-check box, …) stays at the 4 % brand tint.
 // Runs in every ON build of `npm run test:ui-polish`: uiPolish, + homeInteractive, + all four switches (pageGradient + cardDepth:
 // the cards stay solid white, so the tile result must not change).
-// Breaks it catches: a wrong opacity or colour on the tile, a white / other-colour icon, a changed radius or size (layout shift),
-// a missed tile page, a tint that leaks into the 4 % bands, a lost focus ring on the Weight link tile.
+// Breaks it catches: a see-through or other-colour tile, a purple / non-white icon, tiles that no longer match the step circles, a changed radius or size (layout shift),
+// a missed tile page, a tint that leaks into the 4 % bands, a lost, clipped or covered focus ring on the Weight link tile.
 const ON = process.env.PREVIEW_UI_POLISH === '1';
 const PG = process.env.PREVIEW_PAGE_GRADIENT === '1';
 const CD = process.env.PREVIEW_CARD_DEPTH === '1';
@@ -129,7 +129,8 @@ test.describe('icon tiles (uiPolish ON)', () => {
         const s = getComputedStyle(p); if (s.overflowX === 'visible' && s.overflowY === 'visible' && s.clipPath === 'none') continue;
         const q = p.getBoundingClientRect(); if (box.l < q.left || box.r > q.right || box.t < q.top || box.b > q.bottom) clipped.push(p.className);
       }
-      const pts = [[box.l + 1, box.t + 1], [box.r - 1, box.t + 1], [box.l + 1, box.b - 1], [box.r - 1, box.b - 1]];
+      const mx = (box.l + box.r) / 2, my = (box.t + box.b) / 2; // corners + edge midpoints (an overlay over the middle of an edge counts too)
+      const pts = [[box.l + 1, box.t + 1], [box.r - 1, box.t + 1], [box.l + 1, box.b - 1], [box.r - 1, box.b - 1], [mx, box.t + 1], [mx, box.b - 1], [box.l + 1, my], [box.r - 1, my]];
       const covered = pts.filter(([px, py]) => document.elementFromPoint(px, py)?.closest('.wa-float, .action-bar, .site-header, .cookie')).length;
       return { fv: e.matches(':focus-visible'), style: cs.outlineStyle, w: cs.outlineWidth, c: cs.outlineColor,
         inView: box.l >= 0 && box.t >= 0 && box.r <= innerWidth && box.b <= innerHeight, clipped, covered };
@@ -142,6 +143,7 @@ test.describe('icon tiles (uiPolish ON)', () => {
     if ((page.viewportSize()?.width ?? 0) >= 769) {
       await link.hover();
       expect(await look(), 'hovered').toEqual(want);
+      await link.evaluate((e) => e.addEventListener('click', (ev) => ev.preventDefault(), { once: true })); // stay on the page after the press
       await page.mouse.down();
       expect(await look(), 'pressed (:active)').toEqual(want);
       await page.mouse.up();
