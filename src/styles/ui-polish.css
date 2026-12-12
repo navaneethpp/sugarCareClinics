@@ -167,9 +167,10 @@ html .hero .trust svg { width: 20px; height: 20px; color: var(--brand-fg); }
 }
 
 /* ——— ICON-TILES (Navaneeth, 12 Dec 2026): the small icon tile in a card (.tile-ic: Tiles.astro tiles, WeightBlock points) ———
-   SugarCARE purple #4A2FA0 at 10 % = the brand token --sc-purple-10 (about #EDEAF6 on the white card; above the 3–8 % range of the
-   semantic container tints, a deliberate choice, listed for Jithin in docs/reports/ICON_TILES_REPORT.md). The icon stays --brand-fg;
-   radius, size, padding and border unchanged. Only .tile-ic: every other --lav use (the blk-lav bands, the metabolic-check box, …)
-   keeps the 4 % brand tint. */
-html { --icon-tile-bg: var(--sc-purple-10); }
+   SugarCARE purple #4A2FA0 at 20 % (#DBD5EC on the white card; follow-up 1, 12 Dec 2026: 10 % could not be seen on the page). Above the
+   3–8 % range of the semantic container tints, a deliberate choice, listed for Jithin in docs/reports/ICON_TILES_REPORT.md. The icon
+   stays --brand-fg (6.7:1 on the tile); radius, size, padding and border unchanged. Only .tile-ic: every other --lav use (the blk-lav
+   bands, the metabolic-check box, …) keeps the 4 % brand tint. No token for 20 % in tokens.css (a verbatim copy, never edited):
+   preview only; if approved for live, add to design-source/brand/tokens-light.css first, then copy. */
+html { --icon-tile-bg: rgb(74 47 160 / 0.20); }
 html .tile-ic { background: var(--icon-tile-bg); }
