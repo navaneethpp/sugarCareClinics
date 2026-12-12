@@ -17,3 +17,12 @@ Code: branch `website/icon-tiles` at `58c5c91`. The OFF build (all switches off)
 | `390-light/` | the same at 390 × 844 |
 
 `steps.txt` in each folder lists every file: size, scale, build folder, URL, element and what it shows.
+
+## Follow-up 1 (12 Dec 2026): tint 10 % → 20 % — `followup-1/`
+Code at `7fb2cf1` (`--icon-tile-bg: rgb(74 47 160 / 0.20)`, #DBD5EC on white; preview only, in ui-polish.css). Light mode only.
+
+| folder | what |
+|---|---|
+| `followup-1/1440-light/`, `followup-1/390-light/` | home "What we treat" grid and the What we treat page's first grid, tiles at 20 % (scale 2, 16 px page margin) |
+| `followup-1/compare/` | the home grid at 10 % (`d948623`) and 20 % (`7fb2cf1`), and side by side (left 10 %, right 20 %), 1440 and 390 |
+| `followup-1/focus/` | the REAL home page (header, WhatsApp button and action bar left on): Tab from the top until the Weight tile has focus, the screen and a close-up, 1440 and 390; `focus-check.json` = the measured ring (2 px solid #4A2FA0, offset 2 px), inside the screen, no clipping parent, nothing fixed over it |

@@ -1,0 +1,5 @@
+file	size	build	url	what / how
+weight-focus-real-1440.png	1440px viewport, scale 2	dist-ui-polish (20 %)	/	the real page as a visitor sees it (header, WhatsApp button, action bar left on); Tab pressed 49× from the top until the Weight tile had focus
+weight-focus-close-1440.png	1440px, scale 2	dist-ui-polish (20 %)	/	close-up of the same screen: the ring + 24 px around it (a page clip, not an element crop)
+weight-focus-real-390.png	390px viewport, scale 2	dist-ui-polish (20 %)	/	the real page as a visitor sees it (header, WhatsApp button, action bar left on); Tab pressed 45× from the top until the Weight tile had focus
+weight-focus-close-390.png	390px, scale 2	dist-ui-polish (20 %)	/	close-up of the same screen: the ring + 24 px around it (a page clip, not an element crop)

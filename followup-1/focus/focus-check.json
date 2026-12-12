@@ -1,0 +1,36 @@
+[
+  {
+    "size": 1440,
+    "presses": 49,
+    "fv": true,
+    "outline": "2px solid rgb(74, 47, 160) offset 2px",
+    "ring": {
+      "left": 723,
+      "top": 356.7,
+      "right": 1304,
+      "bottom": 530.1
+    },
+    "vw": 1440,
+    "vh": 900,
+    "inViewport": true,
+    "clips": [],
+    "covered": []
+  },
+  {
+    "size": 390,
+    "presses": 45,
+    "fv": true,
+    "outline": "2px solid rgb(74, 47, 160) offset 2px",
+    "ring": {
+      "left": 16,
+      "top": 294.5,
+      "right": 374,
+      "bottom": 467.8
+    },
+    "vw": 390,
+    "vh": 844,
+    "inViewport": true,
+    "clips": [],
+    "covered": []
+  }
+]

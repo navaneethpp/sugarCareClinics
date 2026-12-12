@@ -1,0 +1,3 @@
+file	size	build	url	what / how
+home-treat-20-1440.png	1440px, scale 2	dist-ui-polish	/	#home-treat .tiles + 16 px page margin	home "What we treat" grid, tiles at 20 %
+what-we-treat-20-1440.png	1440px, scale 2	dist-ui-polish	/what-we-treat.html	main .tiles + 16 px page margin	What we treat page, first tile grid, tiles at 20 %
